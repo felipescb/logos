@@ -74,11 +74,16 @@ class CourseManagement extends Component
      */
     public function showEdit($courseId)
     {
+        \Log::info('showEdit called with courseId: ' . $courseId);
+        
         $course = Course::findOrFail($courseId);
         $this->editingCourseId = $courseId;
         $this->editName = $course->name;
         $this->editDescription = $course->description;
         $this->showEditModal = true;
+        
+        \Log::info('Modal state set - showEditModal: ' . ($this->showEditModal ? 'true' : 'false'));
+        \Log::info('Editing course: ' . $course->name);
     }
 
     /**
@@ -86,6 +91,8 @@ class CourseManagement extends Component
      */
     public function showAssign($courseId)
     {
+        \Log::info('showAssign called with courseId: ' . $courseId);
+        
         $course = Course::findOrFail($courseId);
         $this->selectedCourseId = $courseId;
         
@@ -98,6 +105,9 @@ class CourseManagement extends Component
         $this->availableStudents = User::where('role', 'student')->get();
         
         $this->showAssignModal = true;
+        
+        \Log::info('Modal state set - showAssignModal: ' . ($this->showAssignModal ? 'true' : 'false'));
+        \Log::info('Assigning users for course: ' . $course->name);
     }
 
     /**

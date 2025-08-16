@@ -80,12 +80,17 @@ class UserManagement extends Component
      */
     public function showEdit($userId)
     {
+        \Log::info('showEdit called with userId: ' . $userId);
+        
         $user = User::findOrFail($userId);
         $this->editingUserId = $userId;
         $this->editName = $user->name;
         $this->editEmail = $user->email;
         $this->editRole = $user->role;
         $this->showEditModal = true;
+        
+        \Log::info('Modal state set - showEditModal: ' . ($this->showEditModal ? 'true' : 'false'));
+        \Log::info('Editing user: ' . $user->name);
     }
 
     /**

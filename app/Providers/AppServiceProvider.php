@@ -3,6 +3,14 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use App\Livewire\Professor\Dashboard;
+use App\Livewire\Professor\CourseManagement;
+use App\Livewire\Professor\GradeAssignment;
+use App\Livewire\Student\Dashboard as StudentDashboard;
+use App\Livewire\Student\AssignmentSubmission;
+use App\Livewire\Admin\UserManagement;
+use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Register Livewire components
+        Livewire::component('professor.dashboard', Dashboard::class);
+        Livewire::component('professor.course-management', CourseManagement::class);
+        Livewire::component('professor.grade-assignment', GradeAssignment::class);
+        Livewire::component('student.dashboard', StudentDashboard::class);
+        Livewire::component('student.assignment-submission', AssignmentSubmission::class);
+        Livewire::component('admin.user-management', UserManagement::class);
+        Livewire::component('admin.course-management', AdminCourseManagement::class);
     }
 }

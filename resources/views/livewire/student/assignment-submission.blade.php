@@ -61,22 +61,17 @@
         <!-- New Submission Form -->
         <div>
             <h6 class="font-medium text-gray-900 mb-2">Submit Your Answer</h6>
-            <div class="space-y-3">
+            <div class="space-y-4">
                 <div>
-                    <x-flux::textarea wire:model="content" rows="4" placeholder="Write your answer here..." />
+                    <label for="content" class="block text-sm font-medium text-gray-700 mb-1">Your Answer</label>
+                    <textarea wire:model="content" rows="4" placeholder="Write your answer here..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
                     @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
-                <div class="flex justify-between items-center">
-                    <div class="text-sm text-gray-500">
-                        @if($isOverdue())
-                            <span class="text-red-600 font-medium">This assignment is overdue</span>
-                        @elseif($assignment->due_date)
-                            Due: {{ $assignment->due_date->format('M d, Y') }}
-                        @endif
-                    </div>
-                    <x-flux::button wire:click="submitAssignment" class="bg-green-600 hover:bg-green-700">
+                
+                <div class="flex justify-end">
+                    <button wire:click="submitAssignment" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md">
                         Submit Assignment
-                    </x-flux::button>
+                    </button>
                 </div>
             </div>
         </div>
@@ -123,7 +118,7 @@
         </x-slot>
         
         <x-slot name="footer">
-            <x-flux::button wire:click="showSubmissionModal = false" variant="secondary">Close</x-flux::button>
+            <x-flux::button wire:click="showSubmissionModal = false" variant="outline">Close</x-flux::button>
         </x-slot>
     </x-flux::modal>
 </div>

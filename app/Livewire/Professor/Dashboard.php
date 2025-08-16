@@ -5,6 +5,7 @@ namespace App\Livewire\Professor;
 use App\Models\Course;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
 
 class Dashboard extends Component
 {
@@ -25,9 +26,24 @@ class Dashboard extends Component
     /**
      * Go back to course list
      */
+    #[On('back-to-courses')]
     public function backToCourses()
     {
         $this->selectedCourse = null;
+    }
+
+    /**
+     * Refresh course data when lessons or assignments are updated
+     */
+    #[On('lesson-saved')]
+    #[On('lesson-deleted')]
+    #[On('assignment-saved')]
+    #[On('assignment-deleted')]
+    public function refreshCourse()
+    {
+        if ($this->selectedCourse) {
+            $this->selectedCourse->refresh();
+        }
     }
 
     /**

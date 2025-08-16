@@ -1,4 +1,13 @@
 <div class="space-y-6">
+    <!-- Debug Info (remove this after testing) -->
+    <div class="bg-gray-100 p-4 rounded-lg mb-4">
+        <h3 class="font-semibold mb-2">Debug Info:</h3>
+        <p>showLessonModal: {{ $showLessonModal ? 'true' : 'false' }}</p>
+        <p>showAssignmentModal: {{ $showAssignmentModal ? 'true' : 'false' }}</p>
+        <p>editingLessonId: {{ $editingLessonId ?? 'null' }}</p>
+        <p>editingAssignmentId: {{ $editingAssignmentId ?? 'null' }}</p>
+    </div>
+
     <!-- Course Header -->
     <div class="bg-white rounded-lg shadow p-6">
         <div class="flex justify-between items-start mb-4">
@@ -13,23 +22,29 @@
                     <span>Assignments: {{ $course->assignments_count }}</span>
                 </div>
             </div>
-            <x-flux::button wire:click="$dispatch('back-to-courses')" variant="secondary">
-                <x-heroicon-o-arrow-left class="w-4 h-4 mr-2" />
+            <button wire:click="$dispatch('back-to-courses')" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
                 Back to Courses
-            </x-flux::button>
+            </button>
         </div>
     </div>
 
     <!-- Management Actions -->
     <div class="flex space-x-4">
-        <x-flux::button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700">
-            <x-heroicon-o-plus class="w-5 h-5 mr-2" />
+        <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
             Add Lesson
-        </x-flux::button>
-        <x-flux::button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700">
-            <x-heroicon-o-plus class="w-5 h-5 mr-2" />
+        </button>
+        <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
             Add Assignment
-        </x-flux::button>
+        </button>
     </div>
 
     <!-- Lessons and Assignments -->
@@ -46,11 +61,15 @@
                         </div>
                         <div class="flex space-x-2">
                             <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900">
-                                <x-heroicon-o-pencil class="w-4 h-4" />
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
                             </button>
                             <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900"
                                     onclick="return confirm('Are you sure you want to delete this lesson?')">
-                                <x-heroicon-o-trash class="w-4 h-4" />
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -78,11 +97,15 @@
                                         </div>
                                         <div class="flex space-x-2">
                                             <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900">
-                                                <x-heroicon-o-pencil class="w-4 h-4" />
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
                                             </button>
                                             <button wire:click="deleteAssignment({{ $assignment->id }})" class="text-red-600 hover:text-red-900"
                                                     onclick="return confirm('Are you sure you want to delete this assignment?')">
-                                                <x-heroicon-o-trash class="w-4 h-4" />
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
                                             </button>
                                         </div>
                                     </div>
@@ -142,98 +165,120 @@
             <div class="bg-white rounded-lg shadow p-12 text-center">
                 <div class="text-gray-500">No lessons available for this course yet.</div>
                 <div class="mt-4">
-                    <x-flux::button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700">
+                    <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md">
                         Create Your First Lesson
-                    </x-flux::button>
+                    </button>
                 </div>
             </div>
         @endforelse
     </div>
 
     <!-- Create/Edit Lesson Modal -->
-    <x-flux::modal wire:model="showLessonModal">
-        <x-slot name="title">{{ $editingLessonId ? 'Edit Lesson' : 'Create New Lesson' }}</x-slot>
-        
-        <x-slot name="content">
-            <div class="space-y-4">
-                <div>
-                    <x-flux::label for="lesson_title">Lesson Title</x-flux::label>
-                    <x-flux::input wire:model="lessonTitle" id="lesson_title" />
-                    @error('lessonTitle') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+    @if($showLessonModal)
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="lessonModal" wire:ignore>
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">{{ $editingLessonId ? 'Edit Lesson' : 'Create New Lesson' }}</h3>
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </div>
                 
-                <div>
-                    <x-flux::label for="lesson_content">Content</x-flux::label>
-                    <x-flux::textarea wire:model="lessonContent" id="lesson_content" rows="6" />
-                    @error('lessonContent') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                </div>
-                
-                <div>
-                    <x-flux::label for="lesson_order">Order</x-flux::label>
-                    <x-flux::input wire:model="lessonOrder" type="number" id="lesson_order" min="1" />
-                    @error('lessonOrder') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                </div>
-            </div>
-        </x-slot>
-        
-        <x-slot name="footer">
-            <x-flux::button wire:click="closeModal" variant="secondary">Cancel</x-flux::button>
-            <x-flux::button wire:click="saveLesson" class="bg-green-600 hover:bg-green-700">
-                {{ $editingLessonId ? 'Update Lesson' : 'Create Lesson' }}
-            </x-flux::button>
-        </x-slot>
-    </x-flux::modal>
-
-    <!-- Create/Edit Assignment Modal -->
-    <x-flux::modal wire:model="showAssignmentModal">
-        <x-slot name="title">{{ $editingAssignmentId ? 'Edit Assignment' : 'Create New Assignment' }}</x-slot>
-        
-        <x-slot name="content">
-            <div class="space-y-4">
-                <div>
-                    <x-flux::label for="assignment_title">Assignment Title</x-flux::label>
-                    <x-flux::input wire:model="assignmentTitle" id="assignment_title" />
-                    @error('assignmentTitle') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                </div>
-                
-                <div>
-                    <x-flux::label for="assignment_description">Description</x-flux::label>
-                    <x-flux::textarea wire:model="assignmentDescription" id="assignment_description" rows="4" />
-                    @error('assignmentDescription') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                </div>
-                
-                <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-4">
                     <div>
-                        <x-flux::label for="assignment_due_date">Due Date (Optional)</x-flux::label>
-                        <x-flux::input wire:model="assignmentDueDate" type="date" id="assignment_due_date" />
-                        @error('assignmentDueDate') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        <label for="lesson_title" class="block text-sm font-medium text-gray-700 mb-1">Lesson Title</label>
+                        <input wire:model="lessonTitle" id="lesson_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        @error('lessonTitle') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
-                        <x-flux::label for="assignment_max_grade">Max Grade</x-flux::label>
-                        <x-flux::input wire:model="assignmentMaxGrade" type="number" id="assignment_max_grade" min="1" max="1000" />
-                        @error('assignmentMaxGrade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        <label for="lesson_content" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                        <textarea wire:model="lessonContent" id="lesson_content" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        @error('lessonContent') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <div>
+                        <label for="lesson_order" class="block text-sm font-medium text-gray-700 mb-1">Order</label>
+                        <input wire:model="lessonOrder" type="number" id="lesson_order" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        @error('lessonOrder') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 
-                <div>
-                    <x-flux::label for="selected_lesson_id">Lesson</x-flux::label>
-                    <x-flux::select wire:model="selectedLessonId" id="selected_lesson_id">
-                        <option value="">Select a lesson</option>
-                        @foreach($course->lessons as $lesson)
-                            <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
-                        @endforeach
-                    </x-flux::select>
-                    @error('selectedLessonId') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Cancel</button>
+                    <button wire:click="saveLesson" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        {{ $editingLessonId ? 'Update Lesson' : 'Create Lesson' }}
+                    </button>
                 </div>
             </div>
-        </x-slot>
-        
-        <x-slot name="footer">
-            <x-flux::button wire:click="closeModal" variant="secondary">Cancel</x-flux::button>
-            <x-flux::button wire:click="saveAssignment" class="bg-blue-600 hover:bg-blue-700">
-                {{ $editingAssignmentId ? 'Update Assignment' : 'Create Assignment' }}
-            </x-flux::button>
-        </x-slot>
-    </x-flux::modal>
+        </div>
+    </div>
+    @endif
+
+    <!-- Create/Edit Assignment Modal -->
+    @if($showAssignmentModal)
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="assignmentModal" wire:ignore>
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">{{ $editingAssignmentId ? 'Edit Assignment' : 'Create New Assignment' }}</h3>
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="assignment_title" class="block text-sm font-medium text-gray-700 mb-1">Assignment Title</label>
+                        <input wire:model="assignmentTitle" id="assignment_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        @error('assignmentTitle') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <div>
+                        <label for="assignment_description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                        <textarea wire:model="assignmentDescription" id="assignment_description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        @error('assignmentDescription') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="assignment_due_date" class="block text-sm font-medium text-gray-700 mb-1">Due Date (Optional)</label>
+                            <input wire:model="assignmentDueDate" type="date" id="assignment_due_date" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            @error('assignmentDueDate') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        </div>
+                        
+                        <div>
+                            <label for="assignment_max_grade" class="block text-sm font-medium text-gray-700 mb-1">Max Grade</label>
+                            <input wire:model="assignmentMaxGrade" type="number" id="assignment_max_grade" min="1" max="1000" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            @error('assignmentMaxGrade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="selected_lesson_id" class="block text-sm font-medium text-gray-700 mb-1">Lesson</label>
+                        <select wire:model="selectedLessonId" id="selected_lesson_id" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select a lesson</option>
+                            @foreach($course->lessons as $lesson)
+                                <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
+                            @endforeach
+                        </select>
+                        @error('selectedLessonId') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Cancel</button>
+                    <button wire:click="saveAssignment" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        {{ $editingAssignmentId ? 'Update Assignment' : 'Create Assignment' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
 </div>
