@@ -1,0 +1,402 @@
+@if($showStudentDetail && $selectedStudent && $selectedCourse)
+    <!-- Student Detail View -->
+    <div class="space-y-6">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <button wire:click="backToStudents" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <h1 class="text-2xl font-bold text-gray-900">{{ $selectedStudent->name }}</h1>
+                    </div>
+                    <p class="text-gray-600">{{ $selectedStudent->email }}</p>
+                    <p class="text-sm text-gray-500 mt-1">Course: {{ $selectedCourse->name }}</p>
+                </div>
+                <button wire:click="backToStudents" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Back to Students
+                </button>
+            </div>
+        </div>
+
+        <!-- Student Progress Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">{{ $this->getStudentCourseProgress($selectedStudent->id) }}%</div>
+                    <div class="text-sm text-gray-600">Course Progress</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600">{{ $this->getStudentAssignmentCompletion($selectedStudent->id) }}%</div>
+                    <div class="text-sm text-gray-600">Assignment Completion</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="text-center">
+                    @if($this->getStudentAverageGrade($selectedStudent->id))
+                        <div class="text-2xl font-bold text-purple-600">{{ $this->getStudentAverageGrade($selectedStudent->id) }}%</div>
+                        <div class="text-sm text-gray-600">Average Grade</div>
+                    @else
+                        <div class="text-2xl font-bold text-gray-400">-</div>
+                        <div class="text-sm text-gray-600">No Grades Yet</div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson Progress -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Lesson Progress</h3>
+            </div>
+            <div class="p-6">
+                @if($selectedCourse->lessons->count() > 0)
+                    <div class="space-y-4">
+                        @foreach($selectedCourse->lessons as $lesson)
+                            @php
+                                $progress = $selectedStudent->lessonProgress()->where('lesson_id', $lesson->id)->first();
+                                $isCompleted = $progress ? $progress->is_completed : false;
+                                $watchTime = $progress ? $progress->watch_time_seconds : 0;
+                            @endphp
+                            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <h4 class="font-medium text-gray-900">{{ $lesson->title }}</h4>
+                                        @if($isCompleted)
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                Completed
+                                            </span>
+                                        @elseif($watchTime > 0)
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                In Progress
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                Not Started
+                                            </span>
+                                        @endif
+                                    </div>
+                                    @if($lesson->duration_minutes)
+                                        <div class="text-sm text-gray-500">
+                                            Duration: {{ $lesson->formatted_duration }}
+                                            @if($watchTime > 0)
+                                                • Watched: {{ gmdate('H:i:s', $watchTime) }}
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="text-right">
+                                    @if($progress && $progress->last_accessed_at)
+                                        <div class="text-xs text-gray-500">
+                                            Last accessed: {{ $progress->last_accessed_at->diffForHumans() }}
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-8 text-gray-500">No lessons available for this course yet.</div>
+                @endif
+            </div>
+        </div>
+
+        <!-- Assignment Submissions -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Assignment Submissions</h3>
+            </div>
+            <div class="p-6">
+                @if($selectedCourse->assignments->count() > 0)
+                    <div class="space-y-4">
+                        @foreach($selectedCourse->assignments as $assignment)
+                            @php
+                                $submission = $selectedStudent->submissions()->where('assignment_id', $assignment->id)->first();
+                            @endphp
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div>
+                                        <h5 class="font-medium text-gray-900">{{ $assignment->title }}</h5>
+                                        <p class="text-sm text-gray-600 mt-1">{{ $assignment->description }}</p>
+                                        @if($assignment->due_date)
+                                            <p class="text-sm text-gray-500 mt-1">
+                                                Due: {{ $assignment->due_date->format('M d, Y') }}
+                                                @if($assignment->isOverdue())
+                                                    <span class="text-red-600 font-medium">(Overdue)</span>
+                                                @endif
+                                            </p>
+                                        @endif
+                                        <p class="text-sm text-gray-500 mt-1">Max Grade: {{ $assignment->max_grade }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        @if($submission)
+                                            @if($submission->isGraded())
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                    {{ $submission->grade }}/{{ $assignment->max_grade }}
+                                                </span>
+                                            @else
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                    Submitted
+                                                </span>
+                                            @endif
+                                        @else
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                                                Not Submitted
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                                
+                                @if($submission)
+                                    <div class="mt-4 p-3 bg-gray-50 rounded-lg">
+                                        <h6 class="font-medium text-gray-900 mb-2">Student's Answer:</h6>
+                                        <div class="prose max-w-none text-sm text-gray-700">
+                                            {!! nl2br(e($submission->content)) !!}
+                                        </div>
+                                        <div class="mt-3 text-xs text-gray-500">
+                                            Submitted: {{ $submission->submitted_at?->format('M d, Y H:i') }}
+                                        </div>
+                                    </div>
+                                    
+                                    @if($submission->isGraded())
+                                        <div class="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <span class="font-medium text-green-900">Grade: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
+                                                    <span class="text-green-600 ml-2">({{ $submission->grade_percentage }}% - {{ $submission->grade_letter }})</span>
+                                                </div>
+                                                <button wire:click="showGrading({{ $submission->id }})" class="text-green-600 hover:text-green-800 text-sm">
+                                                    Edit Grade
+                                                </button>
+                                            </div>
+                                            @if($submission->feedback)
+                                                <div class="mt-2 text-sm text-green-700">
+                                                    <strong>Feedback:</strong> {{ $submission->feedback }}
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <div class="mt-3">
+                                            <button wire:click="showGrading({{ $submission->id }})" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm">
+                                                Grade Submission
+                                            </button>
+                                        </div>
+                                    @endif
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-8 text-gray-500">No assignments available for this course yet.</div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+@elseif($selectedCourse)
+    <!-- Course Students View -->
+    <div class="space-y-6">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <button wire:click="backToCourses" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <h1 class="text-2xl font-bold text-gray-900">{{ $selectedCourse->name }}</h1>
+                    </div>
+                    <p class="text-gray-600">{{ $selectedCourse->description ?: 'No description available' }}</p>
+                    <div class="flex items-center mt-3 text-sm text-gray-500">
+                        <span>Students: {{ $selectedCourse->students_count }}</span>
+                        <span class="mx-2">•</span>
+                        <span>Lessons: {{ $selectedCourse->lessons_count }}</span>
+                        <span class="mx-2">•</span>
+                        <span>Assignments: {{ $selectedCourse->assignments_count }}</span>
+                    </div>
+                </div>
+                <button wire:click="backToCourses" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Back to Courses
+                </button>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="max-w-md">
+            <input wire:model.live="search" placeholder="Search students..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+
+        <!-- Students Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($students as $student)
+                <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer" 
+                     wire:click="selectStudent({{ $student->id }})">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $student->name }}</h3>
+                        <p class="text-gray-600 text-sm mt-1">{{ $student->email }}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 text-sm text-gray-500 mb-4">
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $this->getStudentCourseProgress($student->id) }}%</div>
+                            <div>Progress</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $this->getStudentAssignmentCompletion($student->id) }}%</div>
+                            <div>Assignments</div>
+                        </div>
+                        <div class="text-center">
+                            @if($this->getStudentAverageGrade($student->id))
+                                <div class="font-semibold text-gray-900">{{ $this->getStudentAverageGrade($student->id) }}%</div>
+                                <div>Average</div>
+                            @else
+                                <div class="font-semibold text-gray-400">-</div>
+                                <div>No Grades</div>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-gray-200">
+                        <div class="text-xs text-gray-500">
+                            Click to view details
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full text-center py-12">
+                    <div class="text-gray-500">No students found</div>
+                </div>
+            @endforelse
+        </div>
+        
+        <!-- Pagination -->
+        @if($students->hasPages())
+            <div class="flex justify-center">
+                {{ $students->links() }}
+            </div>
+        @endif
+    </div>
+
+@else
+    <!-- Course Selection View -->
+    <div class="space-y-6">
+        <!-- Header -->
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Student Tracking</h1>
+            <p class="text-gray-600 mt-2">Select a course to track your students' progress</p>
+        </div>
+
+        <!-- Search -->
+        <div class="max-w-md">
+            <input wire:model.live="search" placeholder="Search courses..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+
+        <!-- Courses Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($courses as $course)
+                <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer" 
+                     wire:click="selectCourse({{ $course->id }})">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $course->name }}</h3>
+                        <p class="text-gray-600 text-sm mt-1">{{ $course->description ?: 'No description' }}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 text-sm text-gray-500">
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->lessons_count }}</div>
+                            <div>Lessons</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->assignments_count }}</div>
+                            <div>Assignments</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->students_count }}</div>
+                            <div>Students</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="text-xs text-gray-500">
+                            Click to track students
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full text-center py-12">
+                    <div class="text-gray-500">No courses found</div>
+                </div>
+            @endforelse
+        </div>
+        
+        <!-- Pagination -->
+        @if($courses->hasPages())
+            <div class="flex justify-center">
+                {{ $courses->links() }}
+            </div>
+        @endif
+    </div>
+@endif
+
+<!-- Grading Modal -->
+@if($showGradingModal && $selectedSubmission)
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" wire:ignore>
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Grade Assignment</h3>
+                    <button wire:click="closeGradingModal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Student</label>
+                        <div class="text-sm text-gray-900">{{ $selectedSubmission->student->name }}</div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Assignment</label>
+                        <div class="text-sm text-gray-900">{{ $selectedSubmission->assignment->title }}</div>
+                    </div>
+                    
+                    <div>
+                        <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">Grade (Max: {{ $selectedSubmission->assignment->max_grade }})</label>
+                        <input wire:model="grade" type="number" id="grade" min="0" max="{{ $selectedSubmission->assignment->max_grade }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        @error('grade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <div>
+                        <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">Feedback (Optional)</label>
+                        <textarea wire:model="feedback" id="feedback" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        @error('feedback') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button wire:click="closeGradingModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Cancel</button>
+                    <button wire:click="saveGrade" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Save Grade</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif

@@ -49,6 +49,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/course/{course}', function (App\Models\Course $course) {
             return view('professor.course-management', compact('course'));
         })->name('course.management');
+        
+        Route::get('/student-tracking', function () {
+            return view('professor.student-tracking');
+        })->name('student-tracking');
     });
 });
 

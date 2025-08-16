@@ -24,7 +24,8 @@
                     
                     @if(auth()->user()->isProfessor())
                         <flux:navlist.group :heading="__('Teaching')" class="grid">
-                            <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.*')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
+                            <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
+                            <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('Student Tracking') }}</flux:navlist.item>
                         </flux:navlist.group>
                     @endif
                     

@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('professor.dashboard', Dashboard::class);
         Livewire::component('professor.course-management', CourseManagement::class);
         Livewire::component('professor.grade-assignment', GradeAssignment::class);
+        Livewire::component('professor.student-tracking', \App\Livewire\Professor\StudentTracking::class);
         Livewire::component('student.dashboard', StudentDashboard::class);
         Livewire::component('student.assignment-submission', AssignmentSubmission::class);
         Livewire::component('admin.user-management', UserManagement::class);
