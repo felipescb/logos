@@ -119,4 +119,41 @@ class User extends Authenticatable
     {
         return $this->hasMany(Submission::class);
     }
+
+    /**
+     * Get lesson progress for this user
+     */
+    public function lessonProgress()
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    /**
+     * Get progress for a specific lesson
+     */
+    public function getLessonProgress($lessonId)
+    {
+        return $this->lessonProgress()->where('lesson_id', $lessonId)->first();
+    }
+
+    /**
+     * Get overall course progress
+     */
+    public function getCourseProgress($courseId)
+    {
+        $course = Course::find($courseId);
+        if (!$course) return 0;
+
+        $totalLessons = $course->lessons()->count();
+        if ($totalLessons === 0) return 100;
+
+        $completedLessons = $this->lessonProgress()
+            ->whereHas('lesson', function ($query) use ($courseId) {
+                $query->where('course_id', $courseId);
+            })
+            ->where('is_completed', true)
+            ->count();
+
+        return round(($completedLessons / $totalLessons) * 100, 1);
+    }
 }

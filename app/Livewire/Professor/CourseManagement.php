@@ -24,6 +24,15 @@ class CourseManagement extends Component
     #[Rule('required|string')]
     public $lessonContent = '';
 
+    #[Rule('nullable|url')]
+    public $lessonVideoUrl = '';
+
+    #[Rule('nullable|integer|min:1|max:480')]
+    public $lessonDurationMinutes = '';
+
+    #[Rule('nullable|string')]
+    public $lessonLearningObjectives = '';
+
     public $lessonOrder = 0;
 
     // Assignment form properties
@@ -55,7 +64,7 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonOrder']);
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonLearningObjectives', 'lessonOrder']);
         $this->resetValidation();
     }
 
@@ -87,6 +96,9 @@ class CourseManagement extends Component
         $this->editingLessonId = $lessonId;
         $this->lessonTitle = $lesson->title;
         $this->lessonContent = $lesson->content;
+        $this->lessonVideoUrl = $lesson->video_url;
+        $this->lessonDurationMinutes = $lesson->duration_minutes;
+        $this->lessonLearningObjectives = $lesson->learning_objectives;
         $this->lessonOrder = $lesson->order;
         $this->showLessonModal = true;
     }
@@ -128,6 +140,9 @@ class CourseManagement extends Component
             $lesson->update([
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
+                'video_url' => $this->lessonVideoUrl,
+                'duration_minutes' => $this->lessonDurationMinutes,
+                'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
         } else {
@@ -136,6 +151,9 @@ class CourseManagement extends Component
                 'course_id' => $this->course->id,
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
+                'video_url' => $this->lessonVideoUrl,
+                'duration_minutes' => $this->lessonDurationMinutes,
+                'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
         }

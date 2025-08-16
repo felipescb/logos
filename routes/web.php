@@ -34,6 +34,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', function () {
             return view('student.dashboard');
         })->name('dashboard');
+        
+        Route::get('/course/{course}', function (App\Models\Course $course) {
+            return view('student.course', compact('course'));
+        })->name('course.view');
     });
     
     // Professor routes

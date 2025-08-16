@@ -90,4 +90,75 @@ class Course extends Model
     {
         return $this->users()->where('user_id', $user->id)->exists();
     }
+
+    /**
+     * Get total course duration in minutes
+     */
+    public function getTotalDurationAttribute()
+    {
+        return $this->lessons()->sum('duration_minutes');
+    }
+
+    /**
+     * Get formatted total duration
+     */
+    public function getFormattedTotalDurationAttribute()
+    {
+        $totalMinutes = $this->total_duration;
+        if ($totalMinutes === 0) return 'No duration set';
+
+        $hours = intval($totalMinutes / 60);
+        $minutes = $totalMinutes % 60;
+
+        if ($hours > 0) {
+            return "{$hours}h {$minutes}m";
+        }
+
+        return "{$minutes}m";
+    }
+
+    /**
+     * Get course statistics
+     */
+    public function getStatsAttribute()
+    {
+        return [
+            'total_lessons' => $this->lessons()->count(),
+            'total_assignments' => $this->assignments()->count(),
+            'total_students' => $this->students()->count(),
+            'total_duration' => $this->total_duration,
+            'formatted_duration' => $this->formatted_total_duration,
+        ];
+    }
+
+    /**
+     * Get next lesson for a user
+     */
+    public function getNextLessonForUser(User $user)
+    {
+        $lastCompletedLesson = $user->lessonProgress()
+            ->whereHas('lesson', function ($query) {
+                $query->where('course_id', $this->id);
+            })
+            ->where('is_completed', true)
+            ->orderBy('completed_at', 'desc')
+            ->first();
+
+        if (!$lastCompletedLesson) {
+            return $this->lessons()->first();
+        }
+
+        return $this->lessons()
+            ->where('order', '>', $lastCompletedLesson->lesson->order)
+            ->orderBy('order')
+            ->first();
+    }
+
+    /**
+     * Get course completion percentage for a user
+     */
+    public function getCompletionPercentageForUser(User $user)
+    {
+        return $user->getCourseProgress($this->id);
+    }
 }

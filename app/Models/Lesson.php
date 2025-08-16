@@ -20,6 +20,9 @@ class Lesson extends Model
         'course_id',
         'title',
         'content',
+        'video_url',
+        'duration_minutes',
+        'learning_objectives',
         'order',
     ];
 
@@ -59,5 +62,96 @@ class Lesson extends Model
                            ->where('order', '<', $this->order)
                            ->orderBy('order', 'desc')
                            ->first();
+    }
+
+    /**
+     * Get progress records for this lesson
+     */
+    public function progress()
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    /**
+     * Get progress for a specific user
+     */
+    public function getUserProgress($userId)
+    {
+        return $this->progress()->where('user_id', $userId)->first();
+    }
+
+    /**
+     * Get completion rate for this lesson
+     */
+    public function getCompletionRateAttribute()
+    {
+        $totalStudents = $this->course->students()->count();
+        if ($totalStudents === 0) return 0;
+
+        $completedStudents = $this->progress()->where('is_completed', true)->count();
+        return round(($completedStudents / $totalStudents) * 100, 1);
+    }
+
+    /**
+     * Get the YouTube video ID from the video URL
+     */
+    public function getVideoIdAttribute()
+    {
+        if (!$this->video_url) {
+            return null;
+        }
+
+        // Handle various YouTube URL formats
+        $patterns = [
+            '/youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)/',
+            '/youtu\.be\/([a-zA-Z0-9_-]+)/',
+            '/youtube\.com\/embed\/([a-zA-Z0-9_-]+)/',
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $this->video_url, $matches)) {
+                return $matches[1];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the embedded video URL
+     */
+    public function getEmbedUrlAttribute()
+    {
+        if ($videoId = $this->video_id) {
+            return "https://www.youtube.com/embed/{$videoId}";
+        }
+        return null;
+    }
+
+    /**
+     * Check if lesson has a video
+     */
+    public function hasVideo()
+    {
+        return !empty($this->video_url);
+    }
+
+    /**
+     * Get formatted duration
+     */
+    public function getFormattedDurationAttribute()
+    {
+        if (!$this->duration_minutes) {
+            return null;
+        }
+
+        $hours = intval($this->duration_minutes / 60);
+        $minutes = $this->duration_minutes % 60;
+
+        if ($hours > 0) {
+            return "{$hours}h {$minutes}m";
+        }
+
+        return "{$minutes}m";
     }
 }
