@@ -22,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -57,5 +58,65 @@ class User extends Authenticatable
             ->take(2)
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    /**
+     * Check if user is an admin
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is a professor
+     */
+    public function isProfessor(): bool
+    {
+        return $this->role === 'professor';
+    }
+
+    /**
+     * Check if user is a student
+     */
+    public function isStudent(): bool
+    {
+        return $this->role === 'student';
+    }
+
+    /**
+     * Get courses where user is a professor
+     */
+    public function teachingCourses()
+    {
+        return $this->belongsToMany(Course::class, 'course_user')
+                    ->wherePivot('role', 'professor')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Get courses where user is a student
+     */
+    public function enrolledCourses()
+    {
+        return $this->belongsToMany(Course::class, 'course_user')
+                    ->wherePivot('role', 'student')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Get all course relationships
+     */
+    public function courseRelationships()
+    {
+        return $this->hasMany(CourseUser::class);
+    }
+
+    /**
+     * Get student submissions
+     */
+    public function submissions()
+    {
+        return $this->hasMany(Submission::class);
     }
 }

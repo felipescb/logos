@@ -14,6 +14,25 @@
             <flux:navlist variant="outline">
                 <flux:navlist.group :heading="__('Platform')" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
+                    
+                    @if(auth()->user()->isAdmin())
+                        <flux:navlist.group :heading="__('Administration')" class="grid">
+                            <flux:navlist.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>{{ __('User Management') }}</flux:navlist.item>
+                            <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('Course Management') }}</flux:navlist.item>
+                        </flux:navlist.group>
+                    @endif
+                    
+                    @if(auth()->user()->isProfessor())
+                        <flux:navlist.group :heading="__('Teaching')" class="grid">
+                            <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.*')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
+                        </flux:navlist.group>
+                    @endif
+                    
+                    @if(auth()->user()->isStudent())
+                        <flux:navlist.group :heading="__('Learning')" class="grid">
+                            <flux:navlist.item icon="book-open" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
+                        </flux:navlist.group>
+                    @endif
                 </flux:navlist.group>
             </flux:navlist>
 

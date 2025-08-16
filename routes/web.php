@@ -17,6 +17,31 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+    
+    // Admin routes
+    Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/users', function () {
+            return view('admin.users');
+        })->name('users');
+        
+        Route::get('/courses', function () {
+            return view('admin.courses');
+        })->name('courses');
+    });
+    
+    // Student routes
+    Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('student.dashboard');
+        })->name('dashboard');
+    });
+    
+    // Professor routes
+    Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('professor.dashboard');
+        })->name('dashboard');
+    });
 });
 
 require __DIR__.'/auth.php';

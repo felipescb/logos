@@ -1,0 +1,63 @@
+@if($selectedCourse)
+    <!-- Course Management View -->
+    @livewire('professor.course-management', ['course' => $selectedCourse])
+@else
+    <!-- Course List -->
+    <div class="space-y-6">
+        <!-- Header -->
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Welcome, {{ $user->name }}!</h1>
+            <p class="text-gray-600 mt-2">Here are the courses you're teaching</p>
+        </div>
+
+        <!-- Search -->
+        <div class="max-w-md">
+            <x-flux::input wire:model.live="search" placeholder="Search courses..." />
+        </div>
+
+        <!-- Courses Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($courses as $course)
+                <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer" 
+                     wire:click="selectCourse({{ $course->id }})">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $course->name }}</h3>
+                        <p class="text-gray-600 text-sm mt-1">{{ $course->description ?: 'No description' }}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 text-sm text-gray-500">
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->lessons_count }}</div>
+                            <div>Lessons</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->assignments_count }}</div>
+                            <div>Assignments</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->students_count }}</div>
+                            <div>Students</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="text-xs text-gray-500">
+                            Click to manage course
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full text-center py-12">
+                    <div class="text-gray-500">No courses assigned yet</div>
+                </div>
+            @endforelse
+        </div>
+        
+        <!-- Pagination -->
+        @if($courses->hasPages())
+            <div class="flex justify-center">
+                {{ $courses->links() }}
+            </div>
+        @endif
+    </div>
+@endif

@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Livewire\Professor;
+
+use App\Models\Submission;
+use Livewire\Component;
+use Livewire\Attributes\Rule;
+
+class GradeAssignment extends Component
+{
+    // Component properties
+    public $submission;
+    public $showModal = false;
+
+    // Grading form properties
+    #[Rule('required|integer|min:0')]
+    public $grade = '';
+
+    #[Rule('nullable|string')]
+    public $feedback = '';
+
+    /**
+     * Mount the component with a submission
+     */
+    public function mount(Submission $submission = null)
+    {
+        $this->submission = $submission;
+    }
+
+    /**
+     * Show grading modal
+     */
+    public function showGrading($submissionId)
+    {
+        $this->submission = Submission::with(['assignment.lesson.course', 'student'])->findOrFail($submissionId);
+        
+        // Verify user is teaching this course
+        if (!$this->submission->course->isTeaching(auth()->user())) {
+            abort(403, 'You do not have access to grade this submission.');
+        }
+
+        // Set current grade and feedback if already graded
+        $this->grade = $this->submission->grade ?? '';
+        $this->feedback = $this->submission->feedback ?? '';
+        
+        $this->showModal = true;
+    }
+
+    /**
+     * Save grade and feedback
+     */
+    public function saveGrade()
+    {
+        $this->validate();
+
+        // Verify grade doesn't exceed max grade
+        if ($this->grade > $this->submission->assignment->max_grade) {
+            $this->addError('grade', 'Grade cannot exceed maximum grade of ' . $this->submission->assignment->max_grade);
+            return;
+        }
+
+        $this->submission->update([
+            'grade' => $this->grade,
+            'feedback' => $this->feedback,
+            'graded_at' => now(),
+        ]);
+
+        $this->showModal = false;
+        $this->dispatch('submission-graded');
+    }
+
+    /**
+     * Close modal
+     */
+    public function closeModal()
+    {
+        $this->showModal = false;
+        $this->reset(['grade', 'feedback']);
+        $this->resetValidation();
+    }
+
+    /**
+     * Render the component
+     */
+    public function render()
+    {
+        return view('livewire.professor.grade-assignment');
+    }
+}
