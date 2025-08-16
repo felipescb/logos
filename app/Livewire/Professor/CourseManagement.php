@@ -11,7 +11,7 @@ use Livewire\Attributes\Rule;
 class CourseManagement extends Component
 {
     // Component properties
-    public $course;
+    public Course $course;
     public $showLessonModal = false;
     public $showAssignmentModal = false;
     public $editingLessonId = null;
@@ -109,7 +109,7 @@ class CourseManagement extends Component
         $this->editingAssignmentId = $assignmentId;
         $this->assignmentTitle = $assignment->title;
         $this->assignmentDescription = $assignment->description;
-        $this->assignmentDueDate = $assignment->due_date?->format('Y-m-d');
+        $this->assignmentDueDate = optional($assignment->due_date)->format('Y-m-d');
         $this->assignmentMaxGrade = $assignment->max_grade;
         $this->selectedLessonId = $assignment->lesson_id;
         $this->showAssignmentModal = true;
@@ -224,9 +224,11 @@ class CourseManagement extends Component
      */
     public function render()
     {
-        // Refresh course data
-        $this->course->load(['lessons.assignments.submissions.student', 'students']);
-        
+        // Ensure course is loaded (minimal refresh during render)
+        if ($this->course && ! $this->course->relationLoaded('lessons')) {
+            $this->course->load(['lessons.assignments.submissions.student', 'students']);
+        }
+
         return view('livewire.professor.course-management', [
             'course' => $this->course,
         ]);

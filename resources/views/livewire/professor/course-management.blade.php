@@ -1,12 +1,4 @@
 <div class="space-y-6">
-    <!-- Debug Info (remove this after testing) -->
-    <div class="bg-gray-100 p-4 rounded-lg mb-4">
-        <h3 class="font-semibold mb-2">Debug Info:</h3>
-        <p>showLessonModal: {{ $showLessonModal ? 'true' : 'false' }}</p>
-        <p>showAssignmentModal: {{ $showAssignmentModal ? 'true' : 'false' }}</p>
-        <p>editingLessonId: {{ $editingLessonId ?? 'null' }}</p>
-        <p>editingAssignmentId: {{ $editingAssignmentId ?? 'null' }}</p>
-    </div>
 
     <!-- Course Header -->
     <div class="bg-white rounded-lg shadow p-6">
@@ -22,12 +14,12 @@
                     <span>Assignments: {{ $course->assignments_count }}</span>
                 </div>
             </div>
-            <button wire:click="$dispatch('back-to-courses')" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
+            <a href="{{ route('professor.dashboard') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
                 Back to Courses
-            </button>
+            </a>
         </div>
     </div>
 
@@ -37,7 +29,7 @@
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
-            Add Lesson
+            Add Lessons
         </button>
         <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
