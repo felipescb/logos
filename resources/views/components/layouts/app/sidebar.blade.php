@@ -39,8 +39,8 @@
                             @foreach($enrolledCourses as $course)
                                 <flux:navlist.item 
                                     icon="academic-cap" 
-                                    :href="route('student.dashboard', ['course' => $course->id])" 
-                                    :current="request()->get('course') == $course->id"
+                                    :href="route('student.course.view', ['courseId' => $course->id])" 
+                                    :current="request()->routeIs('student.course.view') && request()->route('courseId') == $course->id"
                                     wire:navigate
                                     class="pl-8 text-sm">
                                     {{ Str::limit($course->name, 20) }}

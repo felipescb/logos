@@ -39,8 +39,8 @@ Route::middleware(['auth'])->group(function () {
             return view('student.dashboard');
         })->name('dashboard');
         
-        Route::get('/course/{course}', function (App\Models\Course $course) {
-            return view('student.course', compact('course'));
+        Route::get('/course/{courseId}', function ($courseId) {
+            return view('student.course', ['courseId' => $courseId]);
         })->name('course.view');
     });
     

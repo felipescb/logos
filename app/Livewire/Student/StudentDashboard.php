@@ -15,7 +15,6 @@ class StudentDashboard extends Component
     use WithPagination;
 
     public $search = '';
-    public $selectedCourse = null;
     public $user;
     public $activeTab = 'overview';
 
@@ -26,23 +25,6 @@ class StudentDashboard extends Component
         if (!$this->user) {
             abort(401, 'User not authenticated');
         }
-        
-        // Check if a course is specified in the URL
-        if (request()->has('course')) {
-            $courseId = request()->get('course');
-            $this->selectCourse($courseId);
-        }
-    }
-
-    public function selectCourse($courseId)
-    {
-        $this->selectedCourse = Course::with(['lessons', 'assignments', 'professors'])->findOrFail($courseId);
-        $this->resetPage();
-    }
-
-    public function backToCourses()
-    {
-        $this->selectedCourse = null;
     }
 
     public function setActiveTab($tab)
@@ -90,61 +72,61 @@ class StudentDashboard extends Component
                 ];
             }
 
-        $totalLessons = 0;
-        $completedLessons = 0;
-        $totalAssignments = 0;
-        $completedAssignments = 0;
-        $totalGrade = 0;
-        $gradedSubmissions = 0;
+            $totalLessons = 0;
+            $completedLessons = 0;
+            $totalAssignments = 0;
+            $completedAssignments = 0;
+            $totalGrade = 0;
+            $gradedSubmissions = 0;
 
-        foreach ($enrolledCourses as $course) {
-            $totalLessons += $course->lessons->count();
-            $totalAssignments += $course->assignments->count();
-            
-            // Count completed lessons
-            $completedLessons += LessonProgress::where('user_id', $this->user->id)
-                ->whereHas('lesson', function ($query) use ($course) {
-                    $query->where('course_id', $course->id);
-                })
-                ->where('is_completed', true)
-                ->count();
-            
-            // Count completed assignments
-            $completedAssignments += Submission::where('user_id', $this->user->id)
-                ->whereHas('assignment.lesson', function ($query) use ($course) {
-                    $query->where('course_id', $course->id);
-                })
-                ->count();
-            
-            // Calculate grades
-            $submissions = Submission::where('user_id', $this->user->id)
-                ->whereHas('assignment.lesson', function ($query) use ($course) {
-                    $query->where('course_id', $course->id);
-                })
-                ->whereNotNull('grade')
-                ->get();
-            
-            foreach ($submissions as $submission) {
-                if ($submission->grade !== null) {
-                    $totalGrade += ($submission->grade / $submission->assignment->max_grade) * 100;
-                    $gradedSubmissions++;
+            foreach ($enrolledCourses as $course) {
+                $totalLessons += $course->lessons->count();
+                $totalAssignments += $course->assignments->count();
+                
+                // Count completed lessons
+                $completedLessons += LessonProgress::where('user_id', $this->user->id)
+                    ->whereHas('lesson', function ($query) use ($course) {
+                        $query->where('course_id', $course->id);
+                    })
+                    ->where('is_completed', true)
+                    ->count();
+                
+                // Count completed assignments
+                $completedAssignments += Submission::where('user_id', $this->user->id)
+                    ->whereHas('assignment.lesson', function ($query) use ($course) {
+                        $query->where('course_id', $course->id);
+                    })
+                    ->count();
+                
+                // Calculate grades
+                $submissions = Submission::where('user_id', $this->user->id)
+                    ->whereHas('assignment.lesson', function ($query) use ($course) {
+                        $query->where('course_id', $course->id);
+                    })
+                    ->whereNotNull('grade')
+                    ->get();
+                
+                foreach ($submissions as $submission) {
+                    if ($submission->grade !== null) {
+                        $totalGrade += ($submission->grade / $submission->assignment->max_grade) * 100;
+                        $gradedSubmissions++;
+                    }
                 }
             }
-        }
 
-        $overallProgress = $totalLessons > 0 ? round(($completedLessons / $totalLessons) * 100, 1) : 0;
-        $averageGrade = $gradedSubmissions > 0 ? round($totalGrade / $gradedSubmissions, 1) : 0;
+            $overallProgress = $totalLessons > 0 ? round(($completedLessons / $totalLessons) * 100, 1) : 0;
+            $averageGrade = $gradedSubmissions > 0 ? round($totalGrade / $gradedSubmissions, 1) : 0;
 
-        return [
-            'total_courses' => $enrolledCourses->count(),
-            'completed_courses' => 0, // Could implement course completion logic
-            'overall_progress' => $overallProgress,
-            'total_lessons' => $totalLessons,
-            'completed_lessons' => $completedLessons,
-            'total_assignments' => $totalAssignments,
-            'completed_assignments' => $completedAssignments,
-            'average_grade' => $averageGrade
-        ];
+            return [
+                'total_courses' => $enrolledCourses->count(),
+                'completed_courses' => 0, // Could implement course completion logic
+                'overall_progress' => $overallProgress,
+                'total_lessons' => $totalLessons,
+                'completed_lessons' => $completedLessons,
+                'total_assignments' => $totalAssignments,
+                'completed_assignments' => $completedAssignments,
+                'average_grade' => $averageGrade
+            ];
         } catch (\Exception $e) {
             \Log::error('getOverallProgress error: ' . $e->getMessage());
             return [
@@ -359,7 +341,6 @@ class StudentDashboard extends Component
 
             // Debug: Check what's happening
             \Log::info('StudentDashboard render', [
-                'selectedCourse' => $this->selectedCourse ? $this->selectedCourse->id : null,
                 'overallProgress' => $overallProgress,
                 'user_id' => $this->user->id ?? null
             ]);
@@ -376,24 +357,6 @@ class StudentDashboard extends Component
             $achievements = $defaultData['achievements'];
             $learningStreak = $defaultData['learningStreak'];
             $recommendations = $defaultData['recommendations'];
-        }
-
-        if ($this->selectedCourse) {
-            // Course detail view
-            return view('livewire.student.dashboard', [
-                'user' => $this->user ?? auth()->user(),
-                'selectedCourse' => $this->selectedCourse,
-                'courseProgress' => $this->getCourseProgress($this->selectedCourse->id),
-                'assignmentCompletion' => $this->getAssignmentCompletion($this->selectedCourse->id),
-                'overallProgress' => $overallProgress,
-                'upcomingAssignments' => $upcomingAssignments,
-                'recentActivity' => $recentActivity,
-                'overdueAssignments' => $overdueAssignments,
-                'achievements' => $achievements,
-                'learningStreak' => $learningStreak,
-                'recommendations' => $recommendations,
-                'activeTab' => $this->activeTab,
-            ]);
         }
 
         // Main dashboard view
