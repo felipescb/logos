@@ -12,6 +12,12 @@ class CourseManagement extends Component
 {
     use WithPagination;
 
+    public function mount()
+    {
+        \Log::info('CourseManagement component mounted');
+        \Log::info('Component ID: ' . $this->getId());
+    }
+
     // Component properties
     public $showCreateModal = false;
     public $showEditModal = false;
@@ -61,12 +67,34 @@ class CourseManagement extends Component
     }
 
     /**
+     * Test modal functionality
+     */
+    public function testModal()
+    {
+        $this->showCreateModal = true;
+        $this->dispatch('showModal');
+        \Log::info('Test modal called - showCreateModal: ' . ($this->showCreateModal ? 'true' : 'false'));
+    }
+    
+    /**
+     * Simple test method
+     */
+    public function testSimple()
+    {
+        \Log::info('Test simple method called');
+        $this->dispatch('test-simple');
+    }
+
+    /**
      * Show create course modal
      */
     public function showCreate()
     {
+        \Log::info('showCreate method called');
         $this->resetForm();
         $this->showCreateModal = true;
+        $this->dispatch('showModal');
+        \Log::info('showCreateModal set to: ' . ($this->showCreateModal ? 'true' : 'false'));
     }
 
     /**
@@ -81,6 +109,7 @@ class CourseManagement extends Component
         $this->editName = $course->name;
         $this->editDescription = $course->description;
         $this->showEditModal = true;
+        $this->dispatch('showModal');
         
         \Log::info('Modal state set - showEditModal: ' . ($this->showEditModal ? 'true' : 'false'));
         \Log::info('Editing course: ' . $course->name);
@@ -105,6 +134,7 @@ class CourseManagement extends Component
         $this->availableStudents = User::where('role', 'student')->get();
         
         $this->showAssignModal = true;
+        $this->dispatch('showModal');
         
         \Log::info('Modal state set - showAssignModal: ' . ($this->showAssignModal ? 'true' : 'false'));
         \Log::info('Assigning users for course: ' . $course->name);
@@ -124,6 +154,7 @@ class CourseManagement extends Component
 
         $this->showCreateModal = false;
         $this->resetForm();
+        $this->dispatch('closeModal');
         $this->dispatch('course-created');
     }
 
@@ -142,6 +173,7 @@ class CourseManagement extends Component
 
         $this->showEditModal = false;
         $this->resetEditForm();
+        $this->dispatch('closeModal');
         $this->dispatch('course-updated');
     }
 
@@ -159,6 +191,7 @@ class CourseManagement extends Component
         $course->students()->sync($this->currentStudents);
         
         $this->showAssignModal = false;
+        $this->dispatch('closeModal');
         $this->dispatch('users-assigned');
     }
 
@@ -182,6 +215,7 @@ class CourseManagement extends Component
         $this->showAssignModal = false;
         $this->resetForm();
         $this->resetEditForm();
+        $this->dispatch('closeModal');
     }
 
     /**
@@ -189,6 +223,8 @@ class CourseManagement extends Component
      */
     public function render()
     {
+        \Log::info('CourseManagement render method called');
+        
         $courses = Course::query()
             ->when($this->search, function ($query) {
                 $query->where('name', 'like', '%' . $this->search . '%')
@@ -197,6 +233,8 @@ class CourseManagement extends Component
             ->withCount(['professors', 'students', 'lessons'])
             ->orderBy('name')
             ->paginate(10);
+
+        \Log::info('Found ' . $courses->count() . ' courses');
 
         return view('livewire.admin.course-management', [
             'courses' => $courses,

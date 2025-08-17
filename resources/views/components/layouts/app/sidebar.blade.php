@@ -12,29 +12,57 @@
             </a>
 
             <flux:navlist variant="outline">
-                <flux:navlist.group :heading="__('Platform')" class="grid">
-                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                    
-                    @if(auth()->user()->isAdmin())
-                        <flux:navlist.group :heading="__('Administration')" class="grid">
-                            <flux:navlist.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>{{ __('User Management') }}</flux:navlist.item>
-                            <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('Course Management') }}</flux:navlist.item>
-                        </flux:navlist.group>
-                    @endif
-                    
-                    @if(auth()->user()->isProfessor())
-                        <flux:navlist.group :heading="__('Teaching')" class="grid">
-                            <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
-                            <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('Student Tracking') }}</flux:navlist.item>
-                        </flux:navlist.group>
-                    @endif
-                    
-                    @if(auth()->user()->isStudent())
-                        <flux:navlist.group :heading="__('Learning')" class="grid">
-                            <flux:navlist.item icon="book-open" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
-                        </flux:navlist.group>
-                    @endif
-                </flux:navlist.group>
+                @if(auth()->user()->isAdmin())
+                    <flux:navlist.group :heading="__('Administration')" class="grid">
+                        <flux:navlist.item icon="chart-bar" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>{{ __('System Overview') }}</flux:navlist.item>
+                        <flux:navlist.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>{{ __('User Management') }}</flux:navlist.item>
+                        <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('Course Management') }}</flux:navlist.item>
+                    </flux:navlist.group>
+                @endif
+                
+                @if(auth()->user()->isProfessor())
+                    <flux:navlist.group :heading="__('Teaching')" class="grid">
+                        <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('My Courses') }}</flux:navlist.item>
+                        <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('Student Tracking') }}</flux:navlist.item>
+                    </flux:navlist.group>
+                @endif
+                
+                @if(auth()->user()->isStudent())
+                    <flux:navlist.group :heading="__('Learning')" class="grid">
+                        <flux:navlist.item icon="book-open" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
+                        
+                        @php
+                            $enrolledCourses = auth()->user()->enrolledCourses()->orderBy('name')->limit(5)->get();
+                        @endphp
+                        
+                        @if($enrolledCourses->count() > 0)
+                            @foreach($enrolledCourses as $course)
+                                <flux:navlist.item 
+                                    icon="academic-cap" 
+                                    :href="route('student.dashboard', ['course' => $course->id])" 
+                                    :current="request()->get('course') == $course->id"
+                                    wire:navigate
+                                    class="pl-8 text-sm">
+                                    {{ Str::limit($course->name, 20) }}
+                                </flux:navlist.item>
+                            @endforeach
+                            
+                            @if(auth()->user()->enrolledCourses()->count() > 5)
+                                <flux:navlist.item 
+                                    icon="ellipsis-horizontal" 
+                                    :href="route('student.dashboard')" 
+                                    wire:navigate
+                                    class="pl-8 text-sm text-gray-500">
+                                    +{{ auth()->user()->enrolledCourses()->count() - 5 }} more
+                                </flux:navlist.item>
+                            @endif
+                        @else
+                            <flux:navlist.item icon="information-circle" class="pl-8 text-sm text-gray-500">
+                                No courses enrolled
+                            </flux:navlist.item>
+                        @endif
+                    </flux:navlist.group>
+                @endif
             </flux:navlist>
 
             <flux:spacer />

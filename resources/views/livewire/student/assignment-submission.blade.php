@@ -41,7 +41,7 @@
         </div>
         
         <!-- Update Submission Form -->
-        @if($canSubmit())
+        @if($this->canSubmit())
             <div class="border-t border-gray-200 pt-4">
                 <h6 class="font-medium text-gray-900 mb-2">Update Submission</h6>
                 <div class="space-y-3">

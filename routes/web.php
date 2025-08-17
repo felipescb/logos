@@ -20,6 +20,10 @@ Route::middleware(['auth'])->group(function () {
     
     // Admin routes
     Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
+        
         Route::get('/users', function () {
             return view('admin.users');
         })->name('users');

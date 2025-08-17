@@ -1,3 +1,84 @@
+<style>
+    /* Ensure modals appear as overlays */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(75, 85, 99, 0.5);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalSlideIn 0.2s ease-out;
+        border: 1px solid #e5e7eb;
+        position: relative;
+    }
+    
+    /* Prevent body scroll when modal is open */
+    body.modal-open {
+        overflow: hidden;
+    }
+    
+    /* Modal animation */
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+    
+    /* Ensure modal content is properly positioned */
+    .modal-content > div {
+        position: relative;
+    }
+    
+    /* Fix modal positioning */
+    .modal-overlay {
+        position: fixed !important;
+        z-index: 9999 !important;
+    }
+    
+    /* Ensure modals are visible */
+    .modal-overlay {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    
+    /* Debug modal visibility */
+    .modal-overlay {
+        border: 2px solid red !important;
+    }
+    
+    /* Force modal to be visible and properly positioned */
+    .modal-overlay {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 99999 !important;
+        background-color: rgba(75, 85, 99, 0.5) !important;
+    }
+</style>
+
 <div class="space-y-6">
     <!-- Debug Info (remove this after testing) -->
     <div class="bg-gray-100 p-4 rounded-lg mb-4">
@@ -6,6 +87,14 @@
         <p>showEditModal: {{ $showEditModal ? 'true' : 'false' }}</p>
         <p>showAssignModal: {{ $showAssignModal ? 'true' : 'false' }}</p>
         <p>editingCourseId: {{ $editingCourseId ?? 'null' }}</p>
+        <p>Courses count: {{ $courses->count() ?? 'N/A' }}</p>
+        <p>Component working: YES</p>
+        <p>Test: {{ 2 + 2 }} = 4</p>
+        <p>Current time: {{ date('H:i:s') }}</p>
+        <p>Component class: {{ get_class($this) }}</p>
+        <p>Component namespace: {{ get_class($this) }}</p>
+        <p>Livewire ID: {{ $this->getId() }}</p>
+        <p>Component name: {{ $this->getName() }}</p>
     </div>
 
     <!-- Header -->
@@ -19,6 +108,21 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
             Add Course
+        </button>
+        <button wire:click="testModal" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md ml-2">
+            Test Modal
+        </button>
+        <button wire:click="testSimple" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md ml-2">
+            Test Simple
+        </button>
+        <button onclick="alert('Regular button works!')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md ml-2">
+            Test JS
+        </button>
+        <button onclick="console.log('Button clicked'); alert('Button clicked!')" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-md ml-2">
+            Console Test
+        </button>
+        <button onclick="testLivewire()" class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-md ml-2">
+            Test Livewire
         </button>
     </div>
 
@@ -84,9 +188,9 @@
 
     <!-- Create Course Modal -->
     @if($showCreateModal)
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="createCourseModal" wire:ignore>
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div class="mt-3">
+    <div class="modal-overlay" id="createCourseModal">
+        <div class="modal-content w-96">
+            <div class="p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Create New Course</h3>
                     <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
@@ -121,9 +225,9 @@
 
     <!-- Edit Course Modal -->
     @if($showEditModal)
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="editCourseModal" wire:ignore>
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div class="mt-3">
+    <div class="modal-overlay" id="editCourseModal">
+        <div class="modal-content w-96">
+            <div class="p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Edit Course</h3>
                     <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
@@ -158,9 +262,9 @@
 
     <!-- Assign Users Modal -->
     @if($showAssignModal)
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="assignUsersModal" wire:ignore>
-        <div class="relative top-20 mx-auto p-5 border w-4xl shadow-lg rounded-md bg-white max-w-4xl">
-            <div class="mt-3">
+    <div class="modal-overlay" id="assignUsersModal">
+        <div class="modal-content max-w-4xl w-full">
+            <div class="p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Assign Users to Course</h3>
                     <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
@@ -206,6 +310,96 @@
                 </div>
             </div>
         </div>
-    </div>
+            </div>
     @endif
 </div>
+
+<script>
+    // Wait for Livewire to be ready (Flux handles initialization)
+    document.addEventListener('livewire:init', () => {
+        console.log('Livewire ready - setting up event listeners');
+        
+        // Set up modal event listeners
+        Livewire.on('showModal', () => {
+            document.body.classList.add('modal-open');
+            console.log('Modal opened');
+        });
+        
+        Livewire.on('closeModal', () => {
+            document.body.classList.remove('modal-open');
+            console.log('Modal closed');
+        });
+        
+        // Test simple event
+        Livewire.on('test-simple', () => {
+            console.log('Test simple event received!');
+            alert('Test simple method is working!');
+        });
+    });
+    
+    // Check Livewire status without reinitializing
+    if (typeof Livewire !== 'undefined') {
+        console.log('Livewire is available (managed by Flux)');
+    }
+    
+    // Close modal on overlay click
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-overlay')) {
+            console.log('Overlay clicked, closing modal');
+            Livewire.dispatch('closeModal');
+        }
+    });
+    
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const openModals = document.querySelectorAll('.modal-overlay');
+            if (openModals.length > 0) {
+                console.log('Escape pressed, closing modal');
+                Livewire.dispatch('closeModal');
+            }
+        }
+    });
+    
+    // Prevent modal content clicks from closing the modal
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.modal-content')) {
+            e.stopPropagation();
+        }
+    });
+    
+    // Simple page load detection
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('Course management page loaded');
+    });
+    
+    // Global error handler
+    window.addEventListener('error', (e) => {
+        console.error('JavaScript error:', e.error);
+    });
+    
+    // Unhandled promise rejection handler
+    window.addEventListener('unhandledrejection', (e) => {
+        console.error('Unhandled promise rejection:', e.reason);
+    });
+    
+    // Test Livewire function
+    function testLivewire() {
+        console.log('Testing Livewire...');
+        
+        if (typeof Livewire === 'undefined') {
+            alert('Livewire is not loaded!');
+            return;
+        }
+        
+        // Try to call a method
+        try {
+            Livewire.dispatch('test-simple');
+            alert('Livewire dispatch worked!');
+        } catch (error) {
+            console.error('Livewire dispatch failed:', error);
+            alert('Livewire dispatch failed: ' + error.message);
+        }
+    }
+</script>
+    
