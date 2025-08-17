@@ -1,0 +1,236 @@
+<div class="bg-white rounded-lg shadow-sm border">
+    <!-- Assignment Header -->
+    <div class="p-6 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-gray-900">{{ $assignment->title }}</h2>
+        <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+            @if($assignment->due_date)
+                <span>Due: {{ $assignment->due_date->format('M d, Y') }}</span>
+            @endif
+            <span>Max Grade: {{ $assignment->max_grade }}</span>
+            @if($assignment->lesson)
+                <span>Lesson: {{ $assignment->lesson->title }}</span>
+            @endif
+        </div>
+    </div>
+
+    <!-- Assignment Content -->
+    <div class="p-6">
+        <!-- Assignment Description -->
+        <div class="mb-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Assignment Description</h3>
+            <div class="prose max-w-none">
+                {!! nl2br(e($assignment->description)) !!}
+            </div>
+        </div>
+
+        <!-- Status Display -->
+        @php $status = $this->getAssignmentStatus() @endphp
+        @if($status === 'not_started')
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3.586l.707.707a1 1 0 001.414-1.414l-2-2a1 1 0 00-1.414 0l-2 2a1 1 0 001.414 1.414L9 10.586V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-yellow-800">Assignment Not Started</h3>
+                        <div class="mt-2 text-sm text-yellow-700">
+                            <p>This assignment hasn't been started yet. Review the requirements and submit your work.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @elseif($status === 'submitted')
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">Assignment Submitted</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <p>Your assignment has been submitted and is waiting for grading.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @elseif($status === 'graded')
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-green-800">Assignment Graded</h3>
+                        <div class="mt-2 text-sm text-green-700">
+                            <p>Your assignment has been graded. Check your grade below.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <!-- Submission Section -->
+        @if($submission)
+            <!-- Existing Submission -->
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Your Submission</h3>
+                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                    <div class="prose max-w-none text-sm text-gray-700">
+                        {!! nl2br(e($submission->content)) !!}
+                    </div>
+                </div>
+                
+                @if($submission->grade !== null)
+                    <!-- Grade Display -->
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-medium text-green-900">Grade: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
+                                <span class="text-green-600 ml-2">({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)</span>
+                            </div>
+                            <button wire:click="showSubmission" class="text-green-600 hover:text-green-800 text-sm">
+                                View Details
+                            </button>
+                        </div>
+                        @if($submission->feedback)
+                            <div class="mt-2 text-sm text-green-700">
+                                <strong>Feedback:</strong> {{ $submission->feedback }}
+                            </div>
+                        @endif
+                    </div>
+                @else
+                    <!-- Submitted but not graded -->
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-yellow-800">Submitted and waiting for grading</span>
+                            <button wire:click="showSubmission" class="text-yellow-600 hover:text-yellow-800 text-sm">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                @endif
+            </div>
+            
+            <!-- Update Submission Form -->
+            @if($this->canSubmit())
+                <div class="border-t border-gray-200 pt-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Update Submission</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Your Answer</label>
+                            <textarea wire:model="content" rows="6" placeholder="Update your answer..." 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                            @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="flex justify-end">
+                            <button wire:click="submitAssignment" 
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150">
+                                Update Submission
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        @else
+            <!-- New Submission Form -->
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Submit Your Answer</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Your Answer</label>
+                        <textarea wire:model="content" rows="6" placeholder="Write your answer here..." 
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button wire:click="submitAssignment" 
+                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150">
+                            Submit Assignment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <!-- Success Message -->
+        @if(session()->has('message'))
+            <div class="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-green-800">{{ session('message') }}</p>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    <!-- Submission Details Modal -->
+    @if($submission)
+        <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 {{ $showSubmissionModal ? '' : 'hidden' }}">
+            <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Submission Details</h3>
+                        <button wire:click="showSubmissionModal = false" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-medium text-gray-900 mb-2">Your Answer</h4>
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="prose max-w-none text-sm text-gray-700">
+                                    {!! nl2br(e($submission->content)) !!}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        @if($submission->grade !== null)
+                            <div>
+                                <h4 class="font-medium text-gray-900 mb-2">Grade & Feedback</h4>
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                                    <div class="text-green-900">
+                                        <p><strong>Grade:</strong> {{ $submission->grade }}/{{ $assignment->max_grade }} ({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)</p>
+                                        @if($submission->feedback)
+                                            <p class="mt-2"><strong>Feedback:</strong></p>
+                                            <p class="mt-1">{{ $submission->feedback }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                        
+                        <div class="text-sm text-gray-500">
+                            <p><strong>Submitted:</strong> {{ $submission->submitted_at->format('M d, Y H:i') }}</p>
+                            @if($submission->graded_at)
+                                <p><strong>Graded:</strong> {{ $submission->graded_at->format('M d, Y H:i') }}</p>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end">
+                        <button wire:click="showSubmissionModal = false" 
+                                class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-md transition-colors duration-150">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>

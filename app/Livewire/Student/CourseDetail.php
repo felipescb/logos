@@ -20,8 +20,6 @@ class CourseDetail extends Component
     public $activeTab = 'lessons';
     public $selectedLesson = null;
     public $selectedAssignment = null;
-    public $showVideoModal = false;
-    public $showAssignmentModal = false;
 
     public function mount($courseId)
     {

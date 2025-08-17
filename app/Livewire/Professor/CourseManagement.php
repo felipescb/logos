@@ -7,15 +7,21 @@ use App\Models\Lesson;
 use App\Models\Assignment;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
+use Livewire\WithPagination;
 
 class CourseManagement extends Component
 {
+    use WithPagination;
+
     // Component properties
     public Course $course;
     public $showLessonModal = false;
     public $showAssignmentModal = false;
     public $editingLessonId = null;
     public $editingAssignmentId = null;
+    public $activeTab = 'overview';
+    public $selectedLesson = null;
+    public $selectedAssignment = null;
 
     // Lesson form properties
     #[Rule('required|string|max:255')]
@@ -57,6 +63,33 @@ class CourseManagement extends Component
         if (!$this->course->isTeaching(auth()->user())) {
             abort(403, 'You do not have access to this course.');
         }
+    }
+
+    /**
+     * Set active tab
+     */
+    public function setActiveTab($tab)
+    {
+        $this->activeTab = $tab;
+        $this->resetPage();
+    }
+
+    /**
+     * Select a lesson for detailed view
+     */
+    public function selectLesson($lessonId)
+    {
+        $this->selectedLesson = $this->course->lessons->find($lessonId);
+        $this->activeTab = 'lessons';
+    }
+
+    /**
+     * Select an assignment for detailed view
+     */
+    public function selectAssignment($assignmentId)
+    {
+        $this->selectedAssignment = $this->course->assignments->find($assignmentId);
+        $this->activeTab = 'assignments';
     }
 
     /**
@@ -145,6 +178,7 @@ class CourseManagement extends Component
                 'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
+            session()->flash('message', 'Lesson updated successfully!');
         } else {
             // Create new lesson
             Lesson::create([
@@ -156,11 +190,13 @@ class CourseManagement extends Component
                 'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
+            session()->flash('message', 'Lesson created successfully!');
         }
 
         $this->showLessonModal = false;
         $this->resetLessonForm();
         $this->editingLessonId = null;
+        $this->course->refresh();
         $this->dispatch('lesson-saved');
     }
 
@@ -187,6 +223,7 @@ class CourseManagement extends Component
                 'max_grade' => $this->assignmentMaxGrade,
                 'lesson_id' => $this->selectedLessonId,
             ]);
+            session()->flash('message', 'Assignment updated successfully!');
         } else {
             // Create new assignment
             Assignment::create([
@@ -196,11 +233,13 @@ class CourseManagement extends Component
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
             ]);
+            session()->flash('message', 'Assignment created successfully!');
         }
 
         $this->showAssignmentModal = false;
         $this->resetAssignmentForm();
         $this->editingAssignmentId = null;
+        $this->course->refresh();
         $this->dispatch('assignment-saved');
     }
 
@@ -211,6 +250,8 @@ class CourseManagement extends Component
     {
         $lesson = Lesson::findOrFail($lessonId);
         $lesson->delete();
+        $this->course->refresh();
+        session()->flash('message', 'Lesson deleted successfully!');
         $this->dispatch('lesson-deleted');
     }
 
@@ -221,6 +262,8 @@ class CourseManagement extends Component
     {
         $assignment = Assignment::findOrFail($assignmentId);
         $assignment->delete();
+        $this->course->refresh();
+        session()->flash('message', 'Assignment deleted successfully!');
         $this->dispatch('assignment-deleted');
     }
 
@@ -238,17 +281,38 @@ class CourseManagement extends Component
     }
 
     /**
+     * Get course statistics
+     */
+    public function getCourseStats()
+    {
+        return [
+            'students_count' => $this->course->students()->count(),
+            'lessons_count' => $this->course->lessons()->count(),
+            'assignments_count' => $this->course->assignments()->count(),
+            'total_duration' => $this->course->total_duration,
+            'formatted_total_duration' => $this->course->formatted_total_duration,
+        ];
+    }
+
+    /**
      * Render the component
      */
     public function render()
     {
-        // Ensure course is loaded (minimal refresh during render)
+        // Ensure course is loaded with all necessary relationships
         if ($this->course && ! $this->course->relationLoaded('lessons')) {
-            $this->course->load(['lessons.assignments.submissions.student', 'students']);
+            $this->course->load([
+                'lessons.assignments.submissions.student', 
+                'students',
+                'lessons.progress'
+            ]);
         }
+
+        $stats = $this->getCourseStats();
 
         return view('livewire.professor.course-management', [
             'course' => $this->course,
+            'stats' => $stats,
         ]);
     }
 }
