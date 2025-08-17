@@ -18,6 +18,7 @@ class Assignment extends Model
      */
     protected $fillable = [
         'lesson_id',
+        'course_id',
         'title',
         'description',
         'due_date',
@@ -42,11 +43,11 @@ class Assignment extends Model
     }
 
     /**
-     * Get the course through the lesson
+     * Get the course that owns this assignment
      */
-    public function course()
+    public function course(): BelongsTo
     {
-        return $this->lesson->course;
+        return $this->belongsTo(Course::class);
     }
 
     /**

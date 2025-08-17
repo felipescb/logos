@@ -5,6 +5,7 @@ namespace App\Livewire\Professor;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Assignment;
+use App\Models\Submission;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
 use Livewire\WithPagination;
@@ -17,11 +18,14 @@ class CourseManagement extends Component
     public Course $course;
     public $showLessonModal = false;
     public $showAssignmentModal = false;
+    public $showGradingModal = false;
+    public $showBulkGradingModal = false;
     public $editingLessonId = null;
     public $editingAssignmentId = null;
     public $activeTab = 'overview';
     public $selectedLesson = null;
     public $selectedAssignment = null;
+    public $selectedSubmission = null;
 
     // Lesson form properties
     #[Rule('required|string|max:255')]
@@ -51,6 +55,17 @@ class CourseManagement extends Component
     public $assignmentDueDate = '';
     public $assignmentMaxGrade = 100;
     public $selectedLessonId = '';
+
+    // Grading form properties
+    #[Rule('required|integer|min:0')]
+    public $grade = '';
+
+    #[Rule('nullable|string|max:1000')]
+    public $feedback = '';
+
+    // Bulk grading properties
+    public $bulkGrade = '';
+    public $bulkFeedback = '';
 
     /**
      * Mount the component with a course
@@ -222,12 +237,14 @@ class CourseManagement extends Component
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
                 'lesson_id' => $this->selectedLessonId,
+                'course_id' => $this->course->id,
             ]);
             session()->flash('message', 'Assignment updated successfully!');
         } else {
             // Create new assignment
             Assignment::create([
                 'lesson_id' => $this->selectedLessonId,
+                'course_id' => $this->course->id,
                 'title' => $this->assignmentTitle,
                 'description' => $this->assignmentDescription,
                 'due_date' => $this->assignmentDueDate,
@@ -274,10 +291,15 @@ class CourseManagement extends Component
     {
         $this->showLessonModal = false;
         $this->showAssignmentModal = false;
+        $this->showGradingModal = false;
+        $this->showBulkGradingModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->editingLessonId = null;
         $this->editingAssignmentId = null;
+        $this->selectedSubmission = null;
+        $this->selectedAssignment = null;
+        $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback']);
     }
 
     /**
@@ -291,7 +313,152 @@ class CourseManagement extends Component
             'assignments_count' => $this->course->assignments()->count(),
             'total_duration' => $this->course->total_duration,
             'formatted_total_duration' => $this->course->formatted_total_duration,
+            'graded_submissions_count' => $this->course->assignments->flatMap->submissions->where('grade', '!=', null)->count(),
+            'total_submissions_count' => $this->course->assignments->flatMap->submissions->count(),
         ];
+    }
+
+    /**
+     * Show grading modal for a submission
+     */
+    public function showGrading($submissionId)
+    {
+        $this->selectedSubmission = Submission::with(['student', 'assignment'])->findOrFail($submissionId);
+        
+        // Verify the submission belongs to this course
+        if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
+            abort(403, 'You do not have access to this submission.');
+        }
+        
+        // Pre-fill the form with existing grade and feedback
+        $this->grade = $this->selectedSubmission->grade ?? '';
+        $this->feedback = $this->selectedSubmission->feedback ?? '';
+        
+        $this->showGradingModal = true;
+    }
+
+    /**
+     * Save grade and feedback for a submission
+     */
+    public function saveGrade()
+    {
+        $this->validate();
+        
+        // Verify the submission belongs to this course
+        if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
+            abort(403, 'You do not have access to this submission.');
+        }
+        
+        // Update the submission
+        $this->selectedSubmission->update([
+            'grade' => $this->grade,
+            'feedback' => $this->feedback,
+            'graded_at' => now(),
+        ]);
+        
+        // Flash success message
+        session()->flash('message', 'Grade and feedback saved successfully!');
+        
+        // Close modal and reset form
+        $this->closeGradingModal();
+        
+        // Refresh the course data
+        $this->course->refresh();
+    }
+
+    /**
+     * Close grading modal and reset form
+     */
+    public function closeGradingModal()
+    {
+        $this->showGradingModal = false;
+        $this->selectedSubmission = null;
+        $this->reset(['grade', 'feedback']);
+    }
+
+    /**
+     * Get assignment statistics
+     */
+    public function getAssignmentStats($assignmentId)
+    {
+        $assignment = $this->course->assignments->find($assignmentId);
+        if (!$assignment) {
+            return null;
+        }
+
+        $submissions = $assignment->submissions;
+        $totalStudents = $this->course->students()->count();
+        $submittedCount = $submissions->count();
+        $gradedCount = $submissions->where('grade', '!=', null)->count();
+        $averageGrade = $submissions->where('grade', '!=', null)->avg('grade');
+
+        return [
+            'total_students' => $totalStudents,
+            'submitted_count' => $submittedCount,
+            'graded_count' => $gradedCount,
+            'pending_count' => $submittedCount - $gradedCount,
+            'not_submitted_count' => $totalStudents - $submittedCount,
+            'submission_rate' => $totalStudents > 0 ? round(($submittedCount / $totalStudents) * 100, 1) : 0,
+            'grading_rate' => $submittedCount > 0 ? round(($gradedCount / $submittedCount) * 100, 1) : 0,
+            'average_grade' => $averageGrade ? round($averageGrade, 1) : null,
+        ];
+    }
+
+    /**
+     * Show bulk grading modal for an assignment
+     */
+    public function showBulkGrading($assignmentId)
+    {
+        $this->selectedAssignment = $this->course->assignments->find($assignmentId);
+        
+        if (!$this->selectedAssignment) {
+            abort(404, 'Assignment not found.');
+        }
+        
+        $this->showBulkGradingModal = true;
+    }
+
+    /**
+     * Apply bulk grade to all ungraded submissions for an assignment
+     */
+    public function applyBulkGrade()
+    {
+        $this->validate([
+            'bulkGrade' => 'required|integer|min:0|max:' . $this->selectedAssignment->max_grade,
+            'bulkFeedback' => 'nullable|string|max:1000',
+        ]);
+        
+        // Get all ungraded submissions for this assignment
+        $ungradedSubmissions = $this->selectedAssignment->submissions()->whereNull('grade')->get();
+        
+        $updatedCount = 0;
+        foreach ($ungradedSubmissions as $submission) {
+            $submission->update([
+                'grade' => $this->bulkGrade,
+                'feedback' => $this->bulkFeedback,
+                'graded_at' => now(),
+            ]);
+            $updatedCount++;
+        }
+        
+        // Flash success message
+        session()->flash('message', "Bulk grade applied to {$updatedCount} submissions successfully!");
+        
+        // Close modal and reset form
+        $this->closeBulkGradingModal();
+        
+        // Refresh the course data
+        $this->course->refresh();
+    }
+
+    /**
+     * Close bulk grading modal and reset form
+     */
+    public function closeBulkGradingModal()
+    {
+        $this->showBulkGradingModal = false;
+        $this->selectedAssignment = null;
+        $this->reset(['bulkGrade', 'bulkFeedback']);
     }
 
     /**
