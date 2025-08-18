@@ -28,13 +28,13 @@
 
     <!-- Management Actions -->
     <div class="flex space-x-4">
-        <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
+        <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150 cursor-pointer">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
             Add Lesson
         </button>
-        <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
+        <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150 cursor-pointer">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -69,15 +69,15 @@
         <div class="border-b border-gray-200">
             <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
                 <button wire:click="setActiveTab('overview')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     Overview
                 </button>
                 <button wire:click="setActiveTab('lessons')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     Lessons ({{ $stats['lessons_count'] }})
                 </button>
                 <button wire:click="setActiveTab('assignments')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     Assignments ({{ $stats['assignments_count'] }})
                 </button>
             </nav>
@@ -134,14 +134,14 @@
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <button wire:click="showCreateLesson" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-green-400 hover:bg-green-50 transition-colors duration-150 text-center">
+                            <button wire:click="showCreateLesson" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-green-400 hover:bg-green-50 transition-colors duration-150 text-center cursor-pointer">
                                 <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                 </svg>
                                 <div class="text-sm font-medium text-gray-900">Create New Lesson</div>
                                 <div class="text-xs text-gray-500 mt-1">Add content, videos, and learning objectives</div>
                             </button>
-                            <button wire:click="showCreateAssignment" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors duration-150 text-center">
+                            <button wire:click="showCreateAssignment" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors duration-150 text-center cursor-pointer">
                                 <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
@@ -196,14 +196,14 @@
                                             </div>
                                         </div>
                                         <div class="flex space-x-2 ml-4">
-                                            <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150">
+                                                                                         <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                 </svg>
                                             </button>
-                                            <button wire:click="deleteLesson({{ $lesson->id }})" 
-                                                    onclick="return confirm('Are you sure you want to delete this lesson? This action cannot be undone.')"
-                                                    class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150">
+                                                                                         <button wire:click="deleteLesson({{ $lesson->id }})" 
+                                                     onclick="return confirm('Are you sure you want to delete this lesson? This action cannot be undone.')"
+                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                 </svg>
@@ -233,14 +233,14 @@
                                                             <p class="text-sm text-gray-500 mt-1">Max Grade: {{ $assignment->max_grade }}</p>
                                                         </div>
                                                         <div class="flex space-x-2">
-                                                            <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150">
+                                                            <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer">
                                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                                 </svg>
                                                             </button>
                                                             <button wire:click="deleteAssignment({{ $assignment->id }})" 
                                                                     onclick="return confirm('Are you sure you want to delete this assignment? This action cannot be undone.')"
-                                                                    class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150">
+                                                                    class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer">
                                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                                 </svg>
@@ -283,7 +283,7 @@
                             <h3 class="mt-2 text-sm font-medium text-gray-900">No lessons available</h3>
                             <p class="mt-1 text-sm text-gray-500">Get started by creating your first lesson.</p>
                             <div class="mt-6">
-                                <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150">
+                                <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
                                     Create Your First Lesson
                                 </button>
                             </div>
@@ -314,21 +314,22 @@
                                             </div>
                                         </div>
                                                                                  <div class="flex space-x-2 ml-4">
-                                             @if($assignment->submissions->count() > 0)
-                                                 <button wire:click="showBulkGrading({{ $assignment->id }})" class="text-purple-600 hover:text-purple-900 p-2 rounded-md hover:bg-purple-50 transition-colors duration-150" title="Bulk Grade">
-                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                                                     </svg>
-                                                 </button>
-                                             @endif
-                                             <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150">
+                                             <button wire:click="showBulkGrading({{ $assignment->id }})" 
+                                                     class="{{ $assignment->submissions->count() > 0 ? 'text-purple-600 hover:text-purple-900 hover:bg-purple-50' : 'text-gray-400 cursor-not-allowed' }} p-2 rounded-md transition-colors duration-150" 
+                                                     title="{{ $assignment->submissions->count() > 0 ? 'Bulk Grade' : 'No submissions to grade' }}"
+                                                     {{ $assignment->submissions->count() == 0 ? 'disabled' : '' }}>
+                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 00-2 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                                 </svg>
+                                             </button>
+                                             <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer">
                                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                  </svg>
                                              </button>
                                              <button wire:click="deleteAssignment({{ $assignment->id }})" 
                                                      onclick="return confirm('Are you sure you want to delete this assignment? This action cannot be undone.')"
-                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150">
+                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer">
                                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                  </svg>
@@ -368,7 +369,7 @@
                                                                 </td>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
                                                                                                                                          <button wire:click="showGrading({{ $submission->id }})" 
-                                                                             class="text-blue-600 hover:text-blue-900">
+                                                                             class="text-blue-600 hover:text-blue-900 cursor-pointer">
                                                                          {{ $submission->isGraded() ? 'Edit Grade' : 'Grade' }}
                                                                      </button>
                                                                 </td>
@@ -392,7 +393,7 @@
                             <h3 class="mt-2 text-sm font-medium text-gray-900">No assignments available</h3>
                             <p class="mt-1 text-sm text-gray-500">Get started by creating your first assignment.</p>
                             <div class="mt-6">
-                                <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150">
+                                <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
                                     Create Your First Assignment
                                 </button>
                             </div>
@@ -410,7 +411,7 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ $editingLessonId ? 'Edit Lesson' : 'Create New Lesson' }}</h3>
-                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -459,8 +460,8 @@
                 </div>
                 
                 <div class="flex justify-end space-x-3 mt-6">
-                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Cancel</button>
-                    <button wire:click="saveLesson" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">Cancel</button>
+                    <button wire:click="saveLesson" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 cursor-pointer">
                         {{ $editingLessonId ? 'Update Lesson' : 'Create Lesson' }}
                     </button>
                 </div>
@@ -476,7 +477,7 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ $editingAssignmentId ? 'Edit Assignment' : 'Create New Assignment' }}</h3>
-                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -523,8 +524,8 @@
                 </div>
                 
                 <div class="flex justify-end space-x-3 mt-6">
-                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Cancel</button>
-                    <button wire:click="saveAssignment" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">Cancel</button>
+                    <button wire:click="saveAssignment" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
                         {{ $editingAssignmentId ? 'Update Assignment' : 'Create Assignment' }}
                     </button>
                 </div>
@@ -618,13 +619,93 @@
                 
                 <div class="flex justify-end space-x-3 mt-6">
                     <button wire:click="closeGradingModal" 
-                            class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
                         Cancel
                     </button>
                     <button wire:click="saveGrade" 
-                            class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 cursor-pointer">
                         Save Grade
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Bulk Grading Modal -->
+    @if($showBulkGradingModal && $selectedAssignment)
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="bulkGradingModal" wire:ignore>
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Bulk Grade Assignment</h3>
+                    <button wire:click="closeBulkGradingModal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Assignment Details -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <h4 class="font-medium text-gray-900 mb-2">Assignment: {{ $selectedAssignment->title }}</h4>
+                    <div class="text-sm text-gray-600">
+                        <p><strong>Max Grade:</strong> {{ $selectedAssignment->max_grade }}</p>
+                        @php $assignmentStats = $this->getAssignmentStats($selectedAssignment->id) @endphp
+                        @if($assignmentStats)
+                            <p><strong>Ungraded Submissions:</strong> {{ $assignmentStats['pending_count'] }} out of {{ $assignmentStats['submitted_count'] }}</p>
+                            @if($assignmentStats['submitted_count'] == 0)
+                                <div class="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800 text-xs">
+                                    ⚠️ This assignment has no submissions yet. Bulk grading will be available once students submit their work.
+                                </div>
+                            @endif
+                        @endif
+                    </div>
+                </div>
+                
+                <!-- Bulk Grading Form -->
+                @php $assignmentStats = $this->getAssignmentStats($selectedAssignment->id) @endphp
+                @if($assignmentStats && $assignmentStats['submitted_count'] > 0)
+                <div class="space-y-4">
+                    <div>
+                        <label for="bulk_grade" class="block text-sm font-medium text-gray-700 mb-1">
+                            Grade to Apply (Max: {{ $selectedAssignment->max_grade }})
+                        </label>
+                        <input wire:model="bulkGrade" type="number" id="bulk_grade" 
+                               min="0" max="{{ $selectedAssignment->max_grade }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        @error('bulkGrade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                    <div>
+                        <label for="bulk_feedback" class="block text-sm font-medium text-gray-700 mb-1">Feedback to Apply (Optional)</label>
+                        <textarea wire:model="bulkFeedback" id="bulk_feedback" rows="4" 
+                                  placeholder="Provide feedback that will be applied to all ungraded submissions..." 
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        @error('bulkFeedback') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                @else
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+                    <svg class="mx-auto h-8 w-8 text-yellow-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                    <p class="text-yellow-800 font-medium">No submissions available for bulk grading</p>
+                    <p class="text-yellow-600 text-sm mt-1">Students need to submit their assignments before you can use bulk grading.</p>
+                </div>
+                @endif
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button wire:click="closeBulkGradingModal" 
+                            class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
+                        Close
+                    </button>
+                    @if($assignmentStats && $assignmentStats['submitted_count'] > 0)
+                    <button wire:click="applyBulkGrade" 
+                            class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 cursor-pointer">
+                        Apply Bulk Grade
+                    </button>
+                    @endif
                 </div>
             </div>
         </div>

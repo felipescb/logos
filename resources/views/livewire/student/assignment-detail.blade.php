@@ -94,7 +94,7 @@
                                 <span class="font-medium text-green-900">Grade: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
                                 <span class="text-green-600 ml-2">({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)</span>
                             </div>
-                            <button wire:click="showSubmission" class="text-green-600 hover:text-green-800 text-sm">
+                            <button wire:click="showSubmission" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">
                                 View Details
                             </button>
                         </div>
@@ -109,7 +109,7 @@
                     <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                         <div class="flex items-center justify-between">
                             <span class="text-yellow-800">Submitted and waiting for grading</span>
-                            <button wire:click="showSubmission" class="text-yellow-600 hover:text-yellow-800 text-sm">
+                            <button wire:click="showSubmission" class="text-yellow-600 hover:text-yellow-800 text-sm cursor-pointer">
                                 View Details
                             </button>
                         </div>
@@ -124,13 +124,13 @@
                     <div class="space-y-4">
                         <div>
                             <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Your Answer</label>
-                            <textarea wire:model="content" rows="6" placeholder="Update your answer..." 
-                                      class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                                    <textarea wire:model="content" rows="6" placeholder="Update your answer..." 
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
                             @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>
                         <div class="flex justify-end">
                             <button wire:click="submitAssignment" 
-                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150">
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
                                 Update Submission
                             </button>
                         </div>
@@ -145,13 +145,13 @@
                     <div>
                         <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Your Answer</label>
                         <textarea wire:model="content" rows="6" placeholder="Write your answer here..." 
-                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
                         @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div class="flex justify-end">
                         <button wire:click="submitAssignment" 
-                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150">
+                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
                             Submit Assignment
                         </button>
                     </div>
@@ -183,7 +183,7 @@
                 <div class="mt-3">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-medium text-gray-900">Submission Details</h3>
-                        <button wire:click="showSubmissionModal = false" class="text-gray-400 hover:text-gray-600">
+                        <button wire:click="showSubmissionModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
