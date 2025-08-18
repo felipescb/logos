@@ -31,15 +31,15 @@
         </div>
     </div>
 
-    <div class="">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <!-- Sidebar - Course Navigation -->
-            <div class="lg:col-span-1">
-                <div class="bg-white rounded-lg shadow-sm border p-6 sticky top-8">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Course Content</h3>
-                    
-                    <!-- Navigation Tabs -->
-                    <div class="flex space-x-1 mb-6 bg-gray-100 rounded-lg p-1">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
+                        <!-- Sidebar - Course Navigation -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-sm border p-3 h-fit">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-3">Course Content</h3>
+                        
+                        <!-- Navigation Tabs -->
+                        <div class="flex space-x-1 mb-3 bg-gray-100 rounded-lg p-1">
                         <button wire:click="setActiveTab('lessons')" 
                                 class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 {{ $activeTab === 'lessons' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                             Lessons
@@ -50,12 +50,12 @@
                         </button>
                     </div>
 
-                    @if($activeTab === 'lessons')
-                        <!-- Lessons List -->
-                        <div class="space-y-2">
+                                            @if($activeTab === 'lessons')
+                            <!-- Lessons List -->
+                            <div class="space-y-1">
                             @forelse($course->lessons as $lesson)
-                                <button wire:click="selectLesson({{ $lesson->id }})" 
-                                        class="w-full text-left p-3 rounded-lg border transition-colors duration-150 {{ $selectedLesson && $selectedLesson->id === $lesson->id ? 'border-blue-300 bg-blue-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50' }}">
+                                <a href="{{ route('student.lesson.view', $lesson->id) }}" 
+                                   class="w-full text-left p-3 rounded-lg border transition-colors duration-150 border-gray-200 hover:border-gray-300 hover:bg-gray-50 block group">
                                     <div class="flex items-center justify-between">
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center space-x-2">
@@ -72,19 +72,22 @@
                                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                                 </svg>
                                             @endif
+                                            <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                            </svg>
                                         </div>
                                     </div>
-                                </button>
+                                </a>
                             @empty
                                 <p class="text-sm text-gray-500 text-center py-4">No lessons available</p>
                             @endforelse
                         </div>
-                    @else
-                        <!-- Assignments List -->
-                        <div class="space-y-2">
+                                            @else
+                            <!-- Assignments List -->
+                            <div class="space-y-1">
                             @forelse($course->assignments as $assignment)
-                                <button wire:click="selectAssignment({{ $assignment->id }})" 
-                                        class="w-full text-left p-3 rounded-lg border transition-colors duration-150 {{ $selectedAssignment && $selectedAssignment->id === $assignment->id ? 'border-blue-300 bg-blue-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50' }}">
+                                <a href="{{ route('student.assignment.view', $assignment->id) }}" 
+                                   class="w-full text-left p-3 rounded-lg border transition-colors duration-150 border-gray-200 hover:border-gray-300 hover:bg-gray-50 block group">
                                     <div class="flex items-center justify-between">
                                         <div class="flex-1 min-w-0">
                                             <div class="text-sm font-medium text-gray-900 truncate">{{ $assignment->title }}</div>
@@ -107,9 +110,12 @@
                                                     Not Started
                                                 </span>
                                             @endif
+                                            <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                            </svg>
                                         </div>
                                     </div>
-                                </button>
+                                </a>
                             @empty
                                 <p class="text-sm text-gray-500 text-center py-4">No assignments available</p>
                             @endforelse
@@ -119,116 +125,38 @@
             </div>
 
             <!-- Main Content Area -->
-            <div class="lg:col-span-3">
-                @if($activeTab === 'lessons' && $selectedLesson)
-                    <!-- Lesson Content -->
-                    <div class="bg-white rounded-lg shadow-sm border">
-                        <!-- Lesson Header -->
-                        <div class="p-6 border-b border-gray-200">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h2 class="text-xl font-semibold text-gray-900">{{ $selectedLesson->title }}</h2>
-                                    <p class="text-sm text-gray-500 mt-1">Lesson {{ $selectedLesson->order }}</p>
-                                </div>
-                                <div class="flex items-center space-x-3">
-                                    @if($this->getLessonProgress($selectedLesson->id))
-                                        <button wire:click="markLessonIncomplete({{ $selectedLesson->id }})" 
-                                                class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
-                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                            </svg>
-                                            Mark Incomplete
-                                        </button>
-                                    @else
-                                        <button wire:click="markLessonComplete({{ $selectedLesson->id }})" 
-                                                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
-                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                            </svg>
-                                            Mark Complete
-                                        </button>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Lesson Content -->
-                        <div class="p-6">
-                            @if($selectedLesson->video_url)
-                                <!-- Video Section -->
-                                <div class="mb-8">
-                                    <h3 class="text-lg font-medium text-gray-900 mb-4">Video Lesson</h3>
-                                    <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden">
-                                        <iframe src="{{ $selectedLesson->video_url }}" 
-                                                class="w-full h-full" 
-                                                frameborder="0" 
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                                allowfullscreen>
-                                        </iframe>
-                                    </div>
-                                </div>
-                            @endif
-
-                            <!-- Lesson Content -->
-                            <div class="mb-8">
-                                <h3 class="text-lg font-medium text-gray-900 mb-4">Lesson Content</h3>
-                                <div class="prose max-w-none">
-                                    {!! nl2br(e($selectedLesson->content)) !!}
-                                </div>
-                            </div>
-
-                            @if($selectedLesson->learning_objectives)
-                                <!-- Learning Objectives -->
-                                <div class="mb-8">
-                                    <h3 class="text-lg font-medium text-gray-900 mb-4">Learning Objectives</h3>
-                                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <div class="prose max-w-none text-blue-900">
-                                            {!! nl2br(e($selectedLesson->learning_objectives)) !!}
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-
-                            <!-- Lesson Navigation -->
-                            <div class="flex items-center justify-between pt-6 border-t border-gray-200">
-                                @if($previousLesson)
-                                    <button wire:click="selectLesson({{ $previousLesson->id }})" 
-                                            class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
-                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                                        </svg>
-                                        Previous: {{ $previousLesson->title }}
-                                    </button>
-                                @else
-                                    <div></div>
-                                @endif
-
-                                @if($nextLesson)
-                                    <button wire:click="selectLesson({{ $nextLesson->id }})" 
-                                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
-                                        Next: {{ $nextLesson->title }}
-                                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                        </svg>
-                                    </button>
-                                @else
-                                    <div></div>
-                                @endif
-                            </div>
-                        </div>
+            <div class="lg:col-span-5">
+                @if($activeTab === 'lessons')
+                    <!-- Lessons Overview -->
+                    <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">Course Lessons</h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Select a lesson from the sidebar to start learning.
+                        </p>
                     </div>
-                @elseif($activeTab === 'assignments' && $selectedAssignment)
-                    <!-- Assignment Content -->
-                    @livewire('student.assignment-detail', ['assignment' => $selectedAssignment])
+                @elseif($activeTab === 'assignments')
+                    <!-- Assignments Overview -->
+                    <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">Course Assignments</h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Select an assignment from the sidebar to view and submit your work.
+                        </p>
+                    </div>
                 @else
                     <!-- No Selection State -->
                     <div class="bg-white rounded-lg shadow-sm border p-12 text-center">
                         <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        <h3 class="mt-2 text-sm font-medium text-gray-900">No {{ $activeTab === 'lessons' ? 'Lesson' : 'Assignment' }} Selected</h3>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No Lesson Selected</h3>
                         <p class="mt-1 text-sm text-gray-500">
-                            Select a {{ $activeTab === 'lessons' ? 'lesson' : 'assignment' }} from the sidebar to get started.
+                            Select a lesson from the sidebar to get started.
                         </p>
                     </div>
                 @endif

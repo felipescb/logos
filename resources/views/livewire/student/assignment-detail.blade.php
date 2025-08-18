@@ -1,8 +1,7 @@
 <div class="bg-white rounded-lg shadow-sm border">
-    <!-- Assignment Header -->
+    <!-- Assignment Details -->
     <div class="p-6 border-b border-gray-200">
-        <h2 class="text-xl font-semibold text-gray-900">{{ $assignment->title }}</h2>
-        <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+        <div class="flex items-center space-x-4 text-sm text-gray-500">
             @if($assignment->due_date)
                 <span>Due: {{ $assignment->due_date->format('M d, Y') }}</span>
             @endif

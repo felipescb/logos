@@ -13,37 +13,22 @@ class CourseManagement extends Component
 {
     use WithPagination;
 
-    public function mount()
+    public Course $course;
+
+    public function mount(Course $course)
     {
-        \Log::info('Admin CourseManagement component mounted');
-        \Log::info('Component ID: ' . $this->getId());
+        \Log::info('CourseManagement component mounted with course: ' . $course->id);
+        $this->course = $course;
+        $this->lessonOrder = $this->course->lessons()->count() + 1;
     }
 
-    // Component properties
-    public $showCreateModal = false;
-    public $showEditModal = false;
-    public $showLessonModal = false;
-    public $showAssignmentModal = false;
-    public $editingCourseId = null;
-    public $editingLessonId = null;
-    public $editingAssignmentId = null;
-    public $search = '';
-    public $selectedCourseId = null;
     public $activeTab = 'overview'; // overview, lessons, assignments, users, analytics
 
     // Form properties
-    #[Rule('required|string|max:255')]
-    public $name = '';
-
-    #[Rule('nullable|string')]
-    public $description = '';
-
-    // Edit form properties
-    #[Rule('required|string|max:255')]
-    public $editName = '';
-
-    #[Rule('nullable|string')]
-    public $editDescription = '';
+    public $showLessonModal = false;
+    public $showAssignmentModal = false;
+    public $editingLessonId = null;
+    public $editingAssignmentId = null;
 
     // Lesson form properties
     #[Rule('required|string|max:255')]
@@ -76,23 +61,7 @@ class CourseManagement extends Component
 
     protected $listeners = ['users-assigned' => 'refreshCourse'];
 
-    /**
-     * Reset form properties
-     */
-    public function resetForm()
-    {
-        $this->reset(['name', 'description']);
-        $this->resetValidation();
-    }
 
-    /**
-     * Reset edit form properties
-     */
-    public function resetEditForm()
-    {
-        $this->reset(['editName', 'editDescription']);
-        $this->resetValidation();
-    }
 
     /**
      * Reset lesson form
@@ -118,65 +87,6 @@ class CourseManagement extends Component
     public function setActiveTab($tab)
     {
         $this->activeTab = $tab;
-        $this->resetPage();
-    }
-
-    /**
-     * Select a course for detailed management
-     */
-    public function selectCourse($courseId)
-    {
-        $this->selectedCourseId = $courseId;
-        $this->activeTab = 'overview';
-        $this->resetPage();
-    }
-
-    /**
-     * Go back to course list
-     */
-    public function backToCourses()
-    {
-        $this->selectedCourseId = null;
-        $this->activeTab = 'overview';
-        $this->resetPage();
-    }
-
-    /**
-     * Refresh course data after user assignment
-     */
-    public function refreshCourse($courseId)
-    {
-        if ($this->selectedCourseId == $courseId) {
-            $this->selectedCourseId = $courseId; // This will trigger a re-render
-        }
-    }
-
-    /**
-     * Show create course modal
-     */
-    public function showCreate()
-    {
-        \Log::info('showCreate method called');
-        $this->resetForm();
-        $this->showCreateModal = true;
-        \Log::info('showCreateModal set to: ' . ($this->showCreateModal ? 'true' : 'false'));
-    }
-
-    /**
-     * Show edit course modal
-     */
-    public function showEdit($courseId)
-    {
-        \Log::info('showEdit called with courseId: ' . $courseId);
-        
-        $course = Course::findOrFail($courseId);
-        $this->editingCourseId = $courseId;
-        $this->editName = $course->name;
-        $this->editDescription = $course->description;
-        $this->showEditModal = true;
-        
-        \Log::info('Modal state set - showEditModal: ' . ($this->showEditModal ? 'true' : 'false'));
-        \Log::info('Editing course: ' . $course->name);
     }
 
     /**
@@ -184,9 +94,8 @@ class CourseManagement extends Component
      */
     public function showCreateLesson()
     {
-        $course = Course::findOrFail($this->selectedCourseId);
         $this->resetLessonForm();
-        $this->lessonOrder = $course->lessons()->count() + 1;
+        $this->lessonOrder = $this->course->lessons()->count() + 1;
         $this->showLessonModal = true;
     }
 
@@ -230,47 +139,7 @@ class CourseManagement extends Component
         $this->showAssignmentModal = true;
     }
 
-    /**
-     * Create a new course
-     */
-    public function createCourse()
-    {
-        $this->validate();
 
-        Course::create([
-            'name' => $this->name,
-            'description' => $this->description,
-        ]);
-
-        $this->showCreateModal = false;
-        $this->resetForm();
-    }
-
-    /**
-     * Update an existing course
-     */
-    public function updateCourse()
-    {
-        $this->validate();
-
-        $course = Course::findOrFail($this->editingCourseId);
-        $course->update([
-            'name' => $this->editName,
-            'description' => $this->editDescription,
-        ]);
-
-        $this->showEditModal = false;
-        $this->resetEditForm();
-    }
-
-    /**
-     * Delete a course
-     */
-    public function deleteCourse($courseId)
-    {
-        $course = Course::findOrFail($courseId);
-        $course->delete();
-    }
 
     /**
      * Save lesson (create or update)
@@ -292,8 +161,7 @@ class CourseManagement extends Component
             ]);
         } else {
             // Create new lesson
-            Lesson::create([
-                'course_id' => $this->selectedCourseId,
+            $this->course->lessons()->create([
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
                 'video_url' => $this->lessonVideoUrl,
@@ -305,7 +173,7 @@ class CourseManagement extends Component
 
         $this->showLessonModal = false;
         $this->resetLessonForm();
-        $this->editingLessonId = null;
+        $this->course->refresh();
     }
 
     /**
@@ -313,13 +181,7 @@ class CourseManagement extends Component
      */
     public function saveAssignment()
     {
-        $this->validate([
-            'assignmentTitle' => 'required|string|max:255',
-            'assignmentDescription' => 'required|string',
-            'assignmentDueDate' => 'nullable|date',
-            'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
-            'selectedLessonId' => 'required|exists:lessons,id',
-        ]);
+        $this->validate();
 
         if ($this->editingAssignmentId) {
             // Update existing assignment
@@ -333,18 +195,18 @@ class CourseManagement extends Component
             ]);
         } else {
             // Create new assignment
-            Assignment::create([
-                'lesson_id' => $this->selectedLessonId,
+            $this->course->assignments()->create([
                 'title' => $this->assignmentTitle,
                 'description' => $this->assignmentDescription,
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
+                'lesson_id' => $this->selectedLessonId ?: null,
             ]);
         }
 
         $this->showAssignmentModal = false;
         $this->resetAssignmentForm();
-        $this->editingAssignmentId = null;
+        $this->course->refresh();
     }
 
     /**
@@ -354,6 +216,7 @@ class CourseManagement extends Component
     {
         $lesson = Lesson::findOrFail($lessonId);
         $lesson->delete();
+        $this->course->refresh();
     }
 
     /**
@@ -363,6 +226,7 @@ class CourseManagement extends Component
     {
         $assignment = Assignment::findOrFail($assignmentId);
         $assignment->delete();
+        $this->course->refresh();
     }
 
     /**
@@ -370,12 +234,8 @@ class CourseManagement extends Component
      */
     public function closeModal()
     {
-        $this->showCreateModal = false;
-        $this->showEditModal = false;
         $this->showLessonModal = false;
         $this->showAssignmentModal = false;
-        $this->resetForm();
-        $this->resetEditForm();
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->editingLessonId = null;
@@ -383,38 +243,18 @@ class CourseManagement extends Component
     }
 
     /**
+     * Refresh course data
+     */
+    public function refreshCourse()
+    {
+        $this->course->refresh();
+    }
+
+    /**
      * Render the component
      */
     public function render()
     {
-        \Log::info('Admin CourseManagement render method called');
-        
-        if ($this->selectedCourseId) {
-            // Detailed course view
-            $course = Course::with(['lessons.assignments.submissions.student', 'students', 'professors'])
-                ->findOrFail($this->selectedCourseId);
-            
-            return view('livewire.admin.course-management', [
-                'course' => $course,
-                'courses' => collect([$course]), // Single course for the detailed view
-            ]);
-        } else {
-            // Course list view
-            $courses = Course::query()
-                ->when($this->search, function ($query) {
-                    $query->where('name', 'like', '%' . $this->search . '%')
-                          ->orWhere('description', 'like', '%' . $this->search . '%');
-                })
-                ->withCount(['professors', 'students', 'lessons'])
-                ->orderBy('name')
-                ->paginate(10);
-
-            \Log::info('Found ' . $courses->count() . ' courses');
-
-            return view('livewire.admin.course-management', [
-                'courses' => $courses,
-                'course' => null,
-            ]);
-        }
+        return view('livewire.admin.course-management');
     }
 }

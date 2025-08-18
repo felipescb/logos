@@ -8,9 +8,20 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::get('dashboard', function () {
+    $user = auth()->user();
+    
+    if ($user->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    } elseif ($user->isProfessor()) {
+        return redirect()->route('professor.dashboard');
+    } elseif ($user->isStudent()) {
+        return redirect()->route('student.dashboard');
+    }
+    
+    // Fallback to generic dashboard if role is not recognized
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
@@ -32,6 +43,22 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/courses', function () {
             return view('admin.courses');
         })->name('courses');
+        
+        Route::get('/course/{course}', function (App\Models\Course $course) {
+            \Log::info('Admin course route accessed with course: ' . $course->id . ' - ' . $course->name);
+            try {
+                return view('admin.course-management', compact('course'));
+            } catch (\Exception $e) {
+                \Log::error('Error rendering admin course view: ' . $e->getMessage());
+                throw $e;
+            }
+        })->name('course.management');
+        
+        // Debug route to check courses
+        Route::get('/debug/courses', function () {
+            $courses = \App\Models\Course::all(['id', 'name']);
+            return response()->json($courses);
+        })->name('admin.debug.courses');
     });
     
     // Student routes
@@ -43,6 +70,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/course/{courseId}', function ($courseId) {
             return view('student.course', ['courseId' => $courseId]);
         })->name('course.view');
+        
+        Route::get('/assignment/{assignment}', function (App\Models\Assignment $assignment) {
+            return view('student.assignment', compact('assignment'));
+        })->name('assignment.view');
+        
+        Route::get('/lesson/{lesson}', function (App\Models\Lesson $lesson) {
+            return view('student.lesson', compact('lesson'));
+        })->name('lesson.view');
     });
     
     // Professor routes

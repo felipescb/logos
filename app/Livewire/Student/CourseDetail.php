@@ -18,8 +18,8 @@ class CourseDetail extends Component
     public $course;
     public $user;
     public $activeTab = 'lessons';
-    public $selectedLesson = null;
-    public $selectedAssignment = null;
+
+
 
     public function mount($courseId)
     {
@@ -42,9 +42,12 @@ class CourseDetail extends Component
             abort(403, 'You are not enrolled in this course');
         }
 
-        // Set first lesson as selected by default
-        if ($this->course->lessons->count() > 0) {
-            $this->selectedLesson = $this->course->lessons->first();
+        // Set active tab based on query parameter
+        if (request()->has('tab')) {
+            $tab = request()->get('tab');
+            if (in_array($tab, ['lessons', 'assignments'])) {
+                $this->activeTab = $tab;
+            }
         }
     }
 
@@ -54,54 +57,11 @@ class CourseDetail extends Component
         $this->resetPage();
     }
 
-    public function selectLesson($lessonId)
-    {
-        $this->selectedLesson = $this->course->lessons->find($lessonId);
-        $this->activeTab = 'lessons';
-    }
 
-    public function selectAssignment($assignmentId)
-    {
-        $this->selectedAssignment = $this->course->assignments->find($assignmentId);
-        $this->activeTab = 'assignments';
-    }
 
-    public function markLessonComplete($lessonId)
-    {
-        $lesson = $this->course->lessons->find($lessonId);
-        if (!$lesson) return;
 
-        $progress = LessonProgress::updateOrCreate(
-            [
-                'user_id' => $this->user->id,
-                'lesson_id' => $lessonId
-            ],
-            [
-                'is_completed' => true,
-                'completed_at' => now()
-            ]
-        );
 
-        $this->course->refresh();
-        $this->selectedLesson = $this->course->lessons->find($lessonId);
-    }
 
-    public function markLessonIncomplete($lessonId)
-    {
-        $lesson = $this->course->lessons->find($lessonId);
-        if (!$lesson) return;
-
-        LessonProgress::where([
-            'user_id' => $this->user->id,
-            'lesson_id' => $lessonId
-        ])->update([
-            'is_completed' => false,
-            'completed_at' => null
-        ]);
-
-        $this->course->refresh();
-        $this->selectedLesson = $this->course->lessons->find($lessonId);
-    }
 
     public function getLessonProgress($lessonId)
     {
@@ -160,40 +120,16 @@ class CourseDetail extends Component
         return round(($completedAssignments / $totalAssignments) * 100, 1);
     }
 
-    public function getNextLesson()
-    {
-        if (!$this->selectedLesson) return null;
 
-        $currentOrder = $this->selectedLesson->order;
-        return $this->course->lessons
-            ->where('order', '>', $currentOrder)
-            ->sortBy('order')
-            ->first();
-    }
-
-    public function getPreviousLesson()
-    {
-        if (!$this->selectedLesson) return null;
-
-        $currentOrder = $this->selectedLesson->order;
-        return $this->course->lessons
-            ->where('order', '<', $currentOrder)
-            ->sortByDesc('order')
-            ->first();
-    }
 
     public function render()
     {
         return view('livewire.student.course-detail', [
             'course' => $this->course,
             'user' => $this->user,
-            'selectedLesson' => $this->selectedLesson,
-            'selectedAssignment' => $this->selectedAssignment,
             'activeTab' => $this->activeTab,
             'courseProgress' => $this->getCourseProgress(),
             'assignmentCompletion' => $this->getAssignmentCompletion(),
-            'nextLesson' => $this->getNextLesson(),
-            'previousLesson' => $this->getPreviousLesson(),
         ]);
     }
 }

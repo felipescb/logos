@@ -36,5 +36,6 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('student.assignment-submission', AssignmentSubmission::class);
         Livewire::component('admin.user-management', UserManagement::class);
         Livewire::component('admin.course-management', AdminCourseManagement::class);
+        Livewire::component('admin.courses-list', \App\Livewire\Admin\CoursesList::class);
     }
 }
