@@ -62,7 +62,7 @@
                             @if($attachment->uploaded_by === auth()->id() || auth()->user()->isAdmin() || auth()->user()->hasRole('professor'))
                                 <button 
                                     wire:click="deleteFile({{ $attachment->id }})" 
-                                    class="text-red-600 hover:text-red-800 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                    class="text-red-600 hover:text-red-800 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                     @if($isDeleting && $deletingFileId === $attachment->id) disabled @endif
                                 >
                                     @if($isDeleting && $deletingFileId === $attachment->id)
@@ -109,7 +109,7 @@
                         <h3 class="text-lg font-medium text-gray-900">Upload Files</h3>
                         <button 
                             wire:click="closeUpload" 
-                            class="text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                            class="text-gray-400 hover:text-gray-600 disabled:opacity-50 cursor-pointer"
                             @if($isUploading) disabled @endif
                         >
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

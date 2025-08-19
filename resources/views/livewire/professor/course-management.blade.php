@@ -28,18 +28,30 @@
 
     <!-- Management Actions -->
     <div class="flex space-x-4">
-        <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150 cursor-pointer">
+        <x-loading-button 
+            wire:click="showCreateLesson"
+            :loading="$isSavingLesson"
+            loading-text="Creating..."
+            variant="success"
+        >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
             Add Lesson
-        </button>
-        <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150 cursor-pointer">
+        </x-loading-button>
+        
+        <x-loading-button 
+            wire:click="showCreateAssignment"
+            :loading="$isSavingAssignment"
+            loading-text="Creating..."
+            variant="primary"
+        >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
             Add Assignment
-        </button>
+        </x-loading-button>
+        
         <a href="{{ route('professor.student-tracking') }}?course={{ $course->id }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
@@ -50,18 +62,16 @@
 
     <!-- Success Message -->
     @if(session()->has('message'))
-        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
-            <div class="flex">
-                <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <div class="ml-3">
-                    <p class="text-sm font-medium text-green-800">{{ session('message') }}</p>
-                </div>
-            </div>
-        </div>
+        <x-flash-message type="success">
+            {{ session('message') }}
+        </x-flash-message>
+    @endif
+
+    <!-- Error Message -->
+    @if(session()->has('error'))
+        <x-flash-message type="error">
+            {{ session('error') }}
+        </x-flash-message>
     @endif
 
     <!-- Navigation Tabs -->
@@ -203,11 +213,17 @@
                                             </button>
                                                                                          <button wire:click="deleteLesson({{ $lesson->id }})" 
                                                      onclick="return confirm('Are you sure you want to delete this lesson? This action cannot be undone.')"
-                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                </svg>
-                                            </button>
+                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                                     @if($isDeletingLesson && $deletingLessonId === $lesson->id) disabled @endif
+                                                >
+                                                    @if($isDeletingLesson && $deletingLessonId === $lesson->id)
+                                                        <x-loading-spinner size="sm" color="red" />
+                                                    @else
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                    @endif
+                                                </button>
                                         </div>
                                     </div>
                                 </div>
@@ -240,11 +256,17 @@
                                                             </button>
                                                             <button wire:click="deleteAssignment({{ $assignment->id }})" 
                                                                     onclick="return confirm('Are you sure you want to delete this assignment? This action cannot be undone.')"
-                                                                    class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer">
-                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                                </svg>
-                                                            </button>
+                                                                    class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                    @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id) disabled @endif
+                                                                >
+                                                                    @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id)
+                                                                        <x-loading-spinner size="sm" color="red" />
+                                                                    @else
+                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                                        </svg>
+                                                                    @endif
+                                                                </button>
                                                         </div>
                                                     </div>
                                                     
@@ -283,9 +305,14 @@
                             <h3 class="mt-2 text-sm font-medium text-gray-900">No lessons available</h3>
                             <p class="mt-1 text-sm text-gray-500">Get started by creating your first lesson.</p>
                             <div class="mt-6">
-                                <button wire:click="showCreateLesson" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
+                                <x-loading-button 
+                                    wire:click="showCreateLesson"
+                                    :loading="$isSavingLesson"
+                                    loading-text="Creating..."
+                                    variant="success"
+                                >
                                     Create Your First Lesson
-                                </button>
+                                </x-loading-button>
                             </div>
                         </div>
                     @endif
@@ -336,11 +363,17 @@
                                              </button>
                                              <button wire:click="deleteAssignment({{ $assignment->id }})" 
                                                      onclick="return confirm('Are you sure you want to delete this assignment? This action cannot be undone.')"
-                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer">
-                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                 </svg>
-                                             </button>
+                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                                     @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id) disabled @endif
+                                                >
+                                                    @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id)
+                                                        <x-loading-spinner size="sm" color="red" />
+                                                    @else
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                    @endif
+                                                </button>
                                          </div>
                                     </div>
                                     
@@ -418,7 +451,11 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ $editingLessonId ? 'Edit Lesson' : 'Create New Lesson' }}</h3>
-                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
+                    <button 
+                        wire:click="closeModal" 
+                        class="text-gray-400 hover:text-gray-600 cursor-pointer disabled:opacity-50"
+                        @if($isSavingLesson) disabled @endif
+                    >
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -428,13 +465,26 @@
                 <div class="space-y-4">
                     <div>
                         <label for="lesson_title" class="block text-sm font-medium text-gray-700 mb-1">Lesson Title</label>
-                        <input wire:model="lessonTitle" id="lesson_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        <input 
+                            wire:model="lessonTitle" 
+                            id="lesson_title" 
+                            type="text" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingLesson) disabled @endif
+                        />
                         @error('lessonTitle') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
                         <label for="lesson_video_url" class="block text-sm font-medium text-gray-700 mb-1">YouTube Video URL (Optional)</label>
-                        <input wire:model="lessonVideoUrl" id="lesson_video_url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        <input 
+                            wire:model="lessonVideoUrl" 
+                            id="lesson_video_url" 
+                            type="url" 
+                            placeholder="https://www.youtube.com/watch?v=..." 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingLesson) disabled @endif
+                        />
                         <p class="text-xs text-gray-500 mt-1">Supports YouTube watch URLs, youtu.be links, and embed URLs</p>
                         @error('lessonVideoUrl') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
@@ -442,35 +492,76 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label for="lesson_duration" class="block text-sm font-medium text-gray-700 mb-1">Duration (minutes)</label>
-                            <input wire:model="lessonDurationMinutes" type="number" id="lesson_duration" min="1" max="480" placeholder="45" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            <input 
+                                wire:model="lessonDurationMinutes" 
+                                type="number" 
+                                id="lesson_duration" 
+                                min="1" 
+                                max="480" 
+                                placeholder="45" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                @if($isSavingLesson) disabled @endif
+                            />
                             @error('lessonDurationMinutes') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>
                         
                         <div>
                             <label for="lesson_order" class="block text-sm font-medium text-gray-700 mb-1">Order</label>
-                            <input wire:model="lessonOrder" type="number" id="lesson_order" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            <input 
+                                wire:model="lessonOrder" 
+                                type="number" 
+                                id="lesson_order" 
+                                min="1" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                @if($isSavingLesson) disabled @endif
+                            />
                             @error('lessonOrder') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>
                     </div>
                     
                     <div>
                         <label for="lesson_content" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
-                        <textarea wire:model="lessonContent" id="lesson_content" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        <textarea 
+                            wire:model="lessonContent" 
+                            id="lesson_content" 
+                            rows="6" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingLesson) disabled @endif
+                        ></textarea>
                         @error('lessonContent') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
                         <label for="lesson_objectives" class="block text-sm font-medium text-gray-700 mb-1">Learning Objectives (Optional)</label>
-                        <textarea wire:model="lessonLearningObjectives" id="lesson_objectives" rows="3" placeholder="What will students learn from this lesson?" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        <textarea 
+                            wire:model="lessonLearningObjectives" 
+                            id="lesson_objectives" 
+                            rows="3" 
+                            placeholder="What will students learn from this lesson?" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingLesson) disabled @endif
+                        ></textarea>
                         @error('lessonLearningObjectives') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 
                 <div class="flex justify-end space-x-3 mt-6">
-                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">Cancel</button>
-                    <button wire:click="saveLesson" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 cursor-pointer">
-                        {{ $editingLessonId ? 'Update Lesson' : 'Create Lesson' }}
+                    <button 
+                        wire:click="closeModal" 
+                        class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
+                        @if($isSavingLesson) disabled @endif
+                    >
+                        Cancel
                     </button>
+                    
+                    <x-loading-button 
+                        wire:click="saveLesson"
+                        :loading="$isSavingLesson"
+                        loading-text="{{ $editingLessonId ? 'Updating...' : 'Creating...' }}"
+                        variant="success"
+                    >
+                        {{ $editingLessonId ? 'Update Lesson' : 'Create Lesson' }}
+                    </x-loading-button>
                 </div>
             </div>
         </div>
@@ -484,7 +575,11 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ $editingAssignmentId ? 'Edit Assignment' : 'Create New Assignment' }}</h3>
-                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
+                    <button 
+                        wire:click="closeModal" 
+                        class="text-gray-400 hover:text-gray-600 cursor-pointer disabled:opacity-50"
+                        @if($isSavingAssignment) disabled @endif
+                    >
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -494,33 +589,64 @@
                 <div class="space-y-4">
                     <div>
                         <label for="assignment_title" class="block text-sm font-medium text-gray-700 mb-1">Assignment Title</label>
-                        <input wire:model="assignmentTitle" id="assignment_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        <input 
+                            wire:model="assignmentTitle" 
+                            id="assignment_title" 
+                            type="text" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingAssignment) disabled @endif
+                        />
                         @error('assignmentTitle') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
                         <label for="assignment_description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                        <textarea wire:model="assignmentDescription" id="assignment_description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        <textarea 
+                            wire:model="assignmentDescription" 
+                            id="assignment_description" 
+                            rows="4" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingAssignment) disabled @endif
+                        ></textarea>
                         @error('assignmentDescription') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label for="assignment_due_date" class="block text-sm font-medium text-gray-700 mb-1">Due Date (Optional)</label>
-                            <input wire:model="assignmentDueDate" type="date" id="assignment_due_date" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            <input 
+                                wire:model="assignmentDueDate" 
+                                type="date" 
+                                id="assignment_due_date" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                @if($isSavingAssignment) disabled @endif
+                            />
                             @error('assignmentDueDate') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>
                         
                         <div>
                             <label for="assignment_max_grade" class="block text-sm font-medium text-gray-700 mb-1">Max Grade</label>
-                            <input wire:model="assignmentMaxGrade" type="number" id="assignment_max_grade" min="1" max="1000" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            <input 
+                                wire:model="assignmentMaxGrade" 
+                                type="number" 
+                                id="assignment_max_grade" 
+                                min="1" 
+                                max="1000" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                @if($isSavingAssignment) disabled @endif
+                            />
                             @error('assignmentMaxGrade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>
                     </div>
                     
                     <div>
                         <label for="selected_lesson_id" class="block text-sm font-medium text-gray-700 mb-1">Lesson</label>
-                        <select wire:model="selectedLessonId" id="selected_lesson_id" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <select 
+                            wire:model="selectedLessonId" 
+                            id="selected_lesson_id" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isSavingAssignment) disabled @endif
+                        >
                             <option value="">Select a lesson</option>
                             @foreach($course->lessons as $lesson)
                                 <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
@@ -531,10 +657,22 @@
                 </div>
                 
                 <div class="flex justify-end space-x-3 mt-6">
-                    <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">Cancel</button>
-                    <button wire:click="saveAssignment" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
-                        {{ $editingAssignmentId ? 'Update Assignment' : 'Create Assignment' }}
+                    <button 
+                        wire:click="closeModal" 
+                        class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
+                        @if($isSavingAssignment) disabled @endif
+                    >
+                        Cancel
                     </button>
+                    
+                    <x-loading-button 
+                        wire:click="saveAssignment"
+                        :loading="$isSavingAssignment"
+                        loading-text="{{ $editingAssignmentId ? 'Updating...' : 'Creating...' }}"
+                        variant="primary"
+                    >
+                        {{ $editingAssignmentId ? 'Update Assignment' : 'Create Assignment' }}
+                    </x-loading-button>
                 </div>
             </div>
         </div>
@@ -548,7 +686,7 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Grade Assignment</h3>
-                    <button wire:click="closeGradingModal" class="text-gray-400 hover:text-gray-600">
+                    <button wire:click="closeGradingModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -645,30 +783,49 @@
                         <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">
                             Grade (Max: {{ $selectedSubmission->assignment->max_grade }})
                         </label>
-                        <input wire:model="grade" type="number" id="grade" 
-                               min="0" max="{{ $selectedSubmission->assignment->max_grade }}" 
-                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        <input 
+                            wire:model="grade" 
+                            type="number" 
+                            id="grade" 
+                            min="0" 
+                            max="{{ $selectedSubmission->assignment->max_grade }}" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isGrading) disabled @endif
+                        />
                         @error('grade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
                         <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">Feedback (Optional)</label>
-                        <textarea wire:model="feedback" id="feedback" rows="4" 
-                                  placeholder="Provide constructive feedback to help the student improve..." 
-                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        <textarea 
+                            wire:model="feedback" 
+                            id="feedback" 
+                            rows="4" 
+                            placeholder="Provide constructive feedback to help the student improve..." 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isGrading) disabled @endif
+                        ></textarea>
                         @error('feedback') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 
                 <div class="flex justify-end space-x-3 mt-6">
-                    <button wire:click="closeGradingModal" 
-                            class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
+                    <button 
+                        wire:click="closeGradingModal" 
+                        class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
+                        @if($isGrading) disabled @endif
+                    >
                         Cancel
                     </button>
-                    <button wire:click="saveGrade" 
-                            class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 cursor-pointer">
+                    
+                    <x-loading-button 
+                        wire:click="saveGrade"
+                        :loading="$isGrading"
+                        loading-text="Saving..."
+                        variant="success"
+                    >
                         Save Grade
-                    </button>
+                    </x-loading-button>
                 </div>
             </div>
         </div>
@@ -682,7 +839,7 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Bulk Grade Assignment</h3>
-                    <button wire:click="closeBulkGradingModal" class="text-gray-400 hover:text-gray-600">
+                    <button wire:click="closeBulkGradingModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -762,7 +919,7 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Manage Assignment Files</h3>
-                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>

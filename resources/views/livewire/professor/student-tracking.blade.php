@@ -6,7 +6,7 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <div class="flex items-center gap-3 mb-2">
-                        <button wire:click="backToStudents" class="text-gray-400 hover:text-gray-600">
+                        <button wire:click="backToStudents" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                             </svg>
@@ -21,6 +21,19 @@
                 </button>
             </div>
         </div>
+
+        <!-- Flash Messages -->
+        @if(session()->has('message'))
+            <x-flash-message type="success">
+                {{ session('message') }}
+            </x-flash-message>
+        @endif
+
+        @if(session()->has('error'))
+            <x-flash-message type="error">
+                {{ session('error') }}
+            </x-flash-message>
+        @endif
 
         <!-- Student Progress Overview -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -179,7 +192,7 @@
                                                     <span class="font-medium text-green-900">Grade: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
                                                     <span class="text-green-600 ml-2">({{ $submission->grade_percentage }}% - {{ $submission->grade_letter }})</span>
                                                 </div>
-                                                <button wire:click="showGrading({{ $submission->id }})" class="text-green-600 hover:text-green-800 text-sm">
+                                                <button wire:click="showGrading({{ $submission->id }})" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">
                                                     Edit Grade
                                                 </button>
                                             </div>
@@ -215,7 +228,7 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <div class="flex items-center gap-3 mb-2">
-                        <button wire:click="backToCourses" class="text-gray-400 hover:text-gray-600">
+                        <button wire:click="backToCourses" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                             </svg>
@@ -361,7 +374,7 @@
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">Grade Assignment</h3>
-                    <button wire:click="closeGradingModal" class="text-gray-400 hover:text-gray-600">
+                    <button wire:click="closeGradingModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -381,20 +394,48 @@
                     
                     <div>
                         <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">Grade (Max: {{ $selectedSubmission->assignment->max_grade }})</label>
-                        <input wire:model="grade" type="number" id="grade" min="0" max="{{ $selectedSubmission->assignment->max_grade }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                        <input 
+                            wire:model="grade" 
+                            type="number" 
+                            id="grade" 
+                            min="0" 
+                            max="{{ $selectedSubmission->assignment->max_grade }}" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isGrading) disabled @endif
+                        />
                         @error('grade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
                         <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">Feedback (Optional)</label>
-                        <textarea wire:model="feedback" id="feedback" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        <textarea 
+                            wire:model="feedback" 
+                            id="feedback" 
+                            rows="3" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            @if($isGrading) disabled @endif
+                        ></textarea>
                         @error('feedback') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 
                 <div class="flex justify-end space-x-3 mt-6">
-                    <button wire:click="closeGradingModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Cancel</button>
-                    <button wire:click="saveGrade" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Save Grade</button>
+                    <button 
+                        wire:click="closeGradingModal" 
+                        class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                        @if($isGrading) disabled @endif
+                    >
+                        Cancel
+                    </button>
+                    
+                    <x-loading-button 
+                        wire:click="saveGrade"
+                        :loading="$isGrading"
+                        loading-text="Saving..."
+                        variant="primary"
+                    >
+                        Save Grade
+                    </x-loading-button>
                 </div>
             </div>
         </div>

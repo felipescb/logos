@@ -69,6 +69,18 @@ class CourseManagement extends Component
     public $bulkGrade = '';
     public $bulkFeedback = '';
 
+    // Loading states
+    public $isSavingLesson = false;
+    public $isSavingAssignment = false;
+    public $isDeletingLesson = false;
+    public $isDeletingAssignment = false;
+    public $isGrading = false;
+    public $isBulkGrading = false;
+    public $isLoading = false;
+    public $deletingLessonId = null;
+    public $deletingAssignmentId = null;
+    public $gradingSubmissionId = null;
+
     /**
      * Mount the component with a course
      */
@@ -182,39 +194,48 @@ class CourseManagement extends Component
      */
     public function saveLesson()
     {
-        $this->validate();
+        $this->isSavingLesson = true;
+        
+        try {
+            $this->validate();
 
-        if ($this->editingLessonId) {
-            // Update existing lesson
-            $lesson = Lesson::findOrFail($this->editingLessonId);
-            $lesson->update([
-                'title' => $this->lessonTitle,
-                'content' => $this->lessonContent,
-                'video_url' => $this->lessonVideoUrl,
-                'duration_minutes' => $this->lessonDurationMinutes,
-                'learning_objectives' => $this->lessonLearningObjectives,
-                'order' => $this->lessonOrder,
-            ]);
-            session()->flash('message', 'Lesson updated successfully!');
-        } else {
-            // Create new lesson
-            Lesson::create([
-                'course_id' => $this->course->id,
-                'title' => $this->lessonTitle,
-                'content' => $this->lessonContent,
-                'video_url' => $this->lessonVideoUrl,
-                'duration_minutes' => $this->lessonDurationMinutes,
-                'learning_objectives' => $this->lessonLearningObjectives,
-                'order' => $this->lessonOrder,
-            ]);
-            session()->flash('message', 'Lesson created successfully!');
+            if ($this->editingLessonId) {
+                // Update existing lesson
+                $lesson = Lesson::findOrFail($this->editingLessonId);
+                $lesson->update([
+                    'title' => $this->lessonTitle,
+                    'content' => $this->lessonContent,
+                    'video_url' => $this->lessonVideoUrl,
+                    'duration_minutes' => $this->lessonDurationMinutes,
+                    'learning_objectives' => $this->lessonLearningObjectives,
+                    'order' => $this->lessonOrder,
+                ]);
+                session()->flash('message', 'Lesson updated successfully!');
+            } else {
+                // Create new lesson
+                Lesson::create([
+                    'course_id' => $this->course->id,
+                    'title' => $this->lessonTitle,
+                    'content' => $this->lessonContent,
+                    'video_url' => $this->lessonVideoUrl,
+                    'duration_minutes' => $this->lessonDurationMinutes,
+                    'learning_objectives' => $this->lessonLearningObjectives,
+                    'order' => $this->lessonOrder,
+                ]);
+                session()->flash('message', 'Lesson created successfully!');
+            }
+
+            $this->showLessonModal = false;
+            $this->resetLessonForm();
+            $this->editingLessonId = null;
+            $this->course->refresh();
+            $this->dispatch('lesson-saved');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while saving the lesson. Please try again.');
+        } finally {
+            $this->isSavingLesson = false;
         }
-
-        $this->showLessonModal = false;
-        $this->resetLessonForm();
-        $this->editingLessonId = null;
-        $this->course->refresh();
-        $this->dispatch('lesson-saved');
     }
 
     /**
@@ -222,44 +243,53 @@ class CourseManagement extends Component
      */
     public function saveAssignment()
     {
-        $this->validate([
-            'assignmentTitle' => 'required|string|max:255',
-            'assignmentDescription' => 'required|string',
-            'assignmentDueDate' => 'nullable|date',
-            'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
-            'selectedLessonId' => 'required|exists:lessons,id',
-        ]);
+        $this->isSavingAssignment = true;
+        
+        try {
+            $this->validate([
+                'assignmentTitle' => 'required|string|max:255',
+                'assignmentDescription' => 'required|string',
+                'assignmentDueDate' => 'nullable|date',
+                'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
+                'selectedLessonId' => 'required|exists:lessons,id',
+            ]);
 
-        if ($this->editingAssignmentId) {
-            // Update existing assignment
-            $assignment = Assignment::findOrFail($this->editingAssignmentId);
-            $assignment->update([
-                'title' => $this->assignmentTitle,
-                'description' => $this->assignmentDescription,
-                'due_date' => $this->assignmentDueDate,
-                'max_grade' => $this->assignmentMaxGrade,
-                'lesson_id' => $this->selectedLessonId,
-                'course_id' => $this->course->id,
-            ]);
-            session()->flash('message', 'Assignment updated successfully!');
-        } else {
-            // Create new assignment
-            Assignment::create([
-                'lesson_id' => $this->selectedLessonId,
-                'course_id' => $this->course->id,
-                'title' => $this->assignmentTitle,
-                'description' => $this->assignmentDescription,
-                'due_date' => $this->assignmentDueDate,
-                'max_grade' => $this->assignmentMaxGrade,
-            ]);
-            session()->flash('message', 'Assignment created successfully!');
+            if ($this->editingAssignmentId) {
+                // Update existing assignment
+                $assignment = Assignment::findOrFail($this->editingAssignmentId);
+                $assignment->update([
+                    'title' => $this->assignmentTitle,
+                    'description' => $this->assignmentDescription,
+                    'due_date' => $this->assignmentDueDate,
+                    'max_grade' => $this->assignmentMaxGrade,
+                    'lesson_id' => $this->selectedLessonId,
+                    'course_id' => $this->course->id,
+                ]);
+                session()->flash('message', 'Assignment updated successfully!');
+            } else {
+                // Create new assignment
+                Assignment::create([
+                    'lesson_id' => $this->selectedLessonId,
+                    'course_id' => $this->course->id,
+                    'title' => $this->assignmentTitle,
+                    'description' => $this->assignmentDescription,
+                    'due_date' => $this->assignmentDueDate,
+                    'max_grade' => $this->assignmentMaxGrade,
+                ]);
+                session()->flash('message', 'Assignment created successfully!');
+            }
+
+            $this->showAssignmentModal = false;
+            $this->resetAssignmentForm();
+            $this->editingAssignmentId = null;
+            $this->course->refresh();
+            $this->dispatch('assignment-saved');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while saving the assignment. Please try again.');
+        } finally {
+            $this->isSavingAssignment = false;
         }
-
-        $this->showAssignmentModal = false;
-        $this->resetAssignmentForm();
-        $this->editingAssignmentId = null;
-        $this->course->refresh();
-        $this->dispatch('assignment-saved');
     }
 
     /**
@@ -267,11 +297,21 @@ class CourseManagement extends Component
      */
     public function deleteLesson($lessonId)
     {
-        $lesson = Lesson::findOrFail($lessonId);
-        $lesson->delete();
-        $this->course->refresh();
-        session()->flash('message', 'Lesson deleted successfully!');
-        $this->dispatch('lesson-deleted');
+        $this->isDeletingLesson = true;
+        $this->deletingLessonId = $lessonId;
+        
+        try {
+            $lesson = Lesson::findOrFail($lessonId);
+            $lesson->delete();
+            $this->course->refresh();
+            session()->flash('message', 'Lesson deleted successfully!');
+            $this->dispatch('lesson-deleted');
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while deleting the lesson. Please try again.');
+        } finally {
+            $this->isDeletingLesson = false;
+            $this->deletingLessonId = null;
+        }
     }
 
     /**
@@ -279,11 +319,21 @@ class CourseManagement extends Component
      */
     public function deleteAssignment($assignmentId)
     {
-        $assignment = Assignment::findOrFail($assignmentId);
-        $assignment->delete();
-        $this->course->refresh();
-        session()->flash('message', 'Assignment deleted successfully!');
-        $this->dispatch('assignment-deleted');
+        $this->isDeletingAssignment = true;
+        $this->deletingAssignmentId = $assignmentId;
+        
+        try {
+            $assignment = Assignment::findOrFail($assignmentId);
+            $assignment->delete();
+            $this->course->refresh();
+            session()->flash('message', 'Assignment deleted successfully!');
+            $this->dispatch('assignment-deleted');
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while deleting the assignment. Please try again.');
+        } finally {
+            $this->isDeletingAssignment = false;
+            $this->deletingAssignmentId = null;
+        }
     }
 
     /**
@@ -304,6 +354,17 @@ class CourseManagement extends Component
         $this->selectedSubmission = null;
         $this->selectedAssignment = null;
         $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback']);
+        
+        // Reset all loading states
+        $this->isSavingLesson = false;
+        $this->isSavingAssignment = false;
+        $this->isDeletingLesson = false;
+        $this->isDeletingAssignment = false;
+        $this->isGrading = false;
+        $this->isBulkGrading = false;
+        $this->deletingLessonId = null;
+        $this->deletingAssignmentId = null;
+        $this->gradingSubmissionId = null;
     }
 
     /**
@@ -361,28 +422,39 @@ class CourseManagement extends Component
      */
     public function saveGrade()
     {
-        $this->validate();
+        $this->isGrading = true;
+        $this->gradingSubmissionId = $this->selectedSubmission->id;
         
-        // Verify the submission belongs to this course
-        if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
-            abort(403, 'You do not have access to this submission.');
+        try {
+            $this->validate();
+            
+            // Verify the submission belongs to this course
+            if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
+                abort(403, 'You do not have access to this submission.');
+            }
+            
+            // Update the submission
+            $this->selectedSubmission->update([
+                'grade' => $this->grade,
+                'feedback' => $this->feedback,
+                'graded_at' => now(),
+            ]);
+            
+            // Flash success message
+            session()->flash('message', 'Grade and feedback saved successfully!');
+            
+            // Close modal and reset form
+            $this->closeGradingModal();
+            
+            // Refresh the course data
+            $this->course->refresh();
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while saving the grade. Please try again.');
+        } finally {
+            $this->isGrading = false;
+            $this->gradingSubmissionId = null;
         }
-        
-        // Update the submission
-        $this->selectedSubmission->update([
-            'grade' => $this->grade,
-            'feedback' => $this->feedback,
-            'graded_at' => now(),
-        ]);
-        
-        // Flash success message
-        session()->flash('message', 'Grade and feedback saved successfully!');
-        
-        // Close modal and reset form
-        $this->closeGradingModal();
-        
-        // Refresh the course data
-        $this->course->refresh();
     }
 
     /**
@@ -442,32 +514,41 @@ class CourseManagement extends Component
      */
     public function applyBulkGrade()
     {
-        $this->validate([
-            'bulkGrade' => 'required|integer|min:0|max:' . $this->selectedAssignment->max_grade,
-            'bulkFeedback' => 'nullable|string|max:1000',
-        ]);
+        $this->isBulkGrading = true;
         
-        // Get all ungraded submissions for this assignment
-        $ungradedSubmissions = $this->selectedAssignment->submissions()->whereNull('grade')->get();
-        
-        $updatedCount = 0;
-        foreach ($ungradedSubmissions as $submission) {
-            $submission->update([
-                'grade' => $this->bulkGrade,
-                'feedback' => $this->bulkFeedback,
-                'graded_at' => now(),
+        try {
+            $this->validate([
+                'bulkGrade' => 'required|integer|min:0|max:' . $this->selectedAssignment->max_grade,
+                'bulkFeedback' => 'nullable|string|max:1000',
             ]);
-            $updatedCount++;
+            
+            // Get all ungraded submissions for this assignment
+            $ungradedSubmissions = $this->selectedAssignment->submissions()->whereNull('grade')->get();
+            
+            $updatedCount = 0;
+            foreach ($ungradedSubmissions as $submission) {
+                $submission->update([
+                    'grade' => $this->bulkGrade,
+                    'feedback' => $this->bulkFeedback,
+                    'graded_at' => now(),
+                ]);
+                $updatedCount++;
+            }
+            
+            // Flash success message
+            session()->flash('message', "Bulk grade applied to {$updatedCount} submissions successfully!");
+            
+            // Close modal and reset form
+            $this->closeBulkGradingModal();
+            
+            // Refresh the course data
+            $this->course->refresh();
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while applying bulk grades. Please try again.');
+        } finally {
+            $this->isBulkGrading = false;
         }
-        
-        // Flash success message
-        session()->flash('message', "Bulk grade applied to {$updatedCount} submissions successfully!");
-        
-        // Close modal and reset form
-        $this->closeBulkGradingModal();
-        
-        // Refresh the course data
-        $this->course->refresh();
     }
 
     /**

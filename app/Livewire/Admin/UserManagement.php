@@ -48,6 +48,13 @@ class UserManagement extends Component
     public $editPassword = '';
     public $editPasswordConfirmation = '';
 
+    // Loading states
+    public $isCreatingUser = false;
+    public $isUpdatingUser = false;
+    public $isDeletingUser = false;
+    public $isSearching = false;
+    public $deletingUserId = null;
+
     /**
      * Reset form properties
      */
@@ -98,18 +105,28 @@ class UserManagement extends Component
      */
     public function createUser()
     {
-        $this->validate();
+        $this->isCreatingUser = true;
+        
+        try {
+            $this->validate();
 
-        User::create([
-            'name' => $this->name,
-            'email' => $this->email,
-            'role' => $this->role,
-            'password' => Hash::make($this->password),
-        ]);
+            User::create([
+                'name' => $this->name,
+                'email' => $this->email,
+                'role' => $this->role,
+                'password' => Hash::make($this->password),
+            ]);
 
-        $this->showCreateModal = false;
-        $this->resetForm();
-        $this->dispatch('user-created');
+            session()->flash('message', 'User created successfully!');
+            $this->showCreateModal = false;
+            $this->resetForm();
+            $this->dispatch('user-created');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while creating the user. Please try again.');
+        } finally {
+            $this->isCreatingUser = false;
+        }
     }
 
     /**
@@ -117,34 +134,44 @@ class UserManagement extends Component
      */
     public function updateUser()
     {
-        $this->validate([
-            'editName' => 'required|string|max:255',
-            'editEmail' => 'required|email|unique:users,email,' . $this->editingUserId,
-            'editRole' => 'required|in:admin,professor,student',
-        ]);
-
-        $user = User::findOrFail($this->editingUserId);
-        $user->update([
-            'name' => $this->editName,
-            'email' => $this->editEmail,
-            'role' => $this->editRole,
-        ]);
-
-        // Update password if provided
-        if ($this->editPassword) {
+        $this->isUpdatingUser = true;
+        
+        try {
             $this->validate([
-                'editPassword' => 'required|min:8',
-                'editPasswordConfirmation' => 'required|same:editPassword',
+                'editName' => 'required|string|max:255',
+                'editEmail' => 'required|email|unique:users,email,' . $this->editingUserId,
+                'editRole' => 'required|in:admin,professor,student',
             ]);
 
+            $user = User::findOrFail($this->editingUserId);
             $user->update([
-                'password' => Hash::make($this->editPassword),
+                'name' => $this->editName,
+                'email' => $this->editEmail,
+                'role' => $this->editRole,
             ]);
-        }
 
-        $this->showEditModal = false;
-        $this->resetEditForm();
-        $this->dispatch('user-updated');
+            // Update password if provided
+            if ($this->editPassword) {
+                $this->validate([
+                    'editPassword' => 'required|min:8',
+                    'editPasswordConfirmation' => 'required|same:editPassword',
+                ]);
+
+                $user->update([
+                    'password' => Hash::make($this->editPassword),
+                ]);
+            }
+
+            session()->flash('message', 'User updated successfully!');
+            $this->showEditModal = false;
+            $this->resetEditForm();
+            $this->dispatch('user-updated');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while updating the user. Please try again.');
+        } finally {
+            $this->isUpdatingUser = false;
+        }
     }
 
     /**
@@ -152,16 +179,28 @@ class UserManagement extends Component
      */
     public function deleteUser($userId)
     {
-        $user = User::findOrFail($userId);
+        $this->isDeletingUser = true;
+        $this->deletingUserId = $userId;
         
-        // Prevent admin from deleting themselves
-        if ($user->id === auth()->id()) {
-            $this->dispatch('error', 'You cannot delete your own account.');
-            return;
-        }
+        try {
+            $user = User::findOrFail($userId);
+            
+            // Prevent admin from deleting themselves
+            if ($user->id === auth()->id()) {
+                session()->flash('error', 'You cannot delete your own account.');
+                return;
+            }
 
-        $user->delete();
-        $this->dispatch('user-deleted');
+            $user->delete();
+            session()->flash('message', 'User deleted successfully!');
+            $this->dispatch('user-deleted');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while deleting the user. Please try again.');
+        } finally {
+            $this->isDeletingUser = false;
+            $this->deletingUserId = null;
+        }
     }
 
     /**
@@ -173,6 +212,12 @@ class UserManagement extends Component
         $this->showEditModal = false;
         $this->resetForm();
         $this->resetEditForm();
+        
+        // Reset all loading states
+        $this->isCreatingUser = false;
+        $this->isUpdatingUser = false;
+        $this->isDeletingUser = false;
+        $this->deletingUserId = null;
     }
 
     /**

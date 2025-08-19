@@ -65,7 +65,7 @@
                             <span class="font-medium text-green-900">Grade: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
                             <span class="text-green-600 ml-2">({{ $submission->grade_percentage }}% - {{ $submission->grade_letter }})</span>
                         </div>
-                        <button wire:click="showSubmission" class="text-green-600 hover:text-green-800 text-sm">
+                        <button wire:click="showSubmission" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">
                             View Details
                         </button>
                     </div>
@@ -80,7 +80,7 @@
                 <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
                     <div class="flex items-center justify-between">
                         <span class="text-yellow-800">Submitted and waiting for grading</span>
-                        <button wire:click="showSubmission" class="text-yellow-600 hover:text-yellow-800 text-sm">
+                        <button wire:click="showSubmission" class="text-yellow-600 hover:text-yellow-800 text-sm cursor-pointer">
                             View Details
                         </button>
                     </div>

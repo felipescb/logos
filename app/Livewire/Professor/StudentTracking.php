@@ -28,6 +28,12 @@ class StudentTracking extends Component
     #[Rule('nullable|string')]
     public $feedback = '';
 
+    // Loading states
+    public $isGrading = false;
+    public $isLoadingStudent = false;
+    public $isLoadingCourse = false;
+    public $isSearching = false;
+
     /**
      * Mount the component
      */
@@ -45,10 +51,18 @@ class StudentTracking extends Component
      */
     public function selectCourse($courseId)
     {
-        $this->selectedCourse = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
-        $this->selectedStudent = null;
-        $this->showStudentDetail = false;
-        $this->resetPage();
+        $this->isLoadingCourse = true;
+        
+        try {
+            $this->selectedCourse = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
+            $this->selectedStudent = null;
+            $this->showStudentDetail = false;
+            $this->resetPage();
+        } catch (\Exception $e) {
+            session()->flash('error', 'Course not found or access denied.');
+        } finally {
+            $this->isLoadingCourse = false;
+        }
     }
 
     /**
@@ -56,20 +70,28 @@ class StudentTracking extends Component
      */
     public function selectStudent($studentId)
     {
-        $this->selectedStudent = User::with([
-            'submissions' => function ($query) {
-                $query->whereHas('assignment.lesson', function ($q) {
-                    $q->where('course_id', $this->selectedCourse->id);
-                });
-            },
-            'lessonProgress' => function ($query) {
-                $query->whereHas('lesson', function ($q) {
-                    $q->where('course_id', $this->selectedCourse->id);
-                });
-            }
-        ])->findOrFail($studentId);
+        $this->isLoadingStudent = true;
         
-        $this->showStudentDetail = true;
+        try {
+            $this->selectedStudent = User::with([
+                'submissions' => function ($query) {
+                    $query->whereHas('assignment.lesson', function ($q) {
+                        $q->where('course_id', $this->selectedCourse->id);
+                    });
+                },
+                'lessonProgress' => function ($query) {
+                    $query->whereHas('lesson', function ($q) {
+                        $q->where('course_id', $this->selectedCourse->id);
+                    });
+                }
+            ])->findOrFail($studentId);
+            
+            $this->showStudentDetail = true;
+        } catch (\Exception $e) {
+            session()->flash('error', 'Student not found or access denied.');
+        } finally {
+            $this->isLoadingStudent = false;
+        }
     }
 
     /**
@@ -115,23 +137,33 @@ class StudentTracking extends Component
      */
     public function saveGrade()
     {
-        $this->validate();
+        $this->isGrading = true;
+        
+        try {
+            $this->validate();
 
-        // Verify grade doesn't exceed max grade
-        if ($this->grade > $this->selectedSubmission->assignment->max_grade) {
-            $this->addError('grade', 'Grade cannot exceed maximum grade of ' . $this->selectedSubmission->assignment->max_grade);
-            return;
+            // Verify grade doesn't exceed max grade
+            if ($this->grade > $this->selectedSubmission->assignment->max_grade) {
+                $this->addError('grade', 'Grade cannot exceed maximum grade of ' . $this->selectedSubmission->assignment->max_grade);
+                return;
+            }
+
+            $this->selectedSubmission->update([
+                'grade' => $this->grade,
+                'feedback' => $this->feedback,
+                'graded_at' => now(),
+            ]);
+
+            session()->flash('message', 'Grade and feedback saved successfully!');
+            $this->showGradingModal = false;
+            $this->selectedSubmission = null;
+            $this->dispatch('submission-graded');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while saving the grade. Please try again.');
+        } finally {
+            $this->isGrading = false;
         }
-
-        $this->selectedSubmission->update([
-            'grade' => $this->grade,
-            'feedback' => $this->feedback,
-            'graded_at' => now(),
-        ]);
-
-        $this->showGradingModal = false;
-        $this->selectedSubmission = null;
-        $this->dispatch('submission-graded');
     }
 
     /**
@@ -143,6 +175,7 @@ class StudentTracking extends Component
         $this->selectedSubmission = null;
         $this->grade = '';
         $this->feedback = '';
+        $this->isGrading = false;
     }
 
     /**
