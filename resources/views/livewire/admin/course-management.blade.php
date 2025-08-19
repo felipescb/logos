@@ -165,6 +165,12 @@
                                             </div>
                                         </div>
                                         <div class="flex space-x-2 ml-4">
+                                            <button wire:click="showAssignmentFiles({{ $assignment->id }})" 
+                                                    class="text-green-600 hover:text-green-900" title="Manage Files">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path>
+                                                </svg>
+                                            </button>
                                             <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -357,6 +363,38 @@
             <div class="flex justify-end space-x-3 mt-8">
                 <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">Cancel</button>
                 <button wire:click="saveAssignment" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ $editingAssignmentId ? 'Update Assignment' : 'Create Assignment' }}</button>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Assignment Files Management Modal -->
+    @if($showAssignmentFilesModal && $editingAssignmentForFiles)
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="assignmentFilesModal" wire:ignore>
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Manage Assignment Files</h3>
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <h4 class="font-medium text-gray-900 mb-2">{{ $editingAssignmentForFiles->title }}</h4>
+                    <div class="text-sm text-gray-600">
+                        <p><strong>Lesson:</strong> {{ $editingAssignmentForFiles->lesson->title ?? 'No lesson assigned' }}</p>
+                        <p><strong>Max Grade:</strong> {{ $editingAssignmentForFiles->max_grade }}</p>
+                        @if($editingAssignmentForFiles->due_date)
+                            <p><strong>Due Date:</strong> {{ $editingAssignmentForFiles->due_date->format('M d, Y') }}</p>
+                        @endif
+                    </div>
+                </div>
+                <livewire:components.file-upload
+                    :attachable-type="'App\Models\Assignment'"
+                    :attachable-id="$editingAssignmentForFiles->id"
+                    :uploaded-by="auth()->id()" />
             </div>
         </div>
     </div>

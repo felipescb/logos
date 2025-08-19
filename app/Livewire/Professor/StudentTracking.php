@@ -98,8 +98,8 @@ class StudentTracking extends Component
     {
         $this->selectedSubmission = Submission::with(['assignment', 'student'])->findOrFail($submissionId);
         
-        // Verify user is teaching this course
-        if (!$this->selectedCourse->isTeaching(auth()->user())) {
+        // Verify user is teaching this course or is an admin
+        if (!$this->selectedCourse->isTeaching(auth()->user()) && !$this->selectedCourse->hasAdminAccess(auth()->user())) {
             abort(403, 'You do not have access to grade this submission.');
         }
 

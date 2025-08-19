@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Assignment extends Model
 {
@@ -100,5 +101,13 @@ class Assignment extends Model
     public function getSubmissionForStudent(User $student)
     {
         return $this->submissions()->where('user_id', $student->id)->first();
+    }
+
+    /**
+     * Get the file attachments for this assignment
+     */
+    public function fileAttachments(): MorphMany
+    {
+        return $this->morphMany(FileAttachment::class, 'attachable');
     }
 }

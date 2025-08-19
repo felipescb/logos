@@ -314,6 +314,13 @@
                                             </div>
                                         </div>
                                                                                  <div class="flex space-x-2 ml-4">
+                                             <button wire:click="showAssignmentFiles({{ $assignment->id }})" 
+                                                     class="text-green-600 hover:text-green-900 p-2 rounded-md hover:bg-green-50 transition-colors duration-150 cursor-pointer"
+                                                     title="Manage Files">
+                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path>
+                                                 </svg>
+                                             </button>
                                              <button wire:click="showBulkGrading({{ $assignment->id }})" 
                                                      class="{{ $assignment->submissions->count() > 0 ? 'text-purple-600 hover:text-purple-900 hover:bg-purple-50' : 'text-gray-400 cursor-not-allowed' }} p-2 rounded-md transition-colors duration-150" 
                                                      title="{{ $assignment->submissions->count() > 0 ? 'Bulk Grade' : 'No submissions to grade' }}"
@@ -566,6 +573,42 @@
                             {!! nl2br(e($selectedSubmission->content)) !!}
                         </div>
                     </div>
+                    
+                    <!-- Display attached files if any -->
+                    @if($selectedSubmission->fileAttachments->count() > 0)
+                        <div class="border-t border-gray-200 pt-3">
+                            <h5 class="font-medium text-gray-900 mb-2">Attached Files:</h5>
+                            <div class="space-y-2">
+                                @foreach($selectedSubmission->fileAttachments as $attachment)
+                                    <div class="flex items-center justify-between bg-white rounded-lg p-2 border">
+                                        <div class="flex items-center space-x-2">
+                                            @if($attachment->isImage())
+                                                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2v12a2 2 0 002 2z"></path>
+                                                </svg>
+                                            @elseif($attachment->isPdf())
+                                                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                            @else
+                                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                            @endif
+                                            <span class="text-sm text-gray-700">{{ $attachment->original_filename }}</span>
+                                            <span class="text-xs text-gray-500">({{ $attachment->formatted_file_size }})</span>
+                                        </div>
+                                        <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Assignment Statistics -->
@@ -707,6 +750,42 @@
                     </button>
                     @endif
                 </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Assignment Files Management Modal -->
+    @if($showAssignmentFilesModal && $editingAssignmentForFiles)
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="assignmentFilesModal" wire:ignore>
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Manage Assignment Files</h3>
+                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Assignment Details -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <h4 class="font-medium text-gray-900 mb-2">{{ $editingAssignmentForFiles->title }}</h4>
+                    <div class="text-sm text-gray-600">
+                        <p><strong>Lesson:</strong> {{ $editingAssignmentForFiles->lesson->title ?? 'No lesson assigned' }}</p>
+                        <p><strong>Max Grade:</strong> {{ $editingAssignmentForFiles->max_grade }}</p>
+                        @if($editingAssignmentForFiles->due_date)
+                            <p><strong>Due Date:</strong> {{ $editingAssignmentForFiles->due_date->format('M d, Y') }}</p>
+                        @endif
+                    </div>
+                </div>
+                
+                <!-- File Upload Component -->
+                <livewire:components.file-upload 
+                    :attachable-type="'App\Models\Assignment'" 
+                    :attachable-id="$editingAssignmentForFiles->id" 
+                    :uploaded-by="auth()->id()" />
             </div>
         </div>
     </div>

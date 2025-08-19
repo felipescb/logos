@@ -13,10 +13,16 @@ class AssignmentSubmission extends Component
     public $assignment;
     public $submission = null;
     public $showSubmissionModal = false;
+    public $showFilesModal = false;
 
     // Submission form properties
     #[Rule('required|string|min:10')]
     public $content = '';
+
+    // Loading states
+    public $isSubmitting = false;
+    public $isValidating = false;
+    public $isLoading = false;
 
     /**
      * Mount the component with an assignment
@@ -49,29 +55,60 @@ class AssignmentSubmission extends Component
     }
 
     /**
+     * Show files management modal
+     */
+    public function showFiles()
+    {
+        $this->showFilesModal = true;
+    }
+
+    /**
+     * Close files modal
+     */
+    public function closeFiles()
+    {
+        $this->showFilesModal = false;
+    }
+
+    /**
      * Submit or update assignment
      */
     public function submitAssignment()
     {
-        $this->validate();
+        $this->isSubmitting = true;
+        $this->isValidating = true;
 
-        if ($this->submission) {
-            // Update existing submission
-            $this->submission->update([
-                'content' => $this->content,
-                'submitted_at' => now(),
-            ]);
-        } else {
-            // Create new submission
-            $this->submission = Submission::create([
-                'assignment_id' => $this->assignment->id,
-                'user_id' => auth()->id(),
-                'content' => $this->content,
-                'submitted_at' => now(),
-            ]);
+        try {
+            $this->validate();
+
+            if ($this->submission) {
+                // Update existing submission
+                $this->submission->update([
+                    'content' => $this->content,
+                    'submitted_at' => now(),
+                ]);
+                
+                session()->flash('message', 'Assignment updated successfully!');
+            } else {
+                // Create new submission
+                $this->submission = Submission::create([
+                    'assignment_id' => $this->assignment->id,
+                    'user_id' => auth()->id(),
+                    'content' => $this->content,
+                    'submitted_at' => now(),
+                ]);
+                
+                session()->flash('message', 'Assignment submitted successfully!');
+            }
+
+            $this->dispatch('assignment-submitted');
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while submitting the assignment. Please try again.');
+        } finally {
+            $this->isSubmitting = false;
+            $this->isValidating = false;
         }
-
-        $this->dispatch('assignment-submitted');
     }
 
     /**

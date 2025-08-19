@@ -35,7 +35,7 @@ class GradeAssignment extends Component
         $this->submission = Submission::with(['assignment.lesson.course', 'student'])->findOrFail($submissionId);
         
         // Verify user is teaching this course
-        if (!$this->submission->course->isTeaching(auth()->user())) {
+        if (!$this->submission->course->isTeaching(auth()->user()) && !$this->submission->course->hasAdminAccess(auth()->user())) {
             abort(403, 'You do not have access to grade this submission.');
         }
 

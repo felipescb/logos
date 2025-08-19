@@ -58,6 +58,8 @@ class CourseManagement extends Component
     public $assignmentDueDate = '';
     public $assignmentMaxGrade = 100;
     public $selectedLessonId = '';
+    public $showAssignmentFilesModal = false;
+    public $editingAssignmentForFiles = null;
 
     protected $listeners = ['users-assigned' => 'refreshCourse'];
 
@@ -230,16 +232,27 @@ class CourseManagement extends Component
     }
 
     /**
+     * Show assignment files management modal
+     */
+    public function showAssignmentFiles($assignmentId)
+    {
+        $this->editingAssignmentForFiles = Assignment::findOrFail($assignmentId);
+        $this->showAssignmentFilesModal = true;
+    }
+
+    /**
      * Close modals
      */
     public function closeModal()
     {
         $this->showLessonModal = false;
         $this->showAssignmentModal = false;
+        $this->showAssignmentFilesModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->editingLessonId = null;
         $this->editingAssignmentId = null;
+        $this->editingAssignmentForFiles = null;
     }
 
     /**

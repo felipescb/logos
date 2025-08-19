@@ -84,6 +84,14 @@ class Course extends Model
     }
 
     /**
+     * Check if a user has admin access to this course
+     */
+    public function hasAdminAccess(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /**
      * Check if a user has access to this course (either as student or professor)
      */
     public function hasAccess(User $user): bool

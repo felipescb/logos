@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Submission extends Model
 {
@@ -109,5 +110,13 @@ class Submission extends Model
     public function scopeUngraded($query)
     {
         return $query->whereNull('grade');
+    }
+
+    /**
+     * Get the file attachments for this submission
+     */
+    public function fileAttachments(): MorphMany
+    {
+        return $this->morphMany(FileAttachment::class, 'attachable');
     }
 }

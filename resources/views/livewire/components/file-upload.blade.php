@@ -1,0 +1,211 @@
+<div>
+    <!-- Flash Messages -->
+    @if (session()->has('message'))
+        <x-flash-message type="success">
+            {{ session('message') }}
+        </x-flash-message>
+    @endif
+    
+    @if (session()->has('error'))
+        <x-flash-message type="error">
+            {{ session('error') }}
+        </x-flash-message>
+    @endif
+
+    <!-- File Attachments Display -->
+    @if($attachments->count() > 0)
+        <div class="mb-4">
+            <h6 class="font-medium text-gray-900 mb-2">Attached Files</h6>
+            <div class="space-y-2">
+                @foreach($attachments as $attachment)
+                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                        <div class="flex items-center space-x-3">
+                            <!-- File Icon -->
+                            <div class="flex-shrink-0">
+                                @if($attachment->isImage())
+                                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                @elseif($attachment->isPdf())
+                                    <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                @else
+                                    <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                @endif
+                            </div>
+                            
+                            <!-- File Info -->
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-900 truncate">
+                                    {{ $attachment->original_filename }}
+                                </p>
+                                <p class="text-xs text-gray-500">
+                                    {{ $attachment->formatted_file_size }} • 
+                                    {{ $attachment->uploader->name }} • 
+                                    {{ $attachment->created_at->format('M d, Y H:i') }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="flex items-center space-x-2">
+                            <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </a>
+                            
+                            @if($attachment->uploaded_by === auth()->id() || auth()->user()->isAdmin() || auth()->user()->hasRole('professor'))
+                                <button 
+                                    wire:click="deleteFile({{ $attachment->id }})" 
+                                    class="text-red-600 hover:text-red-800 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                    @if($isDeleting && $deletingFileId === $attachment->id) disabled @endif
+                                >
+                                    @if($isDeleting && $deletingFileId === $attachment->id)
+                                        <x-loading-spinner size="sm" color="red" />
+                                    @else
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    @endif
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    <!-- Upload Button -->
+    <div class="mb-4">
+        <button 
+            wire:click="showUpload" 
+            class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            @if($isUploading) disabled @endif
+        >
+            @if($isUploading)
+                <x-loading-spinner size="sm" color="gray" inline="true" />
+                <span class="ml-2">Uploading...</span>
+            @else
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                {{ $attachments->count() > 0 ? 'Add More Files' : 'Upload Files' }}
+            @endif
+        </button>
+    </div>
+
+    <!-- Upload Modal -->
+    @if($showUploadModal)
+        <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" wire:key="upload-modal-{{ $showUploadModal }}">
+            <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Upload Files</h3>
+                        <button 
+                            wire:click="closeUpload" 
+                            class="text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                            @if($isUploading) disabled @endif
+                        >
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- File Upload Area -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="mt-4">
+                                <label for="file-upload" class="cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                                    <span>Upload files</span>
+                                    <input 
+                                        wire:model="files" 
+                                        wire:key="file-input-{{ now() }}"
+                                        id="file-upload" 
+                                        type="file" 
+                                        class="sr-only" 
+                                        multiple 
+                                        accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif"
+                                        @if($isUploading) disabled @endif
+                                    >
+                                </label>
+                                <p class="text-xs text-gray-500 mt-1">
+                                    PDF, Word, text files, and images up to 10MB each
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Validation Loading Indicator -->
+                        @if($isValidating)
+                            <div class="flex items-center justify-center p-4 bg-blue-50 rounded-lg">
+                                <x-loading-spinner size="sm" color="blue" text="Validating files..." />
+                            </div>
+                        @endif
+
+                        <!-- Upload Progress Bar -->
+                        @if($isUploading && $uploadProgress > 0)
+                            <x-progress-bar 
+                                :progress="$uploadProgress" 
+                                label="Uploading files..." 
+                                color="blue"
+                            />
+                        @endif
+
+                        <!-- Selected Files -->
+                        @if(count($files) > 0)
+                            <div class="space-y-2">
+                                <h4 class="text-sm font-medium text-gray-900">Selected Files:</h4>
+                                @foreach($files as $index => $file)
+                                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-2">
+                                        <span class="text-sm text-gray-700">{{ $file->getClientOriginalName() }}</span>
+                                        <span class="text-xs text-gray-500">{{ number_format($file->getSize() / 1024, 1) }} KB</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <!-- File Upload Rules -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <h4 class="text-sm font-medium text-blue-900 mb-2">Upload Guidelines:</h4>
+                            <ul class="text-xs text-blue-700 space-y-1">
+                                <li>• Maximum {{ $maxFiles }} files per upload</li>
+                                <li>• Maximum file size: {{ number_format($maxFileSize / 1024, 1) }} MB</li>
+                                <li>• Allowed formats: PDF, Word documents, text files, and images</li>
+                                <li>• Files will be stored securely and can be downloaded by course participants</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button 
+                            wire:click="closeUpload" 
+                            class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                            @if($isUploading) disabled @endif
+                        >
+                            Cancel
+                        </button>
+                        
+                        <x-loading-button 
+                            wire:click="uploadFiles"
+                            :loading="$isUploading"
+                            loading-text="Uploading..."
+                            :disabled="count($files) === 0"
+                            variant="primary"
+                        >
+                            Upload Files
+                        </x-loading-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>

@@ -1,4 +1,17 @@
 <div class="border-t border-gray-200 pt-4">
+    <!-- Flash Messages -->
+    @if (session()->has('message'))
+        <x-flash-message type="success">
+            {{ session('message') }}
+        </x-flash-message>
+    @endif
+    
+    @if (session()->has('error'))
+        <x-flash-message type="error">
+            {{ session('error') }}
+        </x-flash-message>
+    @endif
+
     @if($submission)
         <!-- Existing Submission -->
         <div class="mb-4">
@@ -8,6 +21,41 @@
                     {!! nl2br(e($submission->content)) !!}
                 </div>
             </div>
+            
+            <!-- Display attached files if any -->
+            @if($submission->fileAttachments->count() > 0)
+                <div class="mt-3">
+                    <h6 class="font-medium text-gray-900 mb-2">Attached Files</h6>
+                    <div class="space-y-2">
+                        @foreach($submission->fileAttachments as $attachment)
+                            <div class="flex items-center justify-between bg-white rounded-lg p-2 border">
+                                <div class="flex items-center space-x-2">
+                                    @if($attachment->isImage())
+                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                    @elseif($attachment->isPdf())
+                                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                    @else
+                                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                    @endif
+                                    <span class="text-sm text-gray-700">{{ $attachment->original_filename }}</span>
+                                </div>
+                                <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
             
             @if($submission->isGraded())
                 <!-- Grade Display -->
@@ -50,9 +98,24 @@
                         @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div class="flex justify-end">
-                        <x-flux::button wire:click="submitAssignment" class="bg-blue-600 hover:bg-blue-700">
+                        <x-loading-button 
+                            wire:click="submitAssignment" 
+                            :loading="$isSubmitting"
+                            loading-text="Updating..."
+                            variant="primary"
+                        >
                             Update Submission
-                        </x-flux::button>
+                        </x-loading-button>
+                    </div>
+                    
+                    <!-- File Upload Section for Updates -->
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <h6 class="font-medium text-gray-900 mb-2">Manage Attached Files</h6>
+                        <p class="text-sm text-gray-600 mb-3">You can add, remove, or replace files attached to your submission.</p>
+                        <livewire:components.file-upload 
+                            :attachable-type="'App\Models\Submission'" 
+                            :attachable-id="$submission->id" 
+                            :uploaded-by="auth()->id()" />
                     </div>
                 </div>
             </div>
@@ -64,14 +127,35 @@
             <div class="space-y-4">
                 <div>
                     <label for="content" class="block text-sm font-medium text-gray-700 mb-1">Your Answer</label>
-                    <textarea wire:model="content" rows="4" placeholder="Write your answer here..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    <textarea 
+                        wire:model="content" 
+                        rows="4" 
+                        placeholder="Write your answer here..." 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        @if($isSubmitting) disabled @endif
+                    ></textarea>
                     @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 
                 <div class="flex justify-end">
-                    <button wire:click="submitAssignment" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md">
+                    <x-loading-button 
+                        wire:click="submitAssignment" 
+                        :loading="$isSubmitting"
+                        loading-text="Submitting..."
+                        variant="success"
+                    >
                         Submit Assignment
-                    </button>
+                    </x-loading-button>
+                </div>
+                
+                <!-- File Upload Section -->
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <h6 class="font-medium text-gray-900 mb-2">Attach Files (Optional)</h6>
+                    <p class="text-sm text-gray-600 mb-3">You can attach PDF files, images, or other documents to support your answer.</p>
+                    <livewire:components.file-upload 
+                        :attachable-type="'App\Models\Submission'" 
+                        :attachable-id="$submission ? $submission->id : 0" 
+                        :uploaded-by="auth()->id()" />
                 </div>
             </div>
         </div>

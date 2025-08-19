@@ -55,6 +55,8 @@ class CourseManagement extends Component
     public $assignmentDueDate = '';
     public $assignmentMaxGrade = 100;
     public $selectedLessonId = '';
+    public $showAssignmentFilesModal = false;
+    public $editingAssignmentForFiles = null;
 
     // Grading form properties
     #[Rule('required|integer|min:0')]
@@ -74,8 +76,8 @@ class CourseManagement extends Component
     {
         $this->course = $course;
         
-        // Verify user is teaching this course
-        if (!$this->course->isTeaching(auth()->user())) {
+        // Verify user is teaching this course or is an admin
+        if (!$this->course->isTeaching(auth()->user()) && !$this->course->hasAdminAccess(auth()->user())) {
             abort(403, 'You do not have access to this course.');
         }
     }
@@ -293,10 +295,12 @@ class CourseManagement extends Component
         $this->showAssignmentModal = false;
         $this->showGradingModal = false;
         $this->showBulkGradingModal = false;
+        $this->showAssignmentFilesModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->editingLessonId = null;
         $this->editingAssignmentId = null;
+        $this->editingAssignmentForFiles = null;
         $this->selectedSubmission = null;
         $this->selectedAssignment = null;
         $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback']);
@@ -335,6 +339,21 @@ class CourseManagement extends Component
         $this->feedback = $this->selectedSubmission->feedback ?? '';
         
         $this->showGradingModal = true;
+    }
+
+    /**
+     * Show assignment files management modal
+     */
+    public function showAssignmentFiles($assignmentId)
+    {
+        $this->editingAssignmentForFiles = Assignment::findOrFail($assignmentId);
+        
+        // Verify the assignment belongs to this course
+        if ($this->editingAssignmentForFiles->course_id !== $this->course->id) {
+            abort(403, 'You do not have access to this assignment.');
+        }
+        
+        $this->showAssignmentFilesModal = true;
     }
 
     /**
