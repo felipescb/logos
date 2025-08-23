@@ -24,6 +24,12 @@
         @forelse($courses as $course)
             <a href="{{ route('professor.course.management', $course) }}" 
                class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer block">
+                <!-- Course Image -->
+                <div class="mb-4">
+                    <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
+                         class="course-image-dashboard">
+                </div>
+                
                 <div class="mb-4">
                     <h3 class="text-lg font-semibold text-gray-900">{{ $course->name }}</h3>
                     <p class="text-gray-600 text-sm mt-1">{{ $course->description ?: 'No description' }}</p>

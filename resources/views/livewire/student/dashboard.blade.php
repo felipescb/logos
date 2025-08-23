@@ -119,6 +119,12 @@
                     @foreach($courses as $course)
                         <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow cursor-pointer" 
                              onclick="window.location.href='/student/course/{{ $course->id }}'">
+                            <!-- Course Image -->
+                            <div class="mb-4">
+                                <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
+                                     class="course-image-dashboard">
+                            </div>
+                            
                             <div class="mb-4">
                                 <h4 class="font-semibold text-gray-900 text-lg">{{ $course->name }}</h4>
                                 <p class="text-gray-600 text-sm mt-1 line-clamp-2">{{ $course->description ?: 'No description' }}</p>

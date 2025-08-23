@@ -19,6 +19,7 @@ class Course extends Model
     protected $fillable = [
         'name',
         'description',
+        'image',
     ];
 
     /**
@@ -168,5 +169,18 @@ class Course extends Model
     public function getCompletionPercentageForUser(User $user)
     {
         return $user->getCourseProgress($this->id);
+    }
+
+    /**
+     * Get the course image URL
+     */
+    public function getImageUrlAttribute()
+    {
+        if ($this->image) {
+            return asset('storage/' . $this->image);
+        }
+        
+        // Return a default placeholder image
+        return asset('images/course-placeholder.svg');
     }
 }

@@ -2,15 +2,23 @@
     <!-- Course Header -->
     <div class="bg-white rounded-lg shadow p-6">
         <div class="flex justify-between items-start mb-4">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">{{ $course->name }}</h1>
-                <p class="text-gray-600 mt-2">{{ $course->description ?: 'No description available' }}</p>
-                <div class="flex items-center mt-3 text-sm text-gray-500">
-                    <span>Students: {{ $course->students()->count() }}</span>
-                    <span class="mx-2">•</span>
-                    <span>Lessons: {{ $course->lessons()->count() }}</span>
-                    <span class="mx-2">•</span>
-                    <span>Assignments: {{ $course->assignments()->count() }}</span>
+            <div class="flex items-start space-x-4">
+                <!-- Course Image -->
+                <div class="flex-shrink-0">
+                    <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
+                         class="course-image-detail">
+                </div>
+                
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">{{ $course->name }}</h1>
+                    <p class="text-gray-600 mt-2">{{ $course->description ?: 'No description available' }}</p>
+                    <div class="flex items-center mt-3 text-sm text-gray-500">
+                        <span>Students: {{ $course->students()->count() }}</span>
+                        <span class="mx-2">•</span>
+                        <span>Lessons: {{ $course->lessons()->count() }}</span>
+                        <span class="mx-2">•</span>
+                        <span>Assignments: {{ $course->assignments()->count() }}</span>
+                    </div>
                 </div>
             </div>
         </div>

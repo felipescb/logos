@@ -5,56 +5,24 @@ namespace App\Livewire\Admin;
 use App\Models\Course;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Rule;
 
 class CoursesList extends Component
 {
     use WithPagination;
 
     public $search = '';
-    public $showCreateModal = false;
-    public $showEditModal = false;
-    public $editingCourseId = null;
 
-    // Form properties
-    #[Rule('required|string|max:255')]
-    public $name = '';
-
-    #[Rule('nullable|string')]
-    public $description = '';
-
-    // Edit form properties
-    #[Rule('required|string|max:255')]
-    public $editName = '';
-
-    #[Rule('nullable|string')]
-    public $editDescription = '';
-
-    /**
-     * Reset form properties
-     */
-    public function resetForm()
-    {
-        $this->reset(['name', 'description']);
-        $this->resetValidation();
-    }
-
-    /**
-     * Reset edit form properties
-     */
-    public function resetEditForm()
-    {
-        $this->reset(['editName', 'editDescription']);
-        $this->resetValidation();
-    }
+    protected $listeners = [
+        'courseCreated' => '$refresh',
+        'courseUpdated' => '$refresh'
+    ];
 
     /**
      * Show create course modal
      */
     public function showCreate()
     {
-        $this->resetForm();
-        $this->showCreateModal = true;
+        $this->dispatch('showCreateModal');
     }
 
     /**
@@ -62,44 +30,7 @@ class CoursesList extends Component
      */
     public function showEdit($courseId)
     {
-        $course = Course::findOrFail($courseId);
-        $this->editingCourseId = $courseId;
-        $this->editName = $course->name;
-        $this->editDescription = $course->description;
-        $this->showEditModal = true;
-    }
-
-    /**
-     * Create a new course
-     */
-    public function createCourse()
-    {
-        $this->validate();
-
-        Course::create([
-            'name' => $this->name,
-            'description' => $this->description,
-        ]);
-
-        $this->showCreateModal = false;
-        $this->resetForm();
-    }
-
-    /**
-     * Update an existing course
-     */
-    public function updateCourse()
-    {
-        $this->validate();
-
-        $course = Course::findOrFail($this->editingCourseId);
-        $course->update([
-            'name' => $this->editName,
-            'description' => $this->editDescription,
-        ]);
-
-        $this->showEditModal = false;
-        $this->resetEditForm();
+        $this->dispatch('showEditModal', $courseId);
     }
 
     /**
@@ -108,19 +39,15 @@ class CoursesList extends Component
     public function deleteCourse($courseId)
     {
         $course = Course::findOrFail($courseId);
+        
+        // Delete associated image if it exists
+        if ($course->image && \Storage::disk('public')->exists($course->image)) {
+            \Storage::disk('public')->delete($course->image);
+        }
+        
         $course->delete();
-    }
-
-    /**
-     * Close modals
-     */
-    public function closeModal()
-    {
-        $this->showCreateModal = false;
-        $this->showEditModal = false;
-        $this->resetForm();
-        $this->resetEditForm();
-        $this->editingCourseId = null;
+        
+        session()->flash('message', 'Course deleted successfully!');
     }
 
     public function render()

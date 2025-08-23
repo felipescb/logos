@@ -11,6 +11,13 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                             </svg>
                         </button>
+                        
+                        <!-- Course Image -->
+                        <div class="flex-shrink-0">
+                            <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
+                                 class="course-image-detail">
+                        </div>
+                        
                         <div>
                             <h1 class="text-2xl font-bold text-gray-900">{{ $course->name }}</h1>
                             <p class="text-gray-600">{{ $course->description ?: 'No description available' }}</p>

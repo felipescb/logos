@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Models\Course;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Livewire\Attributes\Rule;
+
+class CourseModal extends Component
+{
+    use WithFileUploads;
+
+    public $showModal = false;
+    public $modalType = 'create'; // 'create' or 'edit'
+    public $editingCourseId = null;
+
+    // Form properties
+    #[Rule('required|string|max:255')]
+    public $name = '';
+
+    #[Rule('nullable|string')]
+    public $description = '';
+
+    #[Rule('nullable|image|max:2048')]
+    public $image;
+
+    // Edit form properties
+    #[Rule('required|string|max:255')]
+    public $editName = '';
+
+    #[Rule('nullable|string')]
+    public $editDescription = '';
+
+    #[Rule('nullable|image|max:2048')]
+    public $editImage;
+
+    public $editCurrentImage = '';
+
+    protected $listeners = [
+        'showCreateModal' => 'showCreate',
+        'showEditModal' => 'showEdit',
+        'closeModal' => 'closeModal'
+    ];
+
+    /**
+     * Show create course modal
+     */
+    public function showCreate()
+    {
+        $this->modalType = 'create';
+        $this->resetForm();
+        $this->showModal = true;
+    }
+
+    /**
+     * Show edit course modal
+     */
+    public function showEdit($courseId)
+    {
+        $this->modalType = 'edit';
+        $course = Course::findOrFail($courseId);
+        $this->editingCourseId = $courseId;
+        $this->editName = $course->name;
+        $this->editDescription = $course->description;
+        $this->editCurrentImage = $course->image;
+        $this->showModal = true;
+    }
+
+    /**
+     * Reset form properties
+     */
+    public function resetForm()
+    {
+        $this->reset(['name', 'description', 'image']);
+        $this->resetValidation();
+    }
+
+    /**
+     * Reset edit form properties
+     */
+    public function resetEditForm()
+    {
+        $this->reset(['editName', 'editDescription', 'editImage']);
+        $this->editCurrentImage = '';
+        $this->resetValidation();
+    }
+
+    /**
+     * Create a new course
+     */
+    public function createCourse()
+    {
+        // Debug: Log current form values
+        \Log::info('Create form values:', [
+            'name' => $this->name,
+            'description' => $this->description,
+            'image' => $this->image ? 'File selected' : 'No file'
+        ]);
+
+        $this->validate();
+
+        $imagePath = null;
+        if ($this->image) {
+            $imagePath = $this->image->store('courses', 'public');
+            \Log::info('Image uploaded to: ' . $imagePath);
+        }
+
+        $courseData = [
+            'name' => $this->name,
+            'description' => $this->description,
+            'image' => $imagePath,
+        ];
+
+        \Log::info('Creating course with data:', $courseData);
+
+        $course = Course::create($courseData);
+
+        \Log::info('Course created with ID: ' . $course->id . ', Image: ' . $course->image);
+
+        $this->showModal = false;
+        $this->resetForm();
+        
+        session()->flash('message', 'Course created successfully!');
+        
+        // Emit event to refresh parent component
+        $this->dispatch('courseCreated');
+    }
+
+    /**
+     * Update an existing course
+     */
+    public function updateCourse()
+    {
+        // Debug: Log current form values
+        \Log::info('Update form values:', [
+            'editName' => $this->editName,
+            'editDescription' => $this->editDescription,
+            'editImage' => $this->editImage ? 'File selected' : 'No file',
+            'editingCourseId' => $this->editingCourseId
+        ]);
+
+        // Validate edit form fields specifically
+        $this->validate([
+            'editName' => 'required|string|max:255',
+            'editDescription' => 'nullable|string',
+            'editImage' => 'nullable|image|max:2048',
+        ]);
+
+        $course = Course::findOrFail($this->editingCourseId);
+        
+        $imagePath = $course->image; // Keep existing image by default
+        
+        if ($this->editImage) {
+            \Log::info('Updating image for course: ' . $course->id);
+            // Delete old image if it exists
+            if ($course->image && \Storage::disk('public')->exists($course->image)) {
+                \Storage::disk('public')->delete($course->image);
+                \Log::info('Old image deleted: ' . $course->image);
+            }
+            $imagePath = $this->editImage->store('courses', 'public');
+            \Log::info('New image uploaded to: ' . $imagePath);
+        }
+
+        $updateData = [
+            'name' => $this->editName,
+            'description' => $this->editDescription,
+            'image' => $imagePath,
+        ];
+
+        \Log::info('Updating course with data:', $updateData);
+
+        $course->update($updateData);
+
+        \Log::info('Course updated, new image: ' . $course->fresh()->image);
+
+        $this->showModal = false;
+        $this->resetEditForm();
+        
+        session()->flash('message', 'Course updated successfully!');
+        
+        // Emit event to refresh parent component
+        $this->dispatch('courseUpdated');
+    }
+
+    /**
+     * Close modal
+     */
+    public function closeModal()
+    {
+        $this->showModal = false;
+        $this->resetForm();
+        $this->resetEditForm();
+        $this->editingCourseId = null;
+    }
+
+    public function render()
+    {
+        return view('livewire.admin.course-modal');
+    }
+}
