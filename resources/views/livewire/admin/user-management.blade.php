@@ -2,19 +2,19 @@
     <!-- Header -->
     <div class="flex justify-between items-center">
         <div>
-            <h2 class="text-2xl font-bold text-gray-900">User Management</h2>
-            <p class="text-gray-600">Manage users and their roles in the system</p>
+            <h2 class="text-2xl font-bold text-gray-900">{{ __('admin.user_management') }}</h2>
+            <p class="text-gray-600">{{ __('admin.manage_users_and_roles') }}</p>
         </div>
         <x-loading-button 
             wire:click="showCreate"
             :loading="$isCreatingUser"
-            loading-text="Creating..."
+            loading-text="{{ __('admin.creating') }}"
             variant="primary"
         >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
-            Add User
+            {{ __('admin.add_user') }}
         </x-loading-button>
     </div>
 
@@ -33,7 +33,7 @@
 
     <!-- Search -->
     <div class="max-w-md">
-        <input wire:model.live="search" placeholder="Search users..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+        <input wire:model.live="search" placeholder="{{ __('admin.search_users') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:ring-blue-500" />
     </div>
 
     <!-- Users Table -->
@@ -42,11 +42,11 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.name') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.email') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.role') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.created') }}</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -71,7 +71,7 @@
                                     @elseif($user->role === 'professor') bg-blue-100 text-blue-800
                                     @else bg-green-100 text-green-800
                                     @endif">
-                                    {{ ucfirst($user->role) }}
+                                    {{ __('admin.roles.' . $user->role) }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->created_at->format('M d, Y') }}</td>
@@ -81,28 +81,28 @@
                                     class="text-blue-600 hover:text-blue-900 mr-3 transition-colors duration-150 cursor-pointer"
                                     @if($isDeletingUser && $deletingUserId === $user->id) disabled @endif
                                 >
-                                    Edit
+                                    {{ __('admin.edit') }}
                                 </button>
                                 @if($user->id !== auth()->id())
                                     <button 
                                         wire:click="deleteUser({{ $user->id }})" 
                                         class="text-red-600 hover:text-red-900 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" 
-                                        onclick="return confirm('Are you sure you want to delete this user?')"
+                                        onclick="return confirm('{{ __('admin.delete_confirmation') }}')"
                                         @if($isDeletingUser && $deletingUserId === $user->id) disabled @endif
                                     >
                                         @if($isDeletingUser && $deletingUserId === $user->id)
                                             <x-loading-spinner size="sm" color="red" />
                                         @else
-                                            Delete
+                                            {{ __('admin.delete') }}
                                         @endif
                                     </button>
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="px-6 py-4 text-center text-gray-500">No users found</td>
-                        </tr>
+                                                 <tr>
+                             <td colspan="5" class="px-6 py-4 text-center text-gray-500">{{ __('ui.messages.no_results') }}</td>
+                         </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -119,7 +119,7 @@
     <div class="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="createModal">
         <div class="relative top-20 mx-auto p-6 border w-96 shadow-xl rounded-lg bg-white">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-gray-900">Create New User</h3>
+                                 <h3 class="text-lg font-semibold text-gray-900">{{ __('admin.add_user') }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -129,7 +129,7 @@
             
             <div class="space-y-4">
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                                         <label for="name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.name') }}</label>
                     <input 
                         wire:model="name" 
                         id="name" 
@@ -141,7 +141,7 @@
                 </div>
                 
                 <div>
-                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                         <label for="name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.email') }}</label>
                     <input 
                         wire:model="email" 
                         type="email" 
@@ -153,22 +153,22 @@
                 </div>
                 
                 <div>
-                    <label for="role" class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                                         <label for="role" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.role') }}</label>
                     <select 
                         wire:model="role" 
                         id="role" 
                         class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
                         @if($isCreatingUser) disabled @endif
                     >
-                        <option value="student">Student</option>
-                        <option value="professor">Professor</option>
-                        <option value="admin">Admin</option>
+                        <option value="student">{{ __('admin.roles.student') }}</option>
+                        <option value="professor">{{ __('admin.roles.professor') }}</option>
+                        <option value="admin">{{ __('admin.roles.admin') }}</option>
                     </select>
                     @error('role') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div>
-                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.password') }}</label>
                     <input 
                         wire:model="password" 
                         type="password" 
@@ -180,7 +180,7 @@
                 </div>
                 
                 <div>
-                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.confirm_password') }}</label>
                     <input 
                         wire:model="password_confirmation" 
                         type="password" 
@@ -198,7 +198,7 @@
                     class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 disabled:opacity-50"
                     @if($isCreatingUser) disabled @endif
                 >
-                    Cancel
+                    {{ __('ui.common.cancel') }}
                 </button>
                 
                 <x-loading-button 
@@ -207,7 +207,7 @@
                     loading-text="Creating..."
                     variant="primary"
                 >
-                    Create User
+                    {{ __('admin.add_user') }}
                 </x-loading-button>
             </div>
         </div>
@@ -219,7 +219,7 @@
     <div class="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="editModal">
         <div class="relative top-20 mx-auto p-6 border w-96 shadow-xl rounded-lg bg-white">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-gray-900">Edit User</h3>
+                <h3 class="text-lg font-semibold text-gray-900">{{ __('admin.edit_user') }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -229,7 +229,7 @@
             
             <div class="space-y-4">
                 <div>
-                    <label for="edit_name" class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                    <label for="edit_name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.name') }}</label>
                     <input 
                         wire:model="editName" 
                         id="edit_name" 
@@ -241,7 +241,7 @@
                 </div>
                 
                 <div>
-                    <label for="edit_email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <label for="edit_email" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.email') }}</label>
                     <input 
                         wire:model="editEmail" 
                         type="email" 
@@ -253,22 +253,22 @@
                 </div>
                 
                 <div>
-                    <label for="edit_role" class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                    <label for="edit_role" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.role') }}</label>
                     <select 
                         wire:model="editRole" 
                         id="edit_role" 
                         class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
                         @if($isUpdatingUser) disabled @endif
                     >
-                        <option value="student">Student</option>
-                        <option value="professor">Professor</option>
-                        <option value="admin">Admin</option>
+                        <option value="student">{{ __('admin.roles.student') }}</option>
+                        <option value="professor">{{ __('admin.roles.professor') }}</option>
+                        <option value="admin">{{ __('admin.roles.admin') }}</option>
                     </select>
                     @error('editRole') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div>
-                    <label for="edit_password" class="block text-sm font-medium text-gray-700 mb-2">New Password (leave blank to keep current)</label>
+                    <label for="edit_password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.password') }} ({{ __('ui.messages.no_changes') }})</label>
                     <input 
                         wire:model="editPassword" 
                         type="password" 
@@ -280,7 +280,7 @@
                 </div>
                 
                 <div>
-                    <label for="edit_password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+                    <label for="edit_password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.confirm_password') }}</label>
                     <input 
                         wire:model="editPasswordConfirmation" 
                         type="password" 
@@ -298,7 +298,7 @@
                     class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 disabled:opacity-50"
                     @if($isUpdatingUser) disabled @endif
                 >
-                    Cancel
+                    {{ __('ui.common.cancel') }}
                 </button>
                 
                 <x-loading-button 
@@ -307,7 +307,7 @@
                     loading-text="Updating..."
                     variant="primary"
                 >
-                    Update User
+                    {{ __('admin.edit_user') }}
                 </x-loading-button>
             </div>
         </div>

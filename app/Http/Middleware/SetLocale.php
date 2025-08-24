@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Session;
+use Symfony\Component\HttpFoundation\Response;
+
+class SetLocale
+{
+    /**
+     * Handle an incoming request.
+     *
+     * @param (\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response) $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        // Check if user has a preferred language in session
+        if (Session::has('locale')) {
+            App::setLocale(Session::get('locale'));
+        }
+        // Check if user has a preferred language in their profile
+        elseif (auth()->check() && auth()->user()->locale) {
+            App::setLocale(auth()->user()->locale);
+        }
+        // Check Accept-Language header
+        elseif ($request->header('Accept-Language')) {
+            $locale = $this->getLocaleFromHeader($request->header('Accept-Language'));
+            if ($locale) {
+                App::setLocale($locale);
+            } else {
+                // Default to Portuguese if no valid locale found in header
+                App::setLocale('pt_BR');
+            }
+        } else {
+            // Default to Portuguese for all users
+            App::setLocale('pt_BR');
+        }
+
+        return $next($request);
+    }
+
+    /**
+     * Get locale from Accept-Language header
+     */
+    private function getLocaleFromHeader(string $header): ?string
+    {
+        $locales = ['pt_BR', 'en'];
+        $preferredLocales = explode(',', $header);
+        
+        foreach ($preferredLocales as $locale) {
+            $locale = trim(explode(';', $locale)[0]);
+            $locale = str_replace('-', '_', $locale);
+            
+            if (in_array($locale, $locales)) {
+                return $locale;
+            }
+            
+            // Check for language only (e.g., 'pt' from 'pt-BR')
+            $language = explode('_', $locale)[0];
+            if ($language === 'pt') {
+                return 'pt_BR';
+            }
+        }
+        
+        return null;
+    }
+}

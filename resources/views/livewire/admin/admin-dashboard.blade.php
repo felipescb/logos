@@ -1,8 +1,8 @@
 <div class="space-y-6">
     <!-- Header -->
     <div>
-        <h1 class="text-3xl font-bold text-gray-900">System Overview</h1>
-        <p class="text-gray-600 mt-2">Monitor system health, user activity, and course performance</p>
+        <h1 class="text-3xl font-bold text-gray-900">{{ __('admin.system_overview') }}</h1>
+        <p class="text-gray-600 mt-2">{{ __('admin.system_overview_description') }}</p>
     </div>
 
     <!-- System Stats Cards -->
@@ -15,7 +15,7 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">Total Users</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('admin.total_users') }}</p>
                     <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['total_users'] ?? 0 }}</p>
                 </div>
             </div>
@@ -29,7 +29,7 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">Total Courses</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('admin.total_courses') }}</p>
                     <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['total_courses'] ?? 0 }}</p>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">Submissions</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('admin.submissions') }}</p>
                     <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['total_submissions'] ?? 0 }}</p>
                 </div>
             </div>
@@ -57,7 +57,7 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">Active Sessions</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('admin.active_sessions') }}</p>
                     <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['active_sessions'] ?? 0 }}</p>
                 </div>
             </div>
@@ -71,7 +71,7 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">System Health</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('admin.system_health') }}</p>
                     <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['system_health'] ?? 0 }}%</p>
                 </div>
             </div>
@@ -85,7 +85,7 @@
                 <svg class="w-6 h-6 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                 </svg>
-                System Alerts
+                {{ __('admin.system_alerts') }}
             </h3>
             <div class="space-y-3">
                 @foreach($recentActivity['system_alerts'] ?? [] as $alert)

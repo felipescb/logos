@@ -2,6 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+use App\Http\Controllers\LanguageController;
+
+// Language switching route
+Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 
 // Redirect home to login page
 Route::get('/', function () {
