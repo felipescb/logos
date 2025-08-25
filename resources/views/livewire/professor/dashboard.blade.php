@@ -6,12 +6,7 @@
             <h1 class="text-3xl font-bold text-gray-900">{{ __('professor.welcome') }}, {{ $user->name }}!</h1>
             <p class="text-gray-600 mt-2">{{ __('professor.courses_teaching') }}</p>
         </div>
-        <a href="{{ route('professor.student-tracking') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-            </svg>
-            {{ __('professor.track_students') }}
-        </a>
+
     </div>
 
     <!-- Search -->
@@ -51,8 +46,14 @@
                 </div>
                 
                 <div class="mt-4 pt-4 border-t border-gray-200">
-                    <div class="text-xs text-gray-500">
-                        {{ __('professor.click_to_manage_course') }}
+                    <div class="flex space-x-2">
+                        <a href="{{ route('professor.course.students', $course) }}" 
+                           class="flex-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
+                            {{ __('professor.track_students') }}
+                        </a>
+                        <div class="text-xs text-gray-500 flex-1 text-center flex items-center justify-center">
+                            {{ __('professor.click_to_manage_course') }}
+                        </div>
                     </div>
                 </div>
             </a>

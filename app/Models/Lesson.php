@@ -101,17 +101,10 @@ class Lesson extends Model
             return null;
         }
 
-        // Handle various YouTube URL formats
-        $patterns = [
-            '/youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)/',
-            '/youtu\.be\/([a-zA-Z0-9_-]+)/',
-            '/youtube\.com\/embed\/([a-zA-Z0-9_-]+)/',
-        ];
-
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $this->video_url, $matches)) {
-                return $matches[1];
-            }
+        // Extract video ID from various YouTube URL formats
+        $pattern = '/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i';
+        if (preg_match($pattern, $this->video_url, $matches)) {
+            return $matches[1];
         }
 
         return null;
@@ -137,7 +130,7 @@ class Lesson extends Model
     }
 
     /**
-     * Get formatted duration
+     * Get formatted duration (e.g., "1h 30m" or "45m")
      */
     public function getFormattedDurationAttribute()
     {
@@ -145,13 +138,15 @@ class Lesson extends Model
             return null;
         }
 
-        $hours = intval($this->duration_minutes / 60);
+        $hours = floor($this->duration_minutes / 60);
         $minutes = $this->duration_minutes % 60;
 
-        if ($hours > 0) {
+        if ($hours > 0 && $minutes > 0) {
             return "{$hours}h {$minutes}m";
+        } elseif ($hours > 0) {
+            return "{$hours}h";
+        } else {
+            return "{$minutes}m";
         }
-
-        return "{$minutes}m";
     }
 }

@@ -4,16 +4,59 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\LanguageController;
 use App\Http\Middleware\SetLocale;
+use App\Http\Controllers\Auth\VerifyEmailController;
 
 // Apply SetLocale middleware to all web routes
 Route::middleware([SetLocale::class])->group(function () {
     // Language switching route
     Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
+    
+    // Debug route to check current locale
+    Route::get('debug/locale', function () {
+        return response()->json([
+            'current_locale' => app()->getLocale(),
+            'fallback_locale' => config('app.fallback_locale'),
+            'session_locale' => session('locale'),
+            'user_locale' => auth()->check() ? auth()->user()->locale : 'not authenticated',
+            'accept_language' => request()->header('Accept-Language'),
+        ]);
+    })->name('debug.locale');
 
     // Redirect home to login page
     Route::get('/', function () {
         return redirect()->route('login');
     })->name('home');
+
+    // Auth routes (guest)
+    Route::middleware('guest')->group(function () {
+        Volt::route('login', 'auth.login')
+            ->name('login');
+
+        Volt::route('register', 'auth.register')
+            ->name('register');
+
+        Volt::route('forgot-password', 'auth.forgot-password')
+            ->name('password.request');
+
+        Volt::route('reset-password/{token}', 'auth.reset-password')
+            ->name('password.reset');
+    });
+
+    // Auth routes (authenticated)
+    Route::middleware('auth')->group(function () {
+        Volt::route('verify-email', 'auth.verify-email')
+            ->name('verification.notice');
+
+        Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+            ->middleware(['signed', 'throttle:6,1'])
+            ->name('verification.verify');
+
+        Volt::route('confirm-password', 'auth.confirm-password')
+            ->name('password.confirm');
+    });
+
+    Route::post('logout', App\Livewire\Actions\Logout::class)
+        ->name('logout');
 
     Route::get('dashboard', function () {
         $user = auth()->user();
@@ -115,11 +158,20 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('professor.course-management', compact('course'));
             })->name('course.management');
             
+            // Course-specific student tracking
+            Route::get('/course/{course}/students', function (App\Models\Course $course) {
+                return view('professor.course-students', compact('course'));
+            })->name('course.students');
+            
+            // Individual student tracking within a course
+            Route::get('/course/{course}/student/{student}', function (App\Models\Course $course, App\Models\User $student) {
+                return view('professor.student-detail', compact('course', 'student'));
+            })->name('course.student.detail');
+            
+            // Legacy route for backward compatibility (redirects to course selection)
             Route::get('/student-tracking', function () {
-                return view('professor.student-tracking');
+                return redirect()->route('professor.dashboard');
             })->name('student-tracking');
         });
     });
 });
-
-require __DIR__.'/auth.php';

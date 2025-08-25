@@ -23,5 +23,19 @@ return [
     'already_registered' => 'Already registered?',
     'create_account' => 'Create account',
     'welcome' => 'Welcome',
-    'dashboard' => 'Dashboard'
+    'dashboard' => 'Dashboard',
+    
+    // Forgot Password Page
+    'forgot_password_description' => 'Enter your email to receive a password reset link',
+    'email_password_reset_link' => 'Email password reset link',
+    'or_return_to' => 'Or, return to',
+    'reset_link_sent' => 'A reset link will be sent if the account exists.',
+    
+    // Register Page
+    'create_account_description' => 'Enter your details below to create your account',
+    'full_name' => 'Full name',
+    'already_have_account' => 'Already have an account?',
+    
+    // Reset Password Page
+    'reset_password_description' => 'Please enter your new password below',
 ];

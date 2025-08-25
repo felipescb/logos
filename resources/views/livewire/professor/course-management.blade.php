@@ -29,7 +29,7 @@
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
-                Back to Courses
+                {{ __('professor.back_to_courses') }}
             </a>
         </div>
     </div>
@@ -39,32 +39,32 @@
         <x-loading-button 
             wire:click="showCreateLesson"
             :loading="$isSavingLesson"
-            loading-text="Creating..."
+            loading-text="{{ __('professor.creating') }}..."
             variant="success"
         >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
-            Add Lesson
+            {{ __('professor.add_lesson') }}
         </x-loading-button>
         
         <x-loading-button 
             wire:click="showCreateAssignment"
             :loading="$isSavingAssignment"
-            loading-text="Creating..."
+            loading-text="{{ __('professor.creating') }}..."
             variant="primary"
         >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
-            Add Assignment
+            {{ __('professor.add_assignment') }}
         </x-loading-button>
         
-        <a href="{{ route('professor.student-tracking') }}?course={{ $course->id }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
+        <a href="{{ route('professor.course.students', $course) }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
             </svg>
-            Track Students
+            {{ __('professor.track_students') }}
         </a>
     </div>
 
@@ -88,15 +88,15 @@
             <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
                 <button wire:click="setActiveTab('overview')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    Overview
+                    {{ __('professor.overview') }}
                 </button>
                 <button wire:click="setActiveTab('lessons')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    Lessons ({{ $stats['lessons_count'] }})
+                    {{ __('professor.lessons') }} ({{ $stats['lessons_count'] }})
                 </button>
                 <button wire:click="setActiveTab('assignments')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    Assignments ({{ $stats['assignments_count'] }})
+                    {{ __('professor.assignments') }} ({{ $stats['assignments_count'] }})
                 </button>
             </nav>
         </div>
@@ -109,25 +109,25 @@
                     <!-- Course Progress Overview -->
                     @if($stats['students_count'] > 0)
                         <div class="bg-gray-50 rounded-lg p-6">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Student Progress Overview</h3>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.student_progress_overview') }}</h3>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div class="text-center">
                                     <div class="text-2xl font-bold text-blue-600">{{ $stats['students_count'] }}</div>
-                                    <div class="text-sm text-gray-600">Total Students</div>
+                                    <div class="text-sm text-gray-600">{{ __('professor.total_students') }}</div>
                                 </div>
                                 <div class="text-center">
                                     <div class="text-2xl font-bold text-green-600">{{ $stats['lessons_count'] }}</div>
-                                    <div class="text-sm text-gray-600">Total Lessons</div>
+                                    <div class="text-sm text-gray-600">{{ __('professor.total_lessons') }}</div>
                                 </div>
                                 <div class="text-center">
                                     <div class="text-2xl font-bold text-purple-600">{{ $stats['assignments_count'] }}</div>
-                                    <div class="text-sm text-gray-600">Total Assignments</div>
+                                    <div class="text-sm text-gray-600">{{ __('professor.total_assignments') }}</div>
                                 </div>
                             </div>
                             
                             @if($stats['lessons_count'] > 0)
                                 <div class="mt-6">
-                                    <h4 class="text-md font-medium text-gray-900 mb-3">Lesson Completion Rates</h4>
+                                    <h4 class="text-md font-medium text-gray-900 mb-3">{{ __('professor.lesson_completion_rates') }}</h4>
                                     <div class="space-y-3">
                                         @foreach($course->lessons as $lesson)
                                             <div class="flex items-center justify-between">
@@ -150,20 +150,20 @@
 
                     <!-- Quick Actions -->
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.quick_actions') }}</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <button wire:click="showCreateLesson" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-green-400 hover:bg-green-50 transition-colors duration-150 text-center cursor-pointer">
                                 <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                 </svg>
-                                <div class="text-sm font-medium text-gray-900">Create New Lesson</div>
+                                <div class="text-sm font-medium text-gray-900">{{ __('professor.create_new_lesson') }}</div>
                                 <div class="text-xs text-gray-500 mt-1">Add content, videos, and learning objectives</div>
                             </button>
                             <button wire:click="showCreateAssignment" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors duration-150 text-center cursor-pointer">
                                 <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
-                                <div class="text-sm font-medium text-gray-900">Create New Assignment</div>
+                                <div class="text-sm font-medium text-gray-900">{{ __('professor.create_new_assignment') }}</div>
                                 <div class="text-xs text-gray-500 mt-1">Set tasks, due dates, and grading criteria</div>
                             </button>
                         </div>
@@ -458,7 +458,7 @@
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">{{ $editingLessonId ? 'Edit Lesson' : 'Create New Lesson' }}</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ $editingLessonId ? __('professor.edit_lesson') : __('professor.create_new_lesson') }}</h3>
                     <button 
                         wire:click="closeModal" 
                         class="text-gray-400 hover:text-gray-600 cursor-pointer disabled:opacity-50"
@@ -582,7 +582,7 @@
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">{{ $editingAssignmentId ? 'Edit Assignment' : 'Create New Assignment' }}</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ $editingAssignmentId ? __('professor.edit_assignment') : __('professor.create_new_assignment') }}</h3>
                     <button 
                         wire:click="closeModal" 
                         class="text-gray-400 hover:text-gray-600 cursor-pointer disabled:opacity-50"

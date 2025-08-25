@@ -23,5 +23,19 @@ return [
     'already_registered' => 'Já registrado?',
     'create_account' => 'Criar conta',
     'welcome' => 'Bem-vindo',
-    'dashboard' => 'Painel'
+    'dashboard' => 'Painel',
+    
+    // Forgot Password Page
+    'forgot_password_description' => 'Digite seu e-mail para receber um link de redefinição de senha',
+    'email_password_reset_link' => 'Enviar link de redefinição de senha',
+    'or_return_to' => 'Ou, retorne para',
+    'reset_link_sent' => 'Um link de redefinição será enviado se a conta existir.',
+    
+    // Register Page
+    'create_account_description' => 'Digite seus detalhes abaixo para criar sua conta',
+    'full_name' => 'Nome completo',
+    'already_have_account' => 'Já tem uma conta?',
+    
+    // Reset Password Page
+    'reset_password_description' => 'Digite sua nova senha abaixo',
 ];
