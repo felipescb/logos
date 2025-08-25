@@ -9,6 +9,16 @@ return [
     'recent_activity' => 'Atividade Recente',
     'quick_actions' => 'Ações Rápidas',
     'teaching' => 'Ensino',
+    'welcome' => 'Bem-vindo',
+    'courses_teaching' => 'Aqui estão os cursos que você está ensinando',
+    'track_students' => 'Acompanhar Estudantes',
+    'search_courses' => 'Buscar cursos...',
+    'no_description' => 'Sem descrição',
+    'lessons' => 'Aulas',
+    'assignments' => 'Tarefas',
+    'students' => 'Estudantes',
+    'click_to_manage_course' => 'Clique para gerenciar o curso',
+    'no_courses_assigned_yet' => 'Nenhum curso atribuído ainda',
 
     // Course Management
     'course_management' => 'Gerenciamento de Cursos',
@@ -64,8 +74,7 @@ return [
     'last_login' => 'Último Login',
     'last_submission' => 'Última Submissão',
 
-    // Assignments and Assessments
-    'assignments' => 'Tarefas',
+    // Assignments and Assessmentsv
     'create_assignment' => 'Criar Tarefa',
     'edit_assignment' => 'Editar Tarefa',
     'delete_assignment' => 'Excluir Tarefa',
@@ -99,7 +108,6 @@ return [
 
     // Course Content
     'course_content' => 'Conteúdo do Curso',
-    'lessons' => 'Aulas',
     'modules' => 'Módulos',
     'resources' => 'Recursos',
     'documents' => 'Documentos',

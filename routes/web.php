@@ -3,100 +3,122 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\LanguageController;
+use App\Http\Middleware\SetLocale;
 
-// Language switching route
-Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
+// Apply SetLocale middleware to all web routes
+Route::middleware([SetLocale::class])->group(function () {
+    // Language switching route
+    Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 
-// Redirect home to login page
-Route::get('/', function () {
-    return redirect()->route('login');
-})->name('home');
+    // Redirect home to login page
+    Route::get('/', function () {
+        return redirect()->route('login');
+    })->name('home');
 
-Route::get('dashboard', function () {
-    $user = auth()->user();
-    
-    if ($user->isAdmin()) {
-        return redirect()->route('admin.dashboard');
-    } elseif ($user->isProfessor()) {
-        return redirect()->route('professor.dashboard');
-    } elseif ($user->isStudent()) {
-        return redirect()->route('student.dashboard');
-    }
-    
-    // Fallback to generic dashboard if role is not recognized
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    Route::get('dashboard', function () {
+        $user = auth()->user();
+        
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->isProfessor()) {
+            return redirect()->route('professor.dashboard');
+        } elseif ($user->isStudent()) {
+            return redirect()->route('student.dashboard');
+        }
+        
+        // Fallback to generic dashboard if role is not recognized
+        return view('dashboard');
+    })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware(['auth'])->group(function () {
-    Route::redirect('settings', 'settings/profile');
+    Route::middleware(['auth'])->group(function () {
+        Route::redirect('settings', 'settings/profile');
 
-    Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
-    Volt::route('settings/password', 'settings.password')->name('settings.password');
-    Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
-    
-    // Admin routes
-    Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
+        Volt::route('settings/password', 'settings.password')->name('settings.password');
+        Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
         
-        Route::get('/users', function () {
-            return view('admin.users');
-        })->name('users');
+        // Admin routes
+        Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+            Route::get('/dashboard', function () {
+                return view('admin.dashboard');
+            })->name('dashboard');
+            
+            // Test route for debugging
+            Route::get('/test', function () {
+                return 'Admin test route working!';
+            })->name('test');
+            
+            // Debug route to check user info
+            Route::get('/debug', function () {
+                $user = auth()->user();
+                return response()->json([
+                    'user_id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'is_admin' => $user->isAdmin(),
+                    'locale' => $user->locale ?? 'not set'
+                ]);
+            })->name('debug');
+            
+            Route::get('/users', function () {
+                return view('admin.users');
+            })->name('users');
+            
+            Route::get('/courses', function () {
+                return view('admin.courses');
+            })->name('courses');
+            
+            Route::get('/course/{course}', function (App\Models\Course $course) {
+                \Log::info('Admin course route accessed with course: ' . $course->id . ' - ' . $course->name);
+                try {
+                    return view('admin.course-management', compact('course'));
+                } catch (\Exception $e) {
+                    \Log::error('Error rendering admin course view: ' . $e->getMessage());
+                    throw $e;
+                }
+            })->name('course.management');
+            
+            // Debug route to check courses
+            Route::get('/debug/courses', function () {
+                $courses = \App\Models\Course::all(['id', 'name']);
+                return response()->json($courses);
+            })->name('admin.debug.courses');
+        });
         
-        Route::get('/courses', function () {
-            return view('admin.courses');
-        })->name('courses');
+        // Student routes
+        Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
+            Route::get('/dashboard', function () {
+                return view('student.dashboard');
+            })->name('dashboard');
+            
+            Route::get('/course/{courseId}', function ($courseId) {
+                return view('student.course', ['courseId' => $courseId]);
+            })->name('course.view');
+            
+            Route::get('/assignment/{assignment}', function (App\Models\Assignment $assignment) {
+                return view('student.assignment', compact('assignment'));
+            })->name('assignment.view');
+            
+            Route::get('/lesson/{lesson}', function (App\Models\Lesson $lesson) {
+                return view('student.lesson', compact('lesson'));
+            })->name('lesson.view');
+        });
         
-        Route::get('/course/{course}', function (App\Models\Course $course) {
-            \Log::info('Admin course route accessed with course: ' . $course->id . ' - ' . $course->name);
-            try {
-                return view('admin.course-management', compact('course'));
-            } catch (\Exception $e) {
-                \Log::error('Error rendering admin course view: ' . $e->getMessage());
-                throw $e;
-            }
-        })->name('course.management');
-        
-        // Debug route to check courses
-        Route::get('/debug/courses', function () {
-            $courses = \App\Models\Course::all(['id', 'name']);
-            return response()->json($courses);
-        })->name('admin.debug.courses');
-    });
-    
-    // Student routes
-    Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('student.dashboard');
-        })->name('dashboard');
-        
-        Route::get('/course/{courseId}', function ($courseId) {
-            return view('student.course', ['courseId' => $courseId]);
-        })->name('course.view');
-        
-        Route::get('/assignment/{assignment}', function (App\Models\Assignment $assignment) {
-            return view('student.assignment', compact('assignment'));
-        })->name('assignment.view');
-        
-        Route::get('/lesson/{lesson}', function (App\Models\Lesson $lesson) {
-            return view('student.lesson', compact('lesson'));
-        })->name('lesson.view');
-    });
-    
-    // Professor routes
-    Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('professor.dashboard');
-        })->name('dashboard');
-        
-        Route::get('/course/{course}', function (App\Models\Course $course) {
-            return view('professor.course-management', compact('course'));
-        })->name('course.management');
-        
-        Route::get('/student-tracking', function () {
-            return view('professor.student-tracking');
-        })->name('student-tracking');
+        // Professor routes
+        Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(function () {
+            Route::get('/dashboard', function () {
+                return view('professor.dashboard');
+            })->name('dashboard');
+            
+            Route::get('/course/{course}', function (App\Models\Course $course) {
+                return view('professor.course-management', compact('course'));
+            })->name('course.management');
+            
+            Route::get('/student-tracking', function () {
+                return view('professor.student-tracking');
+            })->name('student-tracking');
+        });
     });
 });
 

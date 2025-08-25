@@ -16,8 +16,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'student' => \App\Http\Middleware\StudentMiddleware::class,
             'professor' => \App\Http\Middleware\ProfessorMiddleware::class,
         ]);
-        
-        $middleware->append(\App\Http\Middleware\SetLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

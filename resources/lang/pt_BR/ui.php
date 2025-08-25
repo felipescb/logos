@@ -36,7 +36,11 @@ return [
         'menu' => 'Menu',
         'toggle_navigation' => 'Alternar navegação',
         'repository' => 'Repositório',
-        'documentation' => 'Documentação'
+        'documentation' => 'Documentação',
+        'app_name' => 'Laravel Starter Kit',
+        'administration' => 'Administração',
+        'teaching' => 'Ensino',
+        'learning' => 'Aprendizado'
     ],
     'messages' => [
         'created_successfully' => 'Criado com sucesso',

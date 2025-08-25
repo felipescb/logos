@@ -9,11 +9,12 @@
 
             <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : (auth()->user()->isProfessor() ? route('professor.dashboard') : route('student.dashboard')) }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
                 <x-app-logo />
+                <span class="text-lg font-semibold">{{ __('ui.navigation.app_name') }}</span>
             </a>
 
             <flux:navlist variant="outline">
                 @if(auth()->user()->isAdmin())
-                    <flux:navlist.group :heading="__('admin.administration')" class="grid">
+                    <flux:navlist.group :heading="__('ui.navigation.administration')" class="grid">
                         <flux:navlist.item icon="chart-bar" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>{{ __('admin.system_overview') }}</flux:navlist.item>
                         <flux:navlist.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>{{ __('admin.user_management') }}</flux:navlist.item>
                         <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('admin.course_management') }}</flux:navlist.item>
@@ -21,14 +22,14 @@
                 @endif
                 
                 @if(auth()->user()->isProfessor())
-                    <flux:navlist.group :heading="__('professor.teaching')" class="grid">
+                    <flux:navlist.group :heading="__('ui.navigation.teaching')" class="grid">
                         <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('professor.my_courses') }}</flux:navlist.item>
                         <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('professor.student_tracking') }}</flux:navlist.item>
                     </flux:navlist.group>
                 @endif
                 
                 @if(auth()->user()->isStudent())
-                    <flux:navlist.group :heading="__('student.learning')" class="grid">
+                    <flux:navlist.group :heading="__('ui.navigation.learning')" class="grid">
                         <flux:navlist.item icon="book-open" :href="route('student.dashboard')" :current="request()->routeIs('student.*')" wire:navigate>{{ __('student.dashboard') }}</flux:navlist.item>
                         
                         @php

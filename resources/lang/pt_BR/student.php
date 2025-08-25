@@ -8,6 +8,9 @@ return [
     'welcome_back' => 'Bem-vindo de volta',
     'quick_overview' => 'Visão Rápida',
     'recent_activity' => 'Atividade Recente',
+    'learning' => 'Aprendizado',
+    'more' => 'mais',
+    'no_courses_enrolled' => 'Nenhum curso matriculado',
 
     // My Courses
     'my_courses' => 'Meus Cursos',
