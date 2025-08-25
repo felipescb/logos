@@ -3,11 +3,11 @@
     <div class="p-6 border-b border-gray-200">
         <div class="flex items-center space-x-4 text-sm text-gray-500">
             @if($assignment->due_date)
-                <span>Due: {{ $assignment->due_date->format('M d, Y') }}</span>
+                <span>{{ __('student.due') }}: {{ $assignment->due_date->format('M d, Y') }}</span>
             @endif
-            <span>Max Grade: {{ $assignment->max_grade }}</span>
+            <span>{{ __('student.max_grade') }}: {{ $assignment->max_grade }}</span>
             @if($assignment->lesson)
-                <span>Lesson: {{ $assignment->lesson->title }}</span>
+                <span>{{ __('student.lesson') }}: {{ $assignment->lesson->title }}</span>
             @endif
         </div>
     </div>
@@ -16,7 +16,7 @@
     <div class="p-6">
         <!-- Assignment Description -->
         <div class="mb-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Assignment Description</h3>
+            <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.assignment_description') }}</h3>
             <div class="prose max-w-none">
                 {!! nl2br(e($assignment->description)) !!}
             </div>
@@ -25,7 +25,7 @@
         <!-- Assignment Files -->
         @if($assignment->fileAttachments->count() > 0)
             <div class="mb-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Assignment Files</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.assignment_files') }}</h3>
                 <div class="space-y-3">
                     @foreach($assignment->fileAttachments as $attachment)
                         <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3 border">
@@ -45,7 +45,7 @@
                                 @endif
                                 <div>
                                     <p class="text-sm font-medium text-gray-900">{{ $attachment->original_filename }}</p>
-                                    <p class="text-xs text-gray-500">{{ $attachment->formatted_file_size }} • Uploaded by {{ $attachment->uploader->name }}</p>
+                                    <p class="text-xs text-gray-500">{{ $attachment->formatted_file_size }} • {{ __('student.uploaded_by') }} {{ $attachment->uploader->name }}</p>
                                 </div>
                             </div>
                             <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
@@ -71,9 +71,9 @@
                         </svg>
                     </div>
                     <div class="ml-3">
-                        <h3 class="text-sm font-medium text-yellow-800">Assignment Not Started</h3>
+                        <h3 class="text-sm font-medium text-yellow-800">{{ __('student.assignment_not_started') }}</h3>
                         <div class="mt-2 text-sm text-yellow-700">
-                            <p>This assignment hasn't been started yet. Review the requirements and submit your work.</p>
+                            <p>{{ __('student.assignment_not_started_message') }}</p>
                         </div>
                     </div>
                 </div>
@@ -87,9 +87,9 @@
                         </svg>
                     </div>
                     <div class="ml-3">
-                        <h3 class="text-sm font-medium text-blue-800">Assignment Submitted</h3>
+                        <h3 class="text-sm font-medium text-blue-800">{{ __('student.assignment_submitted') }}</h3>
                         <div class="mt-2 text-sm text-blue-700">
-                            <p>Your assignment has been submitted and is waiting for grading.</p>
+                            <p>{{ __('student.assignment_submitted_message') }}</p>
                         </div>
                     </div>
                 </div>
@@ -103,9 +103,9 @@
                         </svg>
                     </div>
                     <div class="ml-3">
-                        <h3 class="text-sm font-medium text-green-800">Assignment Graded</h3>
+                        <h3 class="text-sm font-medium text-green-800">{{ __('student.assignment_graded') }}</h3>
                         <div class="mt-2 text-sm text-green-700">
-                            <p>Your assignment has been graded. Check your grade below.</p>
+                            <p>{{ __('student.assignment_graded_message') }}</p>
                         </div>
                     </div>
                 </div>
@@ -116,7 +116,7 @@
         @if($submission)
             <!-- Existing Submission -->
             <div class="mb-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Your Submission</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.your_submission') }}</h3>
                 <div class="bg-gray-50 rounded-lg p-4 mb-4">
                     <div class="prose max-w-none text-sm text-gray-700">
                         {!! nl2br(e($submission->content)) !!}
@@ -128,16 +128,16 @@
                     <div class="bg-green-50 border border-green-200 rounded-lg p-4">
                         <div class="flex items-center justify-between">
                             <div>
-                                <span class="font-medium text-green-900">Grade: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
+                                <span class="font-medium text-green-900">{{ __('student.grade') }}: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
                                 <span class="text-green-600 ml-2">({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)</span>
                             </div>
                             <button wire:click="showSubmission" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">
-                                View Details
+                                {{ __('student.view_details') }}
                             </button>
                         </div>
                         @if($submission->feedback)
                             <div class="mt-2 text-sm text-green-700">
-                                <strong>Feedback:</strong> {{ $submission->feedback }}
+                                <strong>{{ __('student.feedback') }}:</strong> {{ $submission->feedback }}
                             </div>
                         @endif
                     </div>
@@ -145,9 +145,9 @@
                     <!-- Submitted but not graded -->
                     <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-yellow-800">Submitted and waiting for grading</span>
+                            <span class="text-yellow-800">{{ __('student.submitted_waiting_grading') }}</span>
                             <button wire:click="showSubmission" class="text-yellow-600 hover:text-yellow-800 text-sm cursor-pointer">
-                                View Details
+                                {{ __('student.view_details') }}
                             </button>
                         </div>
                     </div>
@@ -157,18 +157,18 @@
             <!-- Update Submission Form -->
             @if($this->canSubmit())
                 <div class="border-t border-gray-200 pt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Update Submission</h3>
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.update_submission') }}</h3>
                     <div class="space-y-4">
                         <div>
-                            <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Your Answer</label>
-                                                    <textarea wire:model="content" rows="6" placeholder="Update your answer..." 
+                            <label for="content" class="block text-sm font-medium text-gray-700 mb-2">{{ __('student.your_answer') }}</label>
+                                                    <textarea wire:model="content" rows="6" placeholder="{{ __('student.update_answer_placeholder') }}" 
                                   class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
                             @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>
                         <div class="flex justify-end">
                             <button wire:click="submitAssignment" 
                                     class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
-                                Update Submission
+                                {{ __('student.update_submission') }}
                             </button>
                         </div>
                     </div>
@@ -177,11 +177,11 @@
         @else
             <!-- New Submission Form -->
             <div class="border-t border-gray-200 pt-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Submit Your Answer</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.submit_your_answer') }}</h3>
                 <div class="space-y-4">
                     <div>
-                        <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Your Answer</label>
-                        <textarea wire:model="content" rows="6" placeholder="Write your answer here..." 
+                        <label for="content" class="block text-sm font-medium text-gray-700 mb-2">{{ __('student.your_answer') }}</label>
+                        <textarea wire:model="content" rows="6" placeholder="{{ __('student.write_answer_placeholder') }}" 
                                   class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
                         @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
@@ -189,7 +189,7 @@
                     <div class="flex justify-end">
                         <button wire:click="submitAssignment" 
                                 class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
-                            Submit Assignment
+                            {{ __('student.submit_assignment') }}
                         </button>
                     </div>
                 </div>
@@ -219,7 +219,7 @@
             <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
                 <div class="mt-3">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-medium text-gray-900">Submission Details</h3>
+                        <h3 class="text-lg font-medium text-gray-900">{{ __('student.submission_details') }}</h3>
                         <button wire:click="showSubmissionModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -229,7 +229,7 @@
                     
                     <div class="space-y-4">
                         <div>
-                            <h4 class="font-medium text-gray-900 mb-2">Your Answer</h4>
+                            <h4 class="font-medium text-gray-900 mb-2">{{ __('student.your_answer') }}</h4>
                             <div class="bg-gray-50 rounded-lg p-3">
                                 <div class="prose max-w-none text-sm text-gray-700">
                                     {!! nl2br(e($submission->content)) !!}
@@ -240,7 +240,7 @@
                         <!-- Display attached files if any -->
                         @if($submission->fileAttachments->count() > 0)
                             <div>
-                                <h4 class="font-medium text-gray-900 mb-2">Attached Files</h4>
+                                <h4 class="font-medium text-gray-900 mb-2">{{ __('student.attached_files') }}</h4>
                                 <div class="space-y-2">
                                     @foreach($submission->fileAttachments as $attachment)
                                         <div class="flex items-center justify-between bg-gray-50 rounded-lg p-2 border">
@@ -275,12 +275,12 @@
                         
                         @if($submission->grade !== null)
                             <div>
-                                <h4 class="font-medium text-gray-900 mb-2">Grade & Feedback</h4>
+                                <h4 class="font-medium text-gray-900 mb-2">{{ __('student.grade_feedback') }}</h4>
                                 <div class="bg-green-50 border border-green-200 rounded-lg p-3">
                                     <div class="text-green-900">
-                                        <p><strong>Grade:</strong> {{ $submission->grade }}/{{ $assignment->max_grade }} ({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)</p>
+                                        <p><strong>{{ __('student.grade') }}:</strong> {{ $submission->grade }}/{{ $assignment->max_grade }} ({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)</p>
                                         @if($submission->feedback)
-                                            <p class="mt-2"><strong>Feedback:</strong></p>
+                                            <p class="mt-2"><strong>{{ __('student.feedback') }}:</strong></p>
                                             <p class="mt-1">{{ $submission->feedback }}</p>
                                         @endif
                                     </div>
@@ -289,9 +289,9 @@
                         @endif
                         
                         <div class="text-sm text-gray-500">
-                            <p><strong>Submitted:</strong> {{ $submission->submitted_at->format('M d, Y H:i') }}</p>
+                            <p><strong>{{ __('student.submitted') }}:</strong> {{ $submission->submitted_at->format('M d, Y H:i') }}</p>
                             @if($submission->graded_at)
-                                <p><strong>Graded:</strong> {{ $submission->graded_at->format('M d, Y H:i') }}</p>
+                                <p><strong>{{ __('student.graded') }}:</strong> {{ $submission->graded_at->format('M d, Y H:i') }}</p>
                             @endif
                         </div>
                     </div>
@@ -299,7 +299,7 @@
                     <div class="mt-6 flex justify-end">
                         <button wire:click="showSubmissionModal = false" 
                                 class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-md transition-colors duration-150">
-                            Close
+                            {{ __('student.close') }}
                         </button>
                     </div>
                 </div>

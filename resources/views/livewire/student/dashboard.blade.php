@@ -6,7 +6,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
             </svg>
             <div>
-                <h3 class="text-lg font-medium text-red-800">Dashboard Error</h3>
+                <h3 class="text-lg font-medium text-red-800">{{ __('student.dashboard_error') }}</h3>
                 <p class="text-red-700 mt-1">{{ $error }}</p>
             </div>
         </div>
@@ -19,8 +19,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
             </svg>
             <div>
-                <h3 class="text-lg font-medium text-yellow-800">Dashboard Loading</h3>
-                <p class="text-yellow-700 mt-1">Please wait while we load your dashboard data...</p>
+                <h3 class="text-lg font-medium text-yellow-800">{{ __('student.dashboard_loading') }}</h3>
+                <p class="text-yellow-700 mt-1">{{ __('student.dashboard_loading_message') }}</p>
             </div>
         </div>
     </div>
@@ -31,11 +31,11 @@
         <div class="bg-white rounded-lg shadow p-6">
             <div class="flex justify-between items-start">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Welcome back, {{ $user->name }}!</h1>
-                    <p class="text-gray-600 mt-2">Here's your learning progress and upcoming activities</p>
+                    <h1 class="text-3xl font-bold text-gray-900">{{ __('student.welcome_back') }}, {{ $user->name }}!</h1>
+                    <p class="text-gray-600 mt-2">{{ __('student.learning_progress_message') }}</p>
                 </div>
                 <div class="text-right">
-                    <div class="text-sm text-gray-500">Overall Progress</div>
+                    <div class="text-sm text-gray-500">{{ __('student.overall_progress') }}</div>
                     <div class="text-3xl font-bold text-blue-600">{{ $overallProgress['overall_progress'] }}%</div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
                     </div>
                     <div class="ml-4">
                         <div class="text-2xl font-bold text-gray-900">{{ $overallProgress['total_courses'] }}</div>
-                        <div class="text-sm text-gray-500">Enrolled Courses</div>
+                        <div class="text-sm text-gray-500">{{ __('student.enrolled_courses') }}</div>
                     </div>
                 </div>
             </div>
@@ -66,7 +66,7 @@
                     </div>
                     <div class="ml-4">
                         <div class="text-2xl font-bold text-gray-900">{{ $overallProgress['completed_lessons'] ?? 0 }}</div>
-                        <div class="text-sm text-gray-500">Lessons Completed</div>
+                        <div class="text-sm text-gray-500">{{ __('student.lessons_completed') }}</div>
                     </div>
                 </div>
             </div>
@@ -80,7 +80,7 @@
                     </div>
                     <div class="ml-4">
                         <div class="text-2xl font-bold text-gray-900">{{ $overallProgress['completed_assignments'] ?? 0 }}</div>
-                        <div class="text-sm text-gray-500">Assignments Done</div>
+                        <div class="text-sm text-gray-500">{{ __('student.assignments_done') }}</div>
                     </div>
                 </div>
             </div>
@@ -94,7 +94,7 @@
                     </div>
                     <div class="ml-4">
                         <div class="text-2xl font-bold text-gray-900">{{ $overallProgress['average_grade'] ?? 0 }}%</div>
-                        <div class="text-sm text-gray-500">Average Grade</div>
+                        <div class="text-sm text-gray-500">{{ __('student.average_grade') }}</div>
                     </div>
                 </div>
             </div>
@@ -107,10 +107,10 @@
                     <svg class="w-6 h-6 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
                     </svg>
-                    My Courses ({{ $courses->count() }})
+                    {{ __('student.my_courses') }} ({{ $courses->count() }})
                 </h3>
                 <div class="max-w-md">
-                    <input type="text" wire:model.live="search" placeholder="Search courses..." class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    <input type="text" wire:model.live="search" placeholder="{{ __('student.search_courses') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm">
                 </div>
             </div>
             
@@ -127,7 +127,7 @@
                             
                             <div class="mb-4">
                                 <h4 class="font-semibold text-gray-900 text-lg">{{ $course->name }}</h4>
-                                <p class="text-gray-600 text-sm mt-1 line-clamp-2">{{ $course->description ?: 'No description' }}</p>
+                                <p class="text-gray-600 text-sm mt-1 line-clamp-2">{{ $course->description ?: __('student.no_description') }}</p>
                             </div>
                             
                             @php
@@ -138,7 +138,7 @@
                             <div class="space-y-3 mb-4">
                                 <div>
                                     <div class="flex justify-between text-sm mb-1">
-                                        <span class="text-gray-600">Lessons Progress</span>
+                                        <span class="text-gray-600">{{ __('student.lessons_progress') }}</span>
                                         <span class="text-gray-900 font-medium">{{ $courseProgress }}%</span>
                                     </div>
                                     <div class="w-full bg-gray-200 rounded-full h-2">
@@ -148,7 +148,7 @@
                                 
                                 <div>
                                     <div class="flex justify-between text-sm mb-1">
-                                        <span class="text-gray-600">Assignments</span>
+                                        <span class="text-gray-600">{{ __('student.assignments') }}</span>
                                         <span class="text-gray-900 font-medium">{{ $assignmentProgress }}%</span>
                                     </div>
                                     <div class="w-full bg-gray-200 rounded-full h-2">
@@ -158,13 +158,13 @@
                             </div>
                             
                             <div class="flex justify-between text-sm text-gray-500 mb-3">
-                                <span>{{ $course->lessons_count }} lessons</span>
-                                <span>{{ $course->assignments_count }} assignments</span>
+                                <span>{{ $course->lessons_count }} {{ __('student.lessons') }}</span>
+                                <span>{{ $course->assignments_count }} {{ __('student.assignments') }}</span>
                             </div>
                             
                             <div class="pt-3 border-t border-gray-200">
                                 <div class="text-xs text-gray-500 text-center">
-                                    Click to view course details
+                                    {{ __('student.click_to_view_course_details') }}
                                 </div>
                             </div>
                         </div>
@@ -184,8 +184,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
                         </svg>
                     </div>
-                    <p class="text-gray-500 text-lg">No courses enrolled yet</p>
-                    <p class="text-gray-400 text-sm mt-1">Contact your administrator to get enrolled in courses</p>
+                    <p class="text-gray-500 text-lg">{{ __('student.no_courses_enrolled_yet') }}</p>
+                    <p class="text-gray-400 text-sm mt-1">{{ __('student.contact_administrator_message') }}</p>
                 </div>
             @endif
         </div>
@@ -195,16 +195,16 @@
             <div class="border-b border-gray-200">
                 <nav class="-mb-px flex space-x-8 px-6">
                     <button wire:click="setActiveTab('overview')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        Overview
+                        {{ __('student.overview') }}
                     </button>
                     <button wire:click="setActiveTab('assignments')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        Assignments
+                        {{ __('student.assignments') }}
                     </button>
                     <button wire:click="setActiveTab('activity')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'activity' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        Recent Activity
+                        {{ __('student.recent_activity') }}
                     </button>
                     <button wire:click="setActiveTab('achievements')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'achievements' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        Achievements
+                        {{ __('student.achievements') }}
                     </button>
                 </nav>
             </div>
@@ -219,7 +219,7 @@
                                 <svg class="w-5 h-5 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
-                                Upcoming Deadlines (Next 7 Days)
+                                {{ __('student.upcoming_deadlines_next_7_days') }}
                             </h3>
                             @if($upcomingAssignments->count() > 0)
                                 <div class="space-y-3">
@@ -237,7 +237,7 @@
                                     @endforeach
                                 </div>
                             @else
-                                <p class="text-gray-600 text-center py-4">No upcoming deadlines! 🎉</p>
+                                <p class="text-gray-600 text-center py-4">{{ __('student.no_upcoming_deadlines') }} 🎉</p>
                             @endif
                         </div>
 
@@ -247,7 +247,7 @@
                                 <svg class="w-5 h-5 text-orange-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                                 </svg>
-                                Overdue Assignments
+                                {{ __('student.overdue_assignments') }}
                             </h3>
                             @if($overdueAssignments->count() > 0)
                                 <div class="space-y-3">
@@ -265,7 +265,7 @@
                                     @endforeach
                                 </div>
                             @else
-                                <p class="text-gray-600 text-center py-4">All assignments are up to date! ✅</p>
+                                <p class="text-gray-600 text-center py-4">{{ __('student.all_assignments_up_to_date') }} ✅</p>
                             @endif
                         </div>
                     </div>
@@ -278,15 +278,15 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="bg-blue-50 rounded-lg p-4 text-center">
                                 <div class="text-2xl font-bold text-blue-600">{{ $overallProgress['completed_assignments'] }}</div>
-                                <div class="text-sm text-blue-600">Completed</div>
+                                <div class="text-sm text-blue-600">{{ __('student.completed') }}</div>
                             </div>
                             <div class="bg-yellow-50 rounded-lg p-4 text-center">
                                 <div class="text-2xl font-bold text-yellow-600">{{ $upcomingAssignments->count() }}</div>
-                                <div class="text-sm text-yellow-600">Upcoming</div>
+                                <div class="text-sm text-yellow-600">{{ __('student.upcoming') }}</div>
                             </div>
                             <div class="bg-red-50 rounded-lg p-4 text-center">
                                 <div class="text-2xl font-bold text-red-600">{{ $overdueAssignments->count() }}</div>
-                                <div class="text-sm text-red-600">Overdue</div>
+                                <div class="text-sm text-red-600">{{ __('student.overdue') }}</div>
                             </div>
                         </div>
 
@@ -295,7 +295,7 @@
                             <!-- Upcoming Assignments -->
                             <div class="bg-white rounded-lg border border-gray-200">
                                 <div class="px-4 py-3 border-b border-gray-200">
-                                    <h3 class="text-lg font-medium text-gray-900">Upcoming Assignments</h3>
+                                    <h3 class="text-lg font-medium text-gray-900">{{ __('student.upcoming_assignments') }}</h3>
                                 </div>
                                 <div class="p-4">
                                     @if($upcomingAssignments->count() > 0)
@@ -314,7 +314,7 @@
                                             @endforeach
                                         </div>
                                     @else
-                                        <p class="text-gray-500 text-center py-4">No upcoming assignments</p>
+                                        <p class="text-gray-500 text-center py-4">{{ __('student.no_upcoming_assignments') }}</p>
                                     @endif
                                 </div>
                             </div>
@@ -322,7 +322,7 @@
                             <!-- Overdue Assignments -->
                             <div class="bg-white rounded-lg border border-gray-200">
                                 <div class="px-4 py-3 border-b border-gray-200">
-                                    <h3 class="text-lg font-medium text-gray-900">Overdue Assignments</h3>
+                                    <h3 class="text-lg font-medium text-gray-900">{{ __('student.overdue_assignments') }}</h3>
                                 </div>
                                 <div class="p-4">
                                     @if($overdueAssignments->count() > 0)
@@ -341,7 +341,7 @@
                                             @endforeach
                                         </div>
                                     @else
-                                        <p class="text-gray-500 text-center py-4">All assignments are up to date!</p>
+                                        <p class="text-gray-500 text-center py-4">{{ __('student.all_assignments_up_to_date') }}!</p>
                                     @endif
                                 </div>
                             </div>
@@ -352,7 +352,7 @@
                 <!-- Recent Activity Tab -->
                 @if($activeTab === 'activity')
                     <div class="space-y-4">
-                        <h3 class="text-lg font-medium text-gray-900">Recent Activity</h3>
+                        <h3 class="text-lg font-medium text-gray-900">{{ __('student.recent_activity') }}</h3>
                         @if($recentActivity->count() > 0)
                             <div class="space-y-3">
                                 @foreach($recentActivity as $submission)
@@ -374,7 +374,7 @@
                                         </div>
                                         <div class="ml-4 flex-1">
                                             <p class="text-sm font-medium text-gray-900">
-                                                {{ $submission->grade !== null ? 'Graded' : 'Submitted' }}: {{ $submission->assignment->title }}
+                                                {{ $submission->grade !== null ? __('student.graded') : __('student.submitted') }}: {{ $submission->assignment->title }}
                                             </p>
                                             <p class="text-sm text-gray-600">{{ $submission->assignment->lesson->course->name }}</p>
                                         </div>
@@ -388,7 +388,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <p class="text-gray-500 text-center py-8">No recent activity</p>
+                            <p class="text-gray-500 text-center py-8">{{ __('student.no_recent_activity') }}</p>
                         @endif
                     </div>
                 @endif
@@ -400,22 +400,22 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white text-center">
                                 <div class="text-3xl font-bold mb-2">{{ $learningStreak['current_streak'] }}</div>
-                                <div class="text-blue-100">Current Streak</div>
+                                <div class="text-blue-100">{{ __('student.current_streak') }}</div>
                             </div>
                             <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white text-center">
                                 <div class="text-3xl font-bold mb-2">{{ $learningStreak['longest_streak'] }}</div>
-                                <div class="text-green-100">Longest Streak</div>
+                                <div class="text-green-100">{{ __('student.longest_streak') }}</div>
                             </div>
                             <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white text-center">
                                 <div class="text-3xl font-bold mb-2">{{ count($achievements) }}</div>
-                                <div class="text-purple-100">Total Achievements</div>
+                                <div class="text-purple-100">{{ __('student.total_achievements') }}</div>
                             </div>
                         </div>
 
                         <!-- All Achievements -->
                         <div class="bg-white rounded-lg border border-gray-200">
                             <div class="px-6 py-4 border-b border-gray-200">
-                                <h3 class="text-lg font-medium text-gray-900">All Achievements</h3>
+                                <h3 class="text-lg font-medium text-gray-900">{{ __('student.all_achievements') }}</h3>
                             </div>
                             <div class="p-6">
                                 @if(count($achievements) > 0)
@@ -433,8 +433,8 @@
                                 @else
                                     <div class="text-center py-12">
                                         <div class="text-6xl mb-4">🎯</div>
-                                        <h3 class="text-lg font-medium text-gray-900 mb-2">No Achievements Yet</h3>
-                                        <p class="text-gray-500">Start learning to earn your first achievement!</p>
+                                        <h3 class="text-lg font-medium text-gray-900 mb-2">{{ __('student.no_achievements_yet') }}</h3>
+                                        <p class="text-gray-500">{{ __('student.start_learning_message') }}</p>
                                     </div>
                                 @endif
                             </div>

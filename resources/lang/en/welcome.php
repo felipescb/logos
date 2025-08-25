@@ -21,6 +21,16 @@ return [
     'learn_more' => 'Learn More',
     'view_documentation' => 'View Documentation',
     'explore_features' => 'Explore Features',
+    'deploy_now' => 'Deploy now',
+    
+    // Main content
+    'lets_get_started' => 'Let\'s get started',
+    'laravel_ecosystem' => 'The Laravel ecosystem has wonderful tools to help you take your projects to the next level.',
+    'read_documentation' => 'Read the documentation',
+    'documentation' => 'Documentation',
+    'watch_tutorials' => 'Watch tutorials',
+    'laracasts' => 'Laracasts',
+    'dashboard' => 'Dashboard',
     
     // Navigation
     'home' => 'Home',

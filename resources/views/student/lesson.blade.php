@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('Lesson: ') . $lesson->title">
+<x-layouts.app :title="__('student.lesson') . ': ' . $lesson->title">
     <div class="min-h-screen bg-gray-50">
         <!-- Lesson Header -->
         <div class="bg-white shadow-sm border-b">
@@ -14,18 +14,18 @@
                             </a>
                             <div>
                                 <h1 class="text-2xl font-bold text-gray-900">{{ $lesson->title }}</h1>
-                                <p class="text-gray-600">{{ $lesson->course->name }} - Lesson {{ $lesson->order }}</p>
+                                <p class="text-gray-600">{{ $lesson->course->name }} - {{ __('student.lesson') }} {{ $lesson->order }}</p>
                             </div>
                         </div>
                         <div class="flex items-center space-x-4">
                             <div class="text-right">
-                                <div class="text-sm text-gray-500">Course</div>
+                                <div class="text-sm text-gray-500">{{ __('student.course') }}</div>
                                 <div class="text-lg font-semibold text-blue-600">{{ $lesson->course->name }}</div>
                             </div>
                             @if($lesson->duration_minutes)
                                 <div class="text-right">
-                                    <div class="text-sm text-gray-500">Duration</div>
-                                    <div class="text-lg font-semibold text-green-600">{{ $lesson->duration_minutes }} min</div>
+                                    <div class="text-sm text-gray-500">{{ __('student.duration') }}</div>
+                                    <div class="text-lg font-semibold text-green-600">{{ $lesson->duration_minutes }} {{ __('student.min') }}</div>
                                 </div>
                             @endif
                         </div>
@@ -44,7 +44,7 @@
                                 <svg class="flex-shrink-0 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
                                 </svg>
-                                <span class="sr-only">Dashboard</span>
+                                <span class="sr-only">{{ __('student.dashboard') }}</span>
                             </a>
                         </div>
                     </li>
@@ -76,17 +76,17 @@
                 <!-- Sidebar - Course Navigation -->
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-lg shadow-sm border p-3 h-fit">
-                        <h3 class="text-sm font-semibold text-gray-900 mb-3">Course Content</h3>
+                        <h3 class="text-sm font-semibold text-gray-900 mb-3">{{ __('student.course_content') }}</h3>
                         
                         <!-- Navigation Tabs -->
                         <div class="flex space-x-1 mb-3 bg-gray-100 rounded-lg p-1">
                             <a href="{{ route('student.course.view', $lesson->course->id) }}?tab=lessons" 
                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 bg-white text-blue-600 shadow-sm">
-                                Lessons
+                                {{ __('student.lessons') }}
                             </a>
                             <a href="{{ route('student.course.view', $lesson->course->id) }}?tab=assignments" 
                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900">
-                                Assignments
+                                {{ __('student.assignments') }}
                             </a>
                         </div>
 
@@ -102,7 +102,7 @@
                                                 <span class="text-sm font-medium text-gray-900 truncate">{{ $courseLesson->title }}</span>
                                             </div>
                                             @if($courseLesson->duration_minutes)
-                                                <p class="text-xs text-gray-500 mt-1">{{ $courseLesson->duration_minutes }} min</p>
+                                                <p class="text-xs text-gray-500 mt-1">{{ $courseLesson->duration_minutes }} {{ __('student.min') }}</p>
                                             @endif
                                         </div>
                                         <div class="flex items-center space-x-2">
@@ -134,7 +134,7 @@
 
                         <!-- Assignments List -->
                         <div class="mt-3">
-                            <h4 class="text-xs font-medium text-gray-900 mb-2">Assignments</h4>
+                            <h4 class="text-xs font-medium text-gray-900 mb-2">{{ __('student.assignments') }}</h4>
                             <div class="space-y-1">
                                 @foreach($lesson->course->assignments as $assignment)
                                     <a href="{{ route('student.assignment.view', $assignment->id) }}" 
@@ -143,7 +143,7 @@
                                             <div class="flex-1 min-w-0">
                                                 <div class="text-sm font-medium text-gray-900 truncate">{{ $assignment->title }}</div>
                                                 @if($assignment->due_date)
-                                                    <p class="text-xs text-gray-500 mt-1">Due: {{ $assignment->due_date->format('M d, Y') }}</p>
+                                                    <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $assignment->due_date->format('M d, Y') }}</p>
                                                 @endif
                                             </div>
                                             <div class="flex items-center space-x-2">
@@ -156,15 +156,15 @@
                                                 @endphp
                                                 @if($status === 'graded')
                                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                        Graded
+                                                        {{ __('student.graded') }}
                                                     </span>
                                                 @elseif($status === 'submitted')
                                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                                        Submitted
+                                                        {{ __('student.submitted') }}
                                                     </span>
                                                 @else
                                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                        Not Started
+                                                        {{ __('student.not_started') }}
                                                     </span>
                                                 @endif
                                                 <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">

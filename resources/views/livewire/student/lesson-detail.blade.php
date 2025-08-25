@@ -4,7 +4,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-xl font-semibold text-gray-900">{{ $lesson->title }}</h2>
-                <p class="text-sm text-gray-500 mt-1">Lesson {{ $lesson->order }}</p>
+                <p class="text-sm text-gray-500 mt-1">{{ __('student.lesson') }} {{ $lesson->order }}</p>
             </div>
             <div class="flex items-center space-x-3">
                 @if($isCompleted)
@@ -13,7 +13,7 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
-                        Mark Incomplete
+                        {{ __('student.mark_incomplete') }}
                     </button>
                 @else
                     <button wire:click="markLessonComplete" 
@@ -21,7 +21,7 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                         </svg>
-                        Mark Complete
+                        {{ __('student.mark_complete') }}
                     </button>
                 @endif
             </div>
@@ -33,7 +33,7 @@
         @if($lesson->video_url)
             <!-- Video Section -->
             <div class="mb-8">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Video Lesson</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.video_lesson') }}</h3>
                 <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden">
                     <iframe src="{{ $lesson->video_url }}" 
                             class="w-full h-full" 
@@ -47,7 +47,7 @@
 
         <!-- Lesson Content -->
         <div class="mb-8">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Lesson Content</h3>
+            <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.lesson_content') }}</h3>
             <div class="prose max-w-none">
                 {!! nl2br(e($lesson->content)) !!}
             </div>
@@ -56,7 +56,7 @@
         @if($lesson->learning_objectives)
             <!-- Learning Objectives -->
             <div class="mb-8">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Learning Objectives</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.learning_objectives') }}</h3>
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
                     <div class="prose max-w-none text-blue-900">
                         {!! nl2br(e($lesson->learning_objectives)) !!}
@@ -73,7 +73,7 @@
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                     </svg>
-                    Previous: {{ $this->getPreviousLesson()->title }}
+                    {{ __('student.previous') }}: {{ $this->getPreviousLesson()->title }}
                 </a>
             @else
                 <div></div>
@@ -82,7 +82,7 @@
             @if($this->getNextLesson())
                 <a href="{{ route('student.lesson.view', $this->getNextLesson()->id) }}" 
                    class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer">
-                    Next: {{ $this->getNextLesson()->title }}
+                    {{ __('student.next') }}: {{ $this->getNextLesson()->title }}
                     <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
