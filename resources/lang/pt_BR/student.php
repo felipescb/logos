@@ -62,6 +62,7 @@ return [
     'course_category' => 'Categoria do Curso',
 
     // Assignments
+    'due_date' => 'Data de Entrega',
     'assignments' => 'Tarefas',
     'my_assignments' => 'Minhas Tarefas',
     'assignment_details' => 'Detalhes da Tarefa',
