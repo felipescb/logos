@@ -17,8 +17,7 @@
     <!-- Courses Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($courses as $course)
-            <a href="{{ route('professor.course.management', $course) }}" 
-               class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer block">
+            <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
                 <!-- Course Image -->
                 <div class="mb-4">
                     <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
@@ -51,12 +50,13 @@
                            class="flex-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
                             {{ __('professor.track_students') }}
                         </a>
-                        <div class="text-xs text-gray-500 flex-1 text-center flex items-center justify-center">
-                            {{ __('professor.click_to_manage_course') }}
-                        </div>
+                        <a href="{{ route('professor.course.management', $course) }}" 
+                           class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
+                            {{ __('professor.manage_course') }}
+                        </a>
                     </div>
                 </div>
-            </a>
+            </div>
         @empty
             <div class="col-span-full text-center py-12">
                 <div class="text-gray-500">{{ __('professor.no_courses_assigned_yet') }}</div>
