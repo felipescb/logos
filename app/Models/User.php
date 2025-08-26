@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'role',
         'locale',
+        'avatar',
     ];
 
     /**
@@ -59,6 +60,62 @@ class User extends Authenticatable
             ->take(2)
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    /**
+     * Get the user's avatar URL
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar) {
+            return asset('storage/' . $this->avatar);
+        }
+        
+        // Return a default placeholder image
+        return asset('images/default-avatar.svg');
+    }
+
+    /**
+     * Check if user has an avatar
+     */
+    public function hasAvatar(): bool
+    {
+        return !empty($this->avatar);
+    }
+
+    /**
+     * Get avatar display element (either image or initials)
+     */
+    public function getAvatarDisplayAttribute(): array
+    {
+        if ($this->hasAvatar()) {
+            return [
+                'type' => 'image',
+                'url' => $this->avatar_url,
+                'alt' => $this->name . ' avatar'
+            ];
+        }
+        
+        return [
+            'type' => 'initials',
+            'text' => $this->initials(),
+            'background' => $this->getAvatarBackgroundColor()
+        ];
+    }
+
+    /**
+     * Get a consistent background color for user initials
+     */
+    private function getAvatarBackgroundColor(): string
+    {
+        $colors = [
+            'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500',
+            'bg-indigo-500', 'bg-yellow-500', 'bg-red-500', 'bg-teal-500'
+        ];
+        
+        // Use user ID to consistently assign the same color
+        $index = $this->id % count($colors);
+        return $colors[$index];
     }
 
     /**

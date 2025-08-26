@@ -34,37 +34,26 @@
     <!-- Students Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($this->students as $student)
-            <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer" 
-                 wire:click="viewStudent({{ $student->id }})">
-                <div class="mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900">{{ $student->name }}</h3>
-                    <p class="text-gray-600 text-sm mt-1">{{ $student->email }}</p>
-                </div>
-                
-                <div class="grid grid-cols-3 gap-4 text-sm text-gray-500 mb-4">
-                    <div class="text-center">
-                        <div class="font-semibold text-gray-900">{{ $this->getStudentCourseProgress($student->id) }}%</div>
-                        <div>{{ __('professor.progress') }}</div>
+            <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+                <div class="flex items-center space-x-4">
+                    <x-avatar :user="$student" size="lg" />
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900">{{ $student->name }}</h3>
+                        <p class="text-gray-600">{{ $student->email }}</p>
+                        <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+                            <span>{{ __('professor.progress') }}: {{ $this->getStudentCourseProgress($student->id) }}%</span>
+                            <span>{{ __('professor.assignments') }}: {{ $this->getStudentAssignmentCompletion($student->id) }}%</span>
+                            @if($this->getStudentAverageGrade($student->id))
+                                <span>{{ __('professor.average') }}: {{ $this->getStudentAverageGrade($student->id) }}%</span>
+                            @endif
+                        </div>
                     </div>
-                    <div class="text-center">
-                        <div class="font-semibold text-gray-900">{{ $this->getStudentAssignmentCompletion($student->id) }}%</div>
-                        <div>{{ __('professor.assignments') }}</div>
-                    </div>
-                    <div class="text-center">
-                        @if($this->getStudentAverageGrade($student->id))
-                            <div class="font-semibold text-gray-900">{{ $this->getStudentAverageGrade($student->id) }}%</div>
-                            <div>{{ __('professor.average') }}</div>
-                        @else
-                            <div class="font-semibold text-gray-400">-</div>
-                            <div>{{ __('professor.no_grades') }}</div>
-                        @endif
-                    </div>
-                </div>
-                
-                <div class="pt-4 border-t border-gray-200">
-                    <div class="text-xs text-gray-500">
-                        {{ __('professor.click_to_view_details') }}
-                    </div>
+                    <button 
+                        wire:click="viewStudent({{ $student->id }})"
+                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm transition-colors"
+                    >
+                        {{ __('professor.view_details') }}
+                    </button>
                 </div>
             </div>
         @empty

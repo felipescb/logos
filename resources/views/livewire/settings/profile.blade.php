@@ -72,43 +72,58 @@ new class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-settings.layout :heading="__('settings.profile')" :subheading="__('settings.update_name_email_address')">
-        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('settings.name')" type="text" required autofocus autocomplete="name" />
+    <div class="mt-6 space-y-6">
+        <!-- Avatar Section -->
+        <div class="bg-white shadow sm:rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                @livewire('settings.avatar-upload')
+            </div>
+        </div>
 
-            <div>
-                <flux:input wire:model="email" :label="__('settings.email')" type="email" required autocomplete="email" />
+        <!-- Profile Information Section -->
+        <div class="bg-white shadow sm:rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium leading-6 text-gray-900">{{ __('settings.profile_information') }}</h3>
+                <p class="mt-1 text-sm text-gray-500">{{ __('settings.profile_information_description') }}</p>
 
-                @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
+                <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
+                    <flux:input wire:model="name" :label="__('settings.name')" type="text" required autofocus autocomplete="name" />
+
                     <div>
-                        <flux:text class="mt-4">
-                            {{ __('settings.email_address_unverified') }}
+                        <flux:input wire:model="email" :label="__('settings.email')" type="email" required autocomplete="email" />
 
-                            <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
-                                {{ __('settings.click_here_resend_verification') }}
-                            </flux:link>
-                        </flux:text>
+                        @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
+                            <div>
+                                <flux:text class="mt-4">
+                                    {{ __('settings.email_address_unverified') }}
 
-                        @if (session('status') === 'verification-link-sent')
-                            <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
-                                {{ __('settings.new_verification_link_sent') }}
-                            </flux:text>
+                                    <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
+                                        {{ __('settings.click_here_resend_verification') }}
+                                    </flux:link>
+                                </flux:text>
+
+                                @if (session('status') === 'verification-link-sent')
+                                    <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
+                                        {{ __('settings.new_verification_link_sent') }}
+                                    </flux:text>
+                                @endif
+                            </div>
                         @endif
                     </div>
-                @endif
+
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center justify-end">
+                            <flux:button variant="primary" type="submit" class="w-full">{{ __('settings.save') }}</flux:button>
+                        </div>
+
+                        <x-action-message class="me-3" on="profile-updated">
+                            {{ __('settings.saved') }}
+                        </x-action-message>
+                    </div>
+                </form>
+
+                <livewire:settings.delete-user-form />
             </div>
-
-            <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full">{{ __('settings.save') }}</flux:button>
-                </div>
-
-                <x-action-message class="me-3" on="profile-updated">
-                    {{ __('settings.saved') }}
-                </x-action-message>
-            </div>
-        </form>
-
-        <livewire:settings.delete-user-form />
-    </x-settings.layout>
+        </div>
+    </div>
 </section>

@@ -571,7 +571,8 @@ class CourseManagement extends Component
             $this->course->load([
                 'lessons.assignments.submissions.student', 
                 'students',
-                'lessons.progress'
+                'lessons.progress',
+                'professors'
             ]);
         }
 

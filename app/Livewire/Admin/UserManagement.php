@@ -29,6 +29,9 @@ class UserManagement extends Component
     #[Rule('required|in:admin,professor,student')]
     public $role = 'student';
 
+    #[Rule('nullable|string')]
+    public $avatar = '';
+
     #[Rule('required|min:8')]
     public $password = '';
 
@@ -45,6 +48,9 @@ class UserManagement extends Component
     #[Rule('required|in:admin,professor,student')]
     public $editRole = '';
 
+    #[Rule('nullable|string')]
+    public $editAvatar = '';
+
     public $editPassword = '';
     public $editPasswordConfirmation = '';
 
@@ -60,7 +66,7 @@ class UserManagement extends Component
      */
     public function resetForm()
     {
-        $this->reset(['name', 'email', 'role', 'password', 'password_confirmation']);
+        $this->reset(['name', 'email', 'role', 'avatar', 'password', 'password_confirmation']);
         $this->resetValidation();
     }
 
@@ -69,7 +75,7 @@ class UserManagement extends Component
      */
     public function resetEditForm()
     {
-        $this->reset(['editName', 'editEmail', 'editRole', 'editPassword', 'editPasswordConfirmation']);
+        $this->reset(['editName', 'editEmail', 'editRole', 'editAvatar', 'editPassword', 'editPasswordConfirmation']);
         $this->resetValidation();
     }
 
@@ -90,10 +96,11 @@ class UserManagement extends Component
         \Log::info('showEdit called with userId: ' . $userId);
         
         $user = User::findOrFail($userId);
-        $this->editingUserId = $userId;
         $this->editName = $user->name;
         $this->editEmail = $user->email;
         $this->editRole = $user->role;
+        $this->editAvatar = $user->avatar;
+        $this->editingUserId = $user->id;
         $this->showEditModal = true;
         
         \Log::info('Modal state set - showEditModal: ' . ($this->showEditModal ? 'true' : 'false'));

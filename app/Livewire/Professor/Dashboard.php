@@ -25,6 +25,7 @@ class Dashboard extends Component
                       ->orWhere('description', 'like', '%' . $this->search . '%');
             })
             ->withCount(['lessons', 'assignments', 'students'])
+            ->with('professors')
             ->orderBy('name')
             ->paginate(12);
 

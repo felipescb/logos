@@ -367,6 +367,7 @@ class StudentDashboard extends Component
                           ->orWhere('description', 'like', '%' . $this->search . '%');
                 })
                 ->withCount(['lessons', 'assignments'])
+                ->with('professors')
                 ->orderBy('name')
                 ->paginate(12);
         } catch (\Exception $e) {

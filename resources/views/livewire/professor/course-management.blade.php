@@ -148,6 +148,22 @@
                         </div>
                     @endif
 
+                    <!-- Professor Information -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.course_professors') }}</h3>
+                        <div class="flex items-center space-x-4">
+                            @foreach($course->professors as $professor)
+                                <div class="flex items-center space-x-3">
+                                    <x-avatar :user="$professor" size="lg" />
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">{{ $professor->name }}</div>
+                                        <div class="text-xs text-gray-500">{{ $professor->email }}</div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
                     <!-- Quick Actions -->
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.quick_actions') }}</h3>

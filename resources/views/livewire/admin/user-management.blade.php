@@ -50,17 +50,14 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    @forelse($users as $user)
-                        <tr class="hover:bg-gray-50 transition-colors duration-150">
+                    @foreach($users as $user)
+                        <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
-                                    <div class="flex-shrink-0 h-10 w-10">
-                                        <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
-                                            <span class="text-sm font-medium text-gray-700">{{ $user->initials() }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="ml-4">
+                                    <x-admin-avatar :user="$user" size="sm" class="mr-3" />
+                                    <div>
                                         <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div>
+                                        <div class="text-sm text-gray-500">{{ $user->email }}</div>
                                     </div>
                                 </div>
                             </td>

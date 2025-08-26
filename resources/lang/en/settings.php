@@ -7,6 +7,19 @@ return [
     
     // Navigation
     'profile' => 'Profile',
+    'profile_information' => 'Profile Information',
+    'profile_information_description' => 'Update your account\'s profile information and email address.',
+    'avatar' => 'Avatar',
+    'avatar_description' => 'Upload a profile picture to personalize your account.',
+    'upload_new_avatar' => 'Upload New Avatar',
+    'upload' => 'Upload',
+    'uploading' => 'Uploading',
+    'remove_avatar' => 'Remove Avatar',
+    'remove_avatar_title' => 'Remove Avatar',
+    'remove_avatar_message' => 'Are you sure you want to remove your avatar? This action cannot be undone.',
+    'avatar_requirements' => 'Supported formats: JPG, PNG, GIF. Maximum size: 2MB. Minimum dimensions: 100x100 pixels.',
+    'cancel' => 'Cancel',
+    'remove' => 'Remove',
     'password' => 'Password',
     'appearance' => 'Appearance',
     

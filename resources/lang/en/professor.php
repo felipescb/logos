@@ -245,6 +245,7 @@ return [
     'course' => 'Course',
     'back_to_students' => 'Back to Students',
     'course_progress' => 'Course Progress',
+    'course_professors' => 'Course Professors',
     'assignment_completion' => 'Assignment Completion',
     'no_grades_yet' => 'No Grades Yet',
     'lesson_progress' => 'Lesson Progress',

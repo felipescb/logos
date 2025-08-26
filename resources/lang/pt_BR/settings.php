@@ -7,6 +7,19 @@ return [
     
     // Navigation
     'profile' => 'Perfil',
+    'profile_information' => 'Informações do Perfil',
+    'profile_information_description' => 'Atualize as informações do perfil da sua conta e endereço de e-mail.',
+    'avatar' => 'Avatar',
+    'avatar_description' => 'Faça upload de uma foto de perfil para personalizar sua conta.',
+    'upload_new_avatar' => 'Enviar Novo Avatar',
+    'upload' => 'Enviar',
+    'uploading' => 'Enviando',
+    'remove_avatar' => 'Remover Avatar',
+    'remove_avatar_title' => 'Remover Avatar',
+    'remove_avatar_message' => 'Tem certeza de que deseja remover seu avatar? Esta ação não pode ser desfeita.',
+    'avatar_requirements' => 'Formatos suportados: JPG, PNG, GIF. Tamanho máximo: 2MB. Dimensões mínimas: 100x100 pixels.',
+    'cancel' => 'Cancelar',
+    'remove' => 'Remover',
     'password' => 'Senha',
     'appearance' => 'Aparência',
     

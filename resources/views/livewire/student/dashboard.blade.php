@@ -128,6 +128,18 @@
                             <div class="mb-4">
                                 <h4 class="font-semibold text-gray-900 text-lg">{{ $course->name }}</h4>
                                 <p class="text-gray-600 text-sm mt-1 line-clamp-2">{{ $course->description ?: __('student.no_description') }}</p>
+                                
+                                <!-- Professor Avatars -->
+                                <div class="flex items-center space-x-2 mt-2">
+                                    @foreach($course->professors->take(3) as $professor)
+                                        <x-avatar :user="$professor" size="xs" />
+                                    @endforeach
+                                    @if($course->professors->count() > 3)
+                                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600">
+                                            +{{ $course->professors->count() - 3 }}
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
                             
                             @php

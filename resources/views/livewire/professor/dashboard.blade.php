@@ -25,6 +25,16 @@
                 </div>
                 
                 <div class="mb-4">
+                    <div class="flex items-center space-x-3 mb-3">
+                        @foreach($course->professors->take(2) as $professor)
+                            <x-avatar :user="$professor" size="sm" />
+                        @endforeach
+                        @if($course->professors->count() > 2)
+                            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600">
+                                +{{ $course->professors->count() - 2 }}
+                            </div>
+                        @endif
+                    </div>
                     <h3 class="text-lg font-semibold text-gray-900">{{ $course->name }}</h3>
                     <p class="text-gray-600 text-sm mt-1">{{ $course->description ?: __('professor.no_description') }}</p>
                 </div>
