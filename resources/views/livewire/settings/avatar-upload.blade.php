@@ -50,7 +50,15 @@
     </div>
 
     <!-- Upload Form -->
-    <div class="bg-gray-50 rounded-xl p-6 border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors duration-200">
+    <div 
+        class="bg-gray-50 rounded-xl p-6 border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors duration-200"
+        x-data="{ uploading: false, progress: 0, success: false }"
+        x-on:livewire-upload-start="uploading = true; progress = 0"
+        x-on:livewire-upload-finish="uploading = false"
+        x-on:livewire-upload-error="uploading = false"
+        x-on:livewire-upload-progress="progress = $event.detail.progress"
+        x-on:avatar-updated.window="success = true; setTimeout(() => success = false, 3000)"
+    >
         <div class="text-center">
             <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                 <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -64,13 +72,26 @@
                 <div class="flex items-center justify-center w-full">
                     <label for="avatar" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-white hover:bg-gray-50 transition-colors duration-200">
                         <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                            <svg class="w-8 h-8 mb-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                            </svg>
-                            <p class="mb-2 text-sm font-medium text-gray-700">
-                                <span class="font-bold">{{ __('settings.click_to_upload') }}</span> {{ __('settings.or_drag_drop') }}
-                            </p>
-                            <p class="text-sm text-gray-600">{{ __('settings.png_jpg_gif_max_2mb') }}</p>
+                            <template x-if="!uploading && !$wire.avatar">
+                                <svg class="w-8 h-8 mb-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </template>
+
+                            @if($avatar)
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $avatar->temporaryUrl() }}" alt="Preview" class="w-10 h-10 rounded-full object-cover border" />
+                                    <div class="text-left">
+                                        <p class="text-sm font-medium text-gray-700 truncate max-w-[220px]">{{ $avatar->getClientOriginalName() }}</p>
+                                        <p class="text-xs text-gray-500">{{ number_format($avatar->getSize() / 1024, 1) }} KB</p>
+                                    </div>
+                                </div>
+                            @else
+                                <p class="mb-2 text-sm font-medium text-gray-700">
+                                    <span class="font-bold">{{ __('settings.click_to_upload') }}</span> {{ __('settings.or_drag_drop') }}
+                                </p>
+                                <p class="text-sm text-gray-600">{{ __('settings.png_jpg_gif_max_2mb') }}</p>
+                            @endif
                         </div>
                         <input 
                             id="avatar" 
@@ -93,8 +114,16 @@
                     </div>
                 @enderror
                 
-                <!-- Upload Button -->
+                <!-- Progress / Upload Button -->
                 <div class="mt-4">
+                    <!-- Progress bar during file transfer -->
+                    <div x-show="uploading" class="mb-3" x-cloak>
+                        <div class="w-full h-2 bg-gray-200 rounded">
+                            <div class="h-2 bg-blue-600 rounded" :style="`width: ${progress}%`"></div>
+                        </div>
+                        <div class="mt-1 text-xs text-gray-600" x-text="progress + '%'">0%</div>
+                    </div>
+
                     <button 
                         wire:click="uploadAvatar"
                         wire:loading.attr="disabled"
@@ -115,6 +144,11 @@
                             {{ __('settings.uploading') }}...
                         </span>
                     </button>
+
+                    <!-- Success message after server confirms -->
+                    <div x-show="success" x-transition class="mt-3 p-3 bg-green-50 border border-green-200 text-green-700 text-sm rounded" x-cloak>
+                        {{ __('settings.upload') }} {{ __('settings.success') ?? 'completed successfully.' }}
+                    </div>
                 </div>
             </div>
         </div>

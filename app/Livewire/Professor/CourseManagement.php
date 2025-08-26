@@ -28,28 +28,21 @@ class CourseManagement extends Component
     public $selectedSubmission = null;
 
     // Lesson form properties
-    #[Rule('required|string|max:255')]
     public $lessonTitle = '';
 
-    #[Rule('required|string')]
     public $lessonContent = '';
 
-    #[Rule('nullable|url')]
     public $lessonVideoUrl = '';
 
-    #[Rule('nullable|integer|min:1|max:480')]
-    public $lessonDurationMinutes = '';
+    public $lessonDurationMinutes = null;
 
-    #[Rule('nullable|string')]
     public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
 
     // Assignment form properties
-    #[Rule('required|string|max:255')]
     public $assignmentTitle = '';
 
-    #[Rule('required|string')]
     public $assignmentDescription = '';
 
     public $assignmentDueDate = '';
@@ -59,10 +52,8 @@ class CourseManagement extends Component
     public $editingAssignmentForFiles = null;
 
     // Grading form properties
-    #[Rule('required|integer|min:0')]
     public $grade = '';
 
-    #[Rule('nullable|string|max:1000')]
     public $feedback = '';
 
     // Bulk grading properties
@@ -80,6 +71,10 @@ class CourseManagement extends Component
     public $deletingLessonId = null;
     public $deletingAssignmentId = null;
     public $gradingSubmissionId = null;
+
+    // Feedback messages
+    public $successMessage = '';
+    public $errorMessage = '';
 
     /**
      * Mount the component with a course
@@ -126,8 +121,11 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonLearningObjectives', 'lessonOrder']);
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonVideoUrl', 'lessonLearningObjectives', 'lessonOrder']);
+        $this->lessonDurationMinutes = null;
         $this->resetValidation();
+        $this->successMessage = '';
+        $this->errorMessage = '';
     }
 
     /**
@@ -137,6 +135,8 @@ class CourseManagement extends Component
     {
         $this->reset(['assignmentTitle', 'assignmentDescription', 'assignmentDueDate', 'assignmentMaxGrade', 'selectedLessonId']);
         $this->resetValidation();
+        $this->successMessage = '';
+        $this->errorMessage = '';
     }
 
     /**
@@ -195,13 +195,36 @@ class CourseManagement extends Component
     public function saveLesson()
     {
         $this->isSavingLesson = true;
+        $this->successMessage = '';
+        $this->errorMessage = '';
         
         try {
-            $this->validate();
+            $this->validate([
+                'lessonTitle' => 'required|string|max:255',
+                'lessonContent' => 'required|string',
+                'lessonVideoUrl' => 'nullable|url',
+                'lessonDurationMinutes' => 'nullable|integer|min:1|max:480',
+                'lessonLearningObjectives' => 'nullable|string',
+                'lessonOrder' => 'required|integer|min:1',
+            ]);
 
             if ($this->editingLessonId) {
                 // Update existing lesson
                 $lesson = Lesson::findOrFail($this->editingLessonId);
+                
+                // Log the data being updated for debugging
+                \Log::info('Updating lesson', [
+                    'lesson_id' => $this->editingLessonId,
+                    'data' => [
+                        'title' => $this->lessonTitle,
+                        'content' => $this->lessonContent,
+                        'video_url' => $this->lessonVideoUrl,
+                        'duration_minutes' => $this->lessonDurationMinutes,
+                        'learning_objectives' => $this->lessonLearningObjectives,
+                        'order' => $this->lessonOrder,
+                    ]
+                ]);
+                
                 $lesson->update([
                     'title' => $this->lessonTitle,
                     'content' => $this->lessonContent,
@@ -210,7 +233,7 @@ class CourseManagement extends Component
                     'learning_objectives' => $this->lessonLearningObjectives,
                     'order' => $this->lessonOrder,
                 ]);
-                session()->flash('message', 'Lesson updated successfully!');
+                $this->successMessage = __('professor.lesson_updated') ?? 'Lesson updated successfully!';
             } else {
                 // Create new lesson
                 Lesson::create([
@@ -222,17 +245,40 @@ class CourseManagement extends Component
                     'learning_objectives' => $this->lessonLearningObjectives,
                     'order' => $this->lessonOrder,
                 ]);
-                session()->flash('message', 'Lesson created successfully!');
+                $this->successMessage = __('professor.lesson_created') ?? 'Lesson created successfully!';
             }
 
             $this->showLessonModal = false;
             $this->resetLessonForm();
             $this->editingLessonId = null;
             $this->course->refresh();
-            $this->dispatch('lesson-saved');
+            $this->dispatch('lesson-saved', message: $this->successMessage);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Handle validation errors specifically
+            $this->errorMessage = 'Validation failed: ' . implode(', ', array_map(function($field, $errors) {
+                return $field . ': ' . implode(', ', $errors);
+            }, array_keys($e->errors()), $e->errors()));
+            \Log::error('Lesson validation failed', ['errors' => $e->errors()]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Handle database query errors specifically
+            \Log::error('Database error saving lesson', [
+                'message' => $e->getMessage(),
+                'sql' => $e->getSql(),
+                'bindings' => $e->getBindings()
+            ]);
+            $this->errorMessage = 'Database error: ' . $e->getMessage();
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while saving the lesson. Please try again.');
+            // Log the actual error for debugging
+            \Log::error('Error saving lesson', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            $this->errorMessage = __('professor.error_saving_lesson') ?? 'An error occurred while saving the lesson. Please try again.';
+            $this->dispatch('lesson-save-error', message: $this->errorMessage);
         } finally {
             $this->isSavingLesson = false;
         }
@@ -244,6 +290,8 @@ class CourseManagement extends Component
     public function saveAssignment()
     {
         $this->isSavingAssignment = true;
+        $this->successMessage = '';
+        $this->errorMessage = '';
         
         try {
             $this->validate([
@@ -265,7 +313,7 @@ class CourseManagement extends Component
                     'lesson_id' => $this->selectedLessonId,
                     'course_id' => $this->course->id,
                 ]);
-                session()->flash('message', 'Assignment updated successfully!');
+                $this->successMessage = __('professor.assignment_updated') ?? 'Assignment updated successfully!';
             } else {
                 // Create new assignment
                 Assignment::create([
@@ -276,17 +324,32 @@ class CourseManagement extends Component
                     'due_date' => $this->assignmentDueDate,
                     'max_grade' => $this->assignmentMaxGrade,
                 ]);
-                session()->flash('message', 'Assignment created successfully!');
+                $this->successMessage = __('professor.assignment_created') ?? 'Assignment created successfully!';
             }
 
             $this->showAssignmentModal = false;
             $this->resetAssignmentForm();
             $this->editingAssignmentId = null;
             $this->course->refresh();
-            $this->dispatch('assignment-saved');
+            $this->dispatch('assignment-saved', message: $this->successMessage);
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Handle validation errors specifically
+            $this->errorMessage = 'Validation failed: ' . implode(', ', array_map(function($field, $errors) {
+                return $field . ': ' . implode(', ', $errors);
+            }, array_keys($e->errors()), $e->errors()));
+            \Log::error('Assignment validation failed', ['errors' => $e->errors()]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Handle database query errors specifically
+            \Log::error('Database error saving assignment', [
+                'message' => $e->getMessage(),
+                'sql' => $e->getSql(),
+                'bindings' => $e->getBindings()
+            ]);
+            $this->errorMessage = 'Database error: ' . $e->getMessage();
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while saving the assignment. Please try again.');
+            $this->errorMessage = __('professor.error_saving_assignment') ?? 'An error occurred while saving the assignment. Please try again.';
+            $this->dispatch('assignment-save-error', message: $this->errorMessage);
         } finally {
             $this->isSavingAssignment = false;
         }

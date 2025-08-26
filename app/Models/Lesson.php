@@ -111,14 +111,27 @@ class Lesson extends Model
     }
 
     /**
-     * Get the embedded video URL
+     * Get the embedded video URL (YouTube or Google Meet)
      */
     public function getEmbedUrlAttribute()
     {
+        if (!$this->video_url) {
+            return null;
+        }
+
+        // YouTube
         if ($videoId = $this->video_id) {
             return "https://www.youtube.com/embed/{$videoId}";
         }
-        return null;
+
+        // Google Meet link formats: https://meet.google.com/abc-defg-hij or with params
+        if (preg_match('/https?:\\/\\/meet\\.google\\.com\\/[a-z]{3}-[a-z]{4}-[a-z]{3}/i', $this->video_url)) {
+            // For Meet, we can embed by using the original URL in an iframe
+            return $this->video_url;
+        }
+
+        // Fallback: return the raw URL for iframe usage
+        return $this->video_url;
     }
 
     /**

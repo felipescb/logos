@@ -35,7 +35,7 @@
             <div class="mb-8">
                 <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.video_lesson') }}</h3>
                 <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden">
-                    <iframe src="{{ $lesson->video_url }}" 
+                    <iframe src="{{ $lesson->embed_url ?? $lesson->video_url }}" 
                             class="w-full h-full" 
                             frameborder="0" 
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 

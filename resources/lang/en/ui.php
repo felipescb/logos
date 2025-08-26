@@ -37,7 +37,7 @@ return [
         'toggle_navigation' => 'Toggle navigation',
         'repository' => 'Repository',
         'documentation' => 'Documentation',
-        'app_name' => 'Laravel Starter Kit',
+        'app_name' => 'Logos',
         'administration' => 'Administration',
         'teaching' => 'Teaching',
         'learning' => 'Learning'

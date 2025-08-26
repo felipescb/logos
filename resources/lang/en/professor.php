@@ -277,6 +277,28 @@ return [
     'saving' => 'Saving',
     'save_grade' => 'Save Grade',
 
+    // Modal fields
+    'lesson_title' => 'Lesson Title',
+    'video_url_optional' => 'Video URL (YouTube or Google Meet) (Optional)',
+    'supports_youtube_meet' => 'Supports YouTube, youtu.be, embed URLs, and Google Meet links',
+    'order' => 'Order',
+    'content' => 'Content',
+    'learning_objectives' => 'Learning Objectives (Optional)',
+    'what_students_learn' => 'What will students learn from this lesson?',
+    'cancel' => 'Cancel',
+    'updating' => 'Updating...',
+    'create_lesson' => 'Create Lesson',
+    'update_lesson' => 'Update Lesson',
+    'create_assignment' => 'Create Assignment',
+    'update_assignment' => 'Update Assignment',
+    'select_lesson' => 'Select a lesson',
+    'lesson_created' => 'Lesson created successfully!',
+    'lesson_updated' => 'Lesson updated successfully!',
+    'assignment_created' => 'Assignment created successfully!',
+    'assignment_updated' => 'Assignment updated successfully!',
+    'error_saving_lesson' => 'An error occurred while saving the lesson. Please try again.',
+    'error_saving_assignment' => 'An error occurred while saving the assignment. Please try again.',
+
     // Course Management Additional Keys
     'student_progress_overview' => 'Student Progress Overview',
     'total_students' => 'Total Students',

@@ -9,7 +9,7 @@
 
             <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : (auth()->user()->isProfessor() ? route('professor.dashboard') : route('student.dashboard')) }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
                 <x-app-logo />
-                <span class="text-lg font-semibold">{{ __('ui.navigation.app_name') }}</span>
+                {{-- <span class="text-lg font-semibold">{{ __('ui.navigation.app_name') }}</span> --}}
             </a>
 
             <flux:navlist variant="outline">
