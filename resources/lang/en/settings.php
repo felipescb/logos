@@ -18,6 +18,9 @@ return [
     'remove_avatar_title' => 'Remove Avatar',
     'remove_avatar_message' => 'Are you sure you want to remove your avatar? This action cannot be undone.',
     'avatar_requirements' => 'Supported formats: JPG, PNG, GIF. Maximum size: 2MB. Minimum dimensions: 100x100 pixels.',
+    'click_to_upload' => 'Click to upload',
+    'or_drag_drop' => 'or drag and drop',
+    'png_jpg_gif_max_2mb' => 'PNG, JPG, GIF up to 2MB',
     'cancel' => 'Cancel',
     'remove' => 'Remove',
     'password' => 'Password',
@@ -32,6 +35,11 @@ return [
     'email_address_unverified' => 'Your email address is unverified.',
     'click_here_resend_verification' => 'Click here to re-send the verification email.',
     'new_verification_link_sent' => 'A new verification link has been sent to your email address.',
+    'email_change_disabled' => 'Email address cannot be changed for security reasons.',
+    'change_password' => 'Change Password',
+    'change_password_description' => 'Update your password to keep your account secure.',
+    'danger_zone' => 'Danger Zone',
+    'danger_zone_description' => 'Irreversible and destructive actions.',
     
     // Password Settings
     'update_password' => 'Update password',

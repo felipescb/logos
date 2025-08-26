@@ -80,7 +80,14 @@ class User extends Authenticatable
      */
     public function hasAvatar(): bool
     {
-        return !empty($this->avatar);
+        $hasAvatar = !empty($this->avatar);
+        \Log::info('User hasAvatar check', [
+            'user_id' => $this->id,
+            'avatar_field' => $this->avatar,
+            'avatar_empty' => empty($this->avatar),
+            'has_avatar' => $hasAvatar
+        ]);
+        return $hasAvatar;
     }
 
     /**
@@ -88,19 +95,29 @@ class User extends Authenticatable
      */
     public function getAvatarDisplayAttribute(): array
     {
+        \Log::info('User avatar_display accessor', [
+            'user_id' => $this->id,
+            'avatar_field' => $this->avatar,
+            'has_avatar' => $this->hasAvatar()
+        ]);
+        
         if ($this->hasAvatar()) {
-            return [
+            $avatarDisplay = [
                 'type' => 'image',
                 'url' => $this->avatar_url,
                 'alt' => $this->name . ' avatar'
             ];
+            \Log::info('Avatar display: image type', $avatarDisplay);
+            return $avatarDisplay;
         }
         
-        return [
+        $avatarDisplay = [
             'type' => 'initials',
             'text' => $this->initials(),
             'background' => $this->getAvatarBackgroundColor()
         ];
+        \Log::info('Avatar display: initials type', $avatarDisplay);
+        return $avatarDisplay;
     }
 
     /**

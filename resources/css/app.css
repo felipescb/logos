@@ -71,6 +71,32 @@ select:focus[data-flux-control] {
     min-width: 120px;
 }
 
+/* Settings page input improvements */
+.settings-page [data-flux-field] {
+    @apply text-gray-900;
+}
+
+.settings-page [data-flux-label] {
+    @apply text-gray-900 font-semibold text-base;
+}
+
+.settings-page [data-flux-control] {
+    @apply text-gray-900 placeholder-gray-500 border-gray-300 focus:border-blue-500 focus:ring-blue-500;
+}
+
+.settings-page [data-flux-control]::placeholder {
+    @apply text-gray-500;
+}
+
+/* Improve contrast for better readability */
+.settings-page h3 {
+    @apply text-gray-900;
+}
+
+.settings-page p {
+    @apply text-gray-700;
+}
+
 .course-image-detail {
     @apply w-24 h-24 object-cover rounded-lg max-w-[100px];
     min-width: 80px;

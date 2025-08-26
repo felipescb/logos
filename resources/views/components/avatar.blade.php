@@ -5,16 +5,54 @@
 ])
 
 @php
-    // Safety check: ensure user is a valid User model
-    if (!$user || !is_object($user) || !method_exists($user, 'avatar_display')) {
-        // Return a default avatar display if user is invalid
+    // Handle nested user object structure from Livewire
+    $actualUser = $user;
+    if (is_object($user)) {
+        // Check for nested user object structure from Livewire
+        $userVars = get_object_vars($user);
+        if (count($userVars) === 1 && isset($userVars['App\\Models\\User'])) {
+            $actualUser = $userVars['App\\Models\\User'];
+        } elseif (count($userVars) === 1 && isset($userVars['App\Models\User'])) {
+            // Handle case without escaped backslashes
+            $actualUser = $userVars['App\Models\User'];
+        }
+    }
+    
+    // Simple validation
+    if (!$actualUser || !is_object($actualUser)) {
         $avatarDisplay = [
             'type' => 'initials',
             'text' => '?',
             'background' => 'bg-gray-400'
         ];
     } else {
-        $avatarDisplay = $user->avatar_display;
+        // Try to get avatar display
+        try {
+            if (isset($actualUser->avatar_display)) {
+                $avatarDisplay = $actualUser->avatar_display;
+            } else {
+                // Fallback: check avatar field directly
+                if (!empty($actualUser->avatar)) {
+                    $avatarDisplay = [
+                        'type' => 'image',
+                        'url' => asset('storage/' . $actualUser->avatar),
+                        'alt' => $actualUser->name . ' avatar'
+                    ];
+                } else {
+                    $avatarDisplay = [
+                        'type' => 'initials',
+                        'text' => '?',
+                        'background' => 'bg-gray-400'
+                    ];
+                }
+            }
+        } catch (Exception $e) {
+            $avatarDisplay = [
+                'type' => 'initials',
+                'text' => '?',
+                'background' => 'bg-gray-400'
+            ];
+        }
     }
     
     // Define size classes outside the conditional

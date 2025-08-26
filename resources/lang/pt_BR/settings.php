@@ -18,6 +18,9 @@ return [
     'remove_avatar_title' => 'Remover Avatar',
     'remove_avatar_message' => 'Tem certeza de que deseja remover seu avatar? Esta ação não pode ser desfeita.',
     'avatar_requirements' => 'Formatos suportados: JPG, PNG, GIF. Tamanho máximo: 2MB. Dimensões mínimas: 100x100 pixels.',
+    'click_to_upload' => 'Clique para fazer upload',
+    'or_drag_drop' => 'ou arraste e solte',
+    'png_jpg_gif_max_2mb' => 'PNG, JPG, GIF até 2MB',
     'cancel' => 'Cancelar',
     'remove' => 'Remover',
     'password' => 'Senha',
@@ -32,6 +35,11 @@ return [
     'email_address_unverified' => 'Seu endereço de e-mail não foi verificado.',
     'click_here_resend_verification' => 'Clique aqui para reenviar o e-mail de verificação.',
     'new_verification_link_sent' => 'Um novo link de verificação foi enviado para seu endereço de e-mail.',
+    'email_change_disabled' => 'O endereço de e-mail não pode ser alterado por motivos de segurança.',
+    'change_password' => 'Alterar Senha',
+    'change_password_description' => 'Atualize sua senha para manter sua conta segura.',
+    'danger_zone' => 'Zona de Perigo',
+    'danger_zone_description' => 'Ações irreversíveis e destrutivas.',
     
     // Password Settings
     'update_password' => 'Atualizar senha',
