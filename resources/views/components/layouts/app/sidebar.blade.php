@@ -24,7 +24,7 @@
                 @if(auth()->user()->isProfessor())
                     <flux:navlist.group :heading="__('ui.navigation.teaching')" class="grid">
                         <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('professor.my_courses') }}</flux:navlist.item>
-                        <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('professor.student_tracking') }}</flux:navlist.item>
+                        {{-- <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('professor.student_tracking') }}</flux:navlist.item> --}}
                     </flux:navlist.group>
                 @endif
                 
@@ -69,11 +69,11 @@
             <flux:spacer />
 
             <!-- Language Switcher -->
-            <div class="px-3 py-2">
+            {{-- <div class="px-3 py-2">
                 <x-language-switcher />
-            </div>
+            </div> --}}
 
-            <flux:navlist variant="outline">
+            {{-- <flux:navlist variant="outline">
                 <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
                 {{ __('ui.navigation.repository') }}
                 </flux:navlist.item>
@@ -81,7 +81,7 @@
                 <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
                 {{ __('ui.navigation.documentation') }}
                 </flux:navlist.item>
-            </flux:navlist>
+            </flux:navlist> --}}
 
             <!-- Desktop User Menu -->
             <flux:dropdown class="hidden lg:block" position="bottom" align="start">
