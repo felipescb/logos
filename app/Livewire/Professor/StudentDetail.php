@@ -127,10 +127,10 @@ class StudentDetail extends Component
                 'graded_at' => now(),
             ]);
 
-            session()->flash('message', 'Grade saved successfully!');
+            session()->flash('message', __('professor.grade_saved_successfully'));
             $this->closeGradingModal();
         } catch (\Exception $e) {
-            session()->flash('error', 'Error saving grade: ' . $e->getMessage());
+            session()->flash('error', __('professor.error_saving_grade') . ': ' . $e->getMessage());
         } finally {
             $this->isGrading = false;
         }

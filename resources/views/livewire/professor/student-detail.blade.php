@@ -148,7 +148,7 @@
                                     <p class="text-sm text-gray-600 mt-1">{{ $assignment->description }}</p>
                                     @if($assignment->due_date)
                                         <p class="text-sm text-gray-500 mt-1">
-                                            {{ __('professor.due') }}: {{ $assignment->due_date->format('M d, Y') }}
+                                            {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                             @if($assignment->isOverdue())
                                                 <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
                                             @endif
@@ -182,7 +182,7 @@
                                         {!! nl2br(e($submission->content)) !!}
                                     </div>
                                     <div class="mt-3 text-xs text-gray-500">
-                                        {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->format('M d, Y H:i') }}
+                                        {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}
                                     </div>
                                 </div>
                                 
@@ -219,12 +219,11 @@
             @endif
         </div>
     </div>
-</div>
 
-<!-- Grading Modal -->
+    <!-- Grading Modal -->
 @if($showGradingModal && $selectedSubmission)
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" wire:ignore>
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full" style="z-index: 999999 !important; background-color: rgba(0, 0, 0, 0.5) !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important;" wire:click="closeGradingModal">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-2xl rounded-md bg-white" style="z-index: 1000000 !important; background-color: white !important; position: relative !important;" wire:click.stop="">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('professor.grade_assignment') }}</h3>
@@ -295,3 +294,4 @@
         </div>
     </div>
 @endif
+</div>

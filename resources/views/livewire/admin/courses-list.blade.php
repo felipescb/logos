@@ -37,7 +37,7 @@
                 <!-- Course Image -->
                 <div class="relative overflow-hidden">
                     <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
-                         class="w-full h-36 object-cover rounded-t-lg max-w-[200px] mx-auto min-w-[120px]">
+                         class="w-full h-36 object-cover rounded-t-lg mx-auto min-w-[120px]">
                 </div>
                 
                 <!-- Course Content -->
@@ -61,7 +61,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>
                             </button>
-                            <button wire:click="$dispatch('showUserAssignmentModal', { courseId: {{ $course->id }} })" 
+                            <button wire:click="$dispatch('showUserAssignmentModal', {{ $course->id }})" 
                                     class="p-1.5 rounded hover:bg-gray-100 transition-colors duration-150 text-green-600 hover:text-green-800" 
                                     title="{{ __('admin.assign_users') }}">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -93,6 +93,19 @@ class FileAttachment extends Model
     }
 
     /**
+     * Check if the file is an Excel file.
+     */
+    public function isExcel(): bool
+    {
+        return in_array($this->mime_type, [
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'text/csv',
+            'application/csv'
+        ]);
+    }
+
+    /**
      * Get the file icon based on type.
      */
     public function getFileIconAttribute(): string
@@ -103,6 +116,10 @@ class FileAttachment extends Model
         
         if ($this->isPdf()) {
             return 'document-text';
+        }
+        
+        if ($this->isExcel()) {
+            return 'table-cells';
         }
         
         return 'document';

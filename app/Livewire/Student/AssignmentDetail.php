@@ -60,7 +60,7 @@ class AssignmentDetail extends Component
         }
 
         $this->dispatch('assignment-submitted');
-        session()->flash('message', 'Assignment submitted successfully!');
+        session()->flash('message', __('student.assignment_submitted_successfully'));
     }
 
     public function showSubmission()

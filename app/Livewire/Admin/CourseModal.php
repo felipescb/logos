@@ -44,13 +44,33 @@ class CourseModal extends Component
     ];
 
     /**
+     * Mount the component
+     */
+    public function mount()
+    {
+        // Ensure all properties are properly initialized
+        $this->resetForm();
+        $this->resetEditForm();
+    }
+
+    /**
      * Show create course modal
      */
     public function showCreate()
     {
         $this->modalType = 'create';
         $this->resetForm();
+        $this->resetEditForm(); // Clear edit form data and validation
         $this->showModal = true;
+        
+        // Debug: Log component state
+        \Log::info('CourseModal showCreate called', [
+            'modalType' => $this->modalType,
+            'showModal' => $this->showModal,
+            'name' => $this->name,
+            'description' => $this->description,
+            'image' => $this->image
+        ]);
     }
 
     /**
@@ -64,6 +84,7 @@ class CourseModal extends Component
         $this->editName = $course->name;
         $this->editDescription = $course->description;
         $this->editCurrentImage = $course->image;
+        $this->resetForm(); // Clear create form data and validation
         $this->showModal = true;
     }
 
@@ -98,7 +119,11 @@ class CourseModal extends Component
             'image' => $this->image ? 'File selected' : 'No file'
         ]);
 
-        $this->validate();
+        $this->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'image' => 'nullable|image|max:2048',
+        ]);
 
         $imagePath = null;
         if ($this->image) {

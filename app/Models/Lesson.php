@@ -20,6 +20,7 @@ class Lesson extends Model
         'course_id',
         'title',
         'content',
+        'image',
         'video_url',
         'duration_minutes',
         'learning_objectives',
@@ -161,5 +162,25 @@ class Lesson extends Model
         } else {
             return "{$minutes}m";
         }
+    }
+
+    /**
+     * Get the lesson image URL
+     */
+    public function getImageUrlAttribute()
+    {
+        if (!$this->image) {
+            return asset('images/lesson-placeholder.svg');
+        }
+
+        return asset('storage/' . $this->image);
+    }
+
+    /**
+     * Check if lesson has an image
+     */
+    public function hasImage()
+    {
+        return !empty($this->image);
     }
 }

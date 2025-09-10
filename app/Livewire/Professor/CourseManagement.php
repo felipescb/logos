@@ -9,10 +9,11 @@ use App\Models\Submission;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 
 class CourseManagement extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     // Component properties
     public Course $course;
@@ -32,9 +33,10 @@ class CourseManagement extends Component
 
     public $lessonContent = '';
 
+    public $lessonImage;
+
     public $lessonVideoUrl = '';
 
-    public $lessonDurationMinutes = null;
 
     public $lessonLearningObjectives = '';
 
@@ -121,8 +123,7 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonVideoUrl', 'lessonLearningObjectives', 'lessonOrder']);
-        $this->lessonDurationMinutes = null;
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonLearningObjectives', 'lessonOrder']);
         $this->resetValidation();
         $this->successMessage = '';
         $this->errorMessage = '';
@@ -158,8 +159,8 @@ class CourseManagement extends Component
         $this->editingLessonId = $lessonId;
         $this->lessonTitle = $lesson->title;
         $this->lessonContent = $lesson->content;
+        $this->lessonImage = null; // Reset image for new upload
         $this->lessonVideoUrl = $lesson->video_url;
-        $this->lessonDurationMinutes = $lesson->duration_minutes;
         $this->lessonLearningObjectives = $lesson->learning_objectives;
         $this->lessonOrder = $lesson->order;
         $this->showLessonModal = true;
@@ -202,8 +203,8 @@ class CourseManagement extends Component
             $this->validate([
                 'lessonTitle' => 'required|string|max:255',
                 'lessonContent' => 'required|string',
+                'lessonImage' => 'nullable|image|max:2048',
                 'lessonVideoUrl' => 'nullable|url',
-                'lessonDurationMinutes' => 'nullable|integer|min:1|max:480',
                 'lessonLearningObjectives' => 'nullable|string',
                 'lessonOrder' => 'required|integer|min:1',
             ]);
@@ -212,14 +213,25 @@ class CourseManagement extends Component
                 // Update existing lesson
                 $lesson = Lesson::findOrFail($this->editingLessonId);
                 
+                // Handle image upload
+                $imagePath = $lesson->image; // Keep existing image by default
+                if ($this->lessonImage) {
+                    // Delete old image if it exists
+                    if ($lesson->image && \Storage::disk('public')->exists($lesson->image)) {
+                        \Storage::disk('public')->delete($lesson->image);
+                    }
+                    $imagePath = $this->lessonImage->store('lessons', 'public');
+                }
+                
                 // Log the data being updated for debugging
                 \Log::info('Updating lesson', [
                     'lesson_id' => $this->editingLessonId,
                     'data' => [
                         'title' => $this->lessonTitle,
                         'content' => $this->lessonContent,
+                        'image' => $imagePath,
                         'video_url' => $this->lessonVideoUrl,
-                        'duration_minutes' => $this->lessonDurationMinutes,
+                        'duration_minutes' => null,
                         'learning_objectives' => $this->lessonLearningObjectives,
                         'order' => $this->lessonOrder,
                     ]
@@ -228,20 +240,27 @@ class CourseManagement extends Component
                 $lesson->update([
                     'title' => $this->lessonTitle,
                     'content' => $this->lessonContent,
+                    'image' => $imagePath,
                     'video_url' => $this->lessonVideoUrl,
-                    'duration_minutes' => $this->lessonDurationMinutes,
+                    'duration_minutes' => null,
                     'learning_objectives' => $this->lessonLearningObjectives,
                     'order' => $this->lessonOrder,
                 ]);
                 $this->successMessage = __('professor.lesson_updated') ?? 'Lesson updated successfully!';
             } else {
                 // Create new lesson
+                $imagePath = null;
+                if ($this->lessonImage) {
+                    $imagePath = $this->lessonImage->store('lessons', 'public');
+                }
+                
                 Lesson::create([
                     'course_id' => $this->course->id,
                     'title' => $this->lessonTitle,
                     'content' => $this->lessonContent,
+                    'image' => $imagePath,
                     'video_url' => $this->lessonVideoUrl,
-                    'duration_minutes' => $this->lessonDurationMinutes,
+                    'duration_minutes' => null,
                     'learning_objectives' => $this->lessonLearningObjectives,
                     'order' => $this->lessonOrder,
                 ]);
@@ -504,7 +523,7 @@ class CourseManagement extends Component
             ]);
             
             // Flash success message
-            session()->flash('message', 'Grade and feedback saved successfully!');
+            session()->flash('message', __('professor.grade_and_feedback_saved_successfully'));
             
             // Close modal and reset form
             $this->closeGradingModal();
@@ -513,7 +532,7 @@ class CourseManagement extends Component
             $this->course->refresh();
             
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while saving the grade. Please try again.');
+            session()->flash('error', __('professor.error_saving_grade_please_try_again'));
         } finally {
             $this->isGrading = false;
             $this->gradingSubmissionId = null;

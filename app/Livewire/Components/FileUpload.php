@@ -19,7 +19,7 @@ class FileUpload extends Component
     public $uploadedBy;
     public $maxFiles = 5;
     public $maxFileSize = 10240; // 10MB in KB
-    public $allowedTypes = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'gif'];
+    public $allowedTypes = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'gif', 'xls', 'xlsx', 'csv'];
     public $showUploadModal = false;
     
     // Loading states
@@ -30,12 +30,12 @@ class FileUpload extends Component
     public $uploadProgress = 0;
 
     protected $rules = [
-        'files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif',
+        'files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
     ];
 
     protected $messages = [
         'files.*.max' => 'Each file must be less than 10MB.',
-        'files.*.mimes' => 'Only PDF, Word documents, text files, and images are allowed.',
+        'files.*.mimes' => 'Only PDF, Word documents, Excel files, text files, and images are allowed.',
     ];
 
     public function mount($attachableType, $attachableId, $uploadedBy = null)

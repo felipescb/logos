@@ -77,6 +77,8 @@ return [
     'edit_lesson' => 'Edit Lesson',
     'create_new_lesson' => 'Create New Lesson',
     'lesson_title' => 'Lesson Title',
+    'lesson_image' => 'Lesson Image (Optional)',
+    'image_upload_info' => 'Supports JPG, PNG, GIF. Max size: 2MB',
     'lesson_content' => 'Lesson Content',
     'video_url_optional' => 'Video URL (Optional)',
     'duration_minutes' => 'Duration (minutes)',

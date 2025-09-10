@@ -99,7 +99,7 @@
                                         <div class="flex-1 min-w-0">
                                             <div class="text-sm font-medium text-gray-900 truncate">{{ $assignment->title }}</div>
                                             @if($assignment->due_date)
-                                                <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $assignment->due_date->format('M d, Y') }}</p>
+                                                <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</p>
                                             @endif
                                         </div>
                                         <div class="flex items-center space-x-2">

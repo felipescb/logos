@@ -87,7 +87,7 @@ select:focus[data-flux-control] {
 
 /* Custom course image styles */
 .course-image-listing {
-    @apply w-full h-36 object-cover rounded-lg max-w-[200px] mx-auto;
+    @apply w-full h-36 object-cover rounded-lg mx-auto;
     min-width: 120px;
 }
 
@@ -123,8 +123,9 @@ select:focus[data-flux-control] {
 }
 
 .course-image-dashboard {
-    @apply w-full h-28 object-cover rounded-lg max-w-[200px] mx-auto;
-    min-width: 100px;
+    @apply w-full h-28 object-cover rounded-lg mx-auto;
+    min-width: 250px;
+    min-height: 150px;
 }
 
 /* Ensure images don't break layouts */

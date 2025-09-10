@@ -190,6 +190,7 @@ return [
     'no_results_found' => 'No results found',
 
     // Time and Dates
+    'due' => 'Due',
     'due_date' => 'Due Date',
     'start_date' => 'Start Date',
     'end_date' => 'End Date',
@@ -259,6 +260,10 @@ return [
     'student_answer' => 'Student\'s Answer',
     'edit_grade' => 'Edit Grade',
     'grade_submission' => 'Grade Submission',
+    'grade_saved_successfully' => 'Grade saved successfully!',
+    'grade_and_feedback_saved_successfully' => 'Grade and feedback saved successfully!',
+    'error_saving_grade' => 'Error saving grade',
+    'error_saving_grade_please_try_again' => 'An error occurred while saving the grade. Please try again.',
     'no_assignments_available' => 'No assignments available for this course yet.',
     'back_to_courses' => 'Back to Courses',
     'back_to_course' => 'Back to Course',
@@ -278,7 +283,12 @@ return [
     'save_grade' => 'Save Grade',
 
     // Modal fields
+    'lesson' => 'Lesson',
     'lesson_title' => 'Lesson Title',
+    'lesson_image' => 'Lesson Image (Optional)',
+    'image_upload_info' => 'Supports JPG, PNG, GIF. Max size: 2MB',
+    'uploading_image' => 'Uploading image...',
+    'image_ready' => 'Image ready for upload',
     'video_url_optional' => 'Video URL (YouTube or Google Meet) (Optional)',
     'supports_youtube_meet' => 'Supports YouTube, youtu.be, embed URLs, and Google Meet links',
     'order' => 'Order',
@@ -302,5 +312,18 @@ return [
     // Course Management Additional Keys
     'student_progress_overview' => 'Student Progress Overview',
     'total_students' => 'Total Students',
-    'total_lessons' => 'Total Lessons',
+    'set_tasks_due_dates' => 'Set tasks, due dates, and grading criteria',
+    'get_started_create_lesson' => 'Get started by creating your first lesson.',
+    'get_started_create_assignment' => 'Get started by creating your first assignment.',
+    'create_first_lesson' => 'Create Your First Lesson',
+    'create_first_assignment' => 'Create Your First Assignment',
+    'assignment' => 'Assignment',
+    'ungraded_submissions' => 'Ungraded Submissions',
+    'out_of' => 'out of',
+    'assignment_files' => 'Assignment Files',
+    'manage_files' => 'Manage Files',
+    'assignment_files_description' => 'Upload documents, PDFs, images, and other materials that students can download for this assignment.',
+    'no_files_uploaded' => 'No files uploaded yet',
+    'manage_assignment_files' => 'Manage Assignment Files',
+    'no_lesson_assigned' => 'No lesson assigned',
 ];

@@ -147,7 +147,7 @@
                                         <p class="text-sm text-gray-600 mt-1">{{ $assignment->description }}</p>
                                         @if($assignment->due_date)
                                             <p class="text-sm text-gray-500 mt-1">
-                                                {{ __('professor.due') }}: {{ $assignment->due_date->format('M d, Y') }}
+                                                {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                                 @if($assignment->isOverdue())
                                                     <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
                                                 @endif
@@ -181,7 +181,7 @@
                                             {!! nl2br(e($submission->content)) !!}
                                         </div>
                                         <div class="mt-3 text-xs text-gray-500">
-                                            {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->format('M d, Y H:i') }}
+                                            {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}
                                         </div>
                                     </div>
                                     

@@ -164,7 +164,7 @@
                                             <p class="text-sm text-gray-600 mt-1">{{ Str::limit($assignment->description, 100) }}</p>
                                             <div class="flex items-center mt-2 space-x-4 text-xs text-gray-500">
                                                 @if($assignment->due_date)
-                                                    <span>{{ __('admin.due') }}: {{ $assignment->due_date->format('M d, Y') }}</span>
+                                                    <span>{{ __('admin.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</span>
                                                 @endif
                                                 <span>{{ __('admin.max_grade') }}: {{ $assignment->max_grade }}</span>
                                                 @if($assignment->lesson)
@@ -257,8 +257,8 @@
 
     <!-- Lesson Modal -->
     @if($showLessonModal)
-    <div class="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="lessonModal">
-        <div class="relative top-20 mx-auto p-6 border w-2xl max-w-2xl shadow-xl rounded-lg bg-white">
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999]" style="background-color: rgba(0, 0, 0, 0.5);" wire:click="closeModal">
+        <div class="relative top-20 mx-auto p-6 border w-[1200px] max-w-[90vw] shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop="">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">{{ $editingLessonId ? __('admin.edit_lesson') : __('admin.create_new_lesson') }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
@@ -267,43 +267,62 @@
                     </svg>
                 </button>
             </div>
+
+            <!-- Error Messages -->
+            @if($errors->any())
+                <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-800 text-sm">
+                    <ul class="list-disc list-inside">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             
             <div class="space-y-4">
                 <div>
                     <label for="lesson_title" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.lesson_title') }}</label>
-                    <input wire:model="lessonTitle" id="lesson_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
+                    <input wire:model="lessonTitle" id="lesson_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                     @error('lessonTitle') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div>
+                    <label for="lesson_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.lesson_image') ?? 'Lesson Image (Optional)' }}</label>
+                    <input 
+                        wire:model="lessonImage" 
+                        id="lesson_image" 
+                        type="file" 
+                        accept="image/*" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                    />
+                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.image_upload_info') ?? 'Supports JPG, PNG, GIF. Max size: 2MB' }}</p>
+                    @error('lessonImage') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                </div>
+                
+                <div>
                     <label for="lesson_content" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.lesson_content') }}</label>
-                    <textarea wire:model="lessonContent" id="lesson_content" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"></textarea>
+                    <textarea wire:model="lessonContent" id="lesson_content" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"></textarea>
                     @error('lessonContent') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="lesson_video_url" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.video_url_optional') }}</label>
-                        <input wire:model="lessonVideoUrl" id="lesson_video_url" type="url" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
+                        <input wire:model="lessonVideoUrl" id="lesson_video_url" type="url" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                         @error('lessonVideoUrl') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     
-                    <div>
-                        <label for="lesson_duration" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.duration_minutes') }}</label>
-                        <input wire:model="lessonDurationMinutes" id="lesson_duration" type="number" min="1" max="480" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
-                        @error('lessonDurationMinutes') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
                 </div>
                 
                 <div>
                     <label for="lesson_order" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.lesson_order') }}</label>
-                    <input wire:model="lessonOrder" id="lesson_order" type="number" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
+                    <input wire:model="lessonOrder" id="lesson_order" type="number" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                     @error('lessonOrder') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div>
                     <label for="lesson_objectives" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.learning_objectives_optional') }}</label>
-                    <textarea wire:model="lessonLearningObjectives" id="lesson_objectives" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"></textarea>
+                    <textarea wire:model="lessonLearningObjectives" id="lesson_objectives" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"></textarea>
                     @error('lessonLearningObjectives') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
             </div>
@@ -318,8 +337,8 @@
 
     <!-- Assignment Modal -->
     @if($showAssignmentModal)
-    <div class="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="assignmentModal">
-        <div class="relative top-20 mx-auto p-6 border w-2xl max-w-2xl shadow-xl rounded-lg bg-white">
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999]" style="background-color: rgba(0, 0, 0, 0.5);" wire:click="closeModal">
+        <div class="relative top-20 mx-auto p-6 border w-[1200px] max-w-[90vw] shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop="">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">{{ $editingAssignmentId ? __('admin.edit_assignment') : __('admin.create_new_assignment') }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
@@ -328,24 +347,35 @@
                     </svg>
                 </button>
             </div>
+
+            <!-- Error Messages -->
+            @if($errors->any())
+                <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-800 text-sm">
+                    <ul class="list-disc list-inside">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             
-            <div class="space-y-4">
+            <div class="space-y-6">
                 <div>
                     <label for="assignment_title" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.assignment_title') }}</label>
-                    <input wire:model="assignmentTitle" id="assignment_title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
+                    <input wire:model="assignmentTitle" id="assignment_title" type="text" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                     @error('assignmentTitle') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div>
                     <label for="assignment_description" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.assignment_description') }}</label>
-                    <textarea wire:model="assignmentDescription" id="assignment_description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"></textarea>
+                    <textarea wire:model="assignmentDescription" id="assignment_description" rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900 resize-none"></textarea>
                     @error('assignmentDescription') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                         <label for="assignment_lesson" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.associated_lesson') }}</label>
-                        <select wire:model="selectedLessonId" id="assignment_lesson" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150">
+                        <select wire:model="selectedLessonId" id="assignment_lesson" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
                             <option value="">{{ __('admin.select_a_lesson') }}</option>
                             @foreach($course->lessons as $lesson)
                                 <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
@@ -356,21 +386,21 @@
                     
                     <div>
                         <label for="assignment_due_date" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.due_date_optional') }}</label>
-                        <input wire:model="assignmentDueDate" id="assignment_due_date" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
+                        <input wire:model="assignmentDueDate" id="assignment_due_date" type="date" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                         @error('assignmentDueDate') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
                         <label for="assignment_max_grade" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.max_grade') }}</label>
-                        <input wire:model="assignmentMaxGrade" id="assignment_max_grade" type="number" min="1" max="1000" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
+                        <input wire:model="assignmentMaxGrade" id="assignment_max_grade" type="number" min="1" max="1000" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                         @error('assignmentMaxGrade') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
             </div>
             
-            <div class="flex justify-end space-x-3 mt-8">
-                <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.cancel') }}</button>
-                <button wire:click="saveAssignment" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ $editingAssignmentId ? __('admin.update_assignment') : __('admin.create_assignment') }}</button>
+            <div class="flex justify-end space-x-4 mt-8">
+                <button wire:click="closeModal" class="px-6 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.cancel') }}</button>
+                <button wire:click="saveAssignment" class="px-6 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ $editingAssignmentId ? __('admin.update_assignment') : __('admin.create_assignment') }}</button>
             </div>
         </div>
     </div>
@@ -395,7 +425,7 @@
                         <p><strong>{{ __('admin.lesson') }}:</strong> {{ $editingAssignmentForFiles->lesson->title ?? __('admin.no_lesson_assigned') }}</p>
                         <p><strong>{{ __('admin.max_grade') }}:</strong> {{ $editingAssignmentForFiles->max_grade }}</p>
                         @if($editingAssignmentForFiles->due_date)
-                            <p><strong>{{ __('admin.due_date') }}:</strong> {{ $editingAssignmentForFiles->due_date->format('M d, Y') }}</p>
+                            <p><strong>{{ __('admin.due_date') }}:</strong> {{ $editingAssignmentForFiles->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</p>
                         @endif
                     </div>
                 </div>

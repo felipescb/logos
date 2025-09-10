@@ -50,7 +50,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($users as $user)
+                    @forelse($users as $user)
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
@@ -71,7 +71,7 @@
                                     {{ __('admin.roles.' . $user->role) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->created_at->format('M d, Y') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <button 
                                     wire:click="showEdit({{ $user->id }})" 
@@ -97,9 +97,9 @@
                             </td>
                         </tr>
                     @empty
-                                                 <tr>
-                             <td colspan="5" class="px-6 py-4 text-center text-gray-500">{{ __('ui.messages.no_results') }}</td>
-                         </tr>
+                        <tr>
+                            <td colspan="5" class="px-6 py-4 text-center text-gray-500">{{ __('ui.messages.no_results') }}</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

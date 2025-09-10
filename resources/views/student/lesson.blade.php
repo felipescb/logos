@@ -71,8 +71,8 @@
         </div>
 
         <!-- Course Content with Sidebar -->
-        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
+        <div class="max-w-[1400px] mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-8 gap-8">
                 <!-- Sidebar - Course Navigation -->
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-lg shadow-sm border p-3 h-fit">
@@ -143,7 +143,7 @@
                                             <div class="flex-1 min-w-0">
                                                 <div class="text-sm font-medium text-gray-900 truncate">{{ $assignment->title }}</div>
                                                 @if($assignment->due_date)
-                                                    <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $assignment->due_date->format('M d, Y') }}</p>
+                                                    <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</p>
                                                 @endif
                                             </div>
                                             <div class="flex items-center space-x-2">
@@ -180,7 +180,7 @@
                 </div>
 
                 <!-- Main Content Area -->
-                <div class="lg:col-span-5">
+                <div class="lg:col-span-6">
                     @livewire('student.lesson-detail', ['lesson' => $lesson])
                 </div>
             </div>

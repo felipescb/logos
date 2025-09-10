@@ -190,6 +190,7 @@ return [
     'no_results_found' => 'Nenhum resultado encontrado',
 
     // Time and Dates
+    'due' => 'Vencimento',
     'due_date' => 'Data de Vencimento',
     'start_date' => 'Data de Início',
     'end_date' => 'Data de Fim',
@@ -259,6 +260,10 @@ return [
     'student_answer' => 'Resposta do Estudante',
     'edit_grade' => 'Editar Nota',
     'grade_submission' => 'Avaliar Submissão',
+    'grade_saved_successfully' => 'Nota salva com sucesso!',
+    'grade_and_feedback_saved_successfully' => 'Nota e comentários salvos com sucesso!',
+    'error_saving_grade' => 'Erro ao salvar nota',
+    'error_saving_grade_please_try_again' => 'Ocorreu um erro ao salvar a nota. Tente novamente.',
     'no_assignments_available' => 'Nenhuma tarefa disponível para este curso ainda.',
     'back_to_courses' => 'Voltar aos Cursos',
     'back_to_course' => 'Voltar ao Curso',
@@ -279,7 +284,12 @@ return [
     'save_grade' => 'Salvar Nota',
 
     // Modal fields
+    'lesson' => 'Aula',
     'lesson_title' => 'Título da Aula',
+    'lesson_image' => 'Imagem da Aula (Opcional)',
+    'image_upload_info' => 'Suporta JPG, PNG, GIF. Tamanho máximo: 2MB',
+    'uploading_image' => 'Enviando imagem...',
+    'image_ready' => 'Imagem pronta para envio',
     'video_url_optional' => 'URL do Vídeo (YouTube ou Google Meet) (Opcional)',
     'supports_youtube_meet' => 'Suporta YouTube, youtu.be, URLs de incorporação e links do Google Meet',
     'order' => 'Ordem',
@@ -303,5 +313,18 @@ return [
     // Course Management Additional Keys
     'student_progress_overview' => 'Visão Geral do Progresso dos Estudantes',
     'total_students' => 'Total de Estudantes',
-    'total_lessons' => 'Total de Aulas',
+    'set_tasks_due_dates' => 'Defina tarefas, datas de vencimento e critérios de avaliação',
+    'get_started_create_lesson' => 'Comece criando sua primeira aula.',
+    'get_started_create_assignment' => 'Comece criando sua primeira tarefa.',
+    'create_first_lesson' => 'Criar Sua Primeira Aula',
+    'create_first_assignment' => 'Criar Sua Primeira Tarefa',
+    'assignment' => 'Tarefa',
+    'ungraded_submissions' => 'Submissões Não Avaliadas',
+    'out_of' => 'de',
+    'assignment_files' => 'Arquivos da Tarefa',
+    'manage_files' => 'Gerenciar Arquivos',
+    'assignment_files_description' => 'Faça upload de documentos, PDFs, imagens e outros materiais que os estudantes podem baixar para esta tarefa.',
+    'no_files_uploaded' => 'Nenhum arquivo enviado ainda',
+    'manage_assignment_files' => 'Gerenciar Arquivos da Tarefa',
+    'no_lesson_assigned' => 'Nenhuma aula atribuída',
 ];

@@ -49,6 +49,7 @@ return [
         'operation_failed' => 'Operação falhou',
         'confirm_delete' => 'Tem certeza de que deseja excluir este item?',
         'changes_saved' => 'Alterações salvas',
-        'no_changes' => 'Nenhuma alteração foi feita'
+        'no_changes' => 'Nenhuma alteração foi feita',
+        'no_results' => 'Nenhum resultado encontrado'
     ]
 ];

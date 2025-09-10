@@ -25,7 +25,7 @@
                             @if($assignment->due_date)
                                 <div class="text-right">
                                     <div class="text-sm text-gray-500">{{ __('student.due_date') }}</div>
-                                    <div class="text-lg font-semibold text-red-600">{{ $assignment->due_date->format('M d, Y') }}</div>
+                                    <div class="text-lg font-semibold text-red-600">{{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</div>
                                 </div>
                             @endif
                         </div>
@@ -137,7 +137,7 @@
                                             <div class="flex-1 min-w-0">
                                                 <div class="text-sm font-medium text-gray-900 truncate">{{ $courseAssignment->title }}</div>
                                                 @if($courseAssignment->due_date)
-                                                    <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $courseAssignment->due_date->format('M d, Y') }}</p>
+                                                    <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $courseAssignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</p>
                                                 @endif
                                             </div>
                                             <div class="flex items-center space-x-2">

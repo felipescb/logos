@@ -7,11 +7,12 @@ use App\Models\Lesson;
 use App\Models\Assignment;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 use Livewire\Attributes\Rule;
 
 class CourseManagement extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     public Course $course;
 
@@ -36,6 +37,9 @@ class CourseManagement extends Component
 
     #[Rule('required|string')]
     public $lessonContent = '';
+
+    #[Rule('nullable|image|max:2048')]
+    public $lessonImage;
 
     #[Rule('nullable|url')]
     public $lessonVideoUrl = '';
@@ -70,7 +74,7 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonLearningObjectives', 'lessonOrder']);
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonLearningObjectives', 'lessonOrder']);
         $this->resetValidation();
     }
 
@@ -110,6 +114,7 @@ class CourseManagement extends Component
         $this->editingLessonId = $lessonId;
         $this->lessonTitle = $lesson->title;
         $this->lessonContent = $lesson->content;
+        $this->lessonImage = null; // Reset image for new upload
         $this->lessonVideoUrl = $lesson->video_url;
         $this->lessonDurationMinutes = $lesson->duration_minutes;
         $this->lessonLearningObjectives = $lesson->learning_objectives;
@@ -148,26 +153,51 @@ class CourseManagement extends Component
      */
     public function saveLesson()
     {
-        $this->validate();
+        $this->validate([
+            'lessonTitle' => 'required|string|max:255',
+            'lessonContent' => 'required|string',
+            'lessonImage' => 'nullable|image|max:2048',
+            'lessonVideoUrl' => 'nullable|url',
+            'lessonLearningObjectives' => 'nullable|string',
+            'lessonOrder' => 'required|integer|min:1',
+        ]);
 
         if ($this->editingLessonId) {
             // Update existing lesson
             $lesson = Lesson::findOrFail($this->editingLessonId);
+            
+            // Handle image upload
+            $imagePath = $lesson->image; // Keep existing image by default
+            if ($this->lessonImage) {
+                // Delete old image if it exists
+                if ($lesson->image && \Storage::disk('public')->exists($lesson->image)) {
+                    \Storage::disk('public')->delete($lesson->image);
+                }
+                $imagePath = $this->lessonImage->store('lessons', 'public');
+            }
+            
             $lesson->update([
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
+                'image' => $imagePath,
                 'video_url' => $this->lessonVideoUrl,
-                'duration_minutes' => $this->lessonDurationMinutes,
+                'duration_minutes' => null,
                 'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
         } else {
             // Create new lesson
+            $imagePath = null;
+            if ($this->lessonImage) {
+                $imagePath = $this->lessonImage->store('lessons', 'public');
+            }
+            
             $this->course->lessons()->create([
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
+                'image' => $imagePath,
                 'video_url' => $this->lessonVideoUrl,
-                'duration_minutes' => $this->lessonDurationMinutes,
+                'duration_minutes' => null,
                 'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
@@ -183,7 +213,13 @@ class CourseManagement extends Component
      */
     public function saveAssignment()
     {
-        $this->validate();
+        $this->validate([
+            'assignmentTitle' => 'required|string|max:255',
+            'assignmentDescription' => 'required|string',
+            'assignmentDueDate' => 'nullable|date',
+            'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
+            'selectedLessonId' => 'required|exists:lessons,id',
+        ]);
 
         if ($this->editingAssignmentId) {
             // Update existing assignment
@@ -194,15 +230,17 @@ class CourseManagement extends Component
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
                 'lesson_id' => $this->selectedLessonId,
+                'course_id' => $this->course->id,
             ]);
         } else {
             // Create new assignment
-            $this->course->assignments()->create([
+            Assignment::create([
                 'title' => $this->assignmentTitle,
                 'description' => $this->assignmentDescription,
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
-                'lesson_id' => $this->selectedLessonId ?: null,
+                'lesson_id' => $this->selectedLessonId,
+                'course_id' => $this->course->id,
             ]);
         }
 

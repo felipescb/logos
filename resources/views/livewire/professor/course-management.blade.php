@@ -180,7 +180,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
                                 <div class="text-sm font-medium text-gray-900">{{ __('professor.create_new_assignment') }}</div>
-                                <div class="text-xs text-gray-500 mt-1">Set tasks, due dates, and grading criteria</div>
+                                <div class="text-xs text-gray-500 mt-1">{{ __('professor.set_tasks_due_dates') ?? 'Set tasks, due dates, and grading criteria' }}</div>
                             </button>
                         </div>
                     </div>
@@ -200,6 +200,14 @@
                                                 <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                                                     Lesson {{ $lesson->order }}
                                                 </span>
+                                                @if($lesson->hasImage())
+                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                                        </svg>
+                                                        Image
+                                                    </span>
+                                                @endif
                                                 @if($lesson->hasVideo())
                                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
                                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -217,6 +225,15 @@
                                                     </span>
                                                 @endif
                                             </div>
+                                            
+                                            @if($lesson->hasImage())
+                                                <div class="mb-3">
+                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">Lesson Image:</h4>
+                                                    <img src="{{ $lesson->image_url }}" 
+                                                         alt="{{ $lesson->title }}" 
+                                                         class="w-32 h-24 object-cover rounded border">
+                                                </div>
+                                            @endif
                                             
                                             @if($lesson->learning_objectives)
                                                 <div class="mb-3">
@@ -264,7 +281,7 @@
                                                             <p class="text-sm text-gray-600 mt-1">{{ Str::limit($assignment->description, 100) }}</p>
                                                             @if($assignment->due_date)
                                                                 <p class="text-sm text-gray-500 mt-1">
-                                                                    Due: {{ $assignment->due_date->format('M d, Y') }}
+                                                                    {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                                                     @if($assignment->isOverdue())
                                                                         <span class="text-red-600 font-medium">(Overdue)</span>
                                                                     @endif
@@ -326,16 +343,16 @@
                             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                             </svg>
-                            <h3 class="mt-2 text-sm font-medium text-gray-900">No lessons available</h3>
-                            <p class="mt-1 text-sm text-gray-500">Get started by creating your first lesson.</p>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">{{ __('professor.no_lessons_available') }}</h3>
+                            <p class="mt-1 text-sm text-gray-500">{{ __('professor.get_started_create_lesson') ?? 'Get started by creating your first lesson.' }}</p>
                             <div class="mt-6">
                                 <x-loading-button 
                                     wire:click="showCreateLesson"
                                     :loading="$isSavingLesson"
-                                    loading-text="Creating..."
+                                    loading-text="{{ __('professor.creating') ?? 'Creating...' }}"
                                     variant="success"
                                 >
-                                    Create Your First Lesson
+                                    {{ __('professor.create_first_lesson') ?? 'Create Your First Lesson' }}
                                 </x-loading-button>
                             </div>
                         </div>
@@ -358,7 +375,7 @@
                                             <p class="text-gray-600 mt-2">{{ Str::limit($assignment->description, 200) }}</p>
                                             <div class="flex items-center space-x-4 mt-3 text-sm text-gray-500">
                                                 @if($assignment->due_date)
-                                                    <span>Due: {{ $assignment->due_date->format('M d, Y') }}</span>
+                                                    <span>{{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</span>
                                                 @endif
                                                 <span>Max Grade: {{ $assignment->max_grade }}</span>
                                                 <span>Submissions: {{ $assignment->submissions->count() }}/{{ $stats['students_count'] }}</span>
@@ -420,7 +437,7 @@
                                                             <tr>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{{ $submission->student->name }}</td>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
-                                                                    {{ $submission->submitted_at?->format('M d, Y H:i') ?: 'Not submitted' }}
+                                                                    {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') ?: 'Not submitted' }}
                                                                 </td>
                                                                 <td class="px-3 py-2 whitespace-nowrap">
                                                                     @if($submission->isGraded())
@@ -454,11 +471,11 @@
                             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
-                            <h3 class="mt-2 text-sm font-medium text-gray-900">No assignments available</h3>
-                            <p class="mt-1 text-sm text-gray-500">Get started by creating your first assignment.</p>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">{{ __('professor.no_assignments_available') ?? 'No assignments available' }}</h3>
+                            <p class="mt-1 text-sm text-gray-500">{{ __('professor.get_started_create_assignment') ?? 'Get started by creating your first assignment.' }}</p>
                             <div class="mt-6">
                                 <button wire:click="showCreateAssignment" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors duration-150 cursor-pointer">
-                                    Create Your First Assignment
+                                    {{ __('professor.create_first_assignment') ?? 'Create Your First Assignment' }}
                                 </button>
                             </div>
                         </div>
@@ -498,7 +515,7 @@
                     <div class="text-sm text-gray-600 mb-3">
                         <p><strong>Student:</strong> {{ $selectedSubmission->student->name }}</p>
                         <p><strong>Assignment:</strong> {{ $selectedSubmission->assignment->title }}</p>
-                        <p><strong>Submitted:</strong> {{ $selectedSubmission->submitted_at->format('M d, Y H:i') }}</p>
+                        <p><strong>Submitted:</strong> {{ $selectedSubmission->submitted_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</p>
                         @if($selectedSubmission->grade !== null)
                             <p><strong>Current Grade:</strong> {{ $selectedSubmission->grade }}/{{ $selectedSubmission->assignment->max_grade }} ({{ round(($selectedSubmission->grade / $selectedSubmission->assignment->max_grade) * 100, 1) }}%)</p>
                         @endif
@@ -647,15 +664,15 @@
                 
                 <!-- Assignment Details -->
                 <div class="bg-gray-50 rounded-lg p-4 mb-6">
-                    <h4 class="font-medium text-gray-900 mb-2">Assignment: {{ $selectedAssignment->title }}</h4>
+                    <h4 class="font-medium text-gray-900 mb-2">{{ __('professor.assignment') ?? 'Assignment' }}: {{ $selectedAssignment->title }}</h4>
                     <div class="text-sm text-gray-600">
-                        <p><strong>Max Grade:</strong> {{ $selectedAssignment->max_grade }}</p>
+                        <p><strong>{{ __('professor.max_grade') }}:</strong> {{ $selectedAssignment->max_grade }}</p>
                         @php $assignmentStats = $this->getAssignmentStats($selectedAssignment->id) @endphp
                         @if($assignmentStats)
-                            <p><strong>Ungraded Submissions:</strong> {{ $assignmentStats['pending_count'] }} out of {{ $assignmentStats['submitted_count'] }}</p>
+                            <p><strong>{{ __('professor.ungraded_submissions') ?? 'Ungraded Submissions' }}:</strong> {{ $assignmentStats['pending_count'] }} {{ __('professor.out_of') ?? 'out of' }} {{ $assignmentStats['submitted_count'] }}</p>
                             @if($assignmentStats['submitted_count'] == 0)
                                 <div class="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800 text-xs">
-                                    ⚠️ This assignment has no submissions yet. Bulk grading will be available once students submit their work.
+                                    ⚠️ {{ __('professor.no_submissions_yet') ?? 'This assignment has no submissions yet. Bulk grading will be available once students submit their work.' }}
                                 </div>
                             @endif
                         @endif
@@ -717,7 +734,7 @@
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Manage Assignment Files</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('professor.manage_assignment_files') ?? 'Manage Assignment Files' }}</h3>
                     <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -729,10 +746,10 @@
                 <div class="bg-gray-50 rounded-lg p-4 mb-6">
                     <h4 class="font-medium text-gray-900 mb-2">{{ $editingAssignmentForFiles->title }}</h4>
                     <div class="text-sm text-gray-600">
-                        <p><strong>Lesson:</strong> {{ $editingAssignmentForFiles->lesson->title ?? 'No lesson assigned' }}</p>
-                        <p><strong>Max Grade:</strong> {{ $editingAssignmentForFiles->max_grade }}</p>
+                        <p><strong>{{ __('professor.lesson') }}:</strong> {{ $editingAssignmentForFiles->lesson->title ?? __('professor.no_lesson_assigned') ?? 'No lesson assigned' }}</p>
+                        <p><strong>{{ __('professor.max_grade') }}:</strong> {{ $editingAssignmentForFiles->max_grade }}</p>
                         @if($editingAssignmentForFiles->due_date)
-                            <p><strong>Due Date:</strong> {{ $editingAssignmentForFiles->due_date->format('M d, Y') }}</p>
+                            <p><strong>{{ __('professor.due_date') }}:</strong> {{ $editingAssignmentForFiles->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</p>
                         @endif
                     </div>
                 </div>

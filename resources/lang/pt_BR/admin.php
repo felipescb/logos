@@ -77,6 +77,8 @@ return [
     'edit_lesson' => 'Editar Aula',
     'create_new_lesson' => 'Criar Nova Aula',
     'lesson_title' => 'Título da Aula',
+    'lesson_image' => 'Imagem da Aula (Opcional)',
+    'image_upload_info' => 'Suporta JPG, PNG, GIF. Tamanho máximo: 2MB',
     'lesson_content' => 'Conteúdo da Aula',
     'video_url_optional' => 'URL do Vídeo (Opcional)',
     'duration_minutes' => 'Duração (minutos)',
@@ -263,4 +265,13 @@ return [
     'course_enrollment' => 'Matrícula no Curso',
     'course_completion_rate' => 'Taxa de Conclusão do Curso',
     'course_satisfaction' => 'Satisfação com o Curso',
+
+    // Course Modal Translations
+    'create_course' => 'Criar Novo Curso',
+    'update_course' => 'Atualizar Curso',
+    'description' => 'Descrição',
+    'course_image' => 'Imagem do Curso',
+    'image_upload_info' => 'Carregar uma imagem (máx 2MB, JPG, PNG, GIF)',
+    'current_image' => 'Imagem atual',
+    'image_replace_info' => 'Carregar uma nova imagem para substituir a atual (máx 2MB, JPG, PNG, GIF)',
 ];
