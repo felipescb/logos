@@ -41,7 +41,7 @@ new class extends Component {
     @include('partials.settings-heading')
 
     <x-settings.layout :heading="__('settings.update_password')" :subheading="__('settings.ensure_account_secure')">
-        <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
+        <form wire:submit="updatePassword" class="mt-6 space-y-6">
             <flux:input
                 wire:model="current_password"
                 :label="__('settings.current_password')"

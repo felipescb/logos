@@ -40,7 +40,7 @@ new class extends Component {
     </div>
 
     <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
-        <form method="POST" wire:submit="deleteUser" class="space-y-6">
+        <form wire:submit="deleteUser" class="space-y-6">
             <div>
                 <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ __('settings.delete_account_confirmation') }}</h3>
                 <p class="text-sm text-gray-600">{{ __('settings.delete_account_warning') }}</p>
