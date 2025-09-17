@@ -425,8 +425,70 @@ class CourseManagement extends Component
     public function render()
     {
         if ($this->course && ! $this->course->relationLoaded('modules')) {
-            $this->course->load(['modules.professors']);
+            $this->course->load(['modules.professors', 'lessons']);
         }
         return view('livewire.admin.course-management');
+    }
+
+    /**
+     * Reorder modules by an ordered list of module IDs
+     * @param array<int> $orderedIds
+     */
+    public function reorderModules($orderedIds)
+    {
+        if (!$this->course->isModular()) {
+            return;
+        }
+        $position = 1;
+        foreach ($orderedIds as $moduleId) {
+            $module = $this->course->modules()->where('id', $moduleId)->first();
+            if ($module) {
+                $module->update(['order' => $position]);
+                $position++;
+            }
+        }
+        $this->course->refresh();
+    }
+
+    /**
+     * Reorder lessons within a module
+     * @param int $moduleId
+     * @param array<int> $orderedIds
+     */
+    public function reorderModuleLessons($moduleId, $orderedIds)
+    {
+        if (!$this->course->isModular()) {
+            return;
+        }
+        $module = $this->course->modules()->where('id', $moduleId)->firstOrFail();
+        $position = 1;
+        foreach ($orderedIds as $lessonId) {
+            $lesson = $module->lessons()->where('id', $lessonId)->first();
+            if ($lesson) {
+                $lesson->update(['order' => $position]);
+                $position++;
+            }
+        }
+        $this->course->refresh();
+    }
+
+    /**
+     * Reorder lessons for single-structure courses
+     * @param array<int> $orderedIds
+     */
+    public function reorderLessons($orderedIds)
+    {
+        if ($this->course->isModular()) {
+            return;
+        }
+        $position = 1;
+        foreach ($orderedIds as $lessonId) {
+            $lesson = $this->course->lessons()->where('id', $lessonId)->first();
+            if ($lesson) {
+                $lesson->update(['order' => $position]);
+                $position++;
+            }
+        }
+        $this->course->refresh();
     }
 }

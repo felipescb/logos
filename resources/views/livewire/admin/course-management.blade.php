@@ -112,32 +112,76 @@
                     
                     @if($course->lessons->count() > 0)
                         <div class="space-y-4">
-                            @foreach($course->lessons as $lesson)
-                                <div class="bg-gray-50 p-4 rounded-lg">
-                                    <div class="flex justify-between items-start">
-                                        <div class="flex-1">
-                                            <h4 class="font-medium text-gray-900">{{ $lesson->title }}</h4>
-                                            <p class="text-sm text-gray-600 mt-1">{{ Str::limit($lesson->content, 100) }}</p>
-                                            @if($lesson->duration_minutes)
-                                                <p class="text-xs text-gray-500 mt-1">{{ __('admin.duration') }}: {{ $lesson->duration_minutes }} {{ __('admin.minutes') }}</p>
-                                            @endif
+                            @if($course->isModular())
+                                @foreach($course->modules->sortBy('order') as $module)
+                                    <div class="bg-white p-4 rounded-lg border">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="font-semibold text-gray-800">{{ $module->title }}</div>
+                                            <span class="text-xs text-gray-500">Module {{ $module->order }}</span>
                                         </div>
-                                        <div class="flex space-x-2 ml-4">
-                                            <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                                </svg>
-                                            </button>
-                                            <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer"
-                                                    onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                </svg>
-                                            </button>
+                                        <ul class="space-y-2" id="module-lessons-{{ $module->id }}">
+                                            @foreach($module->lessons->sortBy('order') as $lesson)
+                                                <li class="bg-gray-50 p-3 rounded border" draggable="true"
+                                                    ondragstart="event.dataTransfer.setData('text/plain', '{{ $lesson->id }}');"
+                                                    ondragover="event.preventDefault();"
+                                                    ondrop="(function(e){ e.preventDefault(); const draggedId = e.dataTransfer.getData('text/plain'); const ids=[...e.currentTarget.parentElement.querySelectorAll('li')].map(li=>li.getAttribute('data-id')); const idx=ids.indexOf(draggedId); if(idx>-1){ ids.splice(idx,1);} const targetId=e.currentTarget.getAttribute('data-id'); const targetIdx=ids.indexOf(targetId); ids.splice(targetIdx,0,draggedId); Livewire.dispatch('callComponentMethod', {component: 'admin.course-management', method: 'reorderModuleLessons', params: [{{ $module->id }}, ids]}); })(event)"
+                                                    data-id="{{ $lesson->id }}">
+                                                    <div class="flex justify-between items-start">
+                                                        <div class="flex-1">
+                                                            <h4 class="font-medium text-gray-900">{{ $lesson->title }}</h4>
+                                                            <p class="text-sm text-gray-600 mt-1">{{ Str::limit($lesson->content, 100) }}</p>
+                                                        </div>
+                                                        <div class="flex space-x-2 ml-4">
+                                                            <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                                </svg>
+                                                            </button>
+                                                            <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer"
+                                                                    onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                                </svg>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endforeach
+                            @else
+                                @foreach($course->lessons->sortBy('order') as $lesson)
+                                    <div class="bg-gray-50 p-4 rounded-lg border" draggable="true"
+                                         ondragstart="event.dataTransfer.setData('text/plain', '{{ $lesson->id }}');"
+                                         ondragover="event.preventDefault();"
+                                         ondrop="(function(e){ e.preventDefault(); const draggedId = e.dataTransfer.getData('text/plain'); const ids=[...e.currentTarget.parentElement.querySelectorAll('[draggable]')].map(el=>el.getAttribute('data-id')); const idx=ids.indexOf(draggedId); if(idx>-1){ ids.splice(idx,1);} const targetId=e.currentTarget.getAttribute('data-id'); const targetIdx=ids.indexOf(targetId); ids.splice(targetIdx,0,draggedId); Livewire.dispatch('callComponentMethod', {component: 'admin.course-management', method: 'reorderLessons', params: [ids]}); })(event)"
+                                         data-id="{{ $lesson->id }}">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <h4 class="font-medium text-gray-900">{{ $lesson->title }}</h4>
+                                                <p class="text-sm text-gray-600 mt-1">{{ Str::limit($lesson->content, 100) }}</p>
+                                                @if($lesson->duration_minutes)
+                                                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.duration') }}: {{ $lesson->duration_minutes }} {{ __('admin.minutes') }}</p>
+                                                @endif
+                                            </div>
+                                            <div class="flex space-x-2 ml-4">
+                                                <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                    </svg>
+                                                </button>
+                                                <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer"
+                                                        onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            @endif
                         </div>
                     @else
                         <div class="text-center py-8 text-gray-500">

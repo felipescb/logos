@@ -94,6 +94,12 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.lessons') }} ({{ $stats['lessons_count'] }})
                 </button>
+                @if($course->isModular())
+                <button wire:click="setActiveTab('modules')" 
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'modules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('professor.modules') ?? 'Modules' }}
+                </button>
+                @endif
                 <button wire:click="setActiveTab('assignments')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.assignments') }} ({{ $stats['assignments_count'] }})
@@ -359,6 +365,33 @@
                     @endif
                 </div>
 
+            @elseif($activeTab === 'modules' && $course->isModular())
+                <!-- Modules Tab (read-only grouped view) -->
+                <div class="space-y-6">
+                    @forelse($course->modules->sortBy('order') as $module)
+                        <div class="bg-white border border-gray-200 rounded-lg">
+                            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                                <div class="font-semibold text-gray-900">{{ $module->title }}</div>
+                                <span class="text-xs text-gray-500">Module {{ $module->order }}</span>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                @forelse($module->lessons->sortBy('order') as $lesson)
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <div class="font-medium text-gray-900">{{ $lesson->title }}</div>
+                                            <div class="text-sm text-gray-600">{{ Str::limit($lesson->content, 140) }}</div>
+                                        </div>
+                                        <div class="text-xs text-gray-500">Lesson {{ $lesson->order }}</div>
+                                    </div>
+                                @empty
+                                    <div class="text-sm text-gray-500">{{ __('professor.no_lessons_in_module') ?? 'No lessons in this module yet.' }}</div>
+                                @endforelse
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-sm text-gray-500">{{ __('professor.no_modules_yet') ?? 'No modules created yet.' }}</div>
+                    @endforelse
+                </div>
             @elseif($activeTab === 'assignments')
                 <!-- Assignments Tab -->
                 <div class="space-y-6">
