@@ -18,6 +18,7 @@ class Lesson extends Model
      */
     protected $fillable = [
         'course_id',
+        'module_id',
         'title',
         'content',
         'image',
@@ -36,6 +37,14 @@ class Lesson extends Model
     }
 
     /**
+     * Get the module that owns this lesson (optional for modular courses)
+     */
+    public function module(): BelongsTo
+    {
+        return $this->belongsTo(Module::class);
+    }
+
+    /**
      * Get the assignments for this lesson
      */
     public function assignments(): HasMany
@@ -48,6 +57,26 @@ class Lesson extends Model
      */
     public function nextLesson()
     {
+        if ($this->module_id) {
+            // Within same module
+            $nextInModule = $this->module->lessons()
+                ->where('order', '>', $this->order)
+                ->orderBy('order')
+                ->first();
+            if ($nextInModule) {
+                return $nextInModule;
+            }
+            // Next module's first lesson
+            $nextModule = $this->course->modules()
+                ->where('order', '>', $this->module->order)
+                ->orderBy('order')
+                ->first();
+            if ($nextModule) {
+                return $nextModule->lessons()->orderBy('order')->first();
+            }
+            return null;
+        }
+
         return $this->course->lessons()
                            ->where('order', '>', $this->order)
                            ->orderBy('order')
@@ -59,6 +88,26 @@ class Lesson extends Model
      */
     public function previousLesson()
     {
+        if ($this->module_id) {
+            // Within same module
+            $prevInModule = $this->module->lessons()
+                ->where('order', '<', $this->order)
+                ->orderBy('order', 'desc')
+                ->first();
+            if ($prevInModule) {
+                return $prevInModule;
+            }
+            // Previous module's last lesson
+            $prevModule = $this->course->modules()
+                ->where('order', '<', $this->module->order)
+                ->orderBy('order', 'desc')
+                ->first();
+            if ($prevModule) {
+                return $prevModule->lessons()->orderBy('order', 'desc')->first();
+            }
+            return null;
+        }
+
         return $this->course->lessons()
                            ->where('order', '<', $this->order)
                            ->orderBy('order', 'desc')

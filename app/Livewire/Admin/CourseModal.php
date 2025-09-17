@@ -25,6 +25,9 @@ class CourseModal extends Component
     #[Rule('nullable|image|max:2048')]
     public $image;
 
+    #[Rule('required|in:single,modular')]
+    public $structure = 'single';
+
     // Edit form properties
     #[Rule('required|string|max:255')]
     public $editName = '';
@@ -36,6 +39,9 @@ class CourseModal extends Component
     public $editImage;
 
     public $editCurrentImage = '';
+
+    #[Rule('required|in:single,modular')]
+    public $editStructure = 'single';
 
     protected $listeners = [
         'showCreateModal' => 'showCreate',
@@ -84,6 +90,7 @@ class CourseModal extends Component
         $this->editName = $course->name;
         $this->editDescription = $course->description;
         $this->editCurrentImage = $course->image;
+        $this->editStructure = $course->structure ?? 'single';
         $this->resetForm(); // Clear create form data and validation
         $this->showModal = true;
     }
@@ -93,7 +100,8 @@ class CourseModal extends Component
      */
     public function resetForm()
     {
-        $this->reset(['name', 'description', 'image']);
+        $this->reset(['name', 'description', 'image', 'structure']);
+        $this->structure = 'single';
         $this->resetValidation();
     }
 
@@ -102,8 +110,9 @@ class CourseModal extends Component
      */
     public function resetEditForm()
     {
-        $this->reset(['editName', 'editDescription', 'editImage']);
+        $this->reset(['editName', 'editDescription', 'editImage', 'editStructure']);
         $this->editCurrentImage = '';
+        $this->editStructure = 'single';
         $this->resetValidation();
     }
 
@@ -123,6 +132,7 @@ class CourseModal extends Component
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
+            'structure' => 'required|in:single,modular',
         ]);
 
         $imagePath = null;
@@ -135,6 +145,7 @@ class CourseModal extends Component
             'name' => $this->name,
             'description' => $this->description,
             'image' => $imagePath,
+            'structure' => $this->structure ?? 'single',
         ];
 
         \Log::info('Creating course with data:', $courseData);
@@ -170,6 +181,7 @@ class CourseModal extends Component
             'editName' => 'required|string|max:255',
             'editDescription' => 'nullable|string',
             'editImage' => 'nullable|image|max:2048',
+            'editStructure' => 'required|in:single,modular',
         ]);
 
         $course = Course::findOrFail($this->editingCourseId);
@@ -191,6 +203,7 @@ class CourseModal extends Component
             'name' => $this->editName,
             'description' => $this->editDescription,
             'image' => $imagePath,
+            'structure' => $this->editStructure ?? 'single',
         ];
 
         \Log::info('Updating course with data:', $updateData);

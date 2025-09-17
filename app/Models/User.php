@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -167,6 +168,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Course::class, 'course_user')
                     ->wherePivot('role', 'professor')
                     ->withTimestamps();
+    }
+
+    /**
+     * Get modules where user is a professor
+     */
+    public function teachingModules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class, 'module_user')
+            ->wherePivot('role', 'professor')
+            ->withTimestamps();
     }
 
     /**

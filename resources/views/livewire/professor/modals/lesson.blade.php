@@ -46,6 +46,24 @@
                 </div>
 
                 <div>
+                    @if($course->isModular())
+                    <label for="lesson_module" class="block text-sm font-medium text-gray-700 mb-2">Module</label>
+                    <select 
+                        wire:model="lessonModuleId" 
+                        id="lesson_module"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                        @if($isSavingLesson) disabled @endif
+                    >
+                        <option value="">— Select a module —</option>
+                        @foreach($course->modules as $m)
+                            <option value="{{ $m->id }}">{{ $m->title }}</option>
+                        @endforeach
+                    </select>
+                    @error('lessonModuleId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    @endif
+                </div>
+
+                <div>
                     <label for="lesson_video_url" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.video_url_optional') ?? 'Video URL (YouTube or Google Meet) (Optional)' }}</label>
                     <input 
                         wire:model="lessonVideoUrl" 

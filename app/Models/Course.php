@@ -20,6 +20,7 @@ class Course extends Model
         'name',
         'description',
         'image',
+        'structure',
     ];
 
     /**
@@ -61,11 +62,44 @@ class Course extends Model
     }
 
     /**
+     * Get the modules for this course (for modular structure)
+     */
+    public function modules(): HasMany
+    {
+        return $this->hasMany(Module::class)->orderBy('order');
+    }
+
+    /**
      * Get all assignments for this course through lessons
      */
     public function assignments()
     {
         return $this->hasManyThrough(Assignment::class, Lesson::class);
+    }
+
+    /**
+     * Indicates if this course is modular
+     */
+    public function isModular(): bool
+    {
+        return $this->structure === 'modular';
+    }
+
+    /**
+     * Get ordered lessons accounting for modules if modular
+     */
+    public function orderedLessons()
+    {
+        if (!$this->isModular()) {
+            return $this->lessons()->orderBy('order');
+        }
+
+        // For modular courses, order by module order then lesson order
+        return Lesson::where('course_id', $this->id)
+            ->leftJoin('modules', 'lessons.module_id', '=', 'modules.id')
+            ->orderBy('modules.order')
+            ->orderBy('lessons.order')
+            ->select('lessons.*');
     }
 
     /**

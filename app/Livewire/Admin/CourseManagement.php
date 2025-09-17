@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Assignment;
+use App\Models\Module;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
@@ -51,6 +52,7 @@ class CourseManagement extends Component
     public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
+    public $lessonModuleId = '';
 
     // Assignment form properties
     #[Rule('required|string|max:255')]
@@ -69,12 +71,30 @@ class CourseManagement extends Component
 
 
 
+    // Module management properties
+    public $showModuleModal = false;
+    public $editingModuleId = null;
+    public $moduleTitle = '';
+    public $moduleDescription = '';
+    public $moduleOrder = 0;
+    public $moduleProfessorSelect = [];
+
     /**
      * Reset lesson form
      */
     public function resetLessonForm()
     {
         $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonLearningObjectives', 'lessonOrder']);
+        $this->resetValidation();
+    }
+
+    /**
+     * Reset module form
+     */
+    public function resetModuleForm()
+    {
+        $this->reset(['moduleTitle', 'moduleDescription', 'moduleOrder']);
+        $this->editingModuleId = null;
         $this->resetValidation();
     }
 
@@ -106,6 +126,16 @@ class CourseManagement extends Component
     }
 
     /**
+     * Show create module modal
+     */
+    public function showCreateModule()
+    {
+        $this->resetModuleForm();
+        $this->moduleOrder = $this->course->modules()->count() + 1;
+        $this->showModuleModal = true;
+    }
+
+    /**
      * Show edit lesson modal
      */
     public function showEditLesson($lessonId)
@@ -119,7 +149,21 @@ class CourseManagement extends Component
         $this->lessonDurationMinutes = $lesson->duration_minutes;
         $this->lessonLearningObjectives = $lesson->learning_objectives;
         $this->lessonOrder = $lesson->order;
+        $this->lessonModuleId = $lesson->module_id ?? '';
         $this->showLessonModal = true;
+    }
+
+    /**
+     * Show edit module modal
+     */
+    public function showEditModule($moduleId)
+    {
+        $module = Module::where('course_id', $this->course->id)->findOrFail($moduleId);
+        $this->editingModuleId = $moduleId;
+        $this->moduleTitle = $module->title;
+        $this->moduleDescription = $module->description;
+        $this->moduleOrder = $module->order;
+        $this->showModuleModal = true;
     }
 
     /**
@@ -184,6 +228,7 @@ class CourseManagement extends Component
                 'duration_minutes' => null,
                 'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
+                'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
             ]);
         } else {
             // Create new lesson
@@ -193,6 +238,7 @@ class CourseManagement extends Component
             }
             
             $this->course->lessons()->create([
+                'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
                 'image' => $imagePath,
@@ -205,6 +251,37 @@ class CourseManagement extends Component
 
         $this->showLessonModal = false;
         $this->resetLessonForm();
+        $this->course->refresh();
+    }
+
+    /**
+     * Save module (create or update)
+     */
+    public function saveModule()
+    {
+        $this->validate([
+            'moduleTitle' => 'required|string|max:255',
+            'moduleDescription' => 'nullable|string',
+            'moduleOrder' => 'required|integer|min:1',
+        ]);
+
+        if ($this->editingModuleId) {
+            $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
+            $module->update([
+                'title' => $this->moduleTitle,
+                'description' => $this->moduleDescription,
+                'order' => $this->moduleOrder,
+            ]);
+        } else {
+            $this->course->modules()->create([
+                'title' => $this->moduleTitle,
+                'description' => $this->moduleDescription,
+                'order' => $this->moduleOrder,
+            ]);
+        }
+
+        $this->showModuleModal = false;
+        $this->resetModuleForm();
         $this->course->refresh();
     }
 
@@ -260,6 +337,16 @@ class CourseManagement extends Component
     }
 
     /**
+     * Delete module
+     */
+    public function deleteModule($moduleId)
+    {
+        $module = Module::where('course_id', $this->course->id)->findOrFail($moduleId);
+        $module->delete();
+        $this->course->refresh();
+    }
+
+    /**
      * Delete assignment
      */
     public function deleteAssignment($assignmentId)
@@ -279,15 +366,46 @@ class CourseManagement extends Component
     }
 
     /**
+     * Assign a professor to a module
+     */
+    public function assignProfessorToModule($moduleId)
+    {
+        $module = Module::where('course_id', $this->course->id)->findOrFail($moduleId);
+        $professorId = $this->moduleProfessorSelect[$moduleId] ?? null;
+        if (!$professorId) {
+            return;
+        }
+        $isCourseProfessor = $this->course->professors()->where('users.id', $professorId)->exists();
+        if (!$isCourseProfessor) {
+            return;
+        }
+        $module->professors()->syncWithoutDetaching([$professorId => ['role' => 'professor']]);
+        $this->moduleProfessorSelect[$moduleId] = null;
+        $this->course->refresh();
+    }
+
+    /**
+     * Remove a professor from a module
+     */
+    public function removeProfessorFromModule($moduleId, $professorId)
+    {
+        $module = Module::where('course_id', $this->course->id)->findOrFail($moduleId);
+        $module->professors()->detach($professorId);
+        $this->course->refresh();
+    }
+
+    /**
      * Close modals
      */
     public function closeModal()
     {
         $this->showLessonModal = false;
         $this->showAssignmentModal = false;
+        $this->showModuleModal = false;
         $this->showAssignmentFilesModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
+        $this->resetModuleForm();
         $this->editingLessonId = null;
         $this->editingAssignmentId = null;
         $this->editingAssignmentForFiles = null;
@@ -306,6 +424,9 @@ class CourseManagement extends Component
      */
     public function render()
     {
+        if ($this->course && ! $this->course->relationLoaded('modules')) {
+            $this->course->load(['modules.professors']);
+        }
         return view('livewire.admin.course-management');
     }
 }

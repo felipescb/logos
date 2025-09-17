@@ -5,6 +5,7 @@ namespace App\Livewire\Professor;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Assignment;
+use App\Models\Module;
 use App\Models\Submission;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
@@ -41,6 +42,7 @@ class CourseManagement extends Component
     public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
+    public $lessonModuleId = '';
 
     // Assignment form properties
     public $assignmentTitle = '';
@@ -163,6 +165,7 @@ class CourseManagement extends Component
         $this->lessonVideoUrl = $lesson->video_url;
         $this->lessonLearningObjectives = $lesson->learning_objectives;
         $this->lessonOrder = $lesson->order;
+        $this->lessonModuleId = $lesson->module_id ?? '';
         $this->showLessonModal = true;
     }
 
@@ -245,6 +248,7 @@ class CourseManagement extends Component
                     'duration_minutes' => null,
                     'learning_objectives' => $this->lessonLearningObjectives,
                     'order' => $this->lessonOrder,
+                    'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
                 ]);
                 $this->successMessage = __('professor.lesson_updated') ?? 'Lesson updated successfully!';
             } else {
@@ -256,6 +260,7 @@ class CourseManagement extends Component
                 
                 Lesson::create([
                     'course_id' => $this->course->id,
+                    'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
                     'title' => $this->lessonTitle,
                     'content' => $this->lessonContent,
                     'image' => $imagePath,

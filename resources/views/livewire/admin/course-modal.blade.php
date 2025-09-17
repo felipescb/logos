@@ -29,23 +29,24 @@
                         </div>
 
                         <div>
-                            <label for="image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.course_image') }}</label>
-                            <input wire:model="image" id="image" type="file" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
-                            @error('image') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                            <p class="text-xs text-gray-500 mt-1">{{ __('admin.image_upload_info') }}</p>
+                            <label for="structure" class="block text-sm font-medium text-gray-700 mb-2">Course Structure</label>
+                            <select wire:model.live="structure" id="structure" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150">
+                                <option value="single">Single (Course → Lessons)</option>
+                                <option value="modular">Modular (Course → Modules → Lessons)</option>
+                            </select>
+                            @error('structure') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                         </div>
-                    </div>
-                    
-                    <div class="flex justify-end space-x-3 mt-8">
-                        <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('ui.common.cancel') }}</button>
-                        <button wire:click="createCourse" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 flex items-center">
-                            <svg wire:loading wire:target="createCourse" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            <span wire:loading.remove wire:target="createCourse">{{ __('admin.create_course') }}</span>
-                            <span wire:loading wire:target="createCourse">{{ __('admin.creating') }}</span>
-                        </button>
+
+                        <div>
+                            
+                        </div>
+
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.cancel') }}</button>
+                            <button wire:click="createCourse" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">
+                                {{ __('admin.create') }}
+                            </button>
+                        </div>
                     </div>
                 @else
                     <!-- Edit Course Form -->
@@ -63,31 +64,24 @@
                         </div>
 
                         <div>
-                            <label for="edit_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.course_image') }}</label>
-                            
-                            @if($editCurrentImage)
-                                <div class="mb-2">
-                                    <img src="{{ asset('storage/' . $editCurrentImage) }}" alt="{{ __('admin.current_image') }}" class="w-32 h-24 object-cover rounded border">
-                                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.current_image') }}</p>
-                                </div>
-                            @endif
-                            
-                            <input wire:model="editImage" id="edit_image" type="file" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150" />
-                            @error('editImage') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                            <p class="text-xs text-gray-500 mt-1">{{ __('admin.image_replace_info') }}</p>
+                            <label for="edit_structure" class="block text-sm font-medium text-gray-700 mb-2">Course Structure</label>
+                            <select wire:model.live="editStructure" id="edit_structure" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150">
+                                <option value="single">Single (Course → Lessons)</option>
+                                <option value="modular">Modular (Course → Modules → Lessons)</option>
+                            </select>
+                            @error('editStructure') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                         </div>
-                    </div>
-                    
-                    <div class="flex justify-end space-x-3 mt-8">
-                        <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('ui.common.cancel') }}</button>
-                        <button wire:click="updateCourse" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 flex items-center">
-                            <svg wire:loading wire:target="updateCourse" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            <span wire:loading.remove wire:target="updateCourse">{{ __('admin.update_course') }}</span>
-                            <span wire:loading wire:target="updateCourse">{{ __('admin.updating') }}</span>
-                        </button>
+
+                        <div>
+                            
+                        </div>
+
+                        <div class="flex justify-end space-x-2 pt-2">
+                            <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.cancel') }}</button>
+                            <button wire:click="updateCourse" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">
+                                {{ __('admin.update') }}
+                            </button>
+                        </div>
                     </div>
                 @endif
             </div>
