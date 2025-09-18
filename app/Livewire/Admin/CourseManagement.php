@@ -24,7 +24,7 @@ class CourseManagement extends Component
         $this->lessonOrder = $this->course->lessons()->count() + 1;
     }
 
-    public $activeTab = 'overview'; // overview, lessons, assignments, users, analytics
+    public $activeTab = 'overview'; // overview, lessons, modules, assignments, users, analytics
 
     // Form properties
     public $showLessonModal = false;
@@ -78,6 +78,7 @@ class CourseManagement extends Component
     public $moduleDescription = '';
     public $moduleOrder = 0;
     public $moduleProfessorSelect = [];
+    public $activeModuleId = null;
 
     /**
      * Reset lesson form
@@ -122,6 +123,22 @@ class CourseManagement extends Component
     {
         $this->resetLessonForm();
         $this->lessonOrder = $this->course->lessons()->count() + 1;
+        $this->showLessonModal = true;
+    }
+
+    /**
+     * Open create lesson modal for a specific module (modular courses)
+     */
+    public function showCreateLessonForModule(int $moduleId): void
+    {
+        if (! $this->course->isModular()) {
+            $this->showCreateLesson();
+            return;
+        }
+        $this->resetLessonForm();
+        $this->lessonModuleId = $moduleId;
+        $module = $this->course->modules()->where('id', $moduleId)->first();
+        $this->lessonOrder = $module ? ($module->lessons()->count() + 1) : 1;
         $this->showLessonModal = true;
     }
 
@@ -172,6 +189,16 @@ class CourseManagement extends Component
     public function showCreateAssignment()
     {
         $this->resetAssignmentForm();
+        $this->showAssignmentModal = true;
+    }
+
+    /**
+     * Open create assignment modal for a specific lesson (nested under module)
+     */
+    public function showCreateAssignmentForLesson(int $lessonId): void
+    {
+        $this->resetAssignmentForm();
+        $this->selectedLessonId = $lessonId;
         $this->showAssignmentModal = true;
     }
 
@@ -424,8 +451,12 @@ class CourseManagement extends Component
      */
     public function render()
     {
-        if ($this->course && ! $this->course->relationLoaded('modules')) {
-            $this->course->load(['modules.professors', 'lessons']);
+        if ($this->course) {
+            $this->course->loadMissing([
+                'modules.professors',
+                'modules.lessons.assignments',
+                'lessons.assignments',
+            ]);
         }
         return view('livewire.admin.course-management');
     }

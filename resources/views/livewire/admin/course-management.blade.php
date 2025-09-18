@@ -31,13 +31,14 @@
                 <button wire:click="setActiveTab('overview')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('admin.overview') }}
                 </button>
-                <button wire:click="setActiveTab('lessons')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    {{ __('admin.lessons') }}
-                </button>
-                @if($course->isModular())
-                <button wire:click="setActiveTab('modules')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'modules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    {{ __('admin.modules') ?? 'Modules' }}
-                </button>
+                @if(!$course->isModular())
+                    <button wire:click="setActiveTab('lessons')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        {{ __('admin.lessons') }}
+                    </button>
+                @else
+                    <button wire:click="setActiveTab('modules')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'modules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        {{ __('admin.modules') ?? 'Modules' }}
+                    </button>
                 @endif
                 <button wire:click="setActiveTab('assignments')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('admin.assignments') }}
@@ -191,7 +192,7 @@
                     @endif
                 </div>
             @elseif($activeTab === 'modules' && $course->isModular())
-                <!-- Modules Tab -->
+                <!-- Modules Tab: hierarchical view -->
                 <div class="space-y-4">
                     <div class="flex justify-between items-center">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
@@ -203,65 +204,83 @@
                         </button>
                     </div>
 
-                    @if($course->modules->count() > 0)
-                        <div class="space-y-4">
-                            @foreach($course->modules->sortBy('order') as $module)
-                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                                    <div class="flex justify-between items-start">
-                                        <div class="flex-1">
-                                            <div class="flex items-center gap-3">
-                                                <h4 class="font-medium text-gray-900">{{ $module->title }}</h4>
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Module {{ $module->order }}</span>
-                                            </div>
-                                            @if($module->description)
-                                                <p class="text-sm text-gray-600 mt-1">{{ $module->description }}</p>
-                                            @endif
-
-                                            <!-- Module Professors -->
-                                            <div class="mt-3">
-                                                <div class="text-xs font-medium text-gray-700 mb-2">{{ __('admin.module_professors') ?? 'Module Professors' }}</div>
-                                                <div class="flex items-center gap-2 flex-wrap">
-                                                    @forelse($module->professors as $prof)
-                                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">{{ $prof->name }}
-                                                            <button wire:click="removeProfessorFromModule({{ $module->id }}, {{ $prof->id }})" class="ml-1 text-blue-600 hover:text-blue-800" title="Remove">×</button>
-                                                        </span>
-                                                    @empty
-                                                        <span class="text-xs text-gray-500">{{ __('admin.no_professors_assigned') }}</span>
-                                                    @endforelse
-                                                </div>
-                                                <div class="mt-2 flex items-center gap-2">
-                                                    <select wire:model="moduleProfessorSelect.{{ $module->id }}" class="px-2 py-1 border rounded text-sm">
-                                                        <option value="">{{ __('admin.select_professor') ?? 'Select professor' }}</option>
-                                                        @foreach($course->professors as $p)
-                                                            <option value="{{ $p->id }}">{{ $p->name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                    <button wire:click="assignProfessorToModule({{ $module->id }})" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm">{{ __('admin.assign') ?? 'Assign' }}</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="flex space-x-2 ml-4">
-                                            <button wire:click="showEditModule({{ $module->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                                </svg>
-                                            </button>
-                                            <button wire:click="deleteModule({{ $module->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_module') ?? 'Are you sure you want to delete this module?' }}')">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                </svg>
-                                            </button>
-                                        </div>
+                    @forelse($course->modules->sortBy('order') as $module)
+                        <div class="bg-white rounded-lg border border-gray-200">
+                            <div class="p-4 flex items-start justify-between">
+                                <div>
+                                    <div class="flex items-center gap-3">
+                                        <h4 class="font-medium text-gray-900">{{ $module->title }}</h4>
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Module {{ $module->order }}</span>
                                     </div>
+                                    @if($module->description)
+                                        <p class="text-sm text-gray-600 mt-1">{{ $module->description }}</p>
+                                    @endif
                                 </div>
-                            @endforeach
+                                <div class="flex items-center gap-2">
+                                    <button wire:click="showCreateLessonForModule({{ $module->id }})" class="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded">{{ __('admin.add_lesson') }}</button>
+                                    <button wire:click="showEditModule({{ $module->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">{{ __('admin.edit') }}</button>
+                                    <button wire:click="deleteModule({{ $module->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_module') ?? 'Are you sure you want to delete this module?' }}')">{{ __('admin.delete') }}</button>
+                                </div>
+                            </div>
+
+                            <div class="border-t bg-gray-50">
+                                <div class="px-4 py-3 flex items-center justify-between">
+                                    <div class="text-sm font-medium text-gray-700">{{ __('admin.lessons') }}</div>
+                                    @if($module->lessons->isNotEmpty())
+                                        <div class="text-xs text-gray-500">{{ $module->lessons->count() }} {{ __('admin.lessons') }}</div>
+                                    @endif
+                                </div>
+                                <ul class="px-4 pb-4 space-y-2">
+                                    @forelse($module->lessons->sortBy('order') as $lesson)
+                                        <li class="bg-white p-3 rounded border">
+                                            <div class="flex items-start justify-between">
+                                                <div class="flex-1">
+                                                    <div class="font-medium text-gray-900">{{ $lesson->title }}</div>
+                                                    <div class="text-xs text-gray-500 mt-1">{{ __('admin.order') ?? 'Order' }}: {{ $lesson->order }}</div>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <button wire:click="showCreateAssignmentForLesson({{ $lesson->id }})" class="px-2 py-1 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded">{{ __('admin.add_assignment') }}</button>
+                                                    <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">{{ __('admin.edit') }}</button>
+                                                    <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">{{ __('admin.delete') }}</button>
+                                                </div>
+                                            </div>
+                                            @if($lesson->assignments->isNotEmpty())
+                                                <div class="mt-3 pl-3 border-l">
+                                                    <div class="text-xs font-medium text-gray-700 mb-2">{{ __('admin.assignments') }}</div>
+                                                    <ul class="space-y-2">
+                                                        @foreach($lesson->assignments as $ass)
+                                                            <li class="bg-gray-50 p-2 rounded border">
+                                                                <div class="flex items-start justify-between">
+                                                                    <div>
+                                                                        <div class="text-sm text-gray-900">{{ $ass->title }}</div>
+                                                                        @if($ass->due_date)
+                                                                            <div class="text-xs text-gray-500">{{ __('admin.due') }}: {{ $ass->due_date->locale('pt_BR')->translatedFormat('d \\d\\e M \\d\\e Y') }}</div>
+                                                                        @endif
+                                                                    </div>
+                                                                    <div class="flex items-center gap-2">
+                                                                        <button wire:click="showAssignmentFiles({{ $ass->id }})" class="text-green-600 hover:text-green-900 cursor-pointer">{{ __('admin.manage_files') }}</button>
+                                                                        <button wire:click="showEditAssignment({{ $ass->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">{{ __('admin.edit') }}</button>
+                                                                        <button wire:click="deleteAssignment({{ $ass->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_assignment') }}')">{{ __('admin.delete') }}</button>
+                                                                    </div>
+                                                                </div>
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                </div>
+                                            @endif
+                                        </li>
+                                    @empty
+                                        <li class="text-sm text-gray-500">{{ __('admin.no_lessons_created_yet') }}</li>
+                                    @endforelse
+                                </ul>
+                            </div>
                         </div>
-                    @else
+                    @empty
                         <div class="text-center py-8 text-gray-500">
                             <p>{{ __('admin.no_modules_created_yet') ?? 'No modules created yet.' }}</p>
                             <button wire:click="showCreateModule" class="mt-2 text-indigo-600 hover:text-indigo-800">{{ __('admin.create_first_module') ?? 'Create first module' }}</button>
                         </div>
-                    @endif
+                    @endforelse
                 </div>
             @elseif($activeTab === 'assignments')
                 <!-- Assignments Tab -->

@@ -28,6 +28,7 @@ class CourseManagement extends Component
     public $selectedLesson = null;
     public $selectedAssignment = null;
     public $selectedSubmission = null;
+    public $accessibleModuleIds = [];
 
     // Lesson form properties
     public $lessonTitle = '';
@@ -91,6 +92,44 @@ class CourseManagement extends Component
         if (!$this->course->isTeaching(auth()->user()) && !$this->course->hasAdminAccess(auth()->user())) {
             abort(403, 'You do not have access to this course.');
         }
+
+        $this->refreshAccessScope();
+    }
+
+    /**
+     * Refresh the list of modules this professor can manage
+     */
+    protected function refreshAccessScope(): void
+    {
+        $user = auth()->user();
+        if ($this->course->hasAdminAccess($user)) {
+            $this->accessibleModuleIds = $this->course->modules()->pluck('id')->all();
+            return;
+        }
+        if ($this->course->isModular()) {
+            $this->accessibleModuleIds = $this->course->modules()
+                ->whereHas('professors', function ($q) use ($user) { $q->where('users.id', $user->id); })
+                ->pluck('id')->all();
+        } else {
+            $this->accessibleModuleIds = [];
+        }
+    }
+
+    protected function isAuthorizedForModule(?int $moduleId): bool
+    {
+        if (!$this->course->isModular()) { return true; }
+        if ($moduleId === null) { return false; }
+        $user = auth()->user();
+        if ($this->course->hasAdminAccess($user)) { return true; }
+        return in_array($moduleId, $this->accessibleModuleIds, true);
+    }
+
+    protected function isAuthorizedForLesson(int $lessonId): bool
+    {
+        if (!$this->course->isModular()) { return true; }
+        $lesson = $this->course->lessons()->where('id', $lessonId)->first();
+        if (!$lesson) { return false; }
+        return $this->isAuthorizedForModule($lesson->module_id ?? null);
     }
 
     /**
@@ -153,11 +192,29 @@ class CourseManagement extends Component
     }
 
     /**
+     * Create lesson scoped to a module this professor manages
+     */
+    public function showCreateLessonForModule(int $moduleId)
+    {
+        if (! $this->isAuthorizedForModule($moduleId)) {
+            abort(403, 'Not allowed to manage this module.');
+        }
+        $this->resetLessonForm();
+        $this->lessonModuleId = $moduleId;
+        $module = $this->course->modules()->where('id', $moduleId)->first();
+        $this->lessonOrder = $module ? ($module->lessons()->count() + 1) : 1;
+        $this->showLessonModal = true;
+    }
+
+    /**
      * Show edit lesson modal
      */
     public function showEditLesson($lessonId)
     {
         $lesson = Lesson::findOrFail($lessonId);
+        if (! $this->isAuthorizedForLesson($lesson->id)) {
+            abort(403, 'Not allowed to manage this lesson.');
+        }
         $this->editingLessonId = $lessonId;
         $this->lessonTitle = $lesson->title;
         $this->lessonContent = $lesson->content;
@@ -178,12 +235,25 @@ class CourseManagement extends Component
         $this->showAssignmentModal = true;
     }
 
+    public function showCreateAssignmentForLesson(int $lessonId)
+    {
+        if (! $this->isAuthorizedForLesson($lessonId)) {
+            abort(403, 'Not allowed to manage assignments for this lesson.');
+        }
+        $this->resetAssignmentForm();
+        $this->selectedLessonId = $lessonId;
+        $this->showAssignmentModal = true;
+    }
+
     /**
      * Show edit assignment modal
      */
     public function showEditAssignment($assignmentId)
     {
         $assignment = Assignment::findOrFail($assignmentId);
+        if (! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+            abort(403, 'Not allowed to manage this assignment.');
+        }
         $this->editingAssignmentId = $assignmentId;
         $this->assignmentTitle = $assignment->title;
         $this->assignmentDescription = $assignment->description;
@@ -215,6 +285,9 @@ class CourseManagement extends Component
             if ($this->editingLessonId) {
                 // Update existing lesson
                 $lesson = Lesson::findOrFail($this->editingLessonId);
+                if (! $this->isAuthorizedForLesson($lesson->id)) {
+                    abort(403, 'Not allowed to update this lesson.');
+                }
                 
                 // Handle image upload
                 $imagePath = $lesson->image; // Keep existing image by default
@@ -258,6 +331,9 @@ class CourseManagement extends Component
                     $imagePath = $this->lessonImage->store('lessons', 'public');
                 }
                 
+                if ($this->course->isModular() && ! $this->isAuthorizedForModule($this->lessonModuleId ? (int)$this->lessonModuleId : null)) {
+                    abort(403, 'Not allowed to create lesson in this module.');
+                }
                 Lesson::create([
                     'course_id' => $this->course->id,
                     'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
@@ -329,6 +405,9 @@ class CourseManagement extends Component
             if ($this->editingAssignmentId) {
                 // Update existing assignment
                 $assignment = Assignment::findOrFail($this->editingAssignmentId);
+                if (! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+                    abort(403, 'Not allowed to update this assignment.');
+                }
                 $assignment->update([
                     'title' => $this->assignmentTitle,
                     'description' => $this->assignmentDescription,
@@ -340,6 +419,9 @@ class CourseManagement extends Component
                 $this->successMessage = __('professor.assignment_updated') ?? 'Assignment updated successfully!';
             } else {
                 // Create new assignment
+                if (! $this->isAuthorizedForLesson((int)$this->selectedLessonId)) {
+                    abort(403, 'Not allowed to create assignment for this lesson.');
+                }
                 Assignment::create([
                     'lesson_id' => $this->selectedLessonId,
                     'course_id' => $this->course->id,
@@ -389,6 +471,9 @@ class CourseManagement extends Component
         
         try {
             $lesson = Lesson::findOrFail($lessonId);
+            if (! $this->isAuthorizedForLesson($lesson->id)) {
+                abort(403, 'Not allowed to delete this lesson.');
+            }
             $lesson->delete();
             $this->course->refresh();
             session()->flash('message', 'Lesson deleted successfully!');
@@ -411,6 +496,9 @@ class CourseManagement extends Component
         
         try {
             $assignment = Assignment::findOrFail($assignmentId);
+            if (! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+                abort(403, 'Not allowed to delete this assignment.');
+            }
             $assignment->delete();
             $this->course->refresh();
             session()->flash('message', 'Assignment deleted successfully!');
@@ -659,15 +747,21 @@ class CourseManagement extends Component
                 'lessons.assignments.submissions.student', 
                 'students',
                 'lessons.progress',
-                'professors'
+                'professors',
+                'modules.professors',
+                'modules.lessons.assignments'
             ]);
         }
+
+        // Keep access scope fresh
+        $this->refreshAccessScope();
 
         $stats = $this->getCourseStats();
 
         return view('livewire.professor.course-management', [
             'course' => $this->course,
             'stats' => $stats,
+            'accessibleModuleIds' => $this->accessibleModuleIds,
         ]);
     }
 }
