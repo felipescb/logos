@@ -19,6 +19,12 @@ return [
     'creating' => 'Criando...',
     'updating' => 'Atualizando...',
     'deleting' => 'Excluindo...',
+    'bulk_create' => 'Criação em massa',
+    'create_users' => 'Criar usuários',
+    'default_role' => 'Papel padrão',
+    'parsing' => 'Processando...',
+    'preview' => 'Pré-visualizar',
+    'valid' => 'Válido',
     'roles' => [
         'admin' => 'Administrador',
         'professor' => 'Professor',
@@ -142,6 +148,8 @@ return [
     'details' => 'Detalhes',
     'settings' => 'Configurações',
     'configure' => 'Configurar',
+    'default_course' => 'Curso padrão',
+    'none' => 'Nenhum',
 
     // Messages
     'no_data_available' => 'Nenhum dado disponível',

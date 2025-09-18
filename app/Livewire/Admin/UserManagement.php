@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
+use App\Models\Course;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Rule;
@@ -61,6 +62,16 @@ class UserManagement extends Component
     public $isSearching = false;
     public $deletingUserId = null;
 
+    // Bulk create state
+    public $showBulkCreateModal = false;
+    public $bulkInput = '';
+    public $bulkDefaultRole = 'student';
+    public $bulkParsed = [];
+    public $bulkErrors = [];
+    public $isParsingBulk = false;
+    public $isCreatingBulk = false;
+    public $bulkCourseId = null;
+
     /**
      * Reset form properties
      */
@@ -86,6 +97,19 @@ class UserManagement extends Component
     {
         $this->resetForm();
         $this->showCreateModal = true;
+    }
+
+    /**
+     * Show bulk create modal
+     */
+    public function showBulkCreate()
+    {
+        $this->bulkInput = '';
+        $this->bulkDefaultRole = 'student';
+        $this->bulkParsed = [];
+        $this->bulkErrors = [];
+        $this->bulkCourseId = null;
+        $this->showBulkCreateModal = true;
     }
 
     /**
@@ -217,14 +241,168 @@ class UserManagement extends Component
     {
         $this->showCreateModal = false;
         $this->showEditModal = false;
+        $this->showBulkCreateModal = false;
         $this->resetForm();
         $this->resetEditForm();
+        $this->bulkInput = '';
+        $this->bulkParsed = [];
+        $this->bulkErrors = [];
+        $this->bulkCourseId = null;
         
         // Reset all loading states
         $this->isCreatingUser = false;
         $this->isUpdatingUser = false;
         $this->isDeletingUser = false;
+        $this->isParsingBulk = false;
+        $this->isCreatingBulk = false;
         $this->deletingUserId = null;
+    }
+
+    /**
+     * Parse bulk input. Accepts CSV with headers or simple lines:
+     * name,email[,role][,password]
+     */
+    public function parseBulk()
+    {
+        $this->isParsingBulk = true;
+        $this->bulkErrors = [];
+        $this->bulkParsed = [];
+
+        try {
+            $lines = preg_split("/\r\n|\r|\n/", trim((string) $this->bulkInput));
+            if (!$lines || count($lines) === 0 || (count($lines) === 1 && trim($lines[0]) === '')) {
+                $this->bulkErrors[] = 'No input provided.';
+                return;
+            }
+
+            $hasHeader = false;
+            $first = $lines[0];
+            if (preg_match('/name\s*,\s*email/i', $first)) {
+                $hasHeader = true;
+                array_shift($lines);
+            }
+
+            $rowNumber = $hasHeader ? 2 : 1;
+            $emails = [];
+
+            foreach ($lines as $line) {
+                if (trim($line) === '') { $rowNumber++; continue; }
+
+                // Split CSV respecting simple quotes
+                $parts = str_getcsv($line);
+                $parts = array_map(fn($v) => trim((string) $v), $parts);
+
+                $name = $parts[0] ?? '';
+                $email = $parts[1] ?? '';
+                $role = $parts[2] ?? $this->bulkDefaultRole;
+                $password = $parts[3] ?? '';
+
+                $rowErrors = [];
+                if ($name === '') { $rowErrors[] = 'Name is required'; }
+                if ($email === '') { $rowErrors[] = 'Email is required'; }
+                elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) { $rowErrors[] = 'Invalid email'; }
+
+                // Validate role
+                if ($role === '') { $role = $this->bulkDefaultRole; }
+                if (!in_array($role, ['admin','professor','student'], true)) {
+                    $rowErrors[] = 'Role must be admin, professor, or student';
+                }
+
+                // Default password
+                if ($password === '') { $password = \Str::password(12); }
+                if (strlen($password) < 8) { $rowErrors[] = 'Password must be at least 8 characters'; }
+
+                // Check duplicate in input
+                if (isset($emails[strtolower($email)])) {
+                    $rowErrors[] = 'Duplicate email in input';
+                }
+
+                // Check duplicate in DB
+                if (User::where('email', $email)->exists()) {
+                    $rowErrors[] = 'Email already exists';
+                }
+
+                $emails[strtolower($email)] = true;
+
+                $this->bulkParsed[] = [
+                    'row' => $rowNumber,
+                    'name' => $name,
+                    'email' => $email,
+                    'role' => $role,
+                    'password' => $password,
+                    'errors' => $rowErrors,
+                ];
+
+                $rowNumber++;
+            }
+        } finally {
+            $this->isParsingBulk = false;
+        }
+    }
+
+    /**
+     * Create users from parsed data
+     */
+    public function createBulk()
+    {
+        if (empty($this->bulkParsed)) {
+            session()->flash('error', 'Nothing to create. Parse input first.');
+            return;
+        }
+
+        $invalid = array_filter($this->bulkParsed, fn($r) => !empty($r['errors']));
+        if (!empty($invalid)) {
+            session()->flash('error', 'Fix validation errors before creating users.');
+            return;
+        }
+
+        $this->isCreatingBulk = true;
+
+        try {
+            $course = $this->bulkCourseId ? Course::find($this->bulkCourseId) : null;
+            foreach ($this->bulkParsed as $row) {
+                // Guard against race with concurrent creations
+                if (User::where('email', $row['email'])->exists()) {
+                    continue;
+                }
+                $user = User::create([
+                    'name' => $row['name'],
+                    'email' => $row['email'],
+                    'role' => $row['role'],
+                    'password' => \Hash::make($row['password']),
+                ]);
+
+                if ($course && in_array($row['role'], ['professor','student'], true)) {
+                    $course->users()->syncWithoutDetaching([
+                        $user->id => ['role' => $row['role']],
+                    ]);
+                }
+            }
+
+            session()->flash('message', 'Users created successfully!');
+            $this->showBulkCreateModal = false;
+            $this->bulkInput = '';
+            $this->bulkParsed = [];
+            $this->bulkErrors = [];
+            $this->dispatch('user-created');
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred while creating users.');
+        } finally {
+            $this->isCreatingBulk = false;
+        }
+    }
+
+    /**
+     * Computed: whether parsed bulk rows contain any errors
+     */
+    public function getBulkHasErrorsProperty(): bool
+    {
+        foreach ($this->bulkParsed as $row) {
+            if (!empty($row['errors'])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -242,6 +420,7 @@ class UserManagement extends Component
 
         return view('livewire.admin.user-management', [
             'users' => $users,
+            'courses' => Course::orderBy('name')->get(['id','name']),
         ]);
     }
 }

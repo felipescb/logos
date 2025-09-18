@@ -19,6 +19,12 @@ return [
     'creating' => 'Creating...',
     'updating' => 'Updating...',
     'deleting' => 'Deleting...',
+    'bulk_create' => 'Bulk create',
+    'create_users' => 'Create users',
+    'default_role' => 'Default role',
+    'parsing' => 'Parsing...',
+    'preview' => 'Preview',
+    'valid' => 'Valid',
     'roles' => [
         'admin' => 'Administrator',
         'professor' => 'Professor',
@@ -144,6 +150,8 @@ return [
     'details' => 'Details',
     'settings' => 'Settings',
     'configure' => 'Configure',
+    'default_course' => 'Default course',
+    'none' => 'None',
 
     // Messages
     'no_data_available' => 'No data available',
