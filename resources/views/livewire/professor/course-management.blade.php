@@ -179,7 +179,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                 </svg>
                                 <div class="text-sm font-medium text-gray-900">{{ __('professor.create_new_lesson') }}</div>
-                                <div class="text-xs text-gray-500 mt-1">Add content, videos, and learning objectives</div>
+                                <div class="text-xs text-gray-500 mt-1">{{ __('professor.add_content_videos_objectives') ?? 'Add content, videos, and learning objectives' }}</div>
                             </button>
                             <button wire:click="showCreateAssignment" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors duration-150 text-center cursor-pointer">
                                 <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -234,7 +234,7 @@
                                             
                                             @if($lesson->hasImage())
                                                 <div class="mb-3">
-                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">Lesson Image:</h4>
+                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.lesson_image') ?? 'Lesson Image:' }}</h4>
                                                     <img src="{{ $lesson->image_url }}" 
                                                          alt="{{ $lesson->title }}" 
                                                          class="w-32 h-24 object-cover rounded border">
@@ -243,7 +243,7 @@
                                             
                                             @if($lesson->learning_objectives)
                                                 <div class="mb-3">
-                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">Learning Objectives:</h4>
+                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.learning_objectives') ?? 'Learning Objectives:' }}</h4>
                                                     <p class="text-sm text-gray-600">{{ $lesson->learning_objectives }}</p>
                                                 </div>
                                             @endif
@@ -259,7 +259,7 @@
                                                 </svg>
                                             </button>
                                                                                          <button wire:click="deleteLesson({{ $lesson->id }})" 
-                                                     onclick="return confirm('Are you sure you want to delete this lesson? This action cannot be undone.')"
+                                                     onclick="return confirm('{{ __('professor.delete_lesson_confirm') ?? 'Are you sure you want to delete this lesson? This action cannot be undone.' }}')"
                                                      class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                                      @if($isDeletingLesson && $deletingLessonId === $lesson->id) disabled @endif
                                                 >
@@ -302,7 +302,7 @@
                                                                 </svg>
                                                             </button>
                                                             <button wire:click="deleteAssignment({{ $assignment->id }})" 
-                                                                    onclick="return confirm('Are you sure you want to delete this assignment? This action cannot be undone.')"
+                                                                    onclick="return confirm('{{ __('professor.delete_assignment_confirm') ?? 'Are you sure you want to delete this assignment? This action cannot be undone.' }}')"
                                                                     class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                                                     @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id) disabled @endif
                                                                 >
@@ -320,19 +320,19 @@
                                                     <!-- Submissions Summary -->
                                                     @if($assignment->submissions->count() > 0)
                                                         <div class="mt-4 pt-4 border-t border-gray-200">
-                                                            <h6 class="font-medium text-gray-900 mb-2">Submissions ({{ $assignment->submitted_count }}/{{ $assignment->enrolled_count }})</h6>
+                                                            <h6 class="font-medium text-gray-900 mb-2">{{ __('professor.submissions_count', ['submitted' => $assignment->submitted_count, 'total' => $assignment->enrolled_count]) ?? 'Submissions (' . $assignment->submitted_count . '/' . $assignment->enrolled_count . ')' }}</h6>
                                                             <div class="grid grid-cols-3 gap-4 text-sm">
                                                                 <div class="text-center">
                                                                     <div class="font-semibold text-blue-600">{{ $assignment->submissions->where('grade', '!=', null)->count() }}</div>
-                                                                    <div class="text-gray-500">Graded</div>
+                                                                    <div class="text-gray-500">{{ __('professor.graded') ?? 'Graded' }}</div>
                                                                 </div>
                                                                 <div class="text-center">
                                                                     <div class="font-semibold text-yellow-600">{{ $assignment->submissions->where('grade', null)->count() }}</div>
-                                                                    <div class="text-gray-500">Pending</div>
+                                                                    <div class="text-gray-500">{{ __('professor.pending') ?? 'Pending' }}</div>
                                                                 </div>
                                                                 <div class="text-center">
                                                                     <div class="font-semibold text-gray-600">{{ $stats['students_count'] - $assignment->submissions->count() }}</div>
-                                                                    <div class="text-gray-500">Not Submitted</div>
+                                                                    <div class="text-gray-500">{{ __('professor.not_submitted') ?? 'Not Submitted' }}</div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -372,7 +372,7 @@
                         <div class="bg-white border border-gray-200 rounded-lg">
                             <div class="p-4 border-b border-gray-200 flex items-center justify-between">
                                 <div class="font-semibold text-gray-900">{{ $module->title }}</div>
-                                <span class="text-xs text-gray-500">Module {{ $module->order }}</span>
+                                <span class="text-xs text-gray-500">{{ __('professor.module_order', ['order' => $module->order]) ?? 'Module ' . $module->order }}</span>
                             </div>
                             <div class="p-4 space-y-3">
                                 @forelse($module->lessons->sortBy('order') as $lesson)
@@ -381,7 +381,7 @@
                                             <div class="font-medium text-gray-900">{{ $lesson->title }}</div>
                                             <div class="text-sm text-gray-600">{{ Str::limit($lesson->content, 140) }}</div>
                                         </div>
-                                        <div class="text-xs text-gray-500">Lesson {{ $lesson->order }}</div>
+                                        <div class="text-xs text-gray-500">{{ __('professor.lesson_order', ['order' => $lesson->order]) ?? 'Lesson ' . $lesson->order }}</div>
                                     </div>
                                 @empty
                                     <div class="text-sm text-gray-500">{{ __('professor.no_lessons_in_module') ?? 'No lessons in this module yet.' }}</div>
@@ -403,7 +403,7 @@
                                         <div class="flex-1">
                                             <h3 class="text-xl font-semibold text-gray-900">{{ $assignment->title }}</h3>
                                             @if($assignment->lesson)
-                                                <p class="text-sm text-gray-500 mt-1">Lesson: {{ $assignment->lesson->title }}</p>
+                                                <p class="text-sm text-gray-500 mt-1">{{ __('professor.lesson_assignment', ['title' => $assignment->lesson->title]) ?? 'Lesson: ' . $assignment->lesson->title }}</p>
                                             @endif
                                             <p class="text-gray-600 mt-2">{{ Str::limit($assignment->description, 200) }}</p>
                                             <div class="flex items-center space-x-4 mt-3 text-sm text-gray-500">
@@ -417,14 +417,14 @@
                                                                                  <div class="flex space-x-2 ml-4">
                                              <button wire:click="showAssignmentFiles({{ $assignment->id }})" 
                                                      class="text-green-600 hover:text-green-900 p-2 rounded-md hover:bg-green-50 transition-colors duration-150 cursor-pointer"
-                                                     title="Manage Files">
+                                                     title="{{ __('professor.manage_files') ?? 'Manage Files' }}">
                                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path>
                                                  </svg>
                                              </button>
                                              <button wire:click="showBulkGrading({{ $assignment->id }})" 
                                                      class="{{ $assignment->submissions->count() > 0 ? 'text-purple-600 hover:text-purple-900 hover:bg-purple-50' : 'text-gray-400 cursor-not-allowed' }} p-2 rounded-md transition-colors duration-150" 
-                                                     title="{{ $assignment->submissions->count() > 0 ? 'Bulk Grade' : 'No submissions to grade' }}"
+                                                     title="{{ $assignment->submissions->count() > 0 ? __('professor.bulk_grade') ?? 'Bulk Grade' : __('professor.no_submissions_to_grade') ?? 'No submissions to grade' }}"
                                                      {{ $assignment->submissions->count() == 0 ? 'disabled' : '' }}>
                                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 00-2 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
@@ -436,7 +436,7 @@
                                                  </svg>
                                              </button>
                                              <button wire:click="deleteAssignment({{ $assignment->id }})" 
-                                                     onclick="return confirm('Are you sure you want to delete this assignment? This action cannot be undone.')"
+                                                     onclick="return confirm('{{ __('professor.delete_assignment_confirm') ?? 'Are you sure you want to delete this assignment? This action cannot be undone.' }}')"
                                                      class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                                      @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id) disabled @endif
                                                 >

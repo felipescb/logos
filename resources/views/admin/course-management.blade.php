@@ -20,7 +20,7 @@
                         <div class="flex items-center space-x-4">
                             <div class="text-right">
                                 <div class="text-sm text-gray-500">{{ __('admin.status') }}</div>
-                                <div class="text-lg font-semibold text-green-600">Active</div>
+                                <div class="text-lg font-semibold text-green-600">{{ __('admin.active') ?? 'Active' }}</div>
                             </div>
                             <div class="text-right">
                                 <div class="text-sm text-gray-500">{{ __('admin.students') }}</div>

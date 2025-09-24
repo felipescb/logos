@@ -289,4 +289,17 @@ return [
     'course_enrollment' => 'Course Enrollment',
     'course_completion_rate' => 'Course Completion Rate',
     'course_satisfaction' => 'Course Satisfaction',
+    
+    // Course User Assignment
+    'current' => 'Current',
+    'no_professors_available' => 'No professors available',
+    'no_students_available' => 'No students available',
+    
+    // User Management Additional
+    'csv' => 'CSV',
+    'course_structure' => 'Course Structure',
+    
+    // General
+    'module' => 'Module',
+    'module_image' => 'Module Image',
 ];

@@ -66,13 +66,13 @@
                                         <p class="text-xs text-gray-500">{{ $professor->email }}</p>
                                     </div>
                                     @if(in_array($professor->id, $currentProfessors))
-                                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Current</span>
+                                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{{ __('admin.current') ?? 'Current' }}</span>
                                     @endif
                                 </label>
                             @endforeach
                         </div>
                     @else
-                        <p class="text-sm text-gray-500 text-center py-4">No professors available</p>
+                        <p class="text-sm text-gray-500 text-center py-4">{{ __('admin.no_professors_available') ?? 'No professors available' }}</p>
                     @endif
                 </div>
                 
@@ -98,13 +98,13 @@
                                         <p class="text-xs text-gray-500">{{ $student->email }}</p>
                                     </div>
                                     @if(in_array($student->id, $currentStudents))
-                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Current</span>
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">{{ __('admin.current') ?? 'Current' }}</span>
                                     @endif
                                 </label>
                             @endforeach
                         </div>
                     @else
-                        <p class="text-sm text-gray-500 text-center py-4">No students available</p>
+                        <p class="text-sm text-gray-500 text-center py-4">{{ __('admin.no_students_available') ?? 'No students available' }}</p>
                     @endif
                 </div>
             </div>

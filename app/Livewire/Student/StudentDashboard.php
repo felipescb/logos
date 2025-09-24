@@ -23,7 +23,7 @@ class StudentDashboard extends Component
         $this->user = auth()->user();
         
         if (!$this->user) {
-            abort(401, 'User not authenticated');
+            abort(401, __('student.user_not_authenticated'));
         }
     }
 
@@ -197,20 +197,20 @@ class StudentDashboard extends Component
         
         // Course completion achievements
         $enrolledCourses = $this->user->enrolledCourses()->count();
-        if ($enrolledCourses >= 1) $achievements[] = ['name' => 'First Course', 'icon' => '🎓', 'description' => 'Enrolled in your first course'];
-        if ($enrolledCourses >= 3) $achievements[] = ['name' => 'Course Explorer', 'icon' => '🗺️', 'description' => 'Enrolled in 3+ courses'];
-        if ($enrolledCourses >= 5) $achievements[] = ['name' => 'Course Master', 'icon' => '👑', 'description' => 'Enrolled in 5+ courses'];
+        if ($enrolledCourses >= 1) $achievements[] = ['name' => __('student.achievement_first_course_name'), 'icon' => '🎓', 'description' => __('student.achievement_first_course_desc')];
+        if ($enrolledCourses >= 3) $achievements[] = ['name' => __('student.achievement_course_explorer_name'), 'icon' => '🗺️', 'description' => __('student.achievement_course_explorer_desc')];
+        if ($enrolledCourses >= 5) $achievements[] = ['name' => __('student.achievement_course_master_name'), 'icon' => '👑', 'description' => __('student.achievement_course_master_desc')];
         
         // Assignment achievements
         $totalSubmissions = $this->user->submissions()->count();
-        if ($totalSubmissions >= 1) $achievements[] = ['name' => 'First Submission', 'icon' => '📝', 'description' => 'Submitted your first assignment'];
-        if ($totalSubmissions >= 10) $achievements[] = ['name' => 'Dedicated Student', 'icon' => '💪', 'description' => 'Submitted 10+ assignments'];
-        if ($totalSubmissions >= 25) $achievements[] = ['name' => 'Assignment Champion', 'icon' => '🏆', 'description' => 'Submitted 25+ assignments'];
+        if ($totalSubmissions >= 1) $achievements[] = ['name' => __('student.achievement_first_submission_name'), 'icon' => '📝', 'description' => __('student.achievement_first_submission_desc')];
+        if ($totalSubmissions >= 10) $achievements[] = ['name' => __('student.achievement_dedicated_student_name'), 'icon' => '💪', 'description' => __('student.achievement_dedicated_student_desc')];
+        if ($totalSubmissions >= 25) $achievements[] = ['name' => __('student.achievement_assignment_champion_name'), 'icon' => '🏆', 'description' => __('student.achievement_assignment_champion_desc')];
         
         // Grade achievements
         $highGrades = $this->user->submissions()->whereNotNull('grade')->whereRaw('grade >= (max_grade * 0.9)')->count();
-        if ($highGrades >= 1) $achievements[] = ['name' => 'High Achiever', 'icon' => '⭐', 'description' => 'Got 90%+ on an assignment'];
-        if ($highGrades >= 5) $achievements[] = ['name' => 'Excellence', 'icon' => '🌟', 'description' => 'Got 90%+ on 5+ assignments'];
+        if ($highGrades >= 1) $achievements[] = ['name' => __('student.achievement_high_achiever_name'), 'icon' => '⭐', 'description' => __('student.achievement_high_achiever_desc')];
+        if ($highGrades >= 5) $achievements[] = ['name' => __('student.achievement_excellence_name'), 'icon' => '🌟', 'description' => __('student.achievement_excellence_desc')];
         
         return $achievements;
     }
@@ -240,8 +240,8 @@ class StudentDashboard extends Component
         if ($this->getOverdueAssignments()->count() > 0) {
             $recommendations[] = [
                 'type' => 'urgent',
-                'message' => 'You have overdue assignments that need attention',
-                'action' => 'View overdue assignments',
+                'message' => __('student.overdue_assignments_message'),
+                'action' => __('student.view_overdue_assignments'),
                 'icon' => '⚠️'
             ];
         }

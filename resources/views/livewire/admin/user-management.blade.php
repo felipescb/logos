@@ -83,7 +83,7 @@
             </div>
 
             <div>
-                <label for="bulk_input" class="block text-sm font-medium text-gray-700 mb-2">CSV</label>
+                <label for="bulk_input" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.csv') ?? 'CSV' }}</label>
                 <textarea
                     wire:model="bulkInput"
                     id="bulk_input"

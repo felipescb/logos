@@ -355,4 +355,36 @@ return [
     'no_files_uploaded' => 'Nenhum arquivo enviado ainda',
     'manage_assignment_files' => 'Gerenciar Arquivos da Tarefa',
     'no_lesson_assigned' => 'Nenhuma aula atribuída',
+    
+    // File Management
+    'files_uploaded' => '{0} Nenhum arquivo enviado|{1} 1 arquivo enviado|[2,*] :count arquivos enviados',
+    
+    // Bulk Grading
+    'grade_to_apply' => 'Nota a Aplicar (Máx: :max)',
+    'feedback_to_apply_optional' => 'Feedback a Aplicar (Opcional)',
+    'bulk_feedback_placeholder' => 'Forneça feedback que será aplicado a todas as submissões não avaliadas...',
+    'no_submissions_for_bulk_grading' => 'Nenhuma submissão disponível para avaliação em lote',
+    'students_need_submit_before_bulk' => 'Os estudantes precisam enviar suas tarefas antes de você poder usar a avaliação em lote.',
+    'close' => 'Fechar',
+    'apply_bulk_grade' => 'Aplicar Nota em Lote',
+    
+    // Course Management Additional
+    'add_content_videos_objectives' => 'Adicionar conteúdo, vídeos e objetivos de aprendizagem',
+    'lesson_image' => 'Imagem da Aula:',
+    'learning_objectives' => 'Objetivos de Aprendizagem:',
+    'delete_lesson_confirm' => 'Tem certeza de que deseja excluir esta aula? Esta ação não pode ser desfeita.',
+    'delete_assignment_confirm' => 'Tem certeza de que deseja excluir esta tarefa? Esta ação não pode ser desfeita.',
+    'graded' => 'Avaliado',
+    'pending' => 'Pendente',
+    'not_submitted' => 'Não Enviado',
+    'submissions_count' => 'Submissões (:submitted/:total)',
+    'module_order' => 'Módulo :order',
+    'lesson_order' => 'Aula :order',
+    'no_modules_yet' => 'Nenhum módulo criado ainda.',
+    'lesson_assignment' => 'Aula: :title',
+    'manage_files' => 'Gerenciar Arquivos',
+    'no_submissions_to_grade' => 'Nenhuma submissão para avaliar',
+    'bulk_grade' => 'Avaliar em Lote',
+    'no_assignments_available' => 'Nenhuma tarefa disponível',
+    'student_submission' => 'Submissão do Estudante',
 ];
