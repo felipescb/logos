@@ -340,4 +340,20 @@ return [
     
     // Course View
     'course_details' => 'Course Details',
+    
+    // File Upload
+    'attach_files' => 'Attach Files',
+    'optional' => 'Optional',
+    'upload_files' => 'Upload Files',
+    'select_files' => 'Select Files',
+    'file_upload_info' => 'Allowed files: PDF, Word, Excel, images. Maximum 10MB per file.',
+    'selected_files' => 'Selected Files',
+    'no_description_provided' => 'No description provided for this assignment.',
+    'search_content' => 'Search content',
+    'open' => 'Open',
+    
+    // Professor Information
+    'course_instructor' => 'Course Instructor',
+    'instructor' => 'Instructor',
+    'no_instructor_assigned' => 'No instructor assigned',
 ];

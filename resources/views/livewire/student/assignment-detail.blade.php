@@ -1,4 +1,4 @@
-<div class="bg-white rounded-lg shadow-sm border">
+<div class="bg-white rounded-lg shadow-sm">
     <!-- Assignment Details -->
     <div class="p-6 border-b border-gray-200">
         <div class="flex items-center space-x-4 text-sm text-gray-500">
@@ -17,8 +17,14 @@
         <!-- Assignment Description -->
         <div class="mb-6">
             <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('student.assignment_description') }}</h3>
-            <div class="prose max-w-none">
-                {!! nl2br(e($assignment->description)) !!}
+            <div class="prose max-w-none text-gray-900">
+                @if($assignment->description && trim($assignment->description) !== '')
+                    {!! nl2br(e($assignment->description)) !!}
+                @else
+                    <div class="text-gray-500 italic">
+                        {{ __('student.no_description_provided') ?? 'No description provided for this assignment.' }}
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -165,9 +171,102 @@
                     <div class="space-y-4">
                         <div>
                             <label for="content" class="block text-sm font-medium text-gray-700 mb-2">{{ __('student.your_answer') }}</label>
-                                                    <textarea wire:model="content" rows="6" placeholder="{{ __('student.update_answer_placeholder') }}" 
-                                  class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
+                            <textarea wire:model="content" rows="6" placeholder="{{ __('student.update_answer_placeholder') }}" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
                             @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        </div>
+                        
+                        <!-- File Upload Section for Updates -->
+                        <div class="border-t border-gray-200 pt-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">{{ __('student.attach_files') }} <span class="text-gray-500">({{ __('student.optional') }})</span></h4>
+                                <button type="button" wire:click="$set('showFileUpload', true)" 
+                                        class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                    </svg>
+                                    {{ __('student.upload_files') }}
+                                </button>
+                            </div>
+                            
+                            <!-- File Upload Modal -->
+                            @if($showFileUpload)
+                                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h5 class="text-sm font-medium text-gray-900">{{ __('student.select_files') }}</h5>
+                                        <button type="button" wire:click="$set('showFileUpload', false)" 
+                                                class="inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                            {{ __('student.close') }}
+                                        </button>
+                                    </div>
+                                    
+                                    <input type="file" wire:model="files" multiple 
+                                           class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                    
+                                    @error('files.*') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                    
+                                    <div class="mt-2 text-xs text-gray-500">
+                                        {{ __('student.file_upload_info') }}
+                                    </div>
+                                    
+                                    @if(!empty($files))
+                                        <div class="mt-3">
+                                            <div class="text-sm font-medium text-gray-900 mb-2">{{ __('student.selected_files') }}:</div>
+                                            <ul class="space-y-1">
+                                                @foreach($files as $file)
+                                                    <li class="text-sm text-gray-600">{{ $file->getClientOriginalName() }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+                            
+                            <!-- Display uploaded files -->
+                            @if($submission && $submission->fileAttachments->count() > 0)
+                                <div class="space-y-2">
+                                    @foreach($submission->fileAttachments as $attachment)
+                                        <div class="flex items-center justify-between bg-gray-50 rounded-lg p-2 border">
+                                            <div class="flex items-center space-x-2">
+                                                @if($attachment->isImage())
+                                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                @elseif($attachment->isPdf())
+                                                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                    </svg>
+                                                @else
+                                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                    </svg>
+                                                @endif
+                                                <span class="text-sm text-gray-700">{{ $attachment->original_filename }}</span>
+                                                <span class="text-xs text-gray-500">({{ $attachment->formatted_file_size }})</span>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                    </svg>
+                                                </a>
+                                                @if($this->canSubmit())
+                                                    <button wire:click="removeFile({{ $attachment->id }})" 
+                                                            class="text-red-600 hover:text-red-800 text-sm">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                         <div class="flex justify-end">
                             <button wire:click="submitAssignment" 
@@ -188,6 +287,99 @@
                         <textarea wire:model="content" rows="6" placeholder="{{ __('student.write_answer_placeholder') }}" 
                                   class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500"></textarea>
                         @error('content') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    
+                        <!-- File Upload Section -->
+                        <div class="border-t border-gray-200 pt-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="text-sm font-medium text-gray-900">{{ __('student.attach_files') }} <span class="text-gray-500">({{ __('student.optional') }})</span></h4>
+                                <button type="button" wire:click="$set('showFileUpload', true)" 
+                                        class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                    </svg>
+                                    {{ __('student.upload_files') }}
+                                </button>
+                            </div>
+                        
+                        <!-- File Upload Modal -->
+                        @if($showFileUpload)
+                            <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h5 class="text-sm font-medium text-gray-900">{{ __('student.select_files') }}</h5>
+                                    <button type="button" wire:click="$set('showFileUpload', false)" 
+                                            class="inline-flex items-center px-2 py-1 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                        {{ __('student.close') }}
+                                    </button>
+                                </div>
+                                
+                                <input type="file" wire:model="files" multiple 
+                                       class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                
+                                @error('files.*') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                
+                                <div class="mt-2 text-xs text-gray-500">
+                                    {{ __('student.file_upload_info') }}
+                                </div>
+                                
+                                @if(!empty($files))
+                                    <div class="mt-3">
+                                        <div class="text-sm font-medium text-gray-900 mb-2">{{ __('student.selected_files') }}:</div>
+                                        <ul class="space-y-1">
+                                            @foreach($files as $file)
+                                                <li class="text-sm text-gray-600">{{ $file->getClientOriginalName() }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+                        
+                        <!-- Display uploaded files -->
+                        @if($submission && $submission->fileAttachments->count() > 0)
+                            <div class="space-y-2">
+                                @foreach($submission->fileAttachments as $attachment)
+                                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-2 border">
+                                        <div class="flex items-center space-x-2">
+                                            @if($attachment->isImage())
+                                                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                </svg>
+                                            @elseif($attachment->isPdf())
+                                                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                            @else
+                                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                            @endif
+                                            <span class="text-sm text-gray-700">{{ $attachment->original_filename }}</span>
+                                            <span class="text-xs text-gray-500">({{ $attachment->formatted_file_size }})</span>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                </svg>
+                                            </a>
+                                            @if($this->canSubmit())
+                                                <button wire:click="removeFile({{ $attachment->id }})" 
+                                                        class="text-red-600 hover:text-red-800 text-sm">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                    </svg>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                     
                     <div class="flex justify-end">

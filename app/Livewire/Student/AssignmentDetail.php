@@ -6,9 +6,12 @@ use App\Models\Assignment;
 use App\Models\Submission;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
+use Livewire\WithFileUploads;
 
 class AssignmentDetail extends Component
 {
+    use WithFileUploads;
+
     public $assignment;
     public $submission = null;
     public $showSubmissionModal = false;
@@ -17,6 +20,19 @@ class AssignmentDetail extends Component
     // Submission form properties
     #[Rule('required|string|min:10')]
     public $content = '';
+    
+    // File upload properties
+    public $files = [];
+    public $showFileUpload = false;
+
+    protected $rules = [
+        'files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
+    ];
+
+    protected $messages = [
+        'files.*.max' => 'Each file must be less than 10MB.',
+        'files.*.mimes' => 'Only PDF, Word documents, Excel files, text files, and images are allowed.',
+    ];
 
     public function mount(Assignment $assignment)
     {
@@ -59,8 +75,49 @@ class AssignmentDetail extends Component
             ]);
         }
 
+        // Handle file uploads if any
+        if (!empty($this->files)) {
+            $this->validate(['files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv']);
+            $this->uploadFiles();
+        }
+
         $this->dispatch('assignment-submitted');
         session()->flash('message', __('student.assignment_submitted_successfully'));
+    }
+
+    public function uploadFiles()
+    {
+        if (empty($this->files)) {
+            return;
+        }
+
+        foreach ($this->files as $file) {
+            $filename = \Illuminate\Support\Str::random(40) . '.' . $file->getClientOriginalExtension();
+            $filePath = $file->storeAs('attachments/Submission', $filename, 'public');
+
+            \App\Models\FileAttachment::create([
+                'filename' => $filename,
+                'original_filename' => $file->getClientOriginalName(),
+                'file_path' => $filePath,
+                'file_size' => $file->getSize(),
+                'mime_type' => $file->getMimeType(),
+                'attachable_type' => 'App\\Models\\Submission',
+                'attachable_id' => $this->submission->id,
+                'uploaded_by' => $this->user->id,
+            ]);
+        }
+
+        $this->files = [];
+        $this->showFileUpload = false;
+    }
+
+    public function removeFile($attachmentId)
+    {
+        $attachment = \App\Models\FileAttachment::find($attachmentId);
+        if ($attachment && $attachment->uploaded_by === $this->user->id) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($attachment->file_path);
+            $attachment->delete();
+        }
     }
 
     public function showSubmission()

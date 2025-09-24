@@ -341,4 +341,20 @@ return [
     
     // Course View
     'course_details' => 'Detalhes do Curso',
+    
+    // File Upload
+    'attach_files' => 'Anexar Arquivos',
+    'optional' => 'Opcional',
+    'upload_files' => 'Enviar Arquivos',
+    'select_files' => 'Selecionar Arquivos',
+    'file_upload_info' => 'Arquivos permitidos: PDF, Word, Excel, imagens. Máximo 10MB por arquivo.',
+    'selected_files' => 'Arquivos Selecionados',
+    'no_description_provided' => 'Nenhuma descrição fornecida para esta tarefa.',
+    'search_content' => 'Buscar conteúdo',
+    'open' => 'Abrir',
+    
+    // Professor Information
+    'course_instructor' => 'Instrutor do Curso',
+    'instructor' => 'Instrutor',
+    'no_instructor_assigned' => 'Nenhum instrutor atribuído',
 ];

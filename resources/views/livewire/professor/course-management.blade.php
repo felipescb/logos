@@ -11,16 +11,16 @@
                 
                 <div>
                     <h1 class="text-3xl font-bold text-gray-900">{{ $course->name }}</h1>
-                    <p class="text-gray-600 mt-2">{{ $course->description ?: 'No description available' }}</p>
+                    <p class="text-gray-600 mt-2">{{ $course->description ?: __('professor.no_description') }}</p>
                     <div class="flex items-center mt-3 text-sm text-gray-500">
-                        <span>Students: {{ $stats['students_count'] }}</span>
+                        <span>{{ __('professor.students') }}: {{ $stats['students_count'] }}</span>
                         <span class="mx-2">•</span>
-                        <span>Lessons: {{ $stats['lessons_count'] }}</span>
+                        <span>{{ __('professor.lessons') }}: {{ $stats['lessons_count'] }}</span>
                         <span class="mx-2">•</span>
-                        <span>Assignments: {{ $stats['assignments_count'] }}</span>
+                        <span>{{ __('professor.assignments') }}: {{ $stats['assignments_count'] }}</span>
                         @if($stats['total_duration'] > 0)
                             <span class="mx-2">•</span>
-                            <span>Duration: {{ $stats['formatted_total_duration'] }}</span>
+                            <span>{{ __('professor.duration') }}: {{ $stats['formatted_total_duration'] }}</span>
                         @endif
                     </div>
                 </div>
@@ -277,7 +277,7 @@
                                 
                                 @if($lesson->assignments->count() > 0)
                                     <div class="p-6 bg-gray-50">
-                                        <h4 class="text-lg font-medium text-gray-900 mb-4">Assignments for this Lesson</h4>
+                                        <h4 class="text-lg font-medium text-gray-900 mb-4">{{ __('professor.assignments_for_lesson') ?? 'Assignments for this Lesson' }}</h4>
                                         <div class="space-y-3">
                                             @foreach($lesson->assignments as $assignment)
                                                 <div class="bg-white border border-gray-200 rounded-lg p-4">
@@ -289,11 +289,11 @@
                                                                 <p class="text-sm text-gray-500 mt-1">
                                                                     {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                                                     @if($assignment->isOverdue())
-                                                                        <span class="text-red-600 font-medium">(Overdue)</span>
+                                                                        <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
                                                                     @endif
                                                                 </p>
                                                             @endif
-                                                            <p class="text-sm text-gray-500 mt-1">Max Grade: {{ $assignment->max_grade }}</p>
+                                                            <p class="text-sm text-gray-500 mt-1">{{ __('professor.max_grade') }}: {{ $assignment->max_grade }}</p>
                                                         </div>
                                                         <div class="flex space-x-2">
                                                             <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer">
@@ -410,8 +410,8 @@
                                                 @if($assignment->due_date)
                                                     <span>{{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</span>
                                                 @endif
-                                                <span>Max Grade: {{ $assignment->max_grade }}</span>
-                                                <span>Submissions: {{ $assignment->submissions->count() }}/{{ $stats['students_count'] }}</span>
+                                                <span>{{ __('professor.max_grade') }}: {{ $assignment->max_grade }}</span>
+                                                <span>{{ __('professor.submissions') }}: {{ $assignment->submissions->count() }}/{{ $stats['students_count'] }}</span>
                                             </div>
                                         </div>
                                                                                  <div class="flex space-x-2 ml-4">
@@ -454,15 +454,15 @@
                                     <!-- Submissions Table -->
                                     @if($assignment->submissions->count() > 0)
                                         <div class="border-t border-gray-200 pt-4">
-                                            <h4 class="font-medium text-gray-900 mb-3">Student Submissions</h4>
+                                            <h4 class="font-medium text-gray-900 mb-3">{{ __('professor.student_submissions') ?? 'Student Submissions' }}</h4>
                                             <div class="overflow-x-auto">
                                                 <table class="min-w-full divide-y divide-gray-200">
                                                     <thead class="bg-gray-50">
                                                         <tr>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Submitted</th>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Grade</th>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.student') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.submitted') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.grade') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.actions') }}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody class="bg-white divide-y divide-gray-200">
@@ -470,7 +470,7 @@
                                                             <tr>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{{ $submission->student->name }}</td>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
-                                                                    {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') ?: 'Not submitted' }}
+                                                                    {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') ?: __('professor.not_submitted') }}
                                                                 </td>
                                                                 <td class="px-3 py-2 whitespace-nowrap">
                                                                     @if($submission->isGraded())
@@ -478,13 +478,13 @@
                                                                             {{ $submission->grade }}/{{ $assignment->max_grade }}
                                                                         </span>
                                                                     @else
-                                                                        <span class="text-gray-500 text-sm">Not graded</span>
+                                                                        <span class="text-gray-500 text-sm">{{ __('professor.not_graded') }}</span>
                                                                     @endif
                                                                 </td>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
                                                                                                                                          <button wire:click="showGrading({{ $submission->id }})" 
                                                                              class="text-blue-600 hover:text-blue-900 cursor-pointer">
-                                                                         {{ $submission->isGraded() ? 'Edit Grade' : 'Grade' }}
+                                                                         {{ $submission->isGraded() ? __('professor.edit_grade') : __('professor.grade') }}
                                                                      </button>
                                                                 </td>
                                                             </tr>
@@ -494,7 +494,7 @@
                                             </div>
                                         </div>
                                     @else
-                                        <div class="border-t border-gray-200 pt-4 text-sm text-gray-500">No submissions yet</div>
+                                        <div class="border-t border-gray-200 pt-4 text-sm text-gray-500">{{ __('professor.no_submissions_yet') ?? 'No submissions yet' }}</div>
                                     @endif
                                 </div>
                             </div>
@@ -530,11 +530,11 @@
     
     <!-- Grading Modal -->
     @if($showGradingModal && $selectedSubmission)
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="gradingModal" wire:ignore>
+    <div class="fixed inset-0 bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="gradingModal" wire:ignore>
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Grade Assignment</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('professor.grade_assignment') }}</h3>
                     <button wire:click="closeGradingModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -544,18 +544,18 @@
                 
                 <!-- Submission Details -->
                 <div class="bg-gray-50 rounded-lg p-4 mb-6">
-                    <h4 class="font-medium text-gray-900 mb-2">Student Submission</h4>
+                    <h4 class="font-medium text-gray-900 mb-2">{{ __('professor.student_submission') ?? 'Student Submission' }}</h4>
                     <div class="text-sm text-gray-600 mb-3">
-                        <p><strong>Student:</strong> {{ $selectedSubmission->student->name }}</p>
-                        <p><strong>Assignment:</strong> {{ $selectedSubmission->assignment->title }}</p>
-                        <p><strong>Submitted:</strong> {{ $selectedSubmission->submitted_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</p>
+                        <p><strong>{{ __('professor.student') }}:</strong> {{ $selectedSubmission->student->name }}</p>
+                        <p><strong>{{ __('professor.assignment') }}:</strong> {{ $selectedSubmission->assignment->title }}</p>
+                        <p><strong>{{ __('professor.submitted') }}:</strong> {{ $selectedSubmission->submitted_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</p>
                         @if($selectedSubmission->grade !== null)
-                            <p><strong>Current Grade:</strong> {{ $selectedSubmission->grade }}/{{ $selectedSubmission->assignment->max_grade }} ({{ round(($selectedSubmission->grade / $selectedSubmission->assignment->max_grade) * 100, 1) }}%)</p>
+                            <p><strong>{{ __('professor.current_grade') ?? 'Current Grade' }}:</strong> {{ $selectedSubmission->grade }}/{{ $selectedSubmission->assignment->max_grade }} ({{ round(($selectedSubmission->grade / $selectedSubmission->assignment->max_grade) * 100, 1) }}%)</p>
                         @endif
                     </div>
                     
                     <div class="border-t border-gray-200 pt-3">
-                        <h5 class="font-medium text-gray-900 mb-2">Student's Answer:</h5>
+                        <h5 class="font-medium text-gray-900 mb-2">{{ __('professor.student_answer') }}:</h5>
                         <div class="bg-white rounded border p-3 text-sm text-gray-700">
                             {!! nl2br(e($selectedSubmission->content)) !!}
                         </div>
@@ -564,7 +564,7 @@
                     <!-- Display attached files if any -->
                     @if($selectedSubmission->fileAttachments->count() > 0)
                         <div class="border-t border-gray-200 pt-3">
-                            <h5 class="font-medium text-gray-900 mb-2">Attached Files:</h5>
+                            <h5 class="font-medium text-gray-900 mb-2">{{ __('professor.attached_files') }}:</h5>
                             <div class="space-y-2">
                                 @foreach($selectedSubmission->fileAttachments as $attachment)
                                     <div class="flex items-center justify-between bg-white rounded-lg p-2 border">
@@ -602,24 +602,24 @@
                 @php $assignmentStats = $this->getAssignmentStats($selectedSubmission->assignment->id) @endphp
                 @if($assignmentStats)
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <h4 class="font-medium text-blue-900 mb-3">Assignment Overview</h4>
+                    <h4 class="font-medium text-blue-900 mb-3">{{ __('professor.assignment_overview') ?? 'Assignment Overview' }}</h4>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div class="text-center">
                             <div class="text-lg font-semibold text-blue-600">{{ $assignmentStats['submitted_count'] }}/{{ $assignmentStats['total_students'] }}</div>
-                            <div class="text-blue-700">Submitted</div>
+                            <div class="text-blue-700">{{ __('professor.submitted') }}</div>
                         </div>
                         <div class="text-center">
                             <div class="text-lg font-semibold text-green-600">{{ $assignmentStats['graded_count'] }}</div>
-                            <div class="text-green-700">Graded</div>
+                            <div class="text-green-700">{{ __('professor.graded') ?? 'Graded' }}</div>
                         </div>
                         <div class="text-center">
                             <div class="text-lg font-semibold text-yellow-600">{{ $assignmentStats['pending_count'] }}</div>
-                            <div class="text-yellow-700">Pending</div>
+                            <div class="text-yellow-700">{{ __('professor.pending') ?? 'Pending' }}</div>
                         </div>
                         @if($assignmentStats['average_grade'])
                         <div class="text-center">
                             <div class="text-lg font-semibold text-purple-600">{{ $assignmentStats['average_grade'] }}</div>
-                            <div class="text-purple-700">Avg Grade</div>
+                            <div class="text-purple-700">{{ __('professor.avg_grade') ?? 'Avg Grade' }}</div>
                         </div>
                         @endif
                     </div>
@@ -630,7 +630,7 @@
                 <div class="space-y-4">
                     <div>
                         <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">
-                            Grade (Max: {{ $selectedSubmission->assignment->max_grade }})
+                            {{ __('professor.grade') }} ({{ __('professor.max') }}: {{ $selectedSubmission->assignment->max_grade }})
                         </label>
                         <input 
                             wire:model="grade" 
@@ -645,12 +645,12 @@
                     </div>
                     
                     <div>
-                        <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">Feedback (Optional)</label>
+                        <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">{{ __('professor.feedback') }} ({{ __('professor.optional') }})</label>
                         <textarea 
                             wire:model="feedback" 
                             id="feedback" 
                             rows="4" 
-                            placeholder="Provide constructive feedback to help the student improve..." 
+                            placeholder="{{ __('professor.feedback_placeholder') ?? 'Provide constructive feedback to help the student improve...' }}" 
                             class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                             @if($isGrading) disabled @endif
                         ></textarea>
@@ -664,16 +664,16 @@
                         class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
                         @if($isGrading) disabled @endif
                     >
-                        Cancel
+                        {{ __('professor.cancel') }}
                     </button>
                     
                     <x-loading-button 
                         wire:click="saveGrade"
                         :loading="$isGrading"
-                        loading-text="Saving..."
+                        loading-text="{{ __('professor.saving') ?? 'Saving...' }}"
                         variant="success"
                     >
-                        Save Grade
+                        {{ __('professor.save_grade') }}
                     </x-loading-button>
                 </div>
             </div>
@@ -687,7 +687,7 @@
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Bulk Grade Assignment</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('professor.bulk_grade_assignment') ?? 'Bulk Grade Assignment' }}</h3>
                     <button wire:click="closeBulkGradingModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>

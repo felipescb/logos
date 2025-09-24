@@ -181,6 +181,53 @@
                                     <div class="prose max-w-none text-sm text-gray-700">
                                         {!! nl2br(e($submission->content)) !!}
                                     </div>
+                                    
+                                    <!-- File Attachments -->
+                                    @if($submission->fileAttachments && $submission->fileAttachments->count() > 0)
+                                        <div class="mt-4">
+                                            <h6 class="font-medium text-gray-900 mb-2">{{ __('professor.attached_files') }}:</h6>
+                                            <div class="space-y-2">
+                                                @foreach($submission->fileAttachments as $attachment)
+                                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 border border-gray-200">
+                                                        <div class="flex items-center space-x-3">
+                                                            @if($attachment->isImage())
+                                                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                                </svg>
+                                                            @elseif($attachment->isPdf())
+                                                                <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                </svg>
+                                                            @elseif($attachment->isExcel())
+                                                                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                </svg>
+                                                            @else
+                                                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                </svg>
+                                                            @endif
+                                                            <div>
+                                                                <div class="text-sm font-medium text-gray-900">{{ $attachment->original_filename }}</div>
+                                                                <div class="text-xs text-gray-500">{{ $attachment->formatted_file_size }}</div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="flex items-center space-x-2">
+                                                            <a href="{{ $attachment->file_url }}" target="_blank" 
+                                                               class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                                </svg>
+                                                                {{ __('professor.view_file') }}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                    
                                     <div class="mt-3 text-xs text-gray-500">
                                         {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}
                                     </div>
@@ -222,7 +269,7 @@
 
     <!-- Grading Modal -->
 @if($showGradingModal && $selectedSubmission)
-    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full" style="z-index: 999999 !important; background-color: rgba(0, 0, 0, 0.5) !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important;" wire:click="closeGradingModal">
+    <div class="fixed inset-0 bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full" style="z-index: 999999 !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important;" wire:click="closeGradingModal">
         <div class="relative top-20 mx-auto p-5 border w-96 shadow-2xl rounded-md bg-white" style="z-index: 1000000 !important; background-color: white !important; position: relative !important;" wire:click.stop="">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">

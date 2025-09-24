@@ -83,6 +83,43 @@
                     <div class="bg-white rounded-lg shadow-sm border p-3 h-fit">
                         <h3 class="text-sm font-semibold text-gray-900 mb-3">{{ __('student.course_content') }}</h3>
                         
+                        <!-- Professor Information -->
+                        <div class="mb-4 pb-4 border-b border-gray-200">
+                            <h4 class="text-xs font-medium text-gray-900 mb-2">{{ __('student.course_instructor') }}</h4>
+                            @if($lesson->course->isModular())
+                                <!-- Modular Course - Show all professors -->
+                                <div class="space-y-2">
+                                    @foreach($lesson->course->professors as $professor)
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-600">
+                                                {{ substr($professor->name, 0, 1) }}
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-xs font-medium text-gray-900 truncate">{{ $professor->name }}</div>
+                                                <div class="text-xs text-gray-500 truncate">{{ $professor->email }}</div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <!-- Single Course - Show main professor -->
+                                @if($lesson->course->professors->count() > 0)
+                                    @php $mainProfessor = $lesson->course->professors->first(); @endphp
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-600">
+                                            {{ substr($mainProfessor->name, 0, 1) }}
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-xs font-medium text-gray-900 truncate">{{ $mainProfessor->name }}</div>
+                                            <div class="text-xs text-gray-500 truncate">{{ $mainProfessor->email }}</div>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="text-xs text-gray-500">{{ __('student.no_instructor_assigned') }}</div>
+                                @endif
+                            @endif
+                        </div>
+                        
                         <!-- Navigation Tabs -->
                         <div class="flex space-x-1 mb-3 bg-gray-100 rounded-lg p-1">
                             <a href="{{ route('student.course.view', $lesson->course->id) }}?tab=lessons" 
@@ -97,7 +134,7 @@
 
                         <!-- Search -->
                         <div class="mb-2">
-                            <input type="text" placeholder="{{ __('student.search_content') ?? 'Buscar conteúdo' }}" x-data x-model="query" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            <input type="text" placeholder="{{ __('student.search_content') ?? 'Buscar conteúdo' }}" x-data x-model="query" class="w-full px-3 py-2 border border-gray-300 rounded-md  focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
                         </div>
 
                         <!-- Lessons List (supports modular grouping) -->
@@ -117,6 +154,9 @@
                                             <div>
                                                 <div class="text-sm font-semibold text-gray-900">{{ $mod->title }}</div>
                                                 <div class="text-xs text-gray-500 mt-1">{{ $pct }}%</div>
+                                                @if($mod->primaryProfessor)
+                                                    <div class="text-xs text-blue-600 mt-1">{{ __('student.instructor') }}: {{ $mod->primaryProfessor->name }}</div>
+                                                @endif
                                             </div>
                                             <svg class="w-4 h-4 text-gray-400" :class="open['m{{ $mod->id }}'] ? 'transform rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                         </button>
