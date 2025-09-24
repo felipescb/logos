@@ -22,6 +22,9 @@ class CourseManagement extends Component
         \Log::info('CourseManagement component mounted with course: ' . $course->id);
         $this->course = $course;
         $this->lessonOrder = $this->course->lessons()->count() + 1;
+        // Initialize settings form fields
+        $this->courseName = $this->course->name;
+        $this->courseDescription = $this->course->description;
     }
 
     public $activeTab = 'overview'; // overview, lessons, modules, assignments, users, analytics
@@ -80,6 +83,12 @@ class CourseManagement extends Component
     public $moduleProfessorSelect = [];
     public $activeModuleId = null;
     public $modulePrimaryProfessorId = '';
+    public $moduleImage;
+
+    // Settings form properties
+    public $courseName = '';
+    public $courseDescription = '';
+    public $courseImage;
 
     /**
      * Reset lesson form
@@ -95,7 +104,7 @@ class CourseManagement extends Component
      */
     public function resetModuleForm()
     {
-        $this->reset(['moduleTitle', 'moduleDescription', 'moduleOrder']);
+        $this->reset(['moduleTitle', 'moduleDescription', 'moduleOrder', 'moduleImage', 'modulePrimaryProfessorId']);
         $this->editingModuleId = null;
         $this->resetValidation();
     }
@@ -183,6 +192,7 @@ class CourseManagement extends Component
         $this->moduleDescription = $module->description;
         $this->moduleOrder = $module->order;
         $this->modulePrimaryProfessorId = (string)($module->primary_professor_id ?? '');
+        $this->moduleImage = null; // reset file input for edit
         $this->showModuleModal = true;
     }
 
@@ -294,6 +304,7 @@ class CourseManagement extends Component
             'moduleDescription' => 'nullable|string',
             'moduleOrder' => 'required|integer|min:1',
             'modulePrimaryProfessorId' => 'required|exists:users,id',
+            'moduleImage' => 'nullable|image|max:2048',
         ]);
 
         // Ensure selected user is a professor in this course
@@ -304,21 +315,34 @@ class CourseManagement extends Component
 
         if ($this->editingModuleId) {
             $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
+            $imagePath = $module->image;
+            if ($this->moduleImage) {
+                if ($module->image && \Storage::disk('public')->exists($module->image)) {
+                    \Storage::disk('public')->delete($module->image);
+                }
+                $imagePath = $this->moduleImage->store('modules', 'public');
+            }
             $module->update([
                 'title' => $this->moduleTitle,
                 'description' => $this->moduleDescription,
                 'order' => $this->moduleOrder,
                 'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
+                'image' => $imagePath,
             ]);
             if ($this->modulePrimaryProfessorId) {
                 $module->professors()->syncWithoutDetaching([$this->modulePrimaryProfessorId => ['role' => 'professor']]);
             }
         } else {
+            $imagePath = null;
+            if ($this->moduleImage) {
+                $imagePath = $this->moduleImage->store('modules', 'public');
+            }
             $this->course->modules()->create([
                 'title' => $this->moduleTitle,
                 'description' => $this->moduleDescription,
                 'order' => $this->moduleOrder,
                 'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
+                'image' => $imagePath,
             ]);
         }
 
@@ -474,6 +498,37 @@ class CourseManagement extends Component
             ]);
         }
         return view('livewire.admin.course-management');
+    }
+
+    /**
+     * Save general course settings (image, title, description)
+     */
+    public function saveCourseSettings(): void
+    {
+        $this->validate([
+            'courseName' => 'required|string|max:255',
+            'courseDescription' => 'nullable|string',
+            'courseImage' => 'nullable|image|max:2048',
+        ]);
+
+        $imagePath = $this->course->image; // Keep existing image by default
+        if ($this->courseImage) {
+            // Delete old image if it exists
+            if ($this->course->image && \Storage::disk('public')->exists($this->course->image)) {
+                \Storage::disk('public')->delete($this->course->image);
+            }
+            $imagePath = $this->courseImage->store('courses', 'public');
+        }
+
+        $this->course->update([
+            'name' => $this->courseName,
+            'description' => $this->courseDescription,
+            'image' => $imagePath,
+        ]);
+
+        $this->courseImage = null;
+        $this->course->refresh();
+        session()->flash('message', __('admin.course_updated_successfully') ?? 'Course updated successfully!');
     }
 
     /**

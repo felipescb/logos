@@ -23,6 +23,7 @@ class Module extends Model
         'description',
         'order',
         'primary_professor_id',
+        'image',
     ];
 
     /**
@@ -39,6 +40,17 @@ class Module extends Model
     public function lessons(): HasMany
     {
         return $this->hasMany(Lesson::class)->orderBy('order');
+    }
+
+    /**
+     * Get the module image URL
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+        return asset('storage/' . $this->image);
     }
 
     /**

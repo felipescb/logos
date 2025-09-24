@@ -31,6 +31,9 @@
                 <button wire:click="setActiveTab('overview')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('admin.overview') }}
                 </button>
+                <button wire:click="setActiveTab('settings')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'settings' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('admin.settings') ?? 'Settings' }}
+                </button>
                 @if(!$course->isModular())
                 <button wire:click="setActiveTab('lessons')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('admin.lessons') }}
@@ -96,6 +99,36 @@
                                 <p class="text-sm text-gray-500">{{ __('admin.no_assignments_yet') }}</p>
                             @endif
                         </div>
+                    </div>
+                </div>
+            @elseif($activeTab === 'settings')
+                <!-- Settings Tab -->
+                <div class="space-y-6 max-w-3xl">
+                    <div>
+                        <label for="course_name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.course_name') }}</label>
+                        <input wire:model="courseName" id="course_name" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
+                        @error('courseName') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
+                        <label for="course_description" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.description') }}</label>
+                        <textarea wire:model="courseDescription" id="course_description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"></textarea>
+                        @error('courseDescription') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
+                        <label for="course_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.course_image') ?? 'Course Image' }}</label>
+                        <input wire:model="courseImage" id="course_image" type="file" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
+                        @error('courseImage') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                        @if($course->image_url)
+                            <div class="mt-2">
+                                <img src="{{ $course->image_url }}" alt="{{ $course->name }}" class="w-40 h-28 object-cover rounded border" />
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button wire:click="saveCourseSettings" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.save_changes') ?? 'Save Changes' }}</button>
                     </div>
                 </div>
             @elseif($activeTab === 'lessons')
@@ -214,6 +247,11 @@
                                     </div>
                                     @if($module->description)
                                         <p class="text-sm text-gray-600 mt-1">{{ $module->description }}</p>
+                                    @endif
+                                    @if($module->image_url)
+                                        <div class="mt-2">
+                                            <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="w-40 h-28 object-cover rounded border" />
+                                        </div>
                                     @endif
                                 </div>
                                 <div class="flex items-center gap-2">
@@ -622,16 +660,18 @@
                     <input wire:model="moduleOrder" id="module_order" type="number" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                     @error('moduleOrder') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
-
                 <div>
-                    <label for="module_primary_professor" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.primary_professor') ?? 'Primary Professor' }}</label>
-                    <select wire:model="modulePrimaryProfessorId" id="module_primary_professor" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
-                        <option value="">{{ __('admin.select_professor') ?? 'Select professor' }}</option>
-                        @foreach($course->professors as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('modulePrimaryProfessorId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    <label for="module_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.module_image') ?? 'Module Image' }}</label>
+                    <input wire:model="moduleImage" id="module_image" type="file" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
+                    @error('moduleImage') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    @if($editingModuleId)
+                        @php $editingModule = $course->modules->firstWhere('id', $editingModuleId); @endphp
+                        @if($editingModule && $editingModule->image_url)
+                            <div class="mt-2">
+                                <img src="{{ $editingModule->image_url }}" alt="{{ $editingModule->title }}" class="w-40 h-28 object-cover rounded border" />
+                            </div>
+                        @endif
+                    @endif
                 </div>
             </div>
 
