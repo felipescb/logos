@@ -289,7 +289,7 @@ return [
     'course_enrollment' => 'Matrícula no Curso',
     'course_completion_rate' => 'Taxa de Conclusão do Curso',
     'course_satisfaction' => 'Satisfação com o Curso',
-
+    
     // Course Modal Translations
     'create_course' => 'Criar Novo Curso',
     'update_course' => 'Atualizar Curso',
@@ -298,4 +298,20 @@ return [
     'image_upload_info' => 'Carregar uma imagem (máx 2MB, JPG, PNG, GIF)',
     'current_image' => 'Imagem atual',
     'image_replace_info' => 'Carregar uma nova imagem para substituir a atual (máx 2MB, JPG, PNG, GIF)',
+<<<<<<< Current (Your changes)
+=======
+    
+    // Course User Assignment
+    'current' => 'Atual',
+    'no_professors_available' => 'Nenhum professor disponível',
+    'no_students_available' => 'Nenhum estudante disponível',
+    
+    // User Management Additional
+    'csv' => 'CSV',
+    'course_structure' => 'Estrutura do Curso',
+    
+    // General
+    'module' => 'Módulo',
+    'module_image' => 'Imagem do Módulo',
+>>>>>>> Incoming (Background Agent changes)
 ];

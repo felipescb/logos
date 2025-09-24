@@ -47,7 +47,7 @@
 
                 <div>
                     @if($course->isModular())
-                    <label for="lesson_module" class="block text-sm font-medium text-gray-700 mb-2">Module</label>
+                    <label for="lesson_module" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.module') ?? __('professor.module') ?? 'Module' }}</label>
                     <select 
                         wire:model="lessonModuleId" 
                         id="lesson_module"

@@ -29,7 +29,7 @@
                         </div>
 
                         <div>
-                            <label for="structure" class="block text-sm font-medium text-gray-700 mb-2">Course Structure</label>
+                            <label for="structure" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.course_structure') ?? 'Course Structure' }}</label>
                             <select wire:model.live="structure" id="structure" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150">
                                 <option value="single">Single (Course → Lessons)</option>
                                 <option value="modular">Modular (Course → Modules → Lessons)</option>
@@ -64,7 +64,7 @@
                         </div>
 
                         <div>
-                            <label for="edit_structure" class="block text-sm font-medium text-gray-700 mb-2">Course Structure</label>
+                            <label for="edit_structure" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.course_structure') ?? 'Course Structure' }}</label>
                             <select wire:model.live="editStructure" id="edit_structure" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150">
                                 <option value="single">Single (Course → Lessons)</option>
                                 <option value="modular">Modular (Course → Modules → Lessons)</option>

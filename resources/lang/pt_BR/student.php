@@ -357,4 +357,34 @@ return [
     'course_instructor' => 'Instrutor do Curso',
     'instructor' => 'Instrutor',
     'no_instructor_assigned' => 'Nenhum instrutor atribuído',
+<<<<<<< Current (Your changes)
+=======
+    
+    // Dashboard Achievements
+    'achievement_first_course_name' => 'Primeiro Curso',
+    'achievement_first_course_desc' => 'Matriculado no seu primeiro curso',
+    'achievement_course_explorer_name' => 'Explorador de Cursos', 
+    'achievement_course_explorer_desc' => 'Matriculado em 3+ cursos',
+    'achievement_course_master_name' => 'Mestre dos Cursos',
+    'achievement_course_master_desc' => 'Matriculado em 5+ cursos',
+    'achievement_first_submission_name' => 'Primeira Submissão',
+    'achievement_first_submission_desc' => 'Enviou sua primeira tarefa',
+    'achievement_dedicated_student_name' => 'Estudante Dedicado',
+    'achievement_dedicated_student_desc' => 'Enviou 10+ tarefas',
+    'achievement_assignment_champion_name' => 'Campeão das Tarefas',
+    'achievement_assignment_champion_desc' => 'Enviou 25+ tarefas',
+    'achievement_high_achiever_name' => 'Alto Desempenho',
+    'achievement_high_achiever_desc' => 'Obteve 90%+ em uma tarefa',
+    'achievement_excellence_name' => 'Excelência',
+    'achievement_excellence_desc' => 'Obteve 90%+ em 5+ tarefas',
+    
+    // Dashboard Notifications
+    'overdue_assignments_message' => 'Você tem tarefas atrasadas que precisam de atenção',
+    'view_overdue_assignments' => 'Ver tarefas atrasadas',
+    'user_not_authenticated' => 'Usuário não autenticado',
+    
+    // Assignment Submission Additional
+    'manage_attached_files' => 'Gerenciar Arquivos Anexados',
+    'submission_details' => 'Detalhes da Submissão',
+>>>>>>> Incoming (Background Agent changes)
 ];

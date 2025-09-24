@@ -110,7 +110,7 @@
                     
                     <!-- File Upload Section for Updates -->
                     <div class="mt-4 pt-4 border-t border-gray-200">
-                        <h6 class="font-medium text-gray-900 mb-2">Manage Attached Files</h6>
+                        <h6 class="font-medium text-gray-900 mb-2">{{ __('student.manage_attached_files') ?? 'Manage Attached Files' }}</h6>
                         <p class="text-sm text-gray-600 mb-3">You can add, remove, or replace files attached to your submission.</p>
                         <livewire:components.file-upload 
                             :attachable-type="'App\Models\Submission'" 
@@ -163,7 +163,7 @@
 
     <!-- Submission Details Modal -->
     <x-flux::modal wire:model="showSubmissionModal">
-        <x-slot name="title">Submission Details</x-slot>
+        <x-slot name="title">{{ __('student.submission_details') ?? 'Submission Details' }}</x-slot>
         
         <x-slot name="content">
             <div class="space-y-4">

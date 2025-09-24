@@ -356,4 +356,34 @@ return [
     'course_instructor' => 'Course Instructor',
     'instructor' => 'Instructor',
     'no_instructor_assigned' => 'No instructor assigned',
+<<<<<<< Current (Your changes)
+=======
+    
+    // Dashboard Achievements
+    'achievement_first_course_name' => 'First Course',
+    'achievement_first_course_desc' => 'Enrolled in your first course',
+    'achievement_course_explorer_name' => 'Course Explorer', 
+    'achievement_course_explorer_desc' => 'Enrolled in 3+ courses',
+    'achievement_course_master_name' => 'Course Master',
+    'achievement_course_master_desc' => 'Enrolled in 5+ courses',
+    'achievement_first_submission_name' => 'First Submission',
+    'achievement_first_submission_desc' => 'Submitted your first assignment',
+    'achievement_dedicated_student_name' => 'Dedicated Student',
+    'achievement_dedicated_student_desc' => 'Submitted 10+ assignments',
+    'achievement_assignment_champion_name' => 'Assignment Champion',
+    'achievement_assignment_champion_desc' => 'Submitted 25+ assignments',
+    'achievement_high_achiever_name' => 'High Achiever',
+    'achievement_high_achiever_desc' => 'Got 90%+ on an assignment',
+    'achievement_excellence_name' => 'Excellence',
+    'achievement_excellence_desc' => 'Got 90%+ on 5+ assignments',
+    
+    // Dashboard Notifications
+    'overdue_assignments_message' => 'You have overdue assignments that need attention',
+    'view_overdue_assignments' => 'View overdue assignments',
+    'user_not_authenticated' => 'User not authenticated',
+    
+    // Assignment Submission Additional
+    'manage_attached_files' => 'Manage Attached Files',
+    'submission_details' => 'Submission Details',
+>>>>>>> Incoming (Background Agent changes)
 ];
