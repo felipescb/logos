@@ -355,9 +355,7 @@ return [
     'no_files_uploaded' => 'Nenhum arquivo enviado ainda',
     'manage_assignment_files' => 'Gerenciar Arquivos da Tarefa',
     'no_lesson_assigned' => 'Nenhuma aula atribuída',
-<<<<<<< Current (Your changes)
-=======
-    
+   
     // File Management
     'files_uploaded' => '{0} Nenhum arquivo enviado|{1} 1 arquivo enviado|[2,*] :count arquivos enviados',
     
@@ -389,5 +387,4 @@ return [
     'bulk_grade' => 'Avaliar em Lote',
     'no_assignments_available' => 'Nenhuma tarefa disponível',
     'student_submission' => 'Submissão do Estudante',
->>>>>>> Incoming (Background Agent changes)
 ];

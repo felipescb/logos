@@ -354,10 +354,7 @@ return [
     'no_files_uploaded' => 'No files uploaded yet',
     'manage_assignment_files' => 'Manage Assignment Files',
     'no_lesson_assigned' => 'No lesson assigned',
-<<<<<<< Current (Your changes)
-=======
-    
-    // File Management
+  // File Management
     'files_uploaded' => '{0} No files uploaded|{1} 1 file uploaded|[2,*] :count files uploaded',
     
     // Bulk Grading
@@ -387,6 +384,5 @@ return [
     'no_submissions_to_grade' => 'No submissions to grade',
     'bulk_grade' => 'Bulk Grade',
     'no_assignments_available' => 'No assignments available',
-    'student_submission' => 'Student Submission',
->>>>>>> Incoming (Background Agent changes)
+    'student_submission' => 'Student Submission'
 ];

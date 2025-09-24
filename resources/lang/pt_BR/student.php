@@ -357,8 +357,6 @@ return [
     'course_instructor' => 'Instrutor do Curso',
     'instructor' => 'Instrutor',
     'no_instructor_assigned' => 'Nenhum instrutor atribuído',
-<<<<<<< Current (Your changes)
-=======
     
     // Dashboard Achievements
     'achievement_first_course_name' => 'Primeiro Curso',
@@ -385,6 +383,5 @@ return [
     
     // Assignment Submission Additional
     'manage_attached_files' => 'Gerenciar Arquivos Anexados',
-    'submission_details' => 'Detalhes da Submissão',
->>>>>>> Incoming (Background Agent changes)
+    'submission_details' => 'Detalhes da Submissão'
 ];
