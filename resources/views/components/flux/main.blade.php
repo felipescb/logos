@@ -11,6 +11,6 @@ $classes = Flux::classes('[grid-area:main]')
     ;
 @endphp
 
-<div class="no-padding" {{ $attributes->class($classes) }} data-flux-main>
+<div {{ $attributes->class($classes) }} data-flux-main>
     {{ $slot }}
 </div>

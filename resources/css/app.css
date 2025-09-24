@@ -38,9 +38,18 @@
 
 @layer base {
     /* Utility to force-remove padding */
-    .no-padding {
-        padding: 0 !important;
-    }
+.no-padding {
+    padding: 0 !important;
+}
+
+/* Force remove padding from main grid area */
+[data-flux-main] {
+    padding: 0 !important;
+}
+
+[grid-area:main] {
+    padding: 0 !important;
+}
 
     *,
     ::after,
