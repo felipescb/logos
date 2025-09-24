@@ -4,8 +4,8 @@
 
 @php
 $classes = Flux::classes('[grid-area:main]')
-    ->add('') // No padding - removed p-6 lg:p-8
-    ->add('[[data-flux-container]_&]:px-0') // If there is a wrapping container, let IT handle the x padding...
+    ->add('!p-0 lg:!p-0 !px-0')
+    ->add('[[data-flux-container]_&]:px-0') // If there is a wrapping container, let the container handle x padding
     ->add($container ? 'mx-auto w-full [:where(&)]:max-w-7xl' : '')
     ;
 @endphp

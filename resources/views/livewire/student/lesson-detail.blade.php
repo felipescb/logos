@@ -1,4 +1,4 @@
-<div class="bg-white rounded-lg shadow-sm border">
+<div class="bg-white rounded-lg shadow-sm w-full">
     <!-- Lesson Header -->
     <div class="p-6 border-b border-gray-200">
         <div class="flex items-center justify-between">
