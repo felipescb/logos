@@ -354,4 +354,36 @@ return [
     'no_files_uploaded' => 'No files uploaded yet',
     'manage_assignment_files' => 'Manage Assignment Files',
     'no_lesson_assigned' => 'No lesson assigned',
+    
+    // File Management
+    'files_uploaded' => '{0} No files uploaded|{1} 1 file uploaded|[2,*] :count files uploaded',
+    
+    // Bulk Grading
+    'grade_to_apply' => 'Grade to Apply (Max: :max)',
+    'feedback_to_apply_optional' => 'Feedback to Apply (Optional)',
+    'bulk_feedback_placeholder' => 'Provide feedback that will be applied to all ungraded submissions...',
+    'no_submissions_for_bulk_grading' => 'No submissions available for bulk grading',
+    'students_need_submit_before_bulk' => 'Students need to submit their assignments before you can use bulk grading.',
+    'close' => 'Close',
+    'apply_bulk_grade' => 'Apply Bulk Grade',
+    
+    // Course Management Additional
+    'add_content_videos_objectives' => 'Add content, videos, and learning objectives',
+    'lesson_image' => 'Lesson Image:',
+    'learning_objectives' => 'Learning Objectives:',
+    'delete_lesson_confirm' => 'Are you sure you want to delete this lesson? This action cannot be undone.',
+    'delete_assignment_confirm' => 'Are you sure you want to delete this assignment? This action cannot be undone.',
+    'graded' => 'Graded',
+    'pending' => 'Pending',
+    'not_submitted' => 'Not Submitted',
+    'submissions_count' => 'Submissions (:submitted/:total)',
+    'module_order' => 'Module :order',
+    'lesson_order' => 'Lesson :order',
+    'no_modules_yet' => 'No modules created yet.',
+    'lesson_assignment' => 'Lesson: :title',
+    'manage_files' => 'Manage Files',
+    'no_submissions_to_grade' => 'No submissions to grade',
+    'bulk_grade' => 'Bulk Grade',
+    'no_assignments_available' => 'No assignments available',
+    'student_submission' => 'Student Submission',
 ];

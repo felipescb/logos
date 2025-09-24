@@ -19,7 +19,7 @@
                     <div class="space-y-6">
                         <!-- Student Info -->
                         <div class="bg-gray-50 rounded-lg p-4">
-                            <h4 class="font-medium text-gray-900 mb-2">Student Submission</h4>
+                            <h4 class="font-medium text-gray-900 mb-2">{{ __('professor.student_submission') ?? 'Student Submission' }}</h4>
                             <div class="text-sm text-gray-600">
                                 <p><strong>Student:</strong> {{ $submission->student->name }}</p>
                                 <p><strong>Assignment:</strong> {{ $submission->assignment->title }}</p>
