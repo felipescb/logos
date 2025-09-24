@@ -32,9 +32,9 @@
                     {{ __('admin.overview') }}
                 </button>
                 @if(!$course->isModular())
-                    <button wire:click="setActiveTab('lessons')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        {{ __('admin.lessons') }}
-                    </button>
+                <button wire:click="setActiveTab('lessons')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('admin.lessons') }}
+                </button>
                 @else
                     <button wire:click="setActiveTab('modules')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'modules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                         {{ __('admin.modules') ?? 'Modules' }}
@@ -158,30 +158,30 @@
                                          ondragover="event.preventDefault();"
                                          ondrop="(function(e){ e.preventDefault(); const draggedId = e.dataTransfer.getData('text/plain'); const ids=[...e.currentTarget.parentElement.querySelectorAll('[draggable]')].map(el=>el.getAttribute('data-id')); const idx=ids.indexOf(draggedId); if(idx>-1){ ids.splice(idx,1);} const targetId=e.currentTarget.getAttribute('data-id'); const targetIdx=ids.indexOf(targetId); ids.splice(targetIdx,0,draggedId); Livewire.dispatch('callComponentMethod', {component: 'admin.course-management', method: 'reorderLessons', params: [ids]}); })(event)"
                                          data-id="{{ $lesson->id }}">
-                                        <div class="flex justify-between items-start">
-                                            <div class="flex-1">
-                                                <h4 class="font-medium text-gray-900">{{ $lesson->title }}</h4>
-                                                <p class="text-sm text-gray-600 mt-1">{{ Str::limit($lesson->content, 100) }}</p>
-                                                @if($lesson->duration_minutes)
-                                                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.duration') }}: {{ $lesson->duration_minutes }} {{ __('admin.minutes') }}</p>
-                                                @endif
-                                            </div>
-                                            <div class="flex space-x-2 ml-4">
-                                                <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                                    </svg>
-                                                </button>
-                                                <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer"
-                                                        onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                    </svg>
-                                                </button>
-                                            </div>
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h4 class="font-medium text-gray-900">{{ $lesson->title }}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">{{ Str::limit($lesson->content, 100) }}</p>
+                                            @if($lesson->duration_minutes)
+                                                <p class="text-xs text-gray-500 mt-1">{{ __('admin.duration') }}: {{ $lesson->duration_minutes }} {{ __('admin.minutes') }}</p>
+                                            @endif
+                                        </div>
+                                        <div class="flex space-x-2 ml-4">
+                                            <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
+                                            </button>
+                                            <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer"
+                                                    onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                            </button>
                                         </div>
                                     </div>
-                                @endforeach
+                                </div>
+                            @endforeach
                             @endif
                         </div>
                     @else
@@ -621,6 +621,17 @@
                     <label for="module_order" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.order') ?? 'Order' }}</label>
                     <input wire:model="moduleOrder" id="module_order" type="number" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                     @error('moduleOrder') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <div>
+                    <label for="module_primary_professor" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.primary_professor') ?? 'Primary Professor' }}</label>
+                    <select wire:model="modulePrimaryProfessorId" id="module_primary_professor" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
+                        <option value="">{{ __('admin.select_professor') ?? 'Select professor' }}</option>
+                        @foreach($course->professors as $p)
+                            <option value="{{ $p->id }}">{{ $p->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('modulePrimaryProfessorId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
             </div>
 

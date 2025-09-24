@@ -22,6 +22,7 @@ class Module extends Model
         'title',
         'description',
         'order',
+        'primary_professor_id',
     ];
 
     /**
@@ -48,6 +49,35 @@ class Module extends Model
         return $this->belongsToMany(User::class, 'module_user')
             ->wherePivot('role', 'professor')
             ->withTimestamps();
+    }
+
+    /**
+     * Primary professor for this module
+     */
+    public function primaryProfessor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'primary_professor_id');
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Module $module) {
+            // Ensure a module has a primary professor and at least one professor in pivot
+            if (!$module->primary_professor_id) {
+                $firstProfessor = $module->course?->professors()->first();
+                if ($firstProfessor) {
+                    $module->primary_professor_id = $firstProfessor->id;
+                    $module->saveQuietly();
+                }
+            }
+
+            if (!$module->professors()->exists()) {
+                $profId = $module->primary_professor_id ?? $module->course?->professors()->value('users.id');
+                if ($profId) {
+                    $module->professors()->attach($profId, ['role' => 'professor']);
+                }
+            }
+        });
     }
 }
 

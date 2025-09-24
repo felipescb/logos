@@ -79,6 +79,7 @@ class CourseManagement extends Component
     public $moduleOrder = 0;
     public $moduleProfessorSelect = [];
     public $activeModuleId = null;
+    public $modulePrimaryProfessorId = '';
 
     /**
      * Reset lesson form
@@ -149,6 +150,7 @@ class CourseManagement extends Component
     {
         $this->resetModuleForm();
         $this->moduleOrder = $this->course->modules()->count() + 1;
+        $this->modulePrimaryProfessorId = (string)($this->course->professors()->value('users.id') ?? '');
         $this->showModuleModal = true;
     }
 
@@ -180,6 +182,7 @@ class CourseManagement extends Component
         $this->moduleTitle = $module->title;
         $this->moduleDescription = $module->description;
         $this->moduleOrder = $module->order;
+        $this->modulePrimaryProfessorId = (string)($module->primary_professor_id ?? '');
         $this->showModuleModal = true;
     }
 
@@ -290,7 +293,14 @@ class CourseManagement extends Component
             'moduleTitle' => 'required|string|max:255',
             'moduleDescription' => 'nullable|string',
             'moduleOrder' => 'required|integer|min:1',
+            'modulePrimaryProfessorId' => 'required|exists:users,id',
         ]);
+
+        // Ensure selected user is a professor in this course
+        if ($this->modulePrimaryProfessorId && !$this->course->professors()->where('users.id', $this->modulePrimaryProfessorId)->exists()) {
+            $this->addError('modulePrimaryProfessorId', __('admin.selected_user_not_course_professor') ?? 'Selected user is not a professor in this course.');
+            return;
+        }
 
         if ($this->editingModuleId) {
             $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
@@ -298,12 +308,17 @@ class CourseManagement extends Component
                 'title' => $this->moduleTitle,
                 'description' => $this->moduleDescription,
                 'order' => $this->moduleOrder,
+                'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
             ]);
+            if ($this->modulePrimaryProfessorId) {
+                $module->professors()->syncWithoutDetaching([$this->modulePrimaryProfessorId => ['role' => 'professor']]);
+            }
         } else {
             $this->course->modules()->create([
                 'title' => $this->moduleTitle,
                 'description' => $this->moduleDescription,
                 'order' => $this->moduleOrder,
+                'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
             ]);
         }
 

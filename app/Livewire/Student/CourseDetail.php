@@ -33,6 +33,9 @@ class CourseDetail extends Component
             'lessons' => function ($query) {
                 $query->orderBy('order');
             },
+            'modules.lessons' => function ($query) {
+                $query->orderBy('order');
+            },
             'assignments.lesson',
             'professors'
         ])->findOrFail($courseId);

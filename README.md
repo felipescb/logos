@@ -202,6 +202,39 @@ After running the seeder, you'll have these test accounts:
 4. **Submit Assignments**: Complete and submit assignment answers
 5. **Track Progress**: View grades, feedback, and submission status
 
+## 🧰 CLI Tools
+
+### Modules: Backfill Primary Professor
+- Ensures each module has a `primary_professor_id` set and that this professor is attached to the module in `module_user` with role `professor`.
+- Use when you add modular courses to an existing database or if modules were created before enforcing primary professor selection.
+
+Usage:
+```bash
+php artisan modules:backfill-primary-professor
+```
+
+Notes:
+- If a module has no `primary_professor_id`, the first professor assigned to its course will be used (if available).
+- If the primary professor is not attached to the module pivot, it will be attached automatically.
+
+### Courses: Convert Single Course To Modular
+- Converts an existing single-structure course (Course → Lessons) into modular (Course → Modules → Lessons).
+- Creates a default module “Module 1”, assigns all existing lessons to it in their current order, and sets the module’s primary professor.
+
+Usage:
+```bash
+# Convert and auto-pick the first course professor as primary (if present)
+php artisan courses:convert-to-modular {course_id}
+
+# Convert and explicitly set primary professor by user ID
+php artisan courses:convert-to-modular {course_id} --assign={professor_user_id}
+```
+
+Notes:
+- Replace `{course_id}` with the numeric ID of the course to convert.
+- If `--assign` is omitted, the first professor attached to the course will be set as the primary professor (if available).
+- Existing lesson order is preserved; lessons are moved under the new default module and reindexed starting at 1.
+
 ## 🔒 Security Features
 
 - **Role-based Access Control**: Users can only access features appropriate to their role
