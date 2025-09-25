@@ -1,6 +1,12 @@
 @if($showCreateModal)
 <x-modal :title="__('admin.add_user')" close="closeModal">
     <div class="space-y-4">
+        <!-- Flash Messages within Modal -->
+        @if(session()->has('error'))
+            <x-flash-message type="error">
+                {{ session('error') }}
+            </x-flash-message>
+        @endif
         <div>
             <label for="name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.name') }}</label>
             <input 

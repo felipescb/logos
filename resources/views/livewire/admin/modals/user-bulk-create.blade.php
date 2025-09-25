@@ -1,6 +1,13 @@
 @if($showBulkCreateModal)
 <x-modal :title="__('admin.bulk_create')" close="closeModal">
     <div class="space-y-4">
+        <!-- Flash Messages within Modal -->
+        @if(session()->has('error'))
+            <x-flash-message type="error">
+                {{ session('error') }}
+            </x-flash-message>
+        @endif
+        
         <div class="text-sm text-gray-600">
             {{ __('ui.messages.paste_csv_with_headers_or_lines') }}
         </div>

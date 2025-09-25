@@ -153,8 +153,19 @@ class UserManagement extends Component
             $this->resetForm();
             $this->dispatch('user-created');
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-throw validation exceptions so they show field-specific errors
+            throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while creating the user. Please try again.');
+            \Log::error('User creation failed: ' . $e->getMessage(), [
+                'exception' => $e,
+                'data' => [
+                    'name' => $this->name,
+                    'email' => $this->email,
+                    'role' => $this->role,
+                ]
+            ]);
+            session()->flash('error', 'An error occurred while creating the user: ' . $e->getMessage());
         } finally {
             $this->isCreatingUser = false;
         }
@@ -198,8 +209,20 @@ class UserManagement extends Component
             $this->resetEditForm();
             $this->dispatch('user-updated');
             
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-throw validation exceptions so they show field-specific errors
+            throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while updating the user. Please try again.');
+            \Log::error('User update failed: ' . $e->getMessage(), [
+                'exception' => $e,
+                'user_id' => $this->editingUserId,
+                'data' => [
+                    'name' => $this->editName,
+                    'email' => $this->editEmail,
+                    'role' => $this->editRole,
+                ]
+            ]);
+            session()->flash('error', 'An error occurred while updating the user: ' . $e->getMessage());
         } finally {
             $this->isUpdatingUser = false;
         }
