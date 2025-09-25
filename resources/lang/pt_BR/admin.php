@@ -298,8 +298,6 @@ return [
     'image_upload_info' => 'Carregar uma imagem (máx 2MB, JPG, PNG, GIF)',
     'current_image' => 'Imagem atual',
     'image_replace_info' => 'Carregar uma nova imagem para substituir a atual (máx 2MB, JPG, PNG, GIF)',
-<<<<<<< Current (Your changes)
-=======
     
     // Course User Assignment
     'current' => 'Atual',
@@ -313,5 +311,4 @@ return [
     // General
     'module' => 'Módulo',
     'module_image' => 'Imagem do Módulo',
->>>>>>> Incoming (Background Agent changes)
 ];

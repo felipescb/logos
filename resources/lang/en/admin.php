@@ -289,8 +289,6 @@ return [
     'course_enrollment' => 'Course Enrollment',
     'course_completion_rate' => 'Course Completion Rate',
     'course_satisfaction' => 'Course Satisfaction',
-<<<<<<< Current (Your changes)
-=======
     
     // Course User Assignment
     'current' => 'Current',
@@ -304,5 +302,4 @@ return [
     // General
     'module' => 'Module',
     'module_image' => 'Module Image',
->>>>>>> Incoming (Background Agent changes)
 ];
