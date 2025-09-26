@@ -104,9 +104,11 @@ Route::middleware([SetLocale::class])->group(function () {
                 ]);
             })->name('debug');
             
-            Route::get('/users', function () {
-                return view('admin.users');
-            })->name('users');
+            // Route::get('/users', function () {
+            //     return view('admin.users');
+            // })->name('users');
+            
+            Route::get('/users', App\Livewire\Admin\UserTablePage::class)->name('users');
             
             Route::get('/courses', function () {
                 return view('admin.courses');

@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use PowerComponents\LivewirePowerGrid\Button;
+use PowerComponents\LivewirePowerGrid\Column;
+use PowerComponents\LivewirePowerGrid\Facades\Filter;
+use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
+use PowerComponents\LivewirePowerGrid\PowerGridComponent;
+use PowerComponents\LivewirePowerGrid\PowerGridFields;
+
+final class UserTable extends PowerGridComponent
+{
+    public string $tableName = 'UserTable';
+
+    public function setUp(): array
+    {
+        $this->showCheckBox();
+
+        return [
+            PowerGrid::header()
+                ->showSearchInput(),
+            PowerGrid::exportable('users')
+                ->type('xlsx', 'csv')
+                ->striped(),
+            PowerGrid::footer()
+                ->showPerPage(20, [10, 20, 50, 100])
+                ->showRecordCount(),
+        ];
+    }
+
+    public function datasource(): Builder
+    {
+        return User::query();
+    }
+
+    public function filters(): array
+    {
+        return [
+            Filter::select('role', 'role')
+                ->dataSource(collect([
+                    ['id' => 'admin', 'name' => __('admin.roles.admin')],
+                    ['id' => 'professor', 'name' => __('admin.roles.professor')],
+                    ['id' => 'student', 'name' => __('admin.roles.student')],
+                ]))
+                ->optionValue('id')
+                ->optionLabel('name'),
+
+            Filter::inputText('name')->operators(['contains', 'startsWith']),
+            Filter::inputText('email')->operators(['contains']),
+        ];
+    }
+
+    public function relationSearch(): array
+    {
+        return [];
+    }
+
+    public function fields(): PowerGridFields
+    {
+        return PowerGrid::fields()
+            ->add('id')
+            ->add('name')
+            ->add('email')
+            ->add('role')
+            ->add('role_label', function (User $user) {
+                return __('admin.roles.' . $user->role);
+            })
+            ->add('created_at');
+    }
+
+    public function columns(): array
+    {
+        return [
+            Column::make(__('admin.name'), 'name')
+                ->searchable()
+                ->sortable()
+                ->bodyAttribute('text-gray-900 dark:text-pg-primary-200'),
+
+            Column::make(__('admin.email'), 'email')
+                ->searchable()
+                ->sortable()
+                ->bodyAttribute('text-gray-900 dark:text-pg-primary-200'),
+
+            // Show localized role with badge-like styling
+            Column::make(__('admin.role'), 'role_label', 'role')
+                ->searchable()
+                ->sortable()
+                ->contentClasses([
+                    __('admin.roles.admin') => 'inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800',
+                    __('admin.roles.professor') => 'inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800',
+                    __('admin.roles.student') => 'inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800',
+                ])
+                ->bodyAttribute('text-gray-900 dark:text-pg-primary-200'),
+
+            Column::make(__('admin.created'), 'created_at')
+                ->sortable()
+                ->bodyAttribute('text-gray-900 dark:text-pg-primary-200'),
+
+            Column::action(__('admin.actions')),
+        ];
+    }
+
+    public function actions(User $row): array
+    {
+        return [
+            Button::add('edit')
+                ->slot(__('admin.edit'))
+                ->class('inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 hover:bg-blue-200 transition mr-2')
+                ->dispatch('showEdit', ['userId' => $row->id]),
+
+            Button::add('delete')
+                ->slot(__('admin.delete'))
+                ->class('inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200 transition')
+                ->confirm(__('admin.delete_confirmation'))
+                ->call('delete', ['id' => $row->id])
+                ->can(fn () => $row->id !== auth()->id()),
+        ];
+    }
+
+    public function delete($id): void
+    {
+        try {
+            $user = User::findOrFail($id);
+            
+            if ($user->id === auth()->id()) {
+                $this->dispatch('pg:eventRefresh-UserTable');
+                return;
+            }
+
+            $user->delete();
+            $this->dispatch('pg:eventRefresh-UserTable');
+            
+        } catch (\Exception $e) {
+            // Handle error silently or show notification
+        }
+    }
+}
