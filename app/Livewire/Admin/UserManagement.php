@@ -6,9 +6,7 @@ use App\Models\User;
 use App\Models\Course;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Rule;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class UserManagement extends Component
 {
@@ -21,37 +19,18 @@ class UserManagement extends Component
     public $search = '';
 
     // Form properties
-    #[Rule('required|string|max:255')]
     public $name = '';
-
-    #[Rule('required|email|unique:users,email')]
     public $email = '';
-
-    #[Rule('required|in:admin,professor,student')]
     public $role = 'student';
-
-    #[Rule('nullable|string')]
     public $avatar = '';
-
-    #[Rule('required|min:8')]
     public $password = '';
-
-    #[Rule('required|same:password')]
     public $password_confirmation = '';
 
     // Edit form properties
-    #[Rule('required|string|max:255')]
     public $editName = '';
-
-    #[Rule('required|email')]
     public $editEmail = '';
-
-    #[Rule('required|in:admin,professor,student')]
     public $editRole = '';
-
-    #[Rule('nullable|string')]
     public $editAvatar = '';
-
     public $editPassword = '';
     public $editPasswordConfirmation = '';
 
@@ -96,6 +75,7 @@ class UserManagement extends Component
     public function showCreate()
     {
         $this->resetForm();
+        $this->resetValidation();
         $this->showCreateModal = true;
     }
 
@@ -125,6 +105,7 @@ class UserManagement extends Component
         $this->editRole = $user->role;
         $this->editAvatar = $user->avatar;
         $this->editingUserId = $user->id;
+        $this->resetValidation();
         $this->showEditModal = true;
         
         \Log::info('Modal state set - showEditModal: ' . ($this->showEditModal ? 'true' : 'false'));
@@ -139,7 +120,13 @@ class UserManagement extends Component
         $this->isCreatingUser = true;
         
         try {
-            $this->validate();
+            $this->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:users,email',
+                'role' => 'required|in:admin,professor,student',
+                'password' => 'required|min:8',
+                'password_confirmation' => 'required|same:password',
+            ]);
 
             User::create([
                 'name' => $this->name,
