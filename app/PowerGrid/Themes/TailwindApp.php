@@ -31,6 +31,14 @@ class TailwindApp extends BaseTailwind
         $theme['footer']['footer'] = 'border-x border-b rounded-b-lg border-gray-200 bg-white';
         $theme['footer']['footer_with_pagination'] = 'md:flex md:flex-row w-full items-center py-3 bg-white overflow-y-auto pl-4 pr-4 relative';
 
+        // Ensure filter inputs/options are readable (override dark defaults)
+        $theme['filterInputText']['input'] = 'focus:ring-blue-500 flex rounded-md ring-1 transition ring-gray-300 text-gray-700 bg-white placeholder:text-gray-400 w-full border-0 py-1.5 px-2 focus:outline-none sm:text-sm';
+        $theme['filterInputText']['select'] = 'appearance-none focus:ring-blue-500 flex rounded-md ring-1 transition ring-gray-300 text-gray-700 bg-white placeholder:text-gray-400 w-full border-0 py-1.5 px-2 focus:outline-none sm:text-sm';
+        $theme['filterSelect']['select'] = 'appearance-none focus:ring-blue-500 flex rounded-md ring-1 transition ring-gray-300 text-gray-700 bg-white placeholder:text-gray-400 w-full border-0 py-1.5 px-2 focus:outline-none sm:text-sm';
+        $theme['filterBoolean']['select'] = 'appearance-none focus:ring-blue-500 flex rounded-md ring-1 transition ring-gray-300 text-gray-700 bg-white placeholder:text-gray-400 w-full border-0 py-1.5 px-2 focus:outline-none sm:text-sm';
+        $theme['filterNumber']['input'] = 'w-full min-w-[5rem] block focus:ring-blue-500 flex rounded-md ring-1 transition ring-gray-300 text-gray-700 bg-white placeholder:text-gray-400 border-0 py-1.5 pl-2 focus:outline-none sm:text-sm';
+        $theme['filterDatePicker']['input'] = 'flatpickr flatpickr-input focus:ring-blue-500 flex rounded-md ring-1 transition ring-gray-300 text-gray-700 bg-white placeholder:text-gray-400 border-0 py-1.5 px-2 focus:outline-none sm:text-sm';
+
         return $theme;
     }
 }

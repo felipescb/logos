@@ -12,26 +12,83 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* PowerGrid export dropdown readability (override very light defaults) */
-.pg-export-menu, #pg-header-export + div,
-.pg-export-menu * {
-  color: #111827; /* text-gray-900 */
+/* PowerGrid export dropdown readability */
+/* Handle both initial [x-cloak] and the opened state (element keeps [x-show]) */
+#pg-header-export [x-cloak],
+#pg-header-export [x-show],
+#pg-header-export [tabindex="-1"] {
+  background-color: #ffffff !important;
+  color: #111827 !important; /* gray-900 */
+  opacity: 1 !important;
+}
+#pg-header-export [x-cloak] *,
+#pg-header-export [x-show] *,
+#pg-header-export [tabindex="-1"] * {
+  color: #111827 !important;
+}
+#pg-header-export .export-count { color: #6b7280 !important; }
+/* Improve hover contrast inside dropdown */
+#pg-header-export .hover\:bg-pg-primary-100:hover {
+  background-color: #f3f4f6 !important; /* gray-100 */
+  color: #111827 !important;
+}
+/* Explicitly target inner elements that PowerGrid styles in dark mode */
+#pg-header-export [tabindex="-1"] button,
+#pg-header-export [tabindex="-1"] span,
+#pg-header-export [tabindex="-1"] div {
+  color: #111827 !important;
+}
+.dark #pg-header-export [tabindex="-1"],
+.dark #pg-header-export [tabindex="-1"] *,
+.dark #pg-header-export [tabindex="-1"] button {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+/* Override Tailwind utility color classes that may still apply */
+#pg-header-export .text-white,
+#pg-header-export .text-pg-primary-200,
+#pg-header-export .text-pg-primary-300,
+#pg-header-export .text-pg-primary-400,
+#pg-header-export .dark\:text-pg-primary-200,
+#pg-header-export .dark\:text-pg-primary-300,
+#pg-header-export .dark\:text-pg-primary-400 {
+  color: #111827 !important;
+}
+/* Target the two action buttons specifically */
+#pg-header-export [tabindex="-1"] > .flex > button {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+#pg-header-export [tabindex="-1"] > .flex > button:hover {
+  background-color: #f3f4f6 !important;
+  color: #111827 !important;
 }
 
-.pg-export-menu .export-count,
-#pg-header-export + div .export-count {
-  color: #6b7280; /* text-gray-500 */
+/* Ensure filter labels and inputs are dark text */
+.pg-filter-container label,
+.pg-filter-container select,
+.pg-filter-container input { color: #111827 !important; }
+.pg-filter-container input::placeholder { color: #6b7280 !important; }
+
+/* Readable dropdown options (native select) */
+select,
+select option {
+  background-color: #ffffff !important;
+  color: #111827 !important; /* gray-900 */
+}
+.dark select,
+.dark select option {
+  background-color: #ffffff !important;
+  color: #111827 !important;
 }
 
-#pg-header-export + div {
-  background-color: #ffffff; /* white */
-}
-
-/* Ensure toggle button styles are consistent with our palette */
-#toggle-filters button {
-  background-color: #ffffff;
-  color: #4b5563; /* gray-600 */
-}
+/* TomSelect (used by PowerGrid and Flux select) */
+.ts-control, .ts-control input, .ts-control .item { color: #111827 !important; }
+.ts-dropdown { background-color: #ffffff !important; }
+.ts-dropdown .option, .ts-dropdown .optgroup-header { color: #111827 !important; }
+.ts-dropdown .option.active { background-color: #f3f4f6 !important; color: #111827 !important; }
+.dark .ts-dropdown { background-color: #ffffff !important; }
+.dark .ts-dropdown .option, .dark .ts-dropdown .optgroup-header { color: #111827 !important; }
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
