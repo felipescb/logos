@@ -1,6 +1,6 @@
 @if($showModuleModal)
     <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999]" style="background-color: rgba(0, 0, 0, 0.5);" wire:click="closeModal">
-        <div class="relative top-20 mx-auto p-6 border w-[700px] max-w-[90vw] shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop="">
+        <div class="relative top-20 mx-auto p-6 border w-[700px] max-w-[90vw] shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop>
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">{{ $editingModuleId ? __('admin.edit_module') ?? 'Edit Module' : __('admin.create_new_module') ?? 'Create New Module' }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
@@ -9,6 +9,16 @@
                     </svg>
                 </button>
             </div>
+
+            @if ($errors->any())
+            <div class="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-red-800">
+                <ul class="list-disc pl-5 space-y-1">
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
 
             <div class="space-y-4">
                 <div>
@@ -45,7 +55,26 @@
 
             <div class="flex justify-end space-x-3 mt-8">
                 <button wire:click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.cancel') ?? 'Cancel' }}</button>
-                <button wire:click="saveModule" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-150">{{ $editingModuleId ? __('admin.update_module') ?? 'Update Module' : __('admin.create_module') ?? 'Create Module' }}</button>
+                <button wire:click="saveModule" wire:loading.attr="disabled" wire:target="saveModule" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-150">
+                    <span wire:loading.remove wire:target="saveModule">{{ $editingModuleId ? __('admin.update_module') ?? 'Update Module' : __('admin.create_module') ?? 'Create Module' }}</span>
+                    <span wire:loading wire:target="saveModule" class="inline-flex items-center">
+                        <svg class="animate-spin -ml-0.5 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                        {{ __('admin.saving') ?? 'Saving...' }}
+                    </span>
+                </button>
+            </div>
+
+            <div wire:loading.flex wire:target="saveModule" class="absolute inset-0 rounded-lg bg-white bg-opacity-60 backdrop-blur-sm items-center justify-center">
+                <div class="flex items-center text-indigo-700">
+                    <svg class="animate-spin -ml-0.5 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <span class="font-medium">{{ __('admin.saving') ?? 'Saving...' }}</span>
+                </div>
             </div>
         </div>
     </div>

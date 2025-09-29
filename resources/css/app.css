@@ -70,6 +70,20 @@
 .pg-filter-container input { color: #111827 !important; }
 .pg-filter-container input::placeholder { color: #6b7280 !important; }
 
+/* Modals: force readable input/select/textarea text and placeholders */
+.modal-scope input,
+.modal-scope select,
+.modal-scope textarea {
+  color: #111827 !important;
+}
+.modal-scope input::placeholder,
+.modal-scope textarea::placeholder {
+  color: #6b7280 !important;
+}
+.modal-scope [data-flux-control] {
+  color: #111827 !important;
+}
+
 /* Readable dropdown options (native select) */
 select,
 select option {
