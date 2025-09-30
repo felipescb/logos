@@ -244,6 +244,11 @@
                                     <div class="flex items-center gap-3">
                                         <h4 class="font-medium text-gray-900">{{ $module->title }}</h4>
                                         <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Module {{ $module->order }}</span>
+                                        @if($module->primaryProfessor)
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                                                {{ __('admin.professor') ?? 'Professor' }}: {{ $module->primaryProfessor->name }}
+                                            </span>
+                                        @endif
                                     </div>
                                     @if($module->description)
                                         <p class="text-sm text-gray-600 mt-1">{{ $module->description }}</p>

@@ -493,6 +493,7 @@ class CourseManagement extends Component
         if ($this->course) {
             $this->course->loadMissing([
                 'modules.professors',
+                'modules.primaryProfessor',
                 'modules.lessons.assignments',
                 'lessons.assignments',
             ]);
