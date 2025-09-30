@@ -188,46 +188,6 @@ class StudentDashboard extends Component
             ->get();
     }
 
-    /**
-     * Get student's achievements and badges
-     */
-    public function getStudentAchievements()
-    {
-        $achievements = [];
-        
-        // Course completion achievements
-        $enrolledCourses = $this->user->enrolledCourses()->count();
-        if ($enrolledCourses >= 1) $achievements[] = ['name' => __('student.achievement_first_course_name'), 'icon' => '🎓', 'description' => __('student.achievement_first_course_desc')];
-        if ($enrolledCourses >= 3) $achievements[] = ['name' => __('student.achievement_course_explorer_name'), 'icon' => '🗺️', 'description' => __('student.achievement_course_explorer_desc')];
-        if ($enrolledCourses >= 5) $achievements[] = ['name' => __('student.achievement_course_master_name'), 'icon' => '👑', 'description' => __('student.achievement_course_master_desc')];
-        
-        // Assignment achievements
-        $totalSubmissions = $this->user->submissions()->count();
-        if ($totalSubmissions >= 1) $achievements[] = ['name' => __('student.achievement_first_submission_name'), 'icon' => '📝', 'description' => __('student.achievement_first_submission_desc')];
-        if ($totalSubmissions >= 10) $achievements[] = ['name' => __('student.achievement_dedicated_student_name'), 'icon' => '💪', 'description' => __('student.achievement_dedicated_student_desc')];
-        if ($totalSubmissions >= 25) $achievements[] = ['name' => __('student.achievement_assignment_champion_name'), 'icon' => '🏆', 'description' => __('student.achievement_assignment_champion_desc')];
-        
-        // Grade achievements
-        $highGrades = $this->user->submissions()->whereNotNull('grade')->whereRaw('grade >= (max_grade * 0.9)')->count();
-        if ($highGrades >= 1) $achievements[] = ['name' => __('student.achievement_high_achiever_name'), 'icon' => '⭐', 'description' => __('student.achievement_high_achiever_desc')];
-        if ($highGrades >= 5) $achievements[] = ['name' => __('student.achievement_excellence_name'), 'icon' => '🌟', 'description' => __('student.achievement_excellence_desc')];
-        
-        return $achievements;
-    }
-
-    /**
-     * Get student's learning streak
-     */
-    public function getLearningStreak()
-    {
-        // This would typically be calculated from login activity or lesson completion
-        // For now, we'll return a placeholder
-        return [
-            'current_streak' => 3,
-            'longest_streak' => 7,
-            'last_activity' => now()->subDays(1)
-        ];
-    }
 
     /**
      * Get recommended next actions
@@ -324,8 +284,6 @@ class StudentDashboard extends Component
             'upcomingAssignments' => collect(),
             'recentActivity' => collect(),
             'overdueAssignments' => collect(),
-            'achievements' => [],
-            'learningStreak' => ['current_streak' => 0, 'longest_streak' => 0, 'last_activity' => now()],
             'recommendations' => [],
         ];
 
@@ -335,8 +293,6 @@ class StudentDashboard extends Component
             $upcomingAssignments = $this->getUpcomingAssignments();
             $recentActivity = $this->getRecentActivity();
             $overdueAssignments = $this->getOverdueAssignments();
-            $achievements = $this->getStudentAchievements();
-            $learningStreak = $this->getLearningStreak();
             $recommendations = $this->getRecommendedActions();
 
             // Debug: Check what's happening
@@ -354,8 +310,6 @@ class StudentDashboard extends Component
             $upcomingAssignments = $defaultData['upcomingAssignments'];
             $recentActivity = $defaultData['recentActivity'];
             $overdueAssignments = $defaultData['overdueAssignments'];
-            $achievements = $defaultData['achievements'];
-            $learningStreak = $defaultData['learningStreak'];
             $recommendations = $defaultData['recommendations'];
         }
 
@@ -382,8 +336,6 @@ class StudentDashboard extends Component
             'upcomingAssignments' => $upcomingAssignments,
             'recentActivity' => $recentActivity,
             'overdueAssignments' => $overdueAssignments,
-            'achievements' => $achievements,
-            'learningStreak' => $learningStreak,
             'recommendations' => $recommendations,
             'activeTab' => $this->activeTab,
         ]);

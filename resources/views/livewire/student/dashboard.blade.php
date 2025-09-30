@@ -42,7 +42,7 @@
         </div>
 
         <!-- Progress Overview -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {{-- <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="bg-white rounded-lg shadow p-6">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
@@ -98,7 +98,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <!-- My Courses Section -->
         <div class="bg-white rounded-lg shadow p-6">
@@ -214,9 +214,6 @@
                     </button>
                     <button wire:click="setActiveTab('activity')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'activity' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                         {{ __('student.recent_activity') }}
-                    </button>
-                    <button wire:click="setActiveTab('achievements')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'achievements' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        {{ __('student.achievements') }}
                     </button>
                 </nav>
             </div>
@@ -405,54 +402,6 @@
                     </div>
                 @endif
 
-                <!-- Achievements Tab -->
-                @if($activeTab === 'achievements')
-                    <div class="space-y-6">
-                        <!-- Learning Statistics -->
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white text-center">
-                                <div class="text-3xl font-bold mb-2">{{ $learningStreak['current_streak'] }}</div>
-                                <div class="text-blue-100">{{ __('student.current_streak') }}</div>
-                            </div>
-                            <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white text-center">
-                                <div class="text-3xl font-bold mb-2">{{ $learningStreak['longest_streak'] }}</div>
-                                <div class="text-green-100">{{ __('student.longest_streak') }}</div>
-                            </div>
-                            <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white text-center">
-                                <div class="text-3xl font-bold mb-2">{{ count($achievements) }}</div>
-                                <div class="text-purple-100">{{ __('student.total_achievements') }}</div>
-                            </div>
-                        </div>
-
-                        <!-- All Achievements -->
-                        <div class="bg-white rounded-lg border border-gray-200">
-                            <div class="px-6 py-4 border-b border-gray-200">
-                                <h3 class="text-lg font-medium text-gray-900">{{ __('student.all_achievements') }}</h3>
-                            </div>
-                            <div class="p-6">
-                                @if(count($achievements) > 0)
-                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                        @foreach($achievements as $achievement)
-                                            <div class="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200">
-                                                <div class="text-center">
-                                                    <div class="text-4xl mb-3">{{ $achievement['icon'] }}</div>
-                                                    <h4 class="font-semibold text-gray-900 mb-2">{{ $achievement['name'] }}</h4>
-                                                    <p class="text-sm text-gray-600">{{ $achievement['description'] }}</p>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @else
-                                    <div class="text-center py-12">
-                                        <div class="text-6xl mb-4">🎯</div>
-                                        <h3 class="text-lg font-medium text-gray-900 mb-2">{{ __('student.no_achievements_yet') }}</h3>
-                                        <p class="text-gray-500">{{ __('student.start_learning_message') }}</p>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
             </div>
         </div>
     </div>
