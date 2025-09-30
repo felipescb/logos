@@ -24,6 +24,8 @@ return [
     // Course Management
     'course_management' => 'Gerenciamento de Cursos',
     'manage_my_courses' => 'Gerencie meus cursos',
+    'read_only' => 'Somente Leitura',
+    'submission_pending_grading' => 'Submissão aguardando avaliação',
     'add_course' => 'Adicionar Curso',
     'edit_course' => 'Editar Curso',
     'delete_course' => 'Excluir Curso',
@@ -324,6 +326,7 @@ return [
     'content' => 'Conteúdo',
     'learning_objectives' => 'Objetivos de Aprendizagem (Opcional)',
     'what_students_learn' => 'O que os estudantes aprenderão nesta aula?',
+    'select_module' => 'Selecione um módulo',
     'cancel' => 'Cancelar',
     'updating' => 'Atualizando...',
     'create_lesson' => 'Criar Aula',

@@ -138,12 +138,24 @@
                     <div class="space-y-4">
                         @foreach($selectedCourse->assignments as $assignment)
                             @php
+                                $isAuthorized = $selectedCourse->isModular() 
+                                    ? ($assignment->lesson && in_array($assignment->lesson->module_id, $accessibleModuleIds, true))
+                                    : true;
+                            @endphp
+                            @php
                                 $submission = $selectedStudent->submissions()->where('assignment_id', $assignment->id)->first();
                             @endphp
-                            <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="border border-gray-200 rounded-lg p-4 {{ !$isAuthorized ? 'bg-gray-50' : '' }}">
                                 <div class="flex justify-between items-start mb-3">
                                     <div>
-                                        <h5 class="font-medium text-gray-900">{{ $assignment->title }}</h5>
+                                        <div class="flex items-center gap-2">
+                                            <h5 class="font-medium text-gray-900">{{ $assignment->title }}</h5>
+                                            @if(!$isAuthorized)
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                                    {{ __('professor.read_only') }}
+                                                </span>
+                                            @endif
+                                        </div>
                                         <p class="text-sm text-gray-600 mt-1">{{ $assignment->description }}</p>
                                         @if($assignment->due_date)
                                             <p class="text-sm text-gray-500 mt-1">
@@ -192,9 +204,11 @@
                                                     <span class="font-medium text-green-900">{{ __('professor.grade') }}: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
                                                     <span class="text-green-600 ml-2">({{ $submission->grade_percentage }}% - {{ $submission->grade_letter }})</span>
                                                 </div>
-                                                <button wire:click="showGrading({{ $submission->id }})" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">
-                                                    {{ __('professor.edit_grade') }}
-                                                </button>
+                                                @if($isAuthorized)
+                                                    <button wire:click="showGrading({{ $submission->id }})" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">
+                                                        {{ __('professor.edit_grade') }}
+                                                    </button>
+                                                @endif
                                             </div>
                                             @if($submission->feedback)
                                                 <div class="mt-2 text-sm text-green-700">
@@ -203,11 +217,19 @@
                                             @endif
                                         </div>
                                     @else
-                                        <div class="mt-3">
-                                            <button wire:click="showGrading({{ $submission->id }})" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm">
-                                                {{ __('professor.grade_submission') }}
-                                            </button>
-                                        </div>
+                                        @if($isAuthorized)
+                                            <div class="mt-3">
+                                                <button wire:click="showGrading({{ $submission->id }})" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm">
+                                                    {{ __('professor.grade_submission') }}
+                                                </button>
+                                            </div>
+                                        @else
+                                            <div class="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                                <div class="text-sm text-gray-600">
+                                                    {{ __('professor.submission_pending_grading') }}
+                                                </div>
+                                            </div>
+                                        @endif
                                     @endif
                                 @endif
                             </div>

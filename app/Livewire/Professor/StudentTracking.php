@@ -34,6 +34,9 @@ class StudentTracking extends Component
     public $isLoadingCourse = false;
     public $isSearching = false;
 
+    // Professor's accessible module IDs for this course
+    public $accessibleModuleIds = [];
+
     /**
      * Mount the component
      */
@@ -55,6 +58,18 @@ class StudentTracking extends Component
         
         try {
             $this->selectedCourse = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
+            
+            // Set accessible module IDs based on course structure and professor assignment
+            if ($this->selectedCourse->isModular()) {
+                $this->accessibleModuleIds = $this->selectedCourse->modules()
+                    ->where('primary_professor_id', auth()->id())
+                    ->pluck('id')
+                    ->all();
+            } else {
+                // For single structure courses, professor has access to all content
+                $this->accessibleModuleIds = [];
+            }
+            
             $this->selectedStudent = null;
             $this->showStudentDetail = false;
             $this->resetPage();
@@ -114,14 +129,37 @@ class StudentTracking extends Component
     }
 
     /**
+     * Check if professor is authorized to grade this assignment
+     */
+    protected function isAuthorizedForAssignment($assignment): bool
+    {
+        // Admin has access to everything
+        if (auth()->user()->isAdmin()) {
+            return true;
+        }
+
+        // For single structure courses, professor has access to all assignments
+        if (!$this->selectedCourse->isModular()) {
+            return true;
+        }
+
+        // For modular courses, check if assignment belongs to professor's modules
+        if ($assignment->lesson && $assignment->lesson->module_id) {
+            return in_array($assignment->lesson->module_id, $this->accessibleModuleIds, true);
+        }
+
+        return false;
+    }
+
+    /**
      * Show grading modal for a submission
      */
     public function showGrading($submissionId)
     {
-        $this->selectedSubmission = Submission::with(['assignment', 'student'])->findOrFail($submissionId);
+        $this->selectedSubmission = Submission::with(['assignment.lesson', 'student'])->findOrFail($submissionId);
         
-        // Verify user is teaching this course or is an admin
-        if (!$this->selectedCourse->isTeaching(auth()->user()) && !$this->selectedCourse->hasAdminAccess(auth()->user())) {
+        // Check if professor is authorized to grade this assignment
+        if (!$this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
             abort(403, 'You do not have access to grade this submission.');
         }
 
@@ -141,6 +179,11 @@ class StudentTracking extends Component
         
         try {
             $this->validate();
+
+            // Double-check authorization before saving
+            if (!$this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
+                abort(403, 'You do not have access to grade this submission.');
+            }
 
             // Verify grade doesn't exceed max grade
             if ($this->grade > $this->selectedSubmission->assignment->max_grade) {
@@ -205,12 +248,23 @@ class StudentTracking extends Component
     {
         if (!$this->selectedCourse) return 0;
 
-        $totalAssignments = $this->selectedCourse->assignments()->count();
+        // Filter assignments based on professor's access
+        $assignmentsQuery = $this->selectedCourse->assignments();
+        if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
+            $assignmentsQuery->whereHas('lesson', function ($query) {
+                $query->whereIn('module_id', $this->accessibleModuleIds);
+            });
+        }
+        
+        $totalAssignments = $assignmentsQuery->count();
         if ($totalAssignments === 0) return 100;
 
         $completedAssignments = Submission::where('user_id', $studentId)
             ->whereHas('assignment.lesson', function ($query) {
                 $query->where('course_id', $this->selectedCourse->id);
+                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
+                    $query->whereIn('module_id', $this->accessibleModuleIds);
+                }
             })
             ->count();
 
@@ -224,12 +278,16 @@ class StudentTracking extends Component
     {
         if (!$this->selectedCourse) return null;
 
-        $submissions = Submission::where('user_id', $studentId)
+        $submissionsQuery = Submission::where('user_id', $studentId)
             ->whereHas('assignment.lesson', function ($query) {
                 $query->where('course_id', $this->selectedCourse->id);
+                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
+                    $query->whereIn('module_id', $this->accessibleModuleIds);
+                }
             })
-            ->whereNotNull('grade')
-            ->get();
+            ->whereNotNull('grade');
+
+        $submissions = $submissionsQuery->get();
 
         if ($submissions->isEmpty()) return null;
 
@@ -303,12 +361,13 @@ class StudentTracking extends Component
         
         if ($this->showStudentDetail && $this->selectedStudent && $this->selectedCourse) {
             // Student detail view
-            return view('livewire.professor.student-tracking', [
-                'user' => $user,
-                'selectedCourse' => $this->selectedCourse,
-                'selectedStudent' => $this->selectedStudent,
-                'showStudentDetail' => true,
-            ]);
+        return view('livewire.professor.student-tracking', [
+            'user' => $user,
+            'selectedCourse' => $this->selectedCourse,
+            'selectedStudent' => $this->selectedStudent,
+            'showStudentDetail' => true,
+            'accessibleModuleIds' => $this->accessibleModuleIds,
+        ]);
         }
 
         if ($this->selectedCourse) {
@@ -331,6 +390,7 @@ class StudentTracking extends Component
                 'selectedCourse' => $this->selectedCourse,
                 'students' => $students,
                 'showStudentDetail' => false,
+                'accessibleModuleIds' => $this->accessibleModuleIds,
             ]);
         }
 
@@ -348,6 +408,7 @@ class StudentTracking extends Component
             'user' => $user,
             'courses' => $courses,
             'showStudentDetail' => false,
+            'accessibleModuleIds' => $this->accessibleModuleIds,
         ]);
     }
 }

@@ -22,6 +22,8 @@ return [
     // Course Management
     'course_management' => 'Course Management',
     'manage_my_courses' => 'Manage my courses',
+    'read_only' => 'Read Only',
+    'submission_pending_grading' => 'Submission pending grading',
     'add_course' => 'Add Course',
     'edit_course' => 'Edit Course',
     'delete_course' => 'Delete Course',
