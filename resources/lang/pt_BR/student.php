@@ -398,5 +398,12 @@ return [
     'continue_learning' => 'Continuar Aprendendo',
     'start_module' => 'Iniciar Módulo',
     'next_lesson_available' => 'Próxima aula está pronta para você',
-    'start_lesson' => 'Iniciar Aula'
+    'start_lesson' => 'Iniciar Aula',
+    'course_overview' => 'Visão Geral do Curso',
+    'modules' => 'Módulos',
+    'view_lessons' => 'Ver Aulas',
+    'module_instructor' => 'Instrutor do Módulo',
+    'module_instructor_description' => 'Este instrutor irá guiá-lo através deste módulo e fornecer suporte durante sua jornada de aprendizado.',
+    'contact_instructor' => 'Contatar Instrutor',
+    'module_assignments' => 'Exercícios do Módulo'
 ];

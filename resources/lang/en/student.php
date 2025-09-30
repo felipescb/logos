@@ -397,5 +397,12 @@ return [
     'continue_learning' => 'Continue Learning',
     'start_module' => 'Start Module',
     'next_lesson_available' => 'Next lesson is ready for you',
-    'start_lesson' => 'Start Lesson'
+    'start_lesson' => 'Start Lesson',
+    'course_overview' => 'Course Overview',
+    'modules' => 'Modules',
+    'view_lessons' => 'View Lessons',
+    'module_instructor' => 'Module Instructor',
+    'module_instructor_description' => 'This instructor will guide you through this module and provide support throughout your learning journey.',
+    'contact_instructor' => 'Contact Instructor',
+    'module_assignments' => 'Module Assignments'
 ];

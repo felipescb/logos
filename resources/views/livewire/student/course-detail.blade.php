@@ -77,8 +77,8 @@
                                                 </svg>
                                                 {{ $featuredLesson->duration_minutes }} {{ __('student.min') }}
                                             </div>
-                                        @endif
-                                    </div>
+                                @endif
+                            </div>
                                 </div>
                                 <div class="flex-shrink-0 ml-4">
                                     <a href="{{ route('student.lesson.view', $featuredLesson->id) }}" 
@@ -316,6 +316,53 @@
                             </div>
                         </div>
                         
+                        <!-- Module Professor -->
+                        @if($selectedModule->primaryProfessor)
+                            <div class="bg-white rounded-lg shadow-sm">
+                                <div class="p-6">
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('student.module_instructor') }}</h3>
+                                    
+                                    <div class="flex items-start space-x-4">
+                                        <!-- Professor Avatar -->
+                                        <div class="flex-shrink-0">
+                                            @if($selectedModule->primaryProfessor->hasAvatar())
+                                                <img class="w-16 h-16 rounded-full object-cover" 
+                                                     src="{{ $selectedModule->primaryProfessor->avatar_url }}" 
+                                                     alt="{{ $selectedModule->primaryProfessor->name }}">
+                                            @else
+                                                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                                                    <span class="text-xl font-semibold text-blue-600">
+                                                        {{ substr($selectedModule->primaryProfessor->name, 0, 1) }}
+                                                    </span>
+                                                </div>
+                                            @endif
+                                        </div>
+                                        
+                                        <!-- Professor Info -->
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-lg font-semibold text-gray-900">{{ $selectedModule->primaryProfessor->name }}</h4>
+                                            <p class="text-sm text-gray-600 mb-2">{{ $selectedModule->primaryProfessor->email }}</p>
+                                            
+                                            <!-- Professor Description/Bio -->
+                                            <div class="text-sm text-gray-700">
+                                                <p>{{ __('student.module_instructor_description') }}</p>
+                                            </div>
+                                            
+                                            <!-- Contact Button -->
+                                            <div class="mt-4">
+                                                <button class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
+                                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                    {{ __('student.contact_instructor') }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
                         <!-- Lessons List -->
                         <div class="bg-white rounded-lg shadow-sm">
                             <div class="p-6">
@@ -368,6 +415,66 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Module Assignments -->
+                        @php
+                            $moduleAssignments = $selectedModule->lessons->flatMap(function($lesson) {
+                                return $lesson->assignments;
+                            });
+                        @endphp
+                        
+                        @if($moduleAssignments->count() > 0)
+                            <div class="bg-white rounded-lg shadow-sm">
+                                <div class="p-6">
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('student.module_assignments') }}</h3>
+                                    
+                                    <div class="space-y-3">
+                                        @foreach($moduleAssignments as $assignment)
+                                            @php
+                                                $status = $this->getAssignmentStatus($assignment->id);
+                                            @endphp
+                                            
+                                            <a href="{{ route('student.assignment.view', $assignment->id) }}" 
+                                               class="block p-4 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors duration-200 group">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="flex-1 min-w-0">
+                                                        <h4 class="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors duration-200">
+                                                            {{ $assignment->title }}
+                                                        </h4>
+                                                        @if($assignment->due_date)
+                                                            <p class="text-xs text-gray-500 mt-1">
+                                                                {{ __('student.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
+                                                            </p>
+                                                        @endif
+                                                    </div>
+                                                    
+                                                    <!-- Assignment Status -->
+                                                    <div class="flex items-center space-x-3">
+                                                        @if($status === 'graded')
+                                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                                {{ __('student.graded') }}
+                                                            </span>
+                                                        @elseif($status === 'submitted')
+                                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                                {{ __('student.submitted') }}
+                                                            </span>
+                                                        @else
+                                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                                {{ __('student.not_started') }}
+                                                            </span>
+                                                        @endif
+                                                        
+                                                        <svg class="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @elseif($activeTab === 'assignments')
                     <!-- Assignments Overview -->
@@ -449,10 +556,26 @@
                     </div>
 
                                             @if($activeTab === 'lessons')
-                        <!-- Lessons List (modular-aware) -->
+                        <!-- Modular Course Navigation -->
                         @if($course->isModular())
-                            <div class="space-y-2" x-data="{ open: {} }">
-                                @foreach($course->modules->sortBy('order') as $mod)
+                            <div class="space-y-3" x-data="{ open: {} }">
+                                <!-- Course Overview -->
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                        <span class="text-sm font-semibold text-blue-900">{{ __('student.course_overview') }}</span>
+                                    </div>
+                                    <div class="text-xs text-blue-700">
+                                        {{ $course->modules->count() }} {{ __('student.modules') }} • 
+                                        {{ $course->lessons->count() }} {{ __('student.lessons') }}
+                                    </div>
+                                </div>
+
+                                <!-- Modules List -->
+                                <div class="space-y-2">
+                                    @foreach($course->modules->sortBy('order') as $index => $mod)
                                     @php
                                         $total = $mod->lessons->count();
                                         $done = $mod->lessons->filter(function($l){
@@ -460,40 +583,100 @@
                                             return $p && $p->is_completed;
                                         })->count();
                                         $pct = $total > 0 ? round(($done/$total)*100) : 0;
+                                            $isCompleted = $pct === 100;
+                                            $isInProgress = $pct > 0 && $pct < 100;
                                     @endphp
-                                    <div class="border rounded-lg">
-                                        <button class="w-full flex items-center justify-between px-3 py-2 text-left" @click="open['m{{ $mod->id }}'] = !open['m{{ $mod->id }}']">
-                                            <div>
-                                                <div class="text-sm font-semibold text-gray-900">{{ $mod->title }}</div>
-                                                <div class="text-xs text-gray-500 mt-1">{{ $pct }}%</div>
-                                                @if($mod->primaryProfessor)
-                                                    <div class="text-xs text-blue-600 mt-1">{{ __('student.instructor') }}: {{ $mod->primaryProfessor->name }}</div>
-                                                @endif
+                                        
+                                        <div class="border rounded-lg overflow-hidden {{ $isCompleted ? 'border-green-200 bg-green-50' : ($isInProgress ? 'border-blue-200 bg-blue-50' : 'border-gray-200') }}">
+                                            <!-- Module Header -->
+                                            <div class="p-3">
+                                                <div class="flex items-center justify-between mb-2">
+                                                    <div class="flex items-center space-x-2">
+                                                        <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center text-xs font-bold text-gray-600 shadow-sm">
+                                                            {{ $index + 1 }}
                                             </div>
-                                            <svg class="w-4 h-4 text-gray-400" :class="open['m{{ $mod->id }}'] ? 'transform rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                        </button>
-                                        <div class="px-2 pb-2 space-y-1" x-show="open['m{{ $mod->id }}']" x-collapse>
-                                            @foreach($mod->lessons->sortBy('order') as $lesson)
-                                                <a href="{{ route('student.lesson.view', $lesson->id) }}" 
-                                                   class="w-full text-left p-3 rounded-lg border transition-colors duration-150 border-gray-200 hover:border-gray-300 hover:bg-gray-50 block group">
-                                                    <div class="flex items-center justify-between">
                                                         <div class="flex-1 min-w-0">
-                                                            <div class="flex items-center space-x-2">
-                                                                <span class="text-sm font-medium text-gray-900">{{ $lesson->order }}.</span>
-                                                                <span class="text-sm font-medium text-gray-900 truncate">{{ $lesson->title }}</span>
-                                                            </div>
+                                                            <h4 class="text-sm font-semibold text-gray-900 truncate">{{ $mod->title }}</h4>
                                                         </div>
+                                                    </div>
+                                                    
+                                                    <!-- Module Status -->
                                                         <div class="flex items-center space-x-2">
-                                                            @if($this->getLessonProgress($lesson->id))
-                                                                <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                        @if($isCompleted)
+                                                            <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                                            </svg>
+                                                        @elseif($isInProgress)
+                                                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
                                                             @endif
                                                         </div>
+                                                </div>
+                                                
+                                                <!-- Module Progress -->
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center justify-between text-xs text-gray-600">
+                                                        <span>{{ $done }}/{{ $total }} {{ __('student.completed') }}</span>
+                                                        <span class="font-semibold">{{ $pct }}%</span>
+                                                    </div>
+                                                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                                        <div class="h-1.5 rounded-full transition-all duration-300 {{ $isCompleted ? 'bg-green-500' : 'bg-blue-500' }}" 
+                                                             style="width: {{ $pct }}%"></div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- Module Actions -->
+                                                <div class="flex items-center justify-between mt-3">
+                                                    <button @click="open['m{{ $mod->id }}'] = !open['m{{ $mod->id }}']" 
+                                                            class="flex items-center space-x-1 text-xs text-gray-600 hover:text-gray-900 transition-colors duration-150">
+                                                        <span>{{ __('student.view_lessons') }}</span>
+                                                        <svg class="w-3 h-3" :class="open['m{{ $mod->id }}'] ? 'transform rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                                        </svg>
+                                                    </button>
+                                                    
+                                                    @if($mod->primaryProfessor)
+                                                        <div class="text-xs text-gray-500 truncate max-w-24">
+                                                            {{ $mod->primaryProfessor->name }}
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Lessons List -->
+                                            <div class="border-t border-gray-200 bg-white" x-show="open['m{{ $mod->id }}']" x-collapse>
+                                                <div class="p-2 space-y-1">
+                                                    @foreach($mod->lessons->sortBy('order') as $lesson)
+                                                        <a href="{{ route('student.lesson.view', $lesson->id) }}" 
+                                                           class="flex items-center justify-between p-2 rounded-md hover:bg-gray-50 transition-colors duration-150 group">
+                                                            <div class="flex items-center space-x-2 flex-1 min-w-0">
+                                                                <div class="w-5 h-5 bg-gray-100 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
+                                                                    {{ $lesson->order }}
+                                                                </div>
+                                                                <span class="text-sm text-gray-900 truncate group-hover:text-blue-600 transition-colors duration-150">
+                                                                    {{ $lesson->title }}
+                                                                </span>
+                                                            </div>
+                                                            <div class="flex items-center space-x-1">
+                                                                @if($lesson->duration_minutes)
+                                                                    <span class="text-xs text-gray-500">{{ $lesson->duration_minutes }}min</span>
+                                                                @endif
+                                                                @if($this->getLessonProgress($lesson->id))
+                                                                    <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                                                    </svg>
+                                                                @else
+                                                                    <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                                                    </svg>
+                                                                @endif
                                                     </div>
                                                 </a>
                                             @endforeach
+                                                </div>
                                         </div>
                                     </div>
                                 @endforeach
+                                </div>
                             </div>
                         @else
                             <div class="space-y-1">
