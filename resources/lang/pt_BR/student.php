@@ -383,5 +383,20 @@ return [
     
     // Assignment Submission Additional
     'manage_attached_files' => 'Gerenciar Arquivos Anexados',
-    'submission_details' => 'Detalhes da Submissão'
+    'submission_details' => 'Detalhes da Submissão',
+    
+    // Module Navigation
+    'course_modules' => 'Módulos do Curso',
+    'select_module_to_view_lessons' => 'Selecione um módulo para ver suas aulas e começar a aprender.',
+    'module_lessons' => 'Aulas do Módulo',
+    'no_lessons_in_module' => 'Nenhuma aula disponível neste módulo.',
+    'complete' => 'Completo',
+    'total_modules' => 'Total de Módulos',
+    'module' => 'Módulo',
+    'in_progress' => 'Em Progresso',
+    'review_module' => 'Revisar Módulo',
+    'continue_learning' => 'Continuar Aprendendo',
+    'start_module' => 'Iniciar Módulo',
+    'next_lesson_available' => 'Próxima aula está pronta para você',
+    'start_lesson' => 'Iniciar Aula'
 ];

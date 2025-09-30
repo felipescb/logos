@@ -18,6 +18,7 @@ class CourseDetail extends Component
     public $course;
     public $user;
     public $activeTab = 'lessons';
+    public $selectedModule = null;
 
 
 
@@ -58,6 +59,18 @@ class CourseDetail extends Component
     {
         $this->activeTab = $tab;
         $this->resetPage();
+    }
+
+    public function selectModule($moduleId)
+    {
+        $this->selectedModule = $this->course->modules->find($moduleId);
+        $this->activeTab = 'module-lessons';
+    }
+
+    public function backToModules()
+    {
+        $this->selectedModule = null;
+        $this->activeTab = 'lessons';
     }
 
 
@@ -131,6 +144,7 @@ class CourseDetail extends Component
             'course' => $this->course,
             'user' => $this->user,
             'activeTab' => $this->activeTab,
+            'selectedModule' => $this->selectedModule,
             'courseProgress' => $this->getCourseProgress(),
             'assignmentCompletion' => $this->getAssignmentCompletion(),
         ]);

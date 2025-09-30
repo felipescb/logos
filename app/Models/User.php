@@ -26,6 +26,33 @@ class User extends Authenticatable
         'role',
         'locale',
         'avatar',
+        // Personal Information
+        'full_name',
+        'social_name',
+        'cpf',
+        'birth_date',
+        'rg_number',
+        'phone',
+        // Address Information
+        'cep',
+        'state',
+        'city',
+        'neighborhood',
+        'street',
+        'street_number',
+        'complement',
+        'identity_territory',
+        // University Information
+        'university',
+        'course',
+        'university_function',
+        'education_level',
+        // Socioeconomic Information
+        'gender',
+        'race_ethnicity',
+        'has_disability',
+        'disability_type',
+        'other_disability_type',
     ];
 
     /**
@@ -48,6 +75,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'birth_date' => 'date',
+            'has_disability' => 'boolean',
         ];
     }
 

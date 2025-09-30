@@ -382,5 +382,20 @@ return [
     
     // Assignment Submission Additional
     'manage_attached_files' => 'Manage Attached Files',
-    'submission_details' => 'Submission Details'
+    'submission_details' => 'Submission Details',
+    
+    // Module Navigation
+    'course_modules' => 'Course Modules',
+    'select_module_to_view_lessons' => 'Select a module to view its lessons and start learning.',
+    'module_lessons' => 'Module Lessons',
+    'no_lessons_in_module' => 'No lessons available in this module.',
+    'complete' => 'Complete',
+    'total_modules' => 'Total Modules',
+    'module' => 'Module',
+    'in_progress' => 'In Progress',
+    'review_module' => 'Review Module',
+    'continue_learning' => 'Continue Learning',
+    'start_module' => 'Start Module',
+    'next_lesson_available' => 'Next lesson is ready for you',
+    'start_lesson' => 'Start Lesson'
 ];
