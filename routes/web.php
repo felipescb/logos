@@ -109,6 +109,9 @@ Route::middleware([SetLocale::class])->group(function () {
             // })->name('users');
             
             Route::get('/users', App\Livewire\Admin\UserTablePage::class)->name('users');
+            Route::get('/user/{user}/profile', function (App\Models\User $user) {
+                return view('admin.user-profile', compact('user'));
+            })->name('user.profile');
             
             Route::get('/courses', function () {
                 return view('admin.courses');

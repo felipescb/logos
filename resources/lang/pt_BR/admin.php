@@ -30,6 +30,64 @@ return [
         'professor' => 'Professor',
         'student' => 'Estudante'
     ],
+    
+    // User Profile
+    'user_profile' => 'Perfil do Usuário',
+    'view_profile' => 'Ver Perfil',
+    'back_to_users' => 'Voltar aos Usuários',
+    'basic_information' => 'Informações Básicas',
+    'personal_information' => 'Informações Pessoais',
+    'university_information' => 'Informações Universitárias',
+    'quick_actions' => 'Ações Rápidas',
+    'statistics' => 'Estatísticas',
+    'view_similar_users' => 'Ver Usuários Similares',
+    'edit_user' => 'Editar Usuário',
+    'enrolled_courses' => 'Cursos Matriculados',
+    'completed_lessons' => 'Aulas Concluídas',
+    'submitted_assignments' => 'Exercícios Entregues',
+    'teaching_courses' => 'Cursos Lecionados',
+    'teaching_modules' => 'Módulos Lecionados',
+    'account_age' => 'Idade da Conta',
+    'created_at' => 'Criado em',
+    'last_updated' => 'Última Atualização',
+    'not_set' => 'Não Definido',
+    
+    // User Filters
+    'user_filters' => 'Filtros de Usuários',
+    'administrators' => 'Administradores',
+    'professors' => 'Professores',
+    'students' => 'Estudantes',
+    
+    // Personal Information Fields
+    'full_name' => 'Nome Completo',
+    'social_name' => 'Nome Social',
+    'cpf' => 'CPF',
+    'birth_date' => 'Data de Nascimento',
+    'phone' => 'Telefone',
+    'university' => 'Universidade',
+    'course' => 'Curso',
+    'university_function' => 'Função na Universidade',
+    'education_level' => 'Nível de Escolaridade',
+    'locale' => 'Idioma',
+    
+    // Functions and Education Levels
+    'functions' => [
+        'servidor' => 'Servidor',
+        'estudante' => 'Estudante',
+        'professor' => 'Professor',
+        'sociedade' => 'Sociedade',
+    ],
+    
+    'education_levels' => [
+        'sem_instrucao_fundamental_incompleto' => 'Sem instrução / Fundamental incompleto',
+        'fundamental_completo_medio_incompleto' => 'Fundamental completo / Médio incompleto',
+        'medio_completo_superior_incompleto' => 'Médio completo / Superior incompleto',
+        'superior_completo' => 'Superior completo',
+        'pos_graduacao_completo' => 'Pós-graduação completa',
+        'mestrado_completo' => 'Mestrado completo',
+        'doutorado_completo' => 'Doutorado completo',
+        'mba' => 'MBA',
+    ],
 
     // Course Management
     'course_management' => 'Gerenciamento de Cursos',

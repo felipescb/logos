@@ -30,6 +30,64 @@ return [
         'professor' => 'Professor',
         'student' => 'Student'
     ],
+    
+    // User Profile
+    'user_profile' => 'User Profile',
+    'view_profile' => 'View Profile',
+    'back_to_users' => 'Back to Users',
+    'basic_information' => 'Basic Information',
+    'personal_information' => 'Personal Information',
+    'university_information' => 'University Information',
+    'quick_actions' => 'Quick Actions',
+    'statistics' => 'Statistics',
+    'view_similar_users' => 'View Similar Users',
+    'edit_user' => 'Edit User',
+    'enrolled_courses' => 'Enrolled Courses',
+    'completed_lessons' => 'Completed Lessons',
+    'submitted_assignments' => 'Submitted Assignments',
+    'teaching_courses' => 'Teaching Courses',
+    'teaching_modules' => 'Teaching Modules',
+    'account_age' => 'Account Age',
+    'created_at' => 'Created At',
+    'last_updated' => 'Last Updated',
+    'not_set' => 'Not Set',
+    
+    // User Filters
+    'user_filters' => 'User Filters',
+    'administrators' => 'Administrators',
+    'professors' => 'Professors',
+    'students' => 'Students',
+    
+    // Personal Information Fields
+    'full_name' => 'Full Name',
+    'social_name' => 'Social Name',
+    'cpf' => 'CPF',
+    'birth_date' => 'Birth Date',
+    'phone' => 'Phone',
+    'university' => 'University',
+    'course' => 'Course',
+    'university_function' => 'University Function',
+    'education_level' => 'Education Level',
+    'locale' => 'Locale',
+    
+    // Functions and Education Levels
+    'functions' => [
+        'servidor' => 'Server',
+        'estudante' => 'Student',
+        'professor' => 'Professor',
+        'sociedade' => 'Society',
+    ],
+    
+    'education_levels' => [
+        'sem_instrucao_fundamental_incompleto' => 'No instruction / Incomplete elementary',
+        'fundamental_completo_medio_incompleto' => 'Complete elementary / Incomplete high school',
+        'medio_completo_superior_incompleto' => 'Complete high school / Incomplete higher education',
+        'superior_completo' => 'Complete higher education',
+        'pos_graduacao_completo' => 'Complete postgraduate',
+        'mestrado_completo' => 'Complete master\'s degree',
+        'doutorado_completo' => 'Complete doctorate',
+        'mba' => 'MBA',
+    ],
 
     // Course Management
     'course_management' => 'Course Management',

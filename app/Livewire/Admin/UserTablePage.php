@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Hash;
 
 class UserTablePage extends Component
 {
+    // Role filtering
+    public $roleFilter = null;
+
     // Modal states
     public $showCreateModal = false;
     public $showEditModal = false;
@@ -46,6 +49,11 @@ class UserTablePage extends Component
         'showEdit' => 'showEdit',
         'pg:eventRefresh-UserTable' => '$refresh',
     ];
+
+    public function mount()
+    {
+        $this->roleFilter = request()->get('role');
+    }
 
     public function showCreate()
     {
@@ -292,6 +300,7 @@ class UserTablePage extends Component
     {
         return view('livewire.admin.user-table', [
             'courses' => Course::orderBy('name')->get(['id','name']),
+            'roleFilter' => $this->roleFilter,
         ]);
     }
 }
