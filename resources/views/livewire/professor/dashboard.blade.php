@@ -17,20 +17,19 @@
     <!-- Courses Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($courses as $course)
-            <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+            <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
                 <!-- Course Image -->
-                <div class="mb-4">
-                    <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
-                         class="course-image-dashboard">
+                <div class="aspect-[16/9] bg-gray-100">
+                    <img src="{{ $course->image_url }}" alt="{{ $course->name }}" class="w-full h-full object-cover" />
                 </div>
                 
-                <div class="mb-4">
-                    <div class="flex items-center space-x-3 mb-3">
+                <div class="p-6">
+                    <div class="flex items-center -space-x-2 mb-3">
                         @foreach($course->professors->take(2) as $professor)
-                            <x-avatar :user="$professor" size="sm" />
+                            <x-avatar :user="$professor" size="sm" class="ring-2 ring-white" />
                         @endforeach
                         @if($course->professors->count() > 2)
-                            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600 ring-2 ring-white">
                                 +{{ $course->professors->count() - 2 }}
                             </div>
                         @endif
@@ -39,31 +38,35 @@
                     <p class="text-gray-600 text-sm mt-1">{{ $course->description ?: __('professor.no_description') }}</p>
                 </div>
                 
-                <div class="grid grid-cols-3 gap-4 text-sm text-gray-500">
-                    <div class="text-center">
-                        <div class="font-semibold text-gray-900">{{ $course->lessons_count }}</div>
-                        <div>{{ __('professor.lessons') }}</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="font-semibold text-gray-900">{{ $course->assignments_count }}</div>
-                        <div>{{ __('professor.assignments') }}</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="font-semibold text-gray-900">{{ $course->students_count }}</div>
-                        <div>{{ __('professor.students') }}</div>
+                <div class="px-6 pb-6">
+                    <div class="grid grid-cols-3 gap-4 text-sm text-gray-500">
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->lessons_count }}</div>
+                            <div>{{ __('professor.lessons') }}</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->assignments_count }}</div>
+                            <div>{{ __('professor.assignments') }}</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-semibold text-gray-900">{{ $course->students_count }}</div>
+                            <div>{{ __('professor.students') }}</div>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="mt-4 pt-4 border-t border-gray-200">
-                    <div class="flex space-x-2">
-                        <a href="{{ route('professor.course.students', $course) }}" 
-                           class="flex-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
-                            {{ __('professor.track_students') }}
-                        </a>
-                        <a href="{{ route('professor.course.management', $course) }}" 
-                           class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
-                            {{ __('professor.manage_course') }}
-                        </a>
+                <div class="px-6 pb-6">
+                    <div class="mt-2 pt-4 border-t border-gray-200">
+                        <div class="flex space-x-2">
+                            <a href="{{ route('professor.course.students', $course) }}" 
+                               class="flex-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
+                                {{ __('professor.track_students') }}
+                            </a>
+                            <a href="{{ route('professor.course.management', $course) }}" 
+                               class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-xs text-center transition-colors">
+                                {{ __('professor.manage_course') }}
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

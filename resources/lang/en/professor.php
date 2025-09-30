@@ -267,15 +267,10 @@ return [
     'error_saving_grade_please_try_again' => 'An error occurred while saving the grade. Please try again.',
     
     // File Attachments
-    'attached_files' => 'Attached Files',
-    'view_file' => 'View File',
-    
     'assignments_for_lesson' => 'Assignments for this Lesson',
     'submissions' => 'Submissions',
     'bulk_grade_assignment' => 'Bulk Grade Assignment',
     'student_submissions' => 'Student Submissions',
-    'submitted' => 'Submitted',
-    'actions' => 'Actions',
     'not_submitted' => 'Not submitted',
     'not_graded' => 'Not graded',
     'no_submissions_yet' => 'No submissions yet',
@@ -283,15 +278,12 @@ return [
     'student_submission' => 'Student Submission',
     'current_grade' => 'Current Grade',
     'assignment_overview' => 'Assignment Overview',
-    'graded' => 'Graded',
-    'pending' => 'Pending',
     'avg_grade' => 'Avg Grade',
-    'max' => 'Max',
     'optional' => 'Optional',
     'feedback_placeholder' => 'Provide constructive feedback to help the student improve...',
     'saving' => 'Saving...',
     'save_grade' => 'Save Grade',
-    
+
     'no_assignments_available' => 'No assignments available for this course yet.',
     'back_to_courses' => 'Back to Courses',
     'back_to_course' => 'Back to Course',
@@ -305,10 +297,6 @@ return [
     'no_courses_found' => 'No courses found',
     'student' => 'Student',
     'assignment' => 'Assignment',
-    'max' => 'Max',
-    'optional' => 'Optional',
-    'saving' => 'Saving',
-    'save_grade' => 'Save Grade',
 
     // Modal fields
     'lesson' => 'Lesson',
@@ -354,9 +342,10 @@ return [
     'no_files_uploaded' => 'No files uploaded yet',
     'manage_assignment_files' => 'Manage Assignment Files',
     'no_lesson_assigned' => 'No lesson assigned',
-  // File Management
+
+    // File Management
     'files_uploaded' => '{0} No files uploaded|{1} 1 file uploaded|[2,*] :count files uploaded',
-    
+
     // Bulk Grading
     'grade_to_apply' => 'Grade to Apply (Max: :max)',
     'feedback_to_apply_optional' => 'Feedback to Apply (Optional)',
@@ -365,7 +354,7 @@ return [
     'students_need_submit_before_bulk' => 'Students need to submit their assignments before you can use bulk grading.',
     'close' => 'Close',
     'apply_bulk_grade' => 'Apply Bulk Grade',
-    
+
     // Course Management Additional
     'add_content_videos_objectives' => 'Add content, videos, and learning objectives',
     'lesson_image' => 'Lesson Image:',
@@ -379,6 +368,7 @@ return [
     'module_order' => 'Module :order',
     'lesson_order' => 'Lesson :order',
     'no_modules_yet' => 'No modules created yet.',
+    'module_lessons_hidden_not_assigned' => 'Lessons hidden: you are not assigned to this module.',
     'lesson_assignment' => 'Lesson: :title',
     'manage_files' => 'Manage Files',
     'no_submissions_to_grade' => 'No submissions to grade',

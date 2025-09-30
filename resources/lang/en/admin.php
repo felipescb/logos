@@ -121,6 +121,12 @@ return [
     'module_description_optional' => 'Module Description (Optional)',
     'create_module' => 'Create Module',
     'update_module' => 'Update Module',
+    'structure_single' => 'Single (Course → Lessons)',
+    'structure_modular' => 'Modular (Course → Modules → Lessons)',
+    'course_professors_optional' => 'Course Professors (Optional)',
+    'create_course_success' => 'Course created successfully!',
+    'auto_create_first_module' => 'Auto-create first module',
+    'first_module_default_title' => 'Module 1',
 
     // System Overview
     'system_overview' => 'System Overview',
@@ -302,4 +308,8 @@ return [
     // General
     'module' => 'Module',
     'module_image' => 'Module Image',
+    'primary_professor' => 'Primary Professor',
+    'professor' => 'Professor',
+    'select_a_professor' => 'Select a professor',
+    'saving' => 'Saving...',
 ];

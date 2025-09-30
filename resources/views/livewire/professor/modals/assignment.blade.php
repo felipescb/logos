@@ -70,7 +70,12 @@
                             @if($isSavingAssignment) disabled @endif
                         >
                             <option value="">{{ __('professor.select_lesson') }}</option>
-                            @foreach($course->lessons as $lesson)
+                            @php
+                                $selectableLessons = $course->isModular()
+                                    ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
+                                    : $course->lessons;
+                            @endphp
+                            @foreach($selectableLessons as $lesson)
                                 <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
                             @endforeach
                         </select>

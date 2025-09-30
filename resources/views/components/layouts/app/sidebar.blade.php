@@ -18,6 +18,26 @@
                         <flux:navlist.item icon="chart-bar" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>{{ __('admin.system_overview') }}</flux:navlist.item>
                         <flux:navlist.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>{{ __('admin.user_management') }}</flux:navlist.item>
                         <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('admin.course_management') }}</flux:navlist.item>
+
+                        @php
+                            $recentAdminCourses = \App\Models\Course::orderBy('updated_at', 'desc')->limit(5)->get();
+                        @endphp
+                        @if($recentAdminCourses->count() > 0)
+                            <div class="mt-2 pl-2 text-[11px] uppercase tracking-wide text-gray-500">{{ __('ui.navigation.recent_courses') }}</div>
+                            @foreach($recentAdminCourses as $course)
+                                <flux:navlist.item 
+                                    icon="sparkles" 
+                                    :href="route('admin.course.management', $course)" 
+                                    wire:navigate
+                                    class="pl-8 text-sm"
+                                >
+                                    <span class="flex items-center justify-between w-full">
+                                        <span>{{ Str::limit($course->name, 22) }}</span>
+                                        <span class="text-[11px] text-gray-500">{{ $course->updated_at?->diffForHumans() }}</span>
+                                    </span>
+                                </flux:navlist.item>
+                            @endforeach
+                        @endif
                     </flux:navlist.group>
                 @endif
                 
@@ -25,6 +45,26 @@
                     <flux:navlist.group :heading="__('ui.navigation.teaching')" class="grid">
                         <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('professor.my_courses') }}</flux:navlist.item>
                         {{-- <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('professor.student_tracking') }}</flux:navlist.item> --}}
+
+                        @php
+                            $recentTeachingCourses = auth()->user()->teachingCourses()->orderBy('updated_at', 'desc')->limit(5)->get();
+                        @endphp
+                        @if($recentTeachingCourses->count() > 0)
+                            <div class="mt-2 pl-2 text-[11px] uppercase tracking-wide text-gray-500">{{ __('ui.navigation.recent_courses') }}</div>
+                            @foreach($recentTeachingCourses as $course)
+                                <flux:navlist.item 
+                                    icon="bookmark-square" 
+                                    :href="route('professor.course.management', $course)" 
+                                    wire:navigate
+                                    class="pl-8 text-sm"
+                                >
+                                    <span class="flex items-center justify-between w-full">
+                                        <span>{{ Str::limit($course->name, 22) }}</span>
+                                        <span class="text-[11px] text-gray-500">{{ $course->updated_at?->diffForHumans() }}</span>
+                                    </span>
+                                </flux:navlist.item>
+                            @endforeach
+                        @endif
                     </flux:navlist.group>
                 @endif
                 

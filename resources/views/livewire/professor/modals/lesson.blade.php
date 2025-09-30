@@ -12,7 +12,7 @@
 
         <div class="mt-3">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-medium text-gray-900" style="color: #3B82F6 !important;">{{ $editingLessonId ? __('professor.edit_lesson') : __('professor.create_new_lesson') }} - UPDATED</h3>
+                <h3 class="text-lg font-medium text-gray-900" style="color: #3B82F6 !important;">{{ $editingLessonId ? __('professor.edit_lesson') : __('professor.create_new_lesson') }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -54,8 +54,8 @@
                         class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                         @if($isSavingLesson) disabled @endif
                     >
-                        <option value="">— Select a module —</option>
-                        @foreach($course->modules as $m)
+                        <option value="">— {{ __('professor.select_module') ?? 'Select a module' }} —</option>
+                        @foreach($course->modules->whereIn('id', $accessibleModuleIds ?? []) as $m)
                             <option value="{{ $m->id }}">{{ $m->title }}</option>
                         @endforeach
                     </select>

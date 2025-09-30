@@ -120,6 +120,12 @@ return [
     'module_description_optional' => 'Descrição do Módulo (Opcional)',
     'create_module' => 'Criar Módulo',
     'update_module' => 'Atualizar Módulo',
+    'structure_single' => 'Simples (Curso → Aulas)',
+    'structure_modular' => 'Modular (Curso → Módulos → Aulas)',
+    'course_professors_optional' => 'Professores do Curso (Opcional)',
+    'create_course_success' => 'Curso criado com sucesso!',
+    'auto_create_first_module' => 'Criar primeiro módulo automaticamente',
+    'first_module_default_title' => 'Módulo 1',
 
     // System Overview
     'system_overview' => 'Visão Geral do Sistema',
@@ -295,7 +301,7 @@ return [
     'update_course' => 'Atualizar Curso',
     'description' => 'Descrição',
     'course_image' => 'Imagem do Curso',
-    'image_upload_info' => 'Carregar uma imagem (máx 2MB, JPG, PNG, GIF)',
+    'course_image_upload_info' => 'Carregar uma imagem (máx 2MB, JPG, PNG, GIF)',
     'current_image' => 'Imagem atual',
     'image_replace_info' => 'Carregar uma nova imagem para substituir a atual (máx 2MB, JPG, PNG, GIF)',
     
@@ -311,4 +317,8 @@ return [
     // General
     'module' => 'Módulo',
     'module_image' => 'Imagem do Módulo',
+    'primary_professor' => 'Professor responsável',
+    'professor' => 'Professor',
+    'select_a_professor' => 'Selecione um professor',
+    'saving' => 'Salvando...',
 ];

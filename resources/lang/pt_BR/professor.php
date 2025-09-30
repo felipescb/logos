@@ -381,6 +381,7 @@ return [
     'module_order' => 'Módulo :order',
     'lesson_order' => 'Aula :order',
     'no_modules_yet' => 'Nenhum módulo criado ainda.',
+    'module_lessons_hidden_not_assigned' => 'Aulas ocultas: você não está atribuído a este módulo.',
     'lesson_assignment' => 'Aula: :title',
     'manage_files' => 'Gerenciar Arquivos',
     'no_submissions_to_grade' => 'Nenhuma submissão para avaliar',

@@ -40,7 +40,8 @@ return [
         'app_name' => 'Logos',
         'administration' => 'Administration',
         'teaching' => 'Teaching',
-        'learning' => 'Learning'
+        'learning' => 'Learning',
+        'recent_courses' => 'Recent courses'
     ],
     'messages' => [
         'created_successfully' => 'Created successfully',

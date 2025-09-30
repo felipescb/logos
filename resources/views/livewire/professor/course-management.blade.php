@@ -90,19 +90,29 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.overview') }}
                 </button>
-                <button wire:click="setActiveTab('lessons')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    {{ __('professor.lessons') }} ({{ $stats['lessons_count'] }})
-                </button>
+                @php
+                    $visibleLessonsCount = $course->isModular()
+                        ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])->count()
+                        : ($stats['lessons_count'] ?? 0);
+                    $visibleAssignmentsCount = $course->isModular()
+                        ? $course->assignments->filter(function($a) use ($accessibleModuleIds) {
+                            return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                        })->count()
+                        : ($stats['assignments_count'] ?? 0);
+                @endphp
                 @if($course->isModular())
                 <button wire:click="setActiveTab('modules')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'modules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.modules') ?? 'Modules' }}
                 </button>
                 @endif
+                <button wire:click="setActiveTab('lessons')" 
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('professor.lessons') }} ({{ $visibleLessonsCount }})
+                </button>
                 <button wire:click="setActiveTab('assignments')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    {{ __('professor.assignments') }} ({{ $stats['assignments_count'] }})
+                    {{ __('professor.assignments') }} ({{ $visibleAssignmentsCount }})
                 </button>
             </nav>
         </div>
@@ -131,11 +141,16 @@
                                 </div>
                             </div>
                             
-                            @if($stats['lessons_count'] > 0)
+                            @php
+                                $overviewLessons = $course->isModular()
+                                    ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
+                                    : $course->lessons;
+                            @endphp
+                            @if(($overviewLessons->count() ?? 0) > 0)
                                 <div class="mt-6">
                                     <h4 class="text-md font-medium text-gray-900 mb-3">{{ __('professor.lesson_completion_rates') }}</h4>
                                     <div class="space-y-3">
-                                        @foreach($course->lessons as $lesson)
+                                        @foreach($overviewLessons as $lesson)
                                             <div class="flex items-center justify-between">
                                                 <div class="flex-1">
                                                     <div class="text-sm font-medium text-gray-900">{{ $lesson->title }}</div>
@@ -195,8 +210,21 @@
             @elseif($activeTab === 'lessons')
                 <!-- Lessons Tab -->
                 <div class="space-y-6">
-                    @if($stats['lessons_count'] > 0)
-                        @foreach($course->lessons as $lesson)
+                    @php
+                        $visibleLessons = $course->isModular()
+                            ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
+                            : $course->lessons;
+                        $visibleAssignmentsByLessonId = collect();
+                        if ($course->isModular()) {
+                            $visibleAssignmentsByLessonId = $course->assignments->filter(function($a) use ($accessibleModuleIds) {
+                                return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                            })->groupBy('lesson_id');
+                        } else {
+                            $visibleAssignmentsByLessonId = $course->assignments->groupBy('lesson_id');
+                        }
+                    @endphp
+                    @if(($visibleLessons->count() ?? 0) > 0)
+                        @foreach($visibleLessons as $lesson)
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="p-6 border-b border-gray-200">
                                     <div class="flex justify-between items-start">
@@ -275,11 +303,12 @@
                                     </div>
                                 </div>
                                 
-                                @if($lesson->assignments->count() > 0)
+                                            @php $lessonAssignments = $visibleAssignmentsByLessonId->get($lesson->id, collect()); @endphp
+                                            @if($lessonAssignments->count() > 0)
                                     <div class="p-6 bg-gray-50">
                                         <h4 class="text-lg font-medium text-gray-900 mb-4">{{ __('professor.assignments_for_lesson') ?? 'Assignments for this Lesson' }}</h4>
                                         <div class="space-y-3">
-                                            @foreach($lesson->assignments as $assignment)
+                                                    @foreach($lessonAssignments as $assignment)
                                                 <div class="bg-white border border-gray-200 rounded-lg p-4">
                                                     <div class="flex justify-between items-start">
                                                         <div>
@@ -366,13 +395,23 @@
                 </div>
 
             @elseif($activeTab === 'modules' && $course->isModular())
-                <!-- Modules Tab (read-only grouped view) -->
+                <!-- Modules Tab (shows module professor and restricts actions) -->
                 <div class="space-y-6">
                     @forelse($course->modules->sortBy('order') as $module)
                         <div class="bg-white border border-gray-200 rounded-lg">
                             <div class="p-4 border-b border-gray-200 flex items-center justify-between">
-                                <div class="font-semibold text-gray-900">{{ $module->title }}</div>
-                                <span class="text-xs text-gray-500">{{ __('professor.module_order', ['order' => $module->order]) ?? 'Module ' . $module->order }}</span>
+                                <div class="flex items-center gap-3">
+                                    <div class="font-semibold text-gray-900">{{ $module->title }}</div>
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Module {{ $module->order }}</span>
+                                    @if($module->primaryProfessor)
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                                            {{ __('admin.professor') ?? 'Professor' }}: {{ $module->primaryProfessor->name }}
+                                        </span>
+                                    @endif
+                                </div>
+                                @if(in_array($module->id, $accessibleModuleIds, true))
+                                    <button wire:click="showCreateLessonForModule({{ $module->id }})" class="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded">{{ __('professor.add_lesson') }}</button>
+                                @endif
                             </div>
                             <div class="p-4 space-y-3">
                                 @forelse($module->lessons->sortBy('order') as $lesson)
@@ -395,8 +434,15 @@
             @elseif($activeTab === 'assignments')
                 <!-- Assignments Tab -->
                 <div class="space-y-6">
-                    @if($stats['assignments_count'] > 0)
-                        @foreach($course->assignments as $assignment)
+                    @php
+                        $visibleAssignments = $course->isModular()
+                            ? $course->assignments->filter(function($a) use ($accessibleModuleIds) {
+                                return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                            })
+                            : $course->assignments;
+                    @endphp
+                    @if(($visibleAssignments->count() ?? 0) > 0)
+                        @foreach($visibleAssignments as $assignment)
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="p-6">
                                     <div class="flex justify-between items-start mb-4">

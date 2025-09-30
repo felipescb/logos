@@ -28,6 +28,10 @@ class CourseModal extends Component
     #[Rule('required|in:single,modular')]
     public $structure = 'single';
 
+    // Optional professor assignment on creation
+    public $professorIds = [];
+    public $autoCreateFirstModule = false;
+
     // Edit form properties
     #[Rule('required|string|max:255')]
     public $editName = '';
@@ -100,7 +104,7 @@ class CourseModal extends Component
      */
     public function resetForm()
     {
-        $this->reset(['name', 'description', 'image', 'structure']);
+        $this->reset(['name', 'description', 'image', 'structure', 'professorIds', 'autoCreateFirstModule']);
         $this->structure = 'single';
         $this->resetValidation();
     }
@@ -133,6 +137,8 @@ class CourseModal extends Component
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
             'structure' => 'required|in:single,modular',
+            'professorIds' => 'nullable|array',
+            'professorIds.*' => 'exists:users,id',
         ]);
 
         $imagePath = null;
@@ -152,12 +158,26 @@ class CourseModal extends Component
 
         $course = Course::create($courseData);
 
+        if ($this->structure === 'modular' && !empty($this->professorIds)) {
+            $syncData = collect($this->professorIds)->mapWithKeys(fn ($id) => [$id => ['role' => 'professor']])->toArray();
+            $course->professors()->syncWithoutDetaching($syncData);
+        }
+
+        if ($this->structure === 'modular' && $this->autoCreateFirstModule) {
+            \App\Models\Module::create([
+                'course_id' => $course->id,
+                'title' => __('admin.first_module_default_title') ?? 'Module 1',
+                'description' => null,
+                'order' => 1,
+            ]);
+        }
+
         \Log::info('Course created with ID: ' . $course->id . ', Image: ' . $course->image);
 
         $this->showModal = false;
         $this->resetForm();
         
-        session()->flash('message', 'Course created successfully!');
+        session()->flash('message', __('admin.create_course_success') ?? 'Course created successfully!');
         
         // Emit event to refresh parent component
         $this->dispatch('courseCreated');
@@ -234,6 +254,9 @@ class CourseModal extends Component
 
     public function render()
     {
-        return view('livewire.admin.course-modal');
+        $professors = \App\Models\User::where('role', 'professor')->orderBy('name')->get(['id','name','email']);
+        return view('livewire.admin.course-modal', [
+            'professors' => $professors,
+        ]);
     }
 }
