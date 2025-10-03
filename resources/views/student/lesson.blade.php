@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-white">
         <!-- Lesson Header -->
         <div class="bg-white shadow-sm border-b">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="w-full px-4 sm:px-6 lg:px-8">
                 <div class="py-6">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-4">
@@ -35,7 +35,7 @@
         </div>
 
         <!-- Breadcrumb Navigation -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="w-full px-4 sm:px-6 lg:px-8 pt-4">
             <nav class="flex" aria-label="Breadcrumb">
                 <ol class="flex items-center space-x-4">
                     <li>
@@ -71,7 +71,7 @@
         </div>
 
         <!-- Course Content with Sidebar -->
-        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="w-full py-8 px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-8 gap-8">
                 <!-- Main Content Area (Video + Content) on the left -->
                 <div class="lg:col-span-6 order-2 lg:order-1">
