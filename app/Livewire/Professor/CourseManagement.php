@@ -107,8 +107,14 @@ class CourseManagement extends Component
             return;
         }
         if ($this->course->isModular()) {
+            // Check both primary_professor_id and module_user pivot table
             $this->accessibleModuleIds = $this->course->modules()
-                ->whereHas('professors', function ($q) use ($user) { $q->where('users.id', $user->id); })
+                ->where(function ($query) use ($user) {
+                    $query->where('primary_professor_id', $user->id)
+                          ->orWhereHas('professors', function ($q) use ($user) { 
+                              $q->where('users.id', $user->id); 
+                          });
+                })
                 ->pluck('id')->all();
         } else {
             $this->accessibleModuleIds = [];
@@ -186,6 +192,11 @@ class CourseManagement extends Component
      */
     public function showCreateLesson()
     {
+        // For modular courses, ensure professor has access to at least one module
+        if ($this->course->isModular() && empty($this->accessibleModuleIds)) {
+            abort(403, 'You do not have access to any modules in this course.');
+        }
+        
         $this->resetLessonForm();
         $this->lessonOrder = $this->course->lessons()->count() + 1;
         $this->showLessonModal = true;

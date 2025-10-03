@@ -36,6 +36,7 @@
 
     <!-- Management Actions -->
     <div class="flex space-x-4">
+        @if(!$course->isModular() || !empty($accessibleModuleIds))
         <x-loading-button 
             wire:click="showCreateLesson"
             :loading="$isSavingLesson"
@@ -47,6 +48,7 @@
             </svg>
             {{ __('professor.add_lesson') }}
         </x-loading-button>
+        @endif
         
         <x-loading-button 
             wire:click="showCreateAssignment"
