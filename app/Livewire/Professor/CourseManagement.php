@@ -242,6 +242,11 @@ class CourseManagement extends Component
      */
     public function showCreateAssignment()
     {
+        // For modular courses, ensure professor has access to at least one module
+        if ($this->course->isModular() && empty($this->accessibleModuleIds)) {
+            abort(403, 'You do not have access to any modules in this course.');
+        }
+        
         $this->resetAssignmentForm();
         $this->showAssignmentModal = true;
     }

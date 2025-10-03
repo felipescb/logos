@@ -353,7 +353,6 @@ return [
     'open' => 'Open',
     
     // Professor Information
-    'course_instructor' => 'Course Instructor',
     'instructor' => 'Instructor',
     'no_instructor_assigned' => 'No instructor assigned',
     
@@ -382,7 +381,6 @@ return [
     
     // Assignment Submission Additional
     'manage_attached_files' => 'Manage Attached Files',
-    'submission_details' => 'Submission Details',
     
     // Module Navigation
     'course_modules' => 'Course Modules',
@@ -398,11 +396,24 @@ return [
     'start_module' => 'Start Module',
     'next_lesson_available' => 'Next lesson is ready for you',
     'start_lesson' => 'Start Lesson',
-    'course_overview' => 'Course Overview',
     'modules' => 'Modules',
     'view_lessons' => 'View Lessons',
     'module_instructor' => 'Module Instructor',
     'module_instructor_description' => 'This instructor will guide you through this module and provide support throughout your learning journey.',
     'contact_instructor' => 'Contact Instructor',
-    'module_assignments' => 'Module Assignments'
+    'module_assignments' => 'Module Assignments',
+    
+    // Course Assignments Page
+    'back_to_course' => 'Back to Course',
+    'select_assignment_to_view_details' => 'Select an assignment from the sidebar to view details.',
+    'submissions_overview' => 'Submissions Overview',
+    'submissions_table_description' => 'Table with all your submissions, grades and status.',
+    'actions' => 'Actions',
+    'view' => 'View',
+    'description' => 'Description',
+    'points' => 'points',
+    'grade_received' => 'Grade Received',
+    'submitted_on' => 'Submitted on',
+    'no_due_date' => 'No due date',
+    'not_submitted' => 'Not submitted'
 ];

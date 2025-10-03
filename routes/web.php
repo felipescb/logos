@@ -144,6 +144,10 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.course', ['courseId' => $courseId]);
             })->name('course.view');
             
+            Route::get('/course/{course}/exercises', function (App\Models\Course $course) {
+                return view('student.course-assignments', compact('course'));
+            })->name('course.assignments');
+            
             Route::get('/assignment/{assignment}', function (App\Models\Assignment $assignment) {
                 return view('student.assignment', compact('assignment'));
             })->name('assignment.view');

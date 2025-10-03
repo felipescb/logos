@@ -188,6 +188,7 @@
                     </div>
 
                     <!-- Quick Actions -->
+                    @if(!$course->isModular() || !empty($accessibleModuleIds))
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.quick_actions') }}</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -207,6 +208,7 @@
                             </button>
                         </div>
                     </div>
+                    @endif
                 </div>
 
             @elseif($activeTab === 'lessons')

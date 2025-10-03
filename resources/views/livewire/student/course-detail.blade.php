@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-white">
     <!-- Course Header -->
     <div class="bg-white shadow-sm border-b">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="w-full px-4 sm:px-6 lg:px-8">
             <div class="py-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-4">
@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="w-full py-8 px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
             <!-- Main Content (left) -->
             <div class="lg:col-span-5 order-2 lg:order-1">
@@ -549,10 +549,10 @@
                                 class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 {{ $activeTab === 'lessons' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                             {{ __('student.lessons') }}
                         </button>
-                        <button wire:click="setActiveTab('assignments')" 
-                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 {{ $activeTab === 'assignments' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
+                        <a href="{{ route('student.course.assignments', $course->id) }}" 
+                           class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900 text-center">
                             {{ __('student.assignments') }}
-                        </button>
+                        </a>
                     </div>
 
                                             @if($activeTab === 'lessons')

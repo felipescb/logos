@@ -354,7 +354,6 @@ return [
     'open' => 'Abrir',
     
     // Professor Information
-    'course_instructor' => 'Instrutor do Curso',
     'instructor' => 'Instrutor',
     'no_instructor_assigned' => 'Nenhum instrutor atribuído',
     
@@ -383,7 +382,6 @@ return [
     
     // Assignment Submission Additional
     'manage_attached_files' => 'Gerenciar Arquivos Anexados',
-    'submission_details' => 'Detalhes da Submissão',
     
     // Module Navigation
     'course_modules' => 'Módulos do Curso',
@@ -399,11 +397,24 @@ return [
     'start_module' => 'Iniciar Módulo',
     'next_lesson_available' => 'Próxima aula está pronta para você',
     'start_lesson' => 'Iniciar Aula',
-    'course_overview' => 'Visão Geral do Curso',
     'modules' => 'Módulos',
     'view_lessons' => 'Ver Aulas',
     'module_instructor' => 'Instrutor do Módulo',
     'module_instructor_description' => 'Este instrutor irá guiá-lo através deste módulo e fornecer suporte durante sua jornada de aprendizado.',
     'contact_instructor' => 'Contatar Instrutor',
-    'module_assignments' => 'Exercícios do Módulo'
+    'module_assignments' => 'Exercícios do Módulo',
+    
+    // Course Assignments Page
+    'back_to_course' => 'Voltar ao Curso',
+    'select_assignment_to_view_details' => 'Selecione uma tarefa da barra lateral para visualizar detalhes.',
+    'submissions_overview' => 'Visão Geral das Submissões',
+    'submissions_table_description' => 'Tabela com todas as suas submissões, notas e status.',
+    'actions' => 'Ações',
+    'view' => 'Ver',
+    'description' => 'Descrição',
+    'points' => 'pontos',
+    'grade_received' => 'Nota Recebida',
+    'submitted_on' => 'Enviado em',
+    'no_due_date' => 'Sem data de vencimento',
+    'not_submitted' => 'Não enviado'
 ];
