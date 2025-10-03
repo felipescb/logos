@@ -153,7 +153,7 @@ class User extends Authenticatable
     /**
      * Get a consistent background color for user initials
      */
-    private function getAvatarBackgroundColor(): string
+    public function getAvatarBackgroundColor(): string
     {
         $colors = [
             'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500',

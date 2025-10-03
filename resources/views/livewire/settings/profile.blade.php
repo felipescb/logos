@@ -426,11 +426,11 @@ new class extends Component {
                                     <div class="flex space-x-4">
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="has_disability" value="1" class="mr-2">
-                                            <span>Sim</span>
+                                            <span class="text-gray-900">Sim</span>
                                         </label>
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="has_disability" value="0" class="mr-2">
-                                            <span>Não</span>
+                                            <span class="text-gray-900">Não</span>
                                         </label>
                                     </div>
                                     @error('has_disability') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
@@ -485,7 +485,7 @@ new class extends Component {
                         @endif
 
                         <div class="flex items-center justify-center pt-6 border-t border-gray-200">
-                            <flux:button variant="primary" type="submit" class="px-10 py-3 text-base font-semibold bg-blue-600 hover:bg-blue-700 focus:ring-blue-500">
+                            <flux:button variant="primary" type="submit" class="px-10 py-3 text-base font-semibold bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 text-white">
                                 {{ __('settings.save') }}
                             </flux:button>
                         </div>
