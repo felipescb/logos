@@ -311,8 +311,6 @@ return [
     'supports_youtube_meet' => 'Supports YouTube, youtu.be, embed URLs, and Google Meet links',
     'order' => 'Order',
     'content' => 'Content',
-    'learning_objectives' => 'Learning Objectives (Optional)',
-    'what_students_learn' => 'What will students learn from this lesson?',
     'cancel' => 'Cancel',
     'updating' => 'Updating...',
     'create_lesson' => 'Create Lesson',
@@ -358,9 +356,8 @@ return [
     'apply_bulk_grade' => 'Apply Bulk Grade',
 
     // Course Management Additional
-    'add_content_videos_objectives' => 'Add content, videos, and learning objectives',
+    'add_content_videos' => 'Add content and videos',
     'lesson_image' => 'Lesson Image:',
-    'learning_objectives' => 'Learning Objectives:',
     'delete_lesson_confirm' => 'Are you sure you want to delete this lesson? This action cannot be undone.',
     'delete_assignment_confirm' => 'Are you sure you want to delete this assignment? This action cannot be undone.',
     'graded' => 'Graded',

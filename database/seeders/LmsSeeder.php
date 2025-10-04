@@ -64,7 +64,6 @@ class LmsSeeder extends Seeder
             'content' => 'HTML is the foundation of web development. Learn about elements, tags, and document structure.',
             'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // Sample video
             'duration_minutes' => 45,
-            'learning_objectives' => 'Understand HTML structure, learn basic tags, create simple web pages',
             'order' => 1,
         ]);
 
@@ -74,7 +73,6 @@ class LmsSeeder extends Seeder
             'content' => 'CSS makes your HTML beautiful. Learn about selectors, properties, and layouts.',
             'video_url' => 'https://www.youtube.com/watch?v=1PnVor36_40', // Sample video
             'duration_minutes' => 60,
-            'learning_objectives' => 'Master CSS selectors, understand box model, create responsive layouts',
             'order' => 2,
         ]);
 
@@ -84,7 +82,6 @@ class LmsSeeder extends Seeder
             'content' => 'JavaScript adds interactivity to your websites. Learn variables, functions, and DOM manipulation.',
             'video_url' => 'https://www.youtube.com/watch?v=W6NZfCO5SIk', // Sample video
             'duration_minutes' => 75,
-            'learning_objectives' => 'Understand JavaScript syntax, work with functions, manipulate DOM elements',
             'order' => 3,
         ]);
 

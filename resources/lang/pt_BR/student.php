@@ -310,7 +310,6 @@ return [
     'mark_complete' => 'Marcar como Concluída',
     'mark_incomplete' => 'Marcar como Incompleta',
     'video_lesson' => 'Aula em Vídeo',
-    'learning_objectives' => 'Objetivos de Aprendizagem',
     'previous' => 'Anterior',
     'next' => 'Próxima',
     

@@ -40,7 +40,6 @@ class CourseManagement extends Component
     public $lessonVideoUrl = '';
 
 
-    public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
     public $lessonModuleId = '';
@@ -171,7 +170,7 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonLearningObjectives', 'lessonOrder']);
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonOrder']);
         $this->resetValidation();
         $this->successMessage = '';
         $this->errorMessage = '';
@@ -232,7 +231,6 @@ class CourseManagement extends Component
         $this->lessonContent = $lesson->content;
         $this->lessonImage = null; // Reset image for new upload
         $this->lessonVideoUrl = $lesson->video_url;
-        $this->lessonLearningObjectives = $lesson->learning_objectives;
         $this->lessonOrder = $lesson->order;
         $this->lessonModuleId = $lesson->module_id ?? '';
         $this->showLessonModal = true;
@@ -325,7 +323,6 @@ class CourseManagement extends Component
                         'image' => $imagePath,
                         'video_url' => $this->lessonVideoUrl,
                         'duration_minutes' => null,
-                        'learning_objectives' => $this->lessonLearningObjectives,
                         'order' => $this->lessonOrder,
                     ]
                 ]);

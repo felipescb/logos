@@ -154,18 +154,6 @@
                     @error('lessonContent') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <div>
-                    <label for="lesson_objectives" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.learning_objectives') ?? 'Learning Objectives (Optional)' }}</label>
-                    <textarea 
-                        wire:model="lessonLearningObjectives" 
-                        id="lesson_objectives" 
-                        rows="3" 
-                        placeholder="{{ __('professor.what_students_learn') ?? 'What will students learn from this lesson?' }}" 
-                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900 resize-none"
-                        @if($isSavingLesson) disabled @endif
-                    ></textarea>
-                    @error('lessonLearningObjectives') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                </div>
             </div>
 
             <div class="flex justify-end space-x-4 mt-8">

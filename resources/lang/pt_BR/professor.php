@@ -324,8 +324,6 @@ return [
     'supports_youtube_meet' => 'Suporta YouTube, youtu.be, URLs de incorporação e links do Google Meet',
     'order' => 'Ordem',
     'content' => 'Conteúdo',
-    'learning_objectives' => 'Objetivos de Aprendizagem (Opcional)',
-    'what_students_learn' => 'O que os estudantes aprenderão nesta aula?',
     'select_module' => 'Selecione um módulo',
     'cancel' => 'Cancelar',
     'updating' => 'Atualizando...',
@@ -372,9 +370,8 @@ return [
     'apply_bulk_grade' => 'Aplicar Nota em Lote',
     
     // Course Management Additional
-    'add_content_videos_objectives' => 'Adicionar conteúdo, vídeos e objetivos de aprendizagem',
+    'add_content_videos' => 'Adicionar conteúdo e vídeos',
     'lesson_image' => 'Imagem da Aula:',
-    'learning_objectives' => 'Objetivos de Aprendizagem:',
     'delete_lesson_confirm' => 'Tem certeza de que deseja excluir esta aula? Esta ação não pode ser desfeita.',
     'delete_assignment_confirm' => 'Tem certeza de que deseja excluir esta tarefa? Esta ação não pode ser desfeita.',
     'graded' => 'Avaliado',

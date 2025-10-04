@@ -309,7 +309,6 @@ return [
     'mark_complete' => 'Mark Complete',
     'mark_incomplete' => 'Mark Incomplete',
     'video_lesson' => 'Video Lesson',
-    'learning_objectives' => 'Learning Objectives',
     'previous' => 'Previous',
     'next' => 'Next',
     

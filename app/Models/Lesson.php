@@ -24,7 +24,6 @@ class Lesson extends Model
         'image',
         'video_url',
         'duration_minutes',
-        'learning_objectives',
         'order',
     ];
 

@@ -74,17 +74,6 @@
             </div>
         @endif
 
-        @if($lesson->learning_objectives)
-            <!-- Learning Objectives -->
-            <div class="mb-8">
-                <h3 class="text-xl font-semibold text-gray-900 mb-6">{{ __('student.learning_objectives') }}</h3>
-                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
-                    <div class="prose prose-lg max-w-none text-blue-900 leading-relaxed">
-                        {!! nl2br(e($lesson->learning_objectives)) !!}
-                    </div>
-                </div>
-            </div>
-        @endif
 
         <!-- Lesson Navigation -->
         <div class="flex items-center justify-between pt-8 border-t border-gray-200 mt-8">

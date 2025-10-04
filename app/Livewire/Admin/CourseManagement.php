@@ -51,8 +51,6 @@ class CourseManagement extends Component
     #[Rule('nullable|integer|min:1|max:480')]
     public $lessonDurationMinutes = '';
 
-    #[Rule('nullable|string')]
-    public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
     public $lessonModuleId = '';
@@ -95,7 +93,7 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonLearningObjectives', 'lessonOrder']);
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonDurationMinutes', 'lessonOrder']);
         $this->resetValidation();
     }
 
@@ -175,7 +173,6 @@ class CourseManagement extends Component
         $this->lessonImage = null; // Reset image for new upload
         $this->lessonVideoUrl = $lesson->video_url;
         $this->lessonDurationMinutes = $lesson->duration_minutes;
-        $this->lessonLearningObjectives = $lesson->learning_objectives;
         $this->lessonOrder = $lesson->order;
         $this->lessonModuleId = $lesson->module_id ?? '';
         $this->showLessonModal = true;
@@ -242,7 +239,6 @@ class CourseManagement extends Component
             'lessonContent' => 'required|string',
             'lessonImage' => 'nullable|image|max:2048',
             'lessonVideoUrl' => 'nullable|url',
-            'lessonLearningObjectives' => 'nullable|string',
             'lessonOrder' => 'required|integer|min:1',
         ]);
 
@@ -266,7 +262,6 @@ class CourseManagement extends Component
                 'image' => $imagePath,
                 'video_url' => $this->lessonVideoUrl,
                 'duration_minutes' => null,
-                'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
                 'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
             ]);
@@ -284,7 +279,6 @@ class CourseManagement extends Component
                 'image' => $imagePath,
                 'video_url' => $this->lessonVideoUrl,
                 'duration_minutes' => null,
-                'learning_objectives' => $this->lessonLearningObjectives,
                 'order' => $this->lessonOrder,
             ]);
         }
