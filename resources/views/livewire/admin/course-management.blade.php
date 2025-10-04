@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="w-full space-y-6">
     <!-- Course Header -->
     <div class="bg-white rounded-lg shadow p-6">
         <div class="flex justify-between items-start mb-4">
@@ -225,105 +225,147 @@
                     @endif
                 </div>
             @elseif($activeTab === 'modules' && $course->isModular())
-                <!-- Modules Tab: hierarchical view -->
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center">
-                        <h3 class="text-lg font-medium text-gray-900">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
-                        <button wire:click="showCreateModule" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                            </svg>
-                            {{ __('admin.add_module') ?? 'Add Module' }}
-                        </button>
+                <!-- Modules Tab: improved grid layout -->
+                <div class="space-y-6">
+                    <!-- Header with stats and actions -->
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
+                            <div class="flex items-center gap-4 mt-2 text-sm text-gray-600">
+                                <span>{{ $course->modules->count() }} {{ __('admin.modules') ?? 'Modules' }}</span>
+                                <span>{{ $course->lessons->count() }} {{ __('admin.lessons') }}</span>
+                                <span>{{ $course->assignments->count() }} {{ __('admin.assignments') }}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button wire:click="showCreateModule" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md flex items-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                {{ __('admin.add_module') ?? 'Add Module' }}
+                            </button>
+                        </div>
                     </div>
 
-                    @forelse($course->modules->sortBy('order') as $module)
-                        <div class="bg-white rounded-lg border border-gray-200">
-                            <div class="p-4 flex items-start justify-between">
-                                <div>
-                                    <div class="flex items-center gap-3">
-                                        <h4 class="font-medium text-gray-900">{{ $module->title }}</h4>
-                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Module {{ $module->order }}</span>
-                                        @if($module->primaryProfessor)
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                                                {{ __('admin.professor') ?? 'Professor' }}: {{ $module->primaryProfessor->name }}
+                    <!-- Modules Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                        @forelse($course->modules->sortBy('order') as $module)
+                        <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                            <!-- Module Header -->
+                            <div class="p-4 border-b border-gray-100">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <h4 class="font-semibold text-gray-900">{{ $module->title }}</h4>
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                #{{ $module->order }}
                                             </span>
+                                        </div>
+                                        @if($module->primaryProfessor)
+                                            <div class="flex items-center gap-1 mb-2">
+                                                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                </svg>
+                                                <span class="text-xs text-indigo-600">{{ $module->primaryProfessor->name }}</span>
+                                            </div>
+                                        @endif
+                                        @if($module->description)
+                                            <p class="text-sm text-gray-600 line-clamp-2">{{ $module->description }}</p>
                                         @endif
                                     </div>
-                                    @if($module->description)
-                                        <p class="text-sm text-gray-600 mt-1">{{ $module->description }}</p>
-                                    @endif
-                                    @if($module->image_url)
-                                        <div class="mt-2">
-                                            <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="w-40 h-28 object-cover rounded border" />
+                                    <div class="flex flex-col gap-1 ml-4">
+                                        <button wire:click="showCreateLessonForModule({{ $module->id }})" class="px-3 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded flex items-center gap-1">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                            </svg>
+                                            {{ __('admin.add_lesson') }}
+                                        </button>
+                                        <div class="flex gap-1">
+                                            <button wire:click="showEditModule({{ $module->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer" title="{{ __('admin.edit') }}">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
+                                            </button>
+                                            <button wire:click="deleteModule({{ $module->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" title="{{ __('admin.delete') }}" onclick="return confirm('{{ __('admin.delete_confirmation_module') ?? 'Are you sure you want to delete this module?' }}')">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                            </button>
                                         </div>
-                                    @endif
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button wire:click="showCreateLessonForModule({{ $module->id }})" class="px-2 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded">{{ __('admin.add_lesson') }}</button>
-                                    <button wire:click="showEditModule({{ $module->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">{{ __('admin.edit') }}</button>
-                                    <button wire:click="deleteModule({{ $module->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_module') ?? 'Are you sure you want to delete this module?' }}')">{{ __('admin.delete') }}</button>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="border-t bg-gray-50">
-                                <div class="px-4 py-3 flex items-center justify-between">
-                                    <div class="text-sm font-medium text-gray-700">{{ __('admin.lessons') }}</div>
-                                    @if($module->lessons->isNotEmpty())
-                                        <div class="text-xs text-gray-500">{{ $module->lessons->count() }} {{ __('admin.lessons') }}</div>
-                                    @endif
+                            <!-- Lessons Section -->
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
+                                        </svg>
+                                        <span class="text-sm font-medium text-gray-700">{{ __('admin.lessons') }}</span>
+                                        @if($module->lessons->isNotEmpty())
+                                            <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">{{ $module->lessons->count() }}</span>
+                                        @endif
+                                    </div>
                                 </div>
-                                <ul class="px-4 pb-4 space-y-2">
-                                    @forelse($module->lessons->sortBy('order') as $lesson)
-                                        <li class="bg-white p-3 rounded border">
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex-1">
-                                                    <div class="font-medium text-gray-900">{{ $lesson->title }}</div>
-                                                    <div class="text-xs text-gray-500 mt-1">{{ __('admin.order') ?? 'Order' }}: {{ $lesson->order }}</div>
-                                                </div>
-                                                <div class="flex items-center gap-2">
-                                                    <button wire:click="showCreateAssignmentForLesson({{ $lesson->id }})" class="px-2 py-1 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded">{{ __('admin.add_assignment') }}</button>
-                                                    <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">{{ __('admin.edit') }}</button>
-                                                    <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">{{ __('admin.delete') }}</button>
+                                
+                                @if($module->lessons->isNotEmpty())
+                                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                                        @foreach($module->lessons->sortBy('order') as $lesson)
+                                            <div class="bg-gray-50 p-3 rounded-lg border">
+                                                <div class="flex items-start justify-between">
+                                                    <div class="flex-1">
+                                                        <div class="font-medium text-gray-900 text-sm">{{ $lesson->title }}</div>
+                                                        <div class="text-xs text-gray-500 mt-1">{{ __('admin.order') ?? 'Order' }}: {{ $lesson->order }}</div>
+                                                        @if($lesson->assignments->isNotEmpty())
+                                                            <div class="text-xs text-purple-600 mt-1">{{ $lesson->assignments->count() }} {{ __('admin.assignments') }}</div>
+                                                        @endif
+                                                    </div>
+                                                    <div class="flex items-center gap-1 ml-2">
+                                                        <button wire:click="showCreateAssignmentForLesson({{ $lesson->id }})" class="text-purple-600 hover:text-purple-900 cursor-pointer" title="{{ __('admin.add_assignment') }}">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                                            </svg>
+                                                        </button>
+                                                        <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer" title="{{ __('admin.edit') }}">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                            </svg>
+                                                        </button>
+                                                        <button wire:click="deleteLesson({{ $lesson->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" title="{{ __('admin.delete') }}" onclick="return confirm('{{ __('admin.delete_confirmation_lesson') }}')">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            @if($lesson->assignments->isNotEmpty())
-                                                <div class="mt-3 pl-3 border-l">
-                                                    <div class="text-xs font-medium text-gray-700 mb-2">{{ __('admin.assignments') }}</div>
-                                                    <ul class="space-y-2">
-                                                        @foreach($lesson->assignments as $ass)
-                                                            <li class="bg-gray-50 p-2 rounded border">
-                                                                <div class="flex items-start justify-between">
-                                                                    <div>
-                                                                        <div class="text-sm text-gray-900">{{ $ass->title }}</div>
-                                                                        @if($ass->due_date)
-                                                                            <div class="text-xs text-gray-500">{{ __('admin.due') }}: {{ $ass->due_date->locale('pt_BR')->translatedFormat('d \\d\\e M \\d\\e Y') }}</div>
-                                                                        @endif
-                                                                    </div>
-                                                                    <div class="flex items-center gap-2">
-                                                                        <button wire:click="showAssignmentFiles({{ $ass->id }})" class="text-green-600 hover:text-green-900 cursor-pointer">{{ __('admin.manage_files') }}</button>
-                                                                        <button wire:click="showEditAssignment({{ $ass->id }})" class="text-blue-600 hover:text-blue-900 cursor-pointer">{{ __('admin.edit') }}</button>
-                                                                        <button wire:click="deleteAssignment({{ $ass->id }})" class="text-red-600 hover:text-red-900 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_assignment') }}')">{{ __('admin.delete') }}</button>
-                                                                    </div>
-                                                                </div>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                </div>
-                                            @endif
-                                        </li>
-                                    @empty
-                                        <li class="text-sm text-gray-500">{{ __('admin.no_lessons_created_yet') }}</li>
-                                    @endforelse
-                                </ul>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="text-center py-4 text-gray-500">
+                                        <p class="text-sm">{{ __('admin.no_lessons_created_yet') }}</p>
+                                    </div>
+                                @endif
                             </div>
                         </div>
-                    @empty
-                        <div class="text-center py-8 text-gray-500">
-                            <p>{{ __('admin.no_modules_created_yet') ?? 'No modules created yet.' }}</p>
-                            <button wire:click="showCreateModule" class="mt-2 text-indigo-600 hover:text-indigo-800">{{ __('admin.create_first_module') ?? 'Create first module' }}</button>
-                        </div>
-                    @endforelse
+                        @empty
+                            <div class="col-span-full text-center py-12 text-gray-500">
+                                <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
+                                </svg>
+                                <h3 class="text-lg font-medium text-gray-900 mb-2">{{ __('admin.no_modules_created_yet') ?? 'No modules created yet.' }}</h3>
+                                <p class="text-gray-600 mb-4">{{ __('admin.create_your_first_module') ?? 'Start by creating your first course module.' }}</p>
+                                <button wire:click="showCreateModule" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md flex items-center mx-auto">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                    {{ __('admin.create_first_module') ?? 'Create first module' }}
+                                </button>
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
             @elseif($activeTab === 'assignments')
                 <!-- Assignments Tab -->
