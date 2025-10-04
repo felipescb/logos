@@ -384,6 +384,7 @@ class CourseManagement extends Component
                 'max_grade' => $this->assignmentMaxGrade,
                 'lesson_id' => $this->selectedLessonId,
                 'course_id' => $this->course->id,
+                'responsible_teacher_id' => auth()->id(),
             ]);
         }
 

@@ -376,5 +376,12 @@ return [
     'no_submissions_to_grade' => 'No submissions to grade',
     'bulk_grade' => 'Bulk Grade',
     'no_assignments_available' => 'No assignments available',
-    'student_submission' => 'Student Submission'
+    'student_submission' => 'Student Submission',
+    'not_authorized' => 'Not authorized',
+    'responsible_teacher' => 'Responsible Teacher',
+    'your_assignments' => 'Your Assignments',
+    'other_assignments' => 'Other Assignments',
+    'other_assignments_description' => 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.',
+    'view_only' => 'View Only',
+    'lesson' => 'Lesson'
 ];

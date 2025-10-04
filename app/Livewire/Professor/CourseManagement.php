@@ -80,6 +80,7 @@ class CourseManagement extends Component
     // Feedback messages
     public $successMessage = '';
     public $errorMessage = '';
+    public $gradingErrorMessage = '';
 
     /**
      * Mount the component with a course
@@ -441,6 +442,7 @@ class CourseManagement extends Component
                 Assignment::create([
                     'lesson_id' => $this->selectedLessonId,
                     'course_id' => $this->course->id,
+                    'responsible_teacher_id' => auth()->id(),
                     'title' => $this->assignmentTitle,
                     'description' => $this->assignmentDescription,
                     'due_date' => $this->assignmentDueDate,
@@ -544,7 +546,7 @@ class CourseManagement extends Component
         $this->editingAssignmentForFiles = null;
         $this->selectedSubmission = null;
         $this->selectedAssignment = null;
-        $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback']);
+        $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback', 'gradingErrorMessage']);
         
         // Reset all loading states
         $this->isSavingLesson = false;
@@ -579,16 +581,24 @@ class CourseManagement extends Component
      */
     public function showGrading($submissionId)
     {
-        $this->selectedSubmission = Submission::with(['student', 'assignment'])->findOrFail($submissionId);
+        $this->selectedSubmission = Submission::with(['student', 'assignment.responsibleTeacher'])->findOrFail($submissionId);
         
         // Verify the submission belongs to this course
         if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
             abort(403, 'You do not have access to this submission.');
         }
         
+        // Check if user is authorized to grade this assignment
+        if (!$this->selectedSubmission->assignment->isAuthorizedToGrade(auth()->user())) {
+            abort(403, 'You are not authorized to grade this assignment.');
+        }
+        
         // Pre-fill the form with existing grade and feedback
         $this->grade = $this->selectedSubmission->grade ?? '';
         $this->feedback = $this->selectedSubmission->feedback ?? '';
+        
+        // Clear any previous error messages
+        $this->gradingErrorMessage = '';
         
         $this->showGradingModal = true;
     }
@@ -617,11 +627,19 @@ class CourseManagement extends Component
         $this->gradingSubmissionId = $this->selectedSubmission->id;
         
         try {
-            $this->validate();
+            $this->validate([
+                'grade' => 'required|numeric|min:0|max:100',
+                'feedback' => 'nullable|string|max:1000'
+            ]);
             
             // Verify the submission belongs to this course
             if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
                 abort(403, 'You do not have access to this submission.');
+            }
+            
+            // Double-check authorization before saving
+            if (!$this->selectedSubmission->assignment->isAuthorizedToGrade(auth()->user())) {
+                abort(403, 'You are not authorized to grade this assignment.');
             }
             
             // Update the submission
@@ -641,7 +659,13 @@ class CourseManagement extends Component
             $this->course->refresh();
             
         } catch (\Exception $e) {
-            session()->flash('error', __('professor.error_saving_grade_please_try_again'));
+            $this->gradingErrorMessage = __('professor.error_saving_grade_please_try_again');
+            \Log::error('Error saving grade', [
+                'error' => $e->getMessage(),
+                'submission_id' => $this->selectedSubmission->id ?? null,
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString()
+            ]);
         } finally {
             $this->isGrading = false;
             $this->gradingSubmissionId = null;
@@ -655,7 +679,7 @@ class CourseManagement extends Component
     {
         $this->showGradingModal = false;
         $this->selectedSubmission = null;
-        $this->reset(['grade', 'feedback']);
+        $this->reset(['grade', 'feedback', 'gradingErrorMessage']);
     }
 
     /**
@@ -697,6 +721,11 @@ class CourseManagement extends Component
             abort(404, 'Assignment not found.');
         }
         
+        // Check if user is authorized to grade this assignment
+        if (!$this->selectedAssignment->isAuthorizedToGrade(auth()->user())) {
+            abort(403, 'You are not authorized to grade this assignment.');
+        }
+        
         $this->showBulkGradingModal = true;
     }
 
@@ -712,6 +741,11 @@ class CourseManagement extends Component
                 'bulkGrade' => 'required|integer|min:0|max:' . $this->selectedAssignment->max_grade,
                 'bulkFeedback' => 'nullable|string|max:1000',
             ]);
+            
+            // Double-check authorization before applying bulk grades
+            if (!$this->selectedAssignment->isAuthorizedToGrade(auth()->user())) {
+                abort(403, 'You are not authorized to grade this assignment.');
+            }
             
             // Get all ungraded submissions for this assignment
             $ungradedSubmissions = $this->selectedAssignment->submissions()->whereNull('grade')->get();

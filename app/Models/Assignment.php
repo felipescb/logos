@@ -20,6 +20,7 @@ class Assignment extends Model
     protected $fillable = [
         'lesson_id',
         'course_id',
+        'responsible_teacher_id',
         'title',
         'description',
         'due_date',
@@ -49,6 +50,61 @@ class Assignment extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    /**
+     * Get the teacher responsible for this assignment
+     */
+    public function responsibleTeacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'responsible_teacher_id');
+    }
+
+    /**
+     * Get the responsible teacher for this assignment based on hierarchy:
+     * 1. Assignment creator (responsible_teacher_id)
+     * 2. Module's primary professor (if modular course)
+     * 3. Course's first professor (if non-modular course)
+     */
+    public function getResponsibleTeacherAttribute()
+    {
+        // 1. If assignment has a specific responsible teacher, return that
+        if ($this->responsible_teacher_id) {
+            return \App\Models\User::find($this->responsible_teacher_id);
+        }
+
+        // 2. If modular course, get module's primary professor
+        if ($this->lesson && $this->lesson->module && $this->lesson->module->primary_professor_id) {
+            return $this->lesson->module->primaryProfessor;
+        }
+
+        // 3. If non-modular course, get course's first professor
+        if ($this->course && $this->course->professors()->count() > 0) {
+            return $this->course->professors()->first();
+        }
+
+        return null;
+    }
+
+    /**
+     * Check if a user is authorized to grade this assignment
+     */
+    public function isAuthorizedToGrade($user): bool
+    {
+        // Admin can always grade
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        $responsibleTeacher = $this->responsible_teacher;
+
+        // If no responsible teacher found, deny access
+        if (!$responsibleTeacher) {
+            return false;
+        }
+
+        // Check if user is the responsible teacher
+        return $responsibleTeacher->id === $user->id;
     }
 
     /**

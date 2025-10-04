@@ -391,4 +391,11 @@ return [
     'bulk_grade' => 'Avaliar em Lote',
     'no_assignments_available' => 'Nenhuma tarefa disponível',
     'student_submission' => 'Submissão do Estudante',
+    'not_authorized' => 'Não autorizado',
+    'responsible_teacher' => 'Professor Responsável',
+    'your_assignments' => 'Suas Tarefas',
+    'other_assignments' => 'Outras Tarefas',
+    'other_assignments_description' => 'Estas são tarefas de outros professores neste curso. Você pode visualizá-las mas não pode avaliar as submissões.',
+    'view_only' => 'Somente Visualização',
+    'lesson' => 'Aula',
 ];

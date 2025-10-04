@@ -444,19 +444,38 @@
                                 return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
                             })
                             : $course->assignments;
+                        
+                        // Separate authorized and non-authorized assignments
+                        $authorizedAssignments = $visibleAssignments->filter(function($assignment) {
+                            return $assignment->isAuthorizedToGrade(auth()->user());
+                        });
+                        
+                        $otherAssignments = $visibleAssignments->filter(function($assignment) {
+                            return !$assignment->isAuthorizedToGrade(auth()->user());
+                        });
                     @endphp
-                    @if(($visibleAssignments->count() ?? 0) > 0)
-                        @foreach($visibleAssignments as $assignment)
+                    
+                    @if(($authorizedAssignments->count() ?? 0) > 0)
+                        <!-- Authorized Assignments (Full View) -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.your_assignments') ?? 'Your Assignments' }} ({{ $authorizedAssignments->count() }})</h3>
+                            <div class="space-y-6">
+                                @foreach($authorizedAssignments as $assignment)
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="p-6">
                                     <div class="flex justify-between items-start mb-4">
                                         <div class="flex-1">
                                             <h3 class="text-xl font-semibold text-gray-900">{{ $assignment->title }}</h3>
                                             @if($assignment->lesson)
-                                                <p class="text-sm text-gray-500 mt-1">{{ __('professor.lesson_assignment', ['title' => $assignment->lesson->title]) ?? 'Lesson: ' . $assignment->lesson->title }}</p>
+                                                <p class="text-sm text-gray-600 mt-1">{{ __('professor.lesson_assignment', ['title' => $assignment->lesson->title]) ?? 'Lesson: ' . $assignment->lesson->title }}</p>
+                                            @endif
+                                            @if($assignment->responsible_teacher)
+                                                <p class="text-sm text-gray-700 mt-1 font-medium">
+                                                    {{ __('professor.responsible_teacher') ?? 'Responsible Teacher' }}: {{ $assignment->responsible_teacher->name }}
+                                                </p>
                                             @endif
                                             <p class="text-gray-600 mt-2">{{ Str::limit($assignment->description, 200) }}</p>
-                                            <div class="flex items-center space-x-4 mt-3 text-sm text-gray-500">
+                                            <div class="flex items-center space-x-4 mt-3 text-sm text-gray-600">
                                                 @if($assignment->due_date)
                                                     <span>{{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</span>
                                                 @endif
@@ -472,7 +491,8 @@
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path>
                                                  </svg>
                                              </button>
-                                             <button wire:click="showBulkGrading({{ $assignment->id }})" 
+                                             @if($assignment->isAuthorizedToGrade(auth()->user()))
+                                                <button wire:click="showBulkGrading({{ $assignment->id }})" 
                                                      class="{{ $assignment->submissions->count() > 0 ? 'text-purple-600 hover:text-purple-900 hover:bg-purple-50' : 'text-gray-400 cursor-not-allowed' }} p-2 rounded-md transition-colors duration-150" 
                                                      title="{{ $assignment->submissions->count() > 0 ? __('professor.bulk_grade') ?? 'Bulk Grade' : __('professor.no_submissions_to_grade') ?? 'No submissions to grade' }}"
                                                      {{ $assignment->submissions->count() == 0 ? 'disabled' : '' }}>
@@ -480,6 +500,15 @@
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 00-2 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                                                  </svg>
                                              </button>
+                                             @else
+                                                 <button class="text-gray-300 p-2 rounded-md cursor-not-allowed" 
+                                                         title="{{ __('professor.not_authorized') ?? 'Not authorized' }}" 
+                                                         disabled>
+                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                                     </svg>
+                                                 </button>
+                                             @endif
                                              <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer">
                                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -507,12 +536,12 @@
                                             <h4 class="font-medium text-gray-900 mb-3">{{ __('professor.student_submissions') ?? 'Student Submissions' }}</h4>
                                             <div class="overflow-x-auto">
                                                 <table class="min-w-full divide-y divide-gray-200">
-                                                    <thead class="bg-gray-50">
+                                                    <thead class="bg-gray-100">
                                                         <tr>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.student') }}</th>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.submitted') }}</th>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.grade') }}</th>
-                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('professor.actions') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">{{ __('professor.student') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">{{ __('professor.submitted') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">{{ __('professor.grade') }}</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">{{ __('professor.actions') }}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody class="bg-white divide-y divide-gray-200">
@@ -528,14 +557,18 @@
                                                                             {{ $submission->grade }}/{{ $assignment->max_grade }}
                                                                         </span>
                                                                     @else
-                                                                        <span class="text-gray-500 text-sm">{{ __('professor.not_graded') }}</span>
+                                                                        <span class="text-gray-600 text-sm font-medium">{{ __('professor.not_graded') }}</span>
                                                                     @endif
                                                                 </td>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
-                                                                                                                                         <button wire:click="showGrading({{ $submission->id }})" 
-                                                                             class="text-blue-600 hover:text-blue-900 cursor-pointer">
-                                                                         {{ $submission->isGraded() ? __('professor.edit_grade') : __('professor.grade') }}
-                                                                     </button>
+                                                                    @if($assignment->isAuthorizedToGrade(auth()->user()))
+                                                                        <button wire:click="showGrading({{ $submission->id }})" 
+                                                                                class="text-blue-600 hover:text-blue-900 cursor-pointer">
+                                                                            {{ $submission->isGraded() ? __('professor.edit_grade') : __('professor.grade') }}
+                                                                        </button>
+                                                                    @else
+                                                                        <span class="text-gray-400 text-sm">{{ __('professor.not_authorized') ?? 'Not authorized' }}</span>
+                                                                    @endif
                                                                 </td>
                                                             </tr>
                                                         @endforeach
@@ -548,8 +581,69 @@
                                     @endif
                                 </div>
                             </div>
-                        @endforeach
-                    @else
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    
+                    @if(($otherAssignments->count() ?? 0) > 0)
+                        <!-- Other Assignments (Compact View) -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.other_assignments') ?? 'Other Assignments' }} ({{ $otherAssignments->count() }})</h3>
+                            <p class="text-sm text-gray-600 mb-4">{{ __('professor.other_assignments_description') ?? 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.' }}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                @foreach($otherAssignments as $assignment)
+                                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h4 class="text-sm font-semibold text-gray-900">{{ $assignment->title }}</h4>
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                                {{ __('professor.view_only') ?? 'View Only' }}
+                                            </span>
+                                        </div>
+                                        
+                                        @if($assignment->lesson)
+                                            <p class="text-xs text-gray-600 mb-1">{{ __('professor.lesson') ?? 'Lesson' }}: {{ $assignment->lesson->title }}</p>
+                                        @endif
+                                        
+                                        @if($assignment->responsible_teacher)
+                                            <p class="text-xs text-gray-700 mb-2 font-medium">
+                                                {{ __('professor.responsible_teacher') ?? 'Responsible Teacher' }}: {{ $assignment->responsible_teacher->name }}
+                                            </p>
+                                        @endif
+                                        
+                                        <p class="text-xs text-gray-600 mb-3">{{ Str::limit($assignment->description, 100) }}</p>
+                                        
+                                        <div class="flex items-center justify-between text-xs text-gray-500">
+                                            <div class="flex items-center space-x-3">
+                                                @if($assignment->due_date)
+                                                    <span>{{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}</span>
+                                                @endif
+                                                <span>{{ $assignment->max_grade }} pts</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                                </svg>
+                                                {{ $assignment->submissions->count() }}/{{ $stats['students_count'] }}
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Submission Status Summary -->
+                                        @if($assignment->submissions->count() > 0)
+                                            <div class="mt-3 pt-3 border-t border-gray-200">
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-green-600">{{ $assignment->submissions->where('grade', '!=', null)->count() }} {{ __('professor.graded') ?? 'Graded' }}</span>
+                                                    <span class="text-yellow-600">{{ $assignment->submissions->where('grade', null)->count() }} {{ __('professor.pending') ?? 'Pending' }}</span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    
+                    @if(($visibleAssignments->count() ?? 0) === 0)
                         <div class="bg-white border border-gray-200 rounded-lg p-12 text-center">
                             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
