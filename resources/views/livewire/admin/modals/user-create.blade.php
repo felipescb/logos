@@ -47,7 +47,7 @@
         </div>
 
         <div>
-            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.password') }}</label>
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.password_label') }}</label>
             <input 
                 wire:model="password" 
                 type="password" 

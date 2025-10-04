@@ -310,6 +310,15 @@ return [
     'engagement' => 'Engajamento',
     'active_users_7d' => 'Usuários Ativos (7d)',
     'avg_submissions' => 'Média de Submissões',
+    'view_all' => 'Ver Tudo',
+    'entries' => 'entradas',
+    'date' => 'Data',
+    'assignment' => 'Tarefa',
+    'rank' => 'Posição',
+    'percentage' => 'Porcentagem',
+    'this_month' => 'Este Mês',
+    'last_7_days' => 'Últimos 7 Dias',
+    'export_data' => 'Exportar Dados',
 
     // Quick Actions
     'quick_actions' => 'Ações Rápidas',

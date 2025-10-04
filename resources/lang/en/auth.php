@@ -3,6 +3,9 @@
 return [
     'failed' => 'These credentials do not match our records.',
     'password' => 'The provided password is incorrect.',
+    'password_label' => 'Password',
+    'password_placeholder' => 'Enter your password',
+    'confirm_password_placeholder' => 'Confirm your password',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
     // Login Page

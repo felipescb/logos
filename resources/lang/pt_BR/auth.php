@@ -3,6 +3,9 @@
 return [
     'failed' => 'Essas credenciais não correspondem aos nossos registros.',
     'password' => 'A senha fornecida está incorreta.',
+    'password_label' => 'Senha',
+    'password_placeholder' => 'Digite sua senha',
+    'confirm_password_placeholder' => 'Confirme sua senha',
     'throttle' => 'Muitas tentativas de login. Tente novamente em :seconds segundos.',
 
     // Login Page

@@ -66,11 +66,11 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <!-- Password -->
         <flux:input
             wire:model="password"
-            :label="__('auth.password')"
+            :label="__('auth.password_label')"
             type="password"
             required
             autocomplete="new-password"
-            :placeholder="__('auth.password')"
+            :placeholder="__('auth.password_placeholder')"
             viewable
         />
 
@@ -81,7 +81,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             type="password"
             required
             autocomplete="new-password"
-            :placeholder="__('auth.confirm_password')"
+            :placeholder="__('auth.confirm_password_placeholder')"
             viewable
         />
 

@@ -47,7 +47,7 @@
         </div>
 
         <div>
-            <label for="edit_password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.password') }} ({{ __('ui.messages.no_changes') }})</label>
+            <label for="edit_password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('auth.password_label') }} ({{ __('ui.messages.no_changes') }})</label>
             <input 
                 wire:model="editPassword" 
                 type="password" 

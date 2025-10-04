@@ -310,6 +310,15 @@ return [
     'engagement' => 'Engagement',
     'active_users_7d' => 'Active Users (7d)',
     'avg_submissions' => 'Avg Submissions',
+    'view_all' => 'View All',
+    'entries' => 'entries',
+    'date' => 'Date',
+    'assignment' => 'Assignment',
+    'rank' => 'Rank',
+    'percentage' => 'Percentage',
+    'this_month' => 'This Month',
+    'last_7_days' => 'Last 7 Days',
+    'export_data' => 'Export Data',
 
     // Quick Actions
     'quick_actions' => 'Quick Actions',

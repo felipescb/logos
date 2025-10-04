@@ -30,8 +30,6 @@ class AdminDashboard extends Component
             'total_users' => User::count(),
             'total_courses' => Course::count(),
             'total_submissions' => Submission::count(),
-            'active_sessions' => $this->getActiveSessions(),
-            'system_health' => $this->getSystemHealth(),
         ];
     }
 
@@ -63,27 +61,6 @@ class AdminDashboard extends Component
         ];
     }
 
-    public function getActiveSessions()
-    {
-        // For now, return a placeholder. In production, you'd track actual sessions
-        return rand(15, 45);
-    }
-
-    public function getSystemHealth()
-    {
-        // Check various system health indicators
-        $health = 100;
-        
-        // Check if there are any courses without lessons
-        $coursesWithoutLessons = Course::whereDoesntHave('lessons')->count();
-        if ($coursesWithoutLessons > 0) $health -= 10;
-        
-        // Check if there are any users without roles
-        $usersWithoutRoles = User::whereNull('role')->count();
-        if ($usersWithoutRoles > 0) $health -= 15;
-        
-        return max(0, $health);
-    }
 
     public function getRecentEnrollments()
     {

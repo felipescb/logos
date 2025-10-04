@@ -186,7 +186,7 @@
             </flux:field>
 
             <flux:field>
-                <flux:label>{{ __('auth.password') }}</flux:label>
+                <flux:label>{{ __('auth.password_label') }}</flux:label>
                 <flux:input type="password" wire:model="password" :disabled="$isCreatingUser" />
                 <flux:error name="password" />
             </flux:field>
@@ -247,7 +247,7 @@
             </flux:field>
 
             <flux:field>
-                <flux:label>{{ __('auth.password') }} ({{ __('ui.messages.no_changes') }})</flux:label>
+                <flux:label>{{ __('auth.password_label') }} ({{ __('ui.messages.no_changes') }})</flux:label>
                 <flux:input type="password" wire:model="editPassword" :disabled="$isUpdatingUser" />
                 <flux:error name="editPassword" />
             </flux:field>

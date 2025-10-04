@@ -102,7 +102,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             type="password"
             required
             autocomplete="new-password"
-            :placeholder="__('Confirm password')"
+            :placeholder="__('auth.confirm_password_placeholder')"
             viewable
         />
 

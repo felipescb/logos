@@ -6,7 +6,7 @@
     </div>
 
     <!-- System Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
             <div class="flex items-center">
                 <div class="p-2 bg-blue-100 rounded-lg">
@@ -49,33 +49,6 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
-            <div class="flex items-center">
-                <div class="p-2 bg-yellow-100 rounded-lg">
-                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">{{ __('admin.active_sessions') }}</p>
-                    <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['active_sessions'] ?? 0 }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow p-6 border-l-4 {{ ($systemStats['system_health'] ?? 0) >= 80 ? 'border-green-500' : (($systemStats['system_health'] ?? 0) >= 60 ? 'border-yellow-500' : 'border-red-500') }}">
-            <div class="flex items-center">
-                <div class="p-2 {{ ($systemStats['system_health'] ?? 0) >= 80 ? 'bg-green-100' : (($systemStats['system_health'] ?? 0) >= 60 ? 'bg-yellow-100' : 'bg-red-100') }} rounded-lg">
-                    <svg class="w-6 h-6 {{ ($systemStats['system_health'] ?? 0) >= 80 ? 'text-green-600' : (($systemStats['system_health'] ?? 0) >= 60 ? 'text-yellow-600' : 'text-red-600') }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-500">{{ __('admin.system_health') }}</p>
-                    <p class="text-2xl font-semibold text-gray-900">{{ $systemStats['system_health'] ?? 0 }}%</p>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- System Alerts -->
@@ -107,133 +80,200 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Recent Activity -->
         <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.recent_activity') }}</h3>
-            <div class="space-y-4">
-                <!-- Recent Enrollments -->
-                <div>
-                    <h4 class="text-sm font-medium text-gray-700 mb-2">{{ __('admin.recent_enrollments') }}</h4>
-                    <div class="space-y-2">
-                        @forelse($recentActivity['recent_enrollments'] ?? [] as $enrollment)
-                            <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-900">{{ $enrollment->user_name }}</span>
-                                <span class="text-gray-500">{{ $enrollment->course_name }}</span>
-                                <span class="text-gray-400">{{ \Carbon\Carbon::parse($enrollment->created_at)->diffForHumans() }}</span>
-                            </div>
-                        @empty
-                            <p class="text-gray-500 text-sm">{{ __('admin.no_recent_enrollments') }}</p>
-                        @endforelse
-                    </div>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">{{ __('admin.recent_activity') }}</h3>
+                <div class="flex space-x-2">
+                    <button class="px-3 py-1 text-xs bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors">
+                        {{ __('admin.view_all') }}
+                    </button>
                 </div>
+            </div>
+            
+            <!-- Recent Enrollments Table -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="text-sm font-medium text-gray-700">{{ __('admin.recent_enrollments') }}</h4>
+                    <span class="text-xs text-gray-500">{{ count($recentActivity['recent_enrollments'] ?? []) }} {{ __('admin.entries') }}</span>
+                </div>
+                
+                @if(count($recentActivity['recent_enrollments'] ?? []) > 0)
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.student') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.course') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.date') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach($recentActivity['recent_enrollments'] ?? [] as $enrollment)
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {{ $enrollment->user_name }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                            {{ $enrollment->course_name }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                                            {{ \Carbon\Carbon::parse($enrollment->created_at)->format('M j, Y') }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 text-sm">{{ __('admin.no_recent_enrollments') }}</p>
+                    </div>
+                @endif
+            </div>
 
-                <!-- Recent Submissions -->
-                <div>
-                    <h4 class="text-sm font-medium text-gray-700 mb-2">{{ __('admin.recent_submissions') }}</h4>
-                    <div class="space-y-2">
-                        @forelse($recentActivity['recent_submissions'] ?? [] as $submission)
-                            <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-900">{{ $submission->student->name ?? 'Unknown' }}</span>
-                                <span class="text-gray-500">{{ $submission->assignment->title ?? 'Unknown' }}</span>
-                                <span class="text-gray-400">{{ $submission->created_at->diffForHumans() }}</span>
-                            </div>
-                        @empty
-                            <p class="text-gray-500 text-sm">{{ __('admin.no_recent_submissions') }}</p>
-                        @endforelse
-                    </div>
+            <!-- Recent Submissions Table -->
+            <div>
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="text-sm font-medium text-gray-700">{{ __('admin.recent_submissions') }}</h4>
+                    <span class="text-xs text-gray-500">{{ count($recentActivity['recent_submissions'] ?? []) }} {{ __('admin.entries') }}</span>
                 </div>
+                
+                @if(count($recentActivity['recent_submissions'] ?? []) > 0)
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.student') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.assignment') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.date') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach($recentActivity['recent_submissions'] ?? [] as $submission)
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {{ $submission->student->name ?? 'Unknown' }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                            {{ $submission->assignment->title ?? 'Unknown' }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $submission->created_at->format('M j, Y') }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 text-sm">{{ __('admin.no_recent_submissions') }}</p>
+                    </div>
+                @endif
             </div>
         </div>
 
         <!-- Course Performance -->
         <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.course_performance') }}</h3>
-            <div class="space-y-4">
-                <!-- Top Courses by Completion -->
-                <div>
-                    <h4 class="text-sm font-medium text-gray-700 mb-2">{{ __('admin.top_completion_rates') }}</h4>
-                    <div class="space-y-2">
-                        @forelse($courseStats['completion_rates'] ?? [] as $course)
-                            <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-900">{{ Str::limit($course['course_name'], 20) }}</span>
-                                <span class="text-gray-500">{{ $course['completion_rate'] }}%</span>
-                                <span class="text-gray-400">{{ $course['total_students'] }} {{ __('admin.students') }}</span>
-                            </div>
-                        @empty
-                            <p class="text-gray-500 text-sm">{{ __('admin.no_course_data_available') }}</p>
-                        @endforelse
-                    </div>
-                </div>
-
-                <!-- Popular Courses -->
-                <div>
-                    <h4 class="text-sm font-medium text-gray-700 mb-2">{{ __('admin.most_popular_courses') }}</h4>
-                    <div class="space-y-2">
-                        @forelse($courseStats['popular_courses'] ?? [] as $course)
-                            <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-900">{{ Str::limit($course->name, 20) }}</span>
-                                <span class="text-gray-500">{{ $course->students_count }} {{ __('admin.students') }}</span>
-                            </div>
-                        @empty
-                            <p class="text-gray-500 text-sm">{{ __('admin.no_course_data_available') }}</p>
-                        @endforelse
-                    </div>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">{{ __('admin.course_performance') }}</h3>
+                <div class="flex space-x-2">
+                    <button class="px-3 py-1 text-xs bg-green-100 text-green-800 rounded-full hover:bg-green-200 transition-colors">
+                        {{ __('admin.view_all') }}
+                    </button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- User Statistics -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.user_statistics') }}</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Role Distribution -->
-            <div>
-                <h4 class="text-sm font-medium text-gray-700 mb-3">{{ __('admin.role_distribution') }}</h4>
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.roles.student') }}</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $userStats['role_distribution']['students'] ?? 0 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.roles.professor') }}</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $userStats['role_distribution']['professors'] ?? 0 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.roles.admin') }}</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $userStats['role_distribution']['admins'] ?? 0 }}</span>
-                    </div>
+            
+            <!-- Course Completion Rates Table -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="text-sm font-medium text-gray-700">{{ __('admin.top_completion_rates') }}</h4>
+                    <span class="text-xs text-gray-500">{{ count($courseStats['completion_rates'] ?? []) }} {{ __('admin.courses') }}</span>
                 </div>
+                
+                @if(count($courseStats['completion_rates'] ?? []) > 0)
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.course') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.completion_rate') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.students') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach($courseStats['completion_rates'] ?? [] as $course)
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {{ $course['course_name'] }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                            <div class="flex items-center">
+                                                <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                    <div class="bg-green-600 h-2 rounded-full" style="width: {{ $course['completion_rate'] }}%"></div>
+                                                </div>
+                                                <span>{{ $course['completion_rate'] }}%</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $course['total_students'] }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 text-sm">{{ __('admin.no_course_data_available') }}</p>
+                    </div>
+                @endif
             </div>
 
-            <!-- User Growth -->
+            <!-- Popular Courses Table -->
             <div>
-                <h4 class="text-sm font-medium text-gray-700 mb-3">{{ __('admin.user_growth') }}</h4>
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.new_this_month') }}</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $userStats['user_growth']['new_users_this_month'] ?? 0 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.growth_rate') }}</span>
-                        <span class="text-sm font-medium {{ ($userStats['user_growth']['growth_rate'] ?? 0) >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                            {{ ($userStats['user_growth']['growth_rate'] ?? 0) >= 0 ? '+' : '' }}{{ $userStats['user_growth']['growth_rate'] ?? 0 }}%
-                        </span>
-                    </div>
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="text-sm font-medium text-gray-700">{{ __('admin.most_popular_courses') }}</h4>
+                    <span class="text-xs text-gray-500">{{ count($courseStats['popular_courses'] ?? []) }} {{ __('admin.courses') }}</span>
                 </div>
-            </div>
-
-            <!-- Engagement -->
-            <div>
-                <h4 class="text-sm font-medium text-gray-700 mb-3">{{ __('admin.engagement') }}</h4>
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.active_users_7d') }}</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $userStats['active_users'] ?? 0 }}</span>
+                
+                @if(count($courseStats['popular_courses'] ?? []) > 0)
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.course') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.students') }}</th>
+                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.rank') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach($courseStats['popular_courses'] ?? [] as $index => $course)
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {{ $course->name }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                            {{ $course->students_count }}
+                                        </td>
+                                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                                @if($index === 0) bg-yellow-100 text-yellow-800
+                                                @elseif($index === 1) bg-gray-100 text-gray-800
+                                                @elseif($index === 2) bg-orange-100 text-orange-800
+                                                @else bg-gray-100 text-gray-800 @endif">
+                                                #{{ $index + 1 }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">{{ __('admin.avg_submissions') }}</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $courseStats['course_engagement']['avg_submissions_per_student'] ?? 0 }}</span>
+                @else
+                    <div class="text-center py-4">
+                        <p class="text-gray-500 text-sm">{{ __('admin.no_course_data_available') }}</p>
                     </div>
-                </div>
+                @endif
             </div>
         </div>
     </div>
