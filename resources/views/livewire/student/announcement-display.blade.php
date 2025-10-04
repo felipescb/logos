@@ -17,8 +17,10 @@
                         <p class="text-{{ $announcement->type }}-800 text-xs mb-1 whitespace-pre-wrap">{{ $announcement->content }}</p>
                         
                         <div class="flex items-center text-xs text-{{ $announcement->type }}-600 space-x-2">
-                            @if(!$course)
-                                <span>{{ $announcement->course->name }}</span>
+                            @if(!$this->course || !$this->course->id)
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full font-medium">
+                                    {{ $announcement->course->name }}
+                                </span>
                             @endif
                             <span>{{ __('student.by') }} {{ $announcement->user->name }}</span>
                             <span>{{ $announcement->created_at->format('M j, g:i A') }}</span>

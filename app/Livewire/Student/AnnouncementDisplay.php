@@ -21,7 +21,7 @@ class AnnouncementDisplay extends Component
     {
         $user = auth()->user();
         
-        if ($this->course) {
+        if ($this->course && $this->course->id) {
             // Show announcements for a specific course
             $announcements = $this->course->announcements()
                 ->active()
