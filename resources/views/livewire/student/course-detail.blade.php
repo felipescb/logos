@@ -1,42 +1,15 @@
 <div class="min-h-screen bg-white">
-    <!-- Course Header -->
-    <div class="bg-white shadow-sm border-b">
-        <div class="w-full px-4 sm:px-6 lg:px-8">
-            <div class="py-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-4">
-                        <button wire:click="$dispatch('navigate', { url: '/student/dashboard' })" 
-                                class="text-gray-400 hover:text-gray-600 transition-colors duration-150">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                            </svg>
-                        </button>
-                        
-                        <!-- Course Image -->
-                        <div class="flex-shrink-0">
-                            <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
-                                 class="course-image-detail">
-                        </div>
-                        
-                        <div>
-                            <h1 class="text-2xl font-bold text-gray-900">{{ $course->name }}</h1>
-                            <p class="text-gray-600">{{ $course->description ?: __('student.no_description_available') }}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-4">
-                        <div class="text-right">
-                            <div class="text-sm text-gray-500">{{ __('student.course_progress') }}</div>
-                            <div class="text-lg font-semibold text-blue-600">{{ $courseProgress }}%</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-sm text-gray-500">{{ __('student.assignments') }}</div>
-                            <div class="text-lg font-semibold text-green-600">{{ $assignmentCompletion }}%</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-page-header
+        :title="$course->name"
+        :subtitle="$course->description ?: __('student.no_description_available')"
+        :image="$course->image_url"
+        :image-alt="$course->name"
+        :back-url="route('student.dashboard')"
+        :progress="[
+            ['label' => __('student.course_progress'), 'value' => $courseProgress . '%', 'color' => 'text-blue-600'],
+            ['label' => __('student.assignments'), 'value' => $assignmentCompletion . '%', 'color' => 'text-green-600']
+        ]"
+    />
 
     <div class="w-full py-8 px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">

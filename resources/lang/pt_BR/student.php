@@ -301,6 +301,7 @@ return [
     'lesson' => 'Aula',
     'course' => 'Curso',
     'duration' => 'Duração',
+    'no_duration' => 'Sem duração',
     
     // Assignment View
     'assignment' => 'Tarefa',

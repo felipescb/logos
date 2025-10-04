@@ -1,38 +1,26 @@
 <div class="space-y-6">
-    <!-- Course Header -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex justify-between items-start mb-4">
-            <div class="flex items-start space-x-4">
-                <!-- Course Image -->
-                <div class="flex-shrink-0">
-                    <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
-                         class="course-image-detail">
-                </div>
-                
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900">{{ $course->name }}</h1>
-                    <p class="text-gray-600 mt-2">{{ $course->description ?: __('professor.no_description') }}</p>
-                    <div class="flex items-center mt-3 text-sm text-gray-500">
-                        <span>{{ __('professor.students') }}: {{ $stats['students_count'] }}</span>
-                        <span class="mx-2">•</span>
-                        <span>{{ __('professor.lessons') }}: {{ $stats['lessons_count'] }}</span>
-                        <span class="mx-2">•</span>
-                        <span>{{ __('professor.assignments') }}: {{ $stats['assignments_count'] }}</span>
-                        @if($stats['total_duration'] > 0)
-                            <span class="mx-2">•</span>
-                            <span>{{ __('professor.duration') }}: {{ $stats['formatted_total_duration'] }}</span>
-                        @endif
-                    </div>
-                </div>
-            </div>
+    <x-page-header
+        variant="compact"
+        :title="$course->name"
+        :subtitle="$course->description ?: __('professor.no_description')"
+        :image="$course->image_url"
+        :image-alt="$course->name"
+        :stats="[
+            __('professor.students') . ': ' . $stats['students_count'],
+            __('professor.lessons') . ': ' . $stats['lessons_count'],
+            __('professor.assignments') . ': ' . $stats['assignments_count'],
+            $stats['total_duration'] > 0 ? __('professor.duration') . ': ' . $stats['formatted_total_duration'] : null
+        ]"
+    >
+        <x-slot name="actions">
             <a href="{{ route('professor.dashboard') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
                 {{ __('professor.back_to_courses') }}
             </a>
-        </div>
-    </div>
+        </x-slot>
+    </x-page-header>
 
     <!-- Management Actions -->
     <div class="flex space-x-4">

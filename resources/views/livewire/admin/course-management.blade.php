@@ -1,28 +1,16 @@
 <div class="w-full space-y-6">
-    <!-- Course Header -->
-    <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex justify-between items-start mb-4">
-            <div class="flex items-start space-x-4">
-                <!-- Course Image -->
-                <div class="flex-shrink-0">
-                    <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
-                         class="course-image-detail">
-                </div>
-                
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900">{{ $course->name }}</h1>
-                    <p class="text-gray-600 mt-2">{{ $course->description ?: __('admin.no_description_available') }}</p>
-                    <div class="flex items-center mt-3 text-sm text-gray-500">
-                        <span>{{ __('admin.students') }}: {{ $course->students()->count() }}</span>
-                        <span class="mx-2">•</span>
-                        <span>{{ __('admin.lessons') }}: {{ $course->lessons()->count() }}</span>
-                        <span class="mx-2">•</span>
-                        <span>{{ __('admin.assignments') }}: {{ $course->assignments()->count() }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-page-header
+        variant="compact"
+        :title="$course->name"
+        :subtitle="$course->description ?: __('admin.no_description_available')"
+        :image="$course->image_url"
+        :image-alt="$course->name"
+        :stats="[
+            __('admin.students') . ': ' . $course->students()->count(),
+            __('admin.lessons') . ': ' . $course->lessons()->count(),
+            __('admin.assignments') . ': ' . $course->assignments()->count()
+        ]"
+    />
 
     <!-- Management Tabs -->
     <div class="bg-white rounded-lg shadow">

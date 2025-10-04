@@ -300,6 +300,7 @@ return [
     'lesson' => 'Lesson',
     'course' => 'Course',
     'duration' => 'Duration',
+    'no_duration' => 'No duration',
     
     // Assignment View
     'assignment' => 'Assignment',
