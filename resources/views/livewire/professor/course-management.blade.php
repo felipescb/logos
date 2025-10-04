@@ -116,6 +116,10 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.assignments') }} ({{ $visibleAssignmentsCount }})
                 </button>
+                <button wire:click="setActiveTab('announcements')" 
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'announcements' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('professor.announcements') }}
+                </button>
             </nav>
         </div>
 
@@ -658,6 +662,11 @@
                         </div>
                     @endif
                 </div>
+            @endif
+
+            @if($activeTab === 'announcements')
+                <!-- Announcements Tab -->
+                <livewire:professor.announcement-management :course="$course" />
             @endif
         </div>
     </div>

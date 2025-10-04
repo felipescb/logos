@@ -132,6 +132,8 @@ Route::middleware([SetLocale::class])->group(function () {
                 $courses = \App\Models\Course::all(['id', 'name']);
                 return response()->json($courses);
             })->name('admin.debug.courses');
+            
+            // Announcements management (removed - now course-specific)
         });
         
         // Student routes

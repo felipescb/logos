@@ -78,6 +78,14 @@ class Course extends Model
     }
 
     /**
+     * Get the announcements for this course
+     */
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
      * Indicates if this course is modular
      */
     public function isModular(): bool

@@ -416,5 +416,14 @@ return [
     'grade_received' => 'Nota Recebida',
     'submitted_on' => 'Enviado em',
     'no_due_date' => 'Sem data de vencimento',
-    'not_submitted' => 'Não enviado'
+    'not_submitted' => 'Não enviado',
+    
+    // Announcements
+    'announcements' => 'Anúncios',
+    'recent_announcements' => 'Anúncios Recentes',
+    'course_announcements' => 'Anúncios do Curso',
+    'no_announcements_at_this_time' => 'Nenhum anúncio no momento',
+    'high_priority' => 'Alta Prioridade',
+    'by' => 'Por',
+    'expires' => 'Expira',
 ];

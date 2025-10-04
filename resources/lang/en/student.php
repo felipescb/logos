@@ -415,5 +415,16 @@ return [
     'grade_received' => 'Grade Received',
     'submitted_on' => 'Submitted on',
     'no_due_date' => 'No due date',
-    'not_submitted' => 'Not submitted'
+    'not_submitted' => 'Not submitted',
+    
+    // Announcements
+    'announcements' => 'Announcements',
+    'recent_announcements' => 'Recent Announcements',
+    'course_announcements' => 'Course Announcements',
+    'no_announcements_at_this_time' => 'No announcements at this time',
+    'announcement_by' => 'By',
+    'announcement_expires' => 'Expires',
+    'high_priority' => 'High Priority',
+    'by' => 'By',
+    'expires' => 'Expires',
 ];
