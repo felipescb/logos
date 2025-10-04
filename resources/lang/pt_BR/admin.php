@@ -320,6 +320,23 @@ return [
     'last_7_days' => 'Últimos 7 Dias',
     'export_data' => 'Exportar Dados',
 
+    // User Assignment Modal
+    'assign_users_to_course' => 'Atribuir Usuários ao Curso',
+    'selected' => 'selecionado(s)',
+    'select_all' => 'Selecionar Todos',
+    'select_none' => 'Desmarcar Todos',
+    'search_professors' => 'Buscar professores...',
+    'search_students' => 'Buscar estudantes...',
+    'no_professors_found' => 'Nenhum professor encontrado',
+    'no_students_found' => 'Nenhum estudante encontrado',
+    'of' => 'de',
+    'users_assignment_summary' => ':professors professores e :students estudantes serão atribuídos a este curso.',
+    'professors_assignment_summary' => ':count professores serão atribuídos a este curso.',
+    'students_assignment_summary' => ':count estudantes serão atribuídos a este curso.',
+    'no_users_selected' => 'Nenhum usuário selecionado',
+    'assign_users' => 'Atribuir Usuários',
+    'cancel' => 'Cancelar',
+
     // Quick Actions
     'quick_actions' => 'Ações Rápidas',
     'manage_courses' => 'Gerenciar Cursos',

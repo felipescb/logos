@@ -23,6 +23,14 @@ class CourseUserAssignment extends Component
     // Current course users
     public $currentProfessors = [];
     public $currentStudents = [];
+    
+    // Search functionality
+    public $professorSearch = '';
+    public $studentSearch = '';
+    
+    // Filtered users
+    public $filteredProfessors = [];
+    public $filteredStudents = [];
 
     #[On('showUserAssignmentModal')]
     public function showUserAssignmentModal($courseId)
@@ -54,6 +62,59 @@ class CourseUserAssignment extends Component
         $this->availableStudents = User::where('role', 'student')
             ->orderBy('name')
             ->get();
+            
+        $this->filterUsers();
+    }
+    
+    public function filterUsers()
+    {
+        // Filter professors
+        $this->filteredProfessors = $this->availableProfessors->filter(function($professor) {
+            if (empty($this->professorSearch)) {
+                return true;
+            }
+            return str_contains(strtolower($professor->name), strtolower($this->professorSearch)) ||
+                   str_contains(strtolower($professor->email), strtolower($this->professorSearch));
+        });
+        
+        // Filter students
+        $this->filteredStudents = $this->availableStudents->filter(function($student) {
+            if (empty($this->studentSearch)) {
+                return true;
+            }
+            return str_contains(strtolower($student->name), strtolower($this->studentSearch)) ||
+                   str_contains(strtolower($student->email), strtolower($this->studentSearch));
+        });
+    }
+    
+    public function updatedProfessorSearch()
+    {
+        $this->filterUsers();
+    }
+    
+    public function updatedStudentSearch()
+    {
+        $this->filterUsers();
+    }
+    
+    public function selectAllProfessors()
+    {
+        $this->selectedProfessors = $this->filteredProfessors->pluck('id')->toArray();
+    }
+    
+    public function selectNoneProfessors()
+    {
+        $this->selectedProfessors = [];
+    }
+    
+    public function selectAllStudents()
+    {
+        $this->selectedStudents = $this->filteredStudents->pluck('id')->toArray();
+    }
+    
+    public function selectNoneStudents()
+    {
+        $this->selectedStudents = [];
     }
 
     public function assignUsers()
@@ -100,7 +161,7 @@ class CourseUserAssignment extends Component
     public function closeModal()
     {
         $this->showModal = false;
-        $this->reset(['selectedProfessors', 'selectedStudents']);
+        $this->reset(['selectedProfessors', 'selectedStudents', 'professorSearch', 'studentSearch']);
     }
 
     public function render()

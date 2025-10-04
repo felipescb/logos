@@ -320,6 +320,23 @@ return [
     'last_7_days' => 'Last 7 Days',
     'export_data' => 'Export Data',
 
+    // User Assignment Modal
+    'assign_users_to_course' => 'Assign Users to Course',
+    'selected' => 'selected',
+    'select_all' => 'Select All',
+    'select_none' => 'Select None',
+    'search_professors' => 'Search professors...',
+    'search_students' => 'Search students...',
+    'no_professors_found' => 'No professors found',
+    'no_students_found' => 'No students found',
+    'of' => 'of',
+    'users_assignment_summary' => ':professors professors and :students students will be assigned to this course.',
+    'professors_assignment_summary' => ':count professors will be assigned to this course.',
+    'students_assignment_summary' => ':count students will be assigned to this course.',
+    'no_users_selected' => 'No users selected',
+    'assign_users' => 'Assign Users',
+    'cancel' => 'Cancel',
+
     // Quick Actions
     'quick_actions' => 'Quick Actions',
     'manage_courses' => 'Manage Courses',
