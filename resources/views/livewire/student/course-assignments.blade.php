@@ -40,7 +40,7 @@
             <div class="lg:col-span-5 order-2 lg:order-1">
                 @if($selectedAssignment)
                     <!-- Assignment Details -->
-                    <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
                         <div class="flex items-center justify-between mb-4">
                             <h2 class="text-xl font-semibold text-gray-900">{{ $selectedAssignment->title }}</h2>
                             @php $status = $this->getAssignmentStatus($selectedAssignment->id) @endphp
@@ -122,6 +122,105 @@
                         </div>
                     </div>
                 @endif
+
+                <!-- Submissions Overview Table -->
+                <div class="bg-white rounded-lg shadow-sm">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">{{ __('student.submissions_overview') }}</h3>
+                        <p class="text-sm text-gray-600 mt-1">{{ __('student.submissions_table_description') }}</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        {{ __('student.assignment') }}
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        {{ __('student.due_date') }}
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        {{ __('student.submission_date') }}
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        {{ __('student.grade') }}
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        {{ __('student.status') }}
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        {{ __('student.actions') }}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @forelse($course->assignments as $assignment)
+                                    @php 
+                                        $status = $this->getAssignmentStatus($assignment->id);
+                                        $grade = $this->getAssignmentGrade($assignment->id);
+                                        $submissionDate = $this->getSubmissionDate($assignment->id);
+                                    @endphp
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900">{{ $assignment->title }}</div>
+                                            @if($assignment->lesson)
+                                                <div class="text-sm text-gray-500">{{ $assignment->lesson->title }}</div>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            @if($assignment->due_date)
+                                                {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}
+                                            @else
+                                                <span class="text-gray-400">{{ __('student.no_due_date') }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            @if($submissionDate)
+                                                {{ $submissionDate->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}
+                                            @else
+                                                <span class="text-gray-400">{{ __('student.not_submitted') }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            @if($grade !== null)
+                                                <span class="font-medium">{{ $grade }}/{{ $assignment->max_grade }}</span>
+                                            @else
+                                                <span class="text-gray-400">-</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            @if($status === 'graded')
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    {{ __('student.graded') }}
+                                                </span>
+                                            @elseif($status === 'submitted')
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                    {{ __('student.submitted') }}
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                    {{ __('student.not_started') }}
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="{{ route('student.assignment.view', $assignment->id) }}" 
+                                               class="text-blue-600 hover:text-blue-900">
+                                                {{ __('student.view') }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
+                                            {{ __('student.no_assignments_available') }}
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <!-- Sidebar - Assignments List (right) -->
@@ -216,105 +315,5 @@
             </div>
         </div>
 
-        <!-- Assignments Table -->
-        <div class="mt-6">
-            <div class="bg-white rounded-lg shadow-sm">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900">{{ __('student.submissions_overview') }}</h3>
-                    <p class="text-sm text-gray-600 mt-1">{{ __('student.submissions_table_description') }}</p>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    {{ __('student.assignment') }}
-                                </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    {{ __('student.due_date') }}
-                                </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    {{ __('student.submission_date') }}
-                                </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    {{ __('student.grade') }}
-                                </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    {{ __('student.status') }}
-                                </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    {{ __('student.actions') }}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @forelse($course->assignments as $assignment)
-                                @php 
-                                    $status = $this->getAssignmentStatus($assignment->id);
-                                    $grade = $this->getAssignmentGrade($assignment->id);
-                                    $submissionDate = $this->getSubmissionDate($assignment->id);
-                                @endphp
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">{{ $assignment->title }}</div>
-                                        @if($assignment->lesson)
-                                            <div class="text-sm text-gray-500">{{ $assignment->lesson->title }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        @if($assignment->due_date)
-                                            {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}
-                                        @else
-                                            <span class="text-gray-400">{{ __('student.no_due_date') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        @if($submissionDate)
-                                            {{ $submissionDate->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}
-                                        @else
-                                            <span class="text-gray-400">{{ __('student.not_submitted') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        @if($grade !== null)
-                                            <span class="font-medium">{{ $grade }}/{{ $assignment->max_grade }}</span>
-                                        @else
-                                            <span class="text-gray-400">-</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        @if($status === 'graded')
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                {{ __('student.graded') }}
-                                            </span>
-                                        @elseif($status === 'submitted')
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                                {{ __('student.submitted') }}
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                {{ __('student.not_started') }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <a href="{{ route('student.assignment.view', $assignment->id) }}" 
-                                           class="text-blue-600 hover:text-blue-900">
-                                            {{ __('student.view') }}
-                                        </a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
-                                        {{ __('student.no_assignments_available') }}
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
     </div>
 </div>

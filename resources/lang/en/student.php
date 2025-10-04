@@ -408,6 +408,8 @@ return [
     'select_assignment_to_view_details' => 'Select an assignment from the sidebar to view details.',
     'submissions_overview' => 'Submissions Overview',
     'submissions_table_description' => 'Table with all your submissions, grades and status.',
+    'assignment_list_description' => 'Click on an assignment to view details.',
+    'course_content_description' => 'List of all course assignments with their status.',
     'actions' => 'Actions',
     'view' => 'View',
     'description' => 'Description',

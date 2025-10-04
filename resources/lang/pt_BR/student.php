@@ -409,6 +409,8 @@ return [
     'select_assignment_to_view_details' => 'Selecione uma tarefa da barra lateral para visualizar detalhes.',
     'submissions_overview' => 'Visão Geral das Submissões',
     'submissions_table_description' => 'Tabela com todas as suas submissões, notas e status.',
+    'assignment_list_description' => 'Clique em uma tarefa para ver detalhes.',
+    'course_content_description' => 'Lista de todas as tarefas do curso com seus status.',
     'actions' => 'Ações',
     'view' => 'Ver',
     'description' => 'Descrição',
