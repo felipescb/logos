@@ -594,4 +594,96 @@ class CourseManagement extends Component
         }
         $this->course->refresh();
     }
+
+    /**
+     * Delete course
+     */
+    public function deleteCourse($courseId)
+    {
+        $course = Course::findOrFail($courseId);
+        
+        // Delete course image if it exists
+        if ($course->image && \Storage::disk('public')->exists($course->image)) {
+            \Storage::disk('public')->delete($course->image);
+        }
+        
+        // Delete the course (cascade will handle related data)
+        $course->delete();
+        
+        // Redirect to courses list
+        return redirect()->route('admin.courses')->with('message', __('admin.course_deleted_successfully'));
+    }
+
+    /**
+     * Export student data to CSV
+     */
+    public function exportStudentData()
+    {
+        $course = $this->course;
+        $students = $course->students()->with(['submissions.assignment', 'lessonProgress.lesson'])->get();
+        
+        $filename = 'course_' . $course->id . '_students_' . now()->format('Y-m-d_H-i-s') . '.csv';
+        
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+        
+        $callback = function() use ($students, $course) {
+            $file = fopen('php://output', 'w');
+            
+            // CSV Headers
+            fputcsv($file, [
+                __('admin.student_name'),
+                __('admin.email'),
+                __('admin.enrolled_date'),
+                __('admin.lessons_completed'),
+                __('admin.total_lessons'),
+                __('admin.assignments_submitted'),
+                __('admin.total_assignments'),
+                __('admin.average_grade'),
+                __('admin.progress_percentage')
+            ]);
+            
+            foreach ($students as $student) {
+                $enrollment = $student->pivot;
+                $lessonsCompleted = $student->lessonProgress()
+                    ->whereHas('lesson', function($q) use ($course) { 
+                        $q->where('course_id', $course->id); 
+                    })
+                    ->where('is_completed', true)
+                    ->count();
+                $totalLessons = $course->lessons()->count();
+                $assignmentsSubmitted = $student->submissions()
+                    ->whereHas('assignment', function($q) use ($course) { 
+                        $q->where('course_id', $course->id); 
+                    })
+                    ->count();
+                $totalAssignments = $course->assignments()->count();
+                $averageGrade = $student->submissions()
+                    ->whereHas('assignment', function($q) use ($course) { 
+                        $q->where('course_id', $course->id); 
+                    })
+                    ->whereNotNull('grade')
+                    ->avg('grade');
+                $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
+                
+                fputcsv($file, [
+                    $student->name,
+                    $student->email,
+                    $enrollment->created_at->format('Y-m-d'),
+                    $lessonsCompleted,
+                    $totalLessons,
+                    $assignmentsSubmitted,
+                    $totalAssignments,
+                    $averageGrade ? number_format($averageGrade, 2) : '',
+                    $progress . '%'
+                ]);
+            }
+            
+            fclose($file);
+        };
+        
+        return response()->stream($callback, 200, $headers);
+    }
 }
