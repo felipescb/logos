@@ -63,6 +63,7 @@ return [
     'create_new_lesson' => 'Create New Lesson',
     'create_new_assignment' => 'Create New Assignment',
     'edit_lesson' => 'Edit Lesson',
+    'delete_lesson' => 'Delete Lesson',
     'edit_assignment' => 'Edit Assignment',
     'lesson_completion_rates' => 'Lesson Completion Rates',
     'completed_assignments' => 'Completed Assignments',

@@ -65,6 +65,7 @@ return [
     'create_new_lesson' => 'Criar Nova Aula',
     'create_new_assignment' => 'Criar Nova Tarefa',
     'edit_lesson' => 'Editar Aula',
+    'delete_lesson' => 'Excluir Aula',
     'edit_assignment' => 'Editar Tarefa',
     'lesson_completion_rates' => 'Taxas de Conclusão das Aulas',
     'completed_assignments' => 'Tarefas Concluídas',

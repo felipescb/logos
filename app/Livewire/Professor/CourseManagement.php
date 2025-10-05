@@ -410,7 +410,7 @@ class CourseManagement extends Component
         try {
             $this->validate([
                 'assignmentTitle' => 'required|string|max:255',
-                'assignmentDescription' => 'required|string',
+                'assignmentDescription' => 'nullable|string',
                 'assignmentDueDate' => 'nullable|date',
                 'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
                 'selectedLessonId' => 'required|exists:lessons,id',

@@ -35,6 +35,28 @@
                 </div>
             @endif
 
+            @if($errorMessage)
+                <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-800 text-sm">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>{{ $errorMessage }}</span>
+                    </div>
+                </div>
+            @endif
+
+            @if($successMessage)
+                <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded text-green-800 text-sm">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>{{ $successMessage }}</span>
+                    </div>
+                </div>
+            @endif
+
             <div class="space-y-6">
                 <div>
                     <label for="assignment_title" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.assignment_title') }}</label>
@@ -49,7 +71,7 @@
                 </div>
 
                 <div>
-                    <label for="assignment_description" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.assignment_description') }}</label>
+                    <label for="assignment_description" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.assignment_description') }} ({{ __('professor.optional') }})</label>
                     <textarea 
                         wire:model="assignmentDescription" 
                         id="assignment_description" 
