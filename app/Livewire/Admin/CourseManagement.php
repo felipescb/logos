@@ -293,13 +293,19 @@ class CourseManagement extends Component
      */
     public function saveModule()
     {
-        $this->validate([
-            'moduleTitle' => 'required|string|max:255',
-            'moduleDescription' => 'nullable|string',
-            'moduleOrder' => 'required|integer|min:1',
-            'modulePrimaryProfessorId' => 'required|exists:users,id',
-            'moduleImage' => 'nullable|image|max:2048',
-        ]);
+        try {
+            $this->validate([
+                'moduleTitle' => 'required|string|max:255',
+                'moduleDescription' => 'nullable|string',
+                'moduleOrder' => 'required|integer|min:1',
+                'modulePrimaryProfessorId' => 'required|exists:users,id',
+                'moduleImage' => 'nullable|image|max:2048',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Log validation errors for debugging
+            \Log::error('Module validation failed', ['errors' => $e->errors()]);
+            throw $e;
+        }
 
         // Ensure selected user is a professor in this course
         if ($this->modulePrimaryProfessorId && !$this->course->professors()->where('users.id', $this->modulePrimaryProfessorId)->exists()) {
@@ -307,42 +313,52 @@ class CourseManagement extends Component
             return;
         }
 
-        if ($this->editingModuleId) {
-            $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
-            $imagePath = $module->image;
-            if ($this->moduleImage) {
-                if ($module->image && \Storage::disk('public')->exists($module->image)) {
-                    \Storage::disk('public')->delete($module->image);
+        try {
+            if ($this->editingModuleId) {
+                $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
+                $imagePath = $module->image;
+                if ($this->moduleImage) {
+                    if ($module->image && \Storage::disk('public')->exists($module->image)) {
+                        \Storage::disk('public')->delete($module->image);
+                    }
+                    $imagePath = $this->moduleImage->store('modules', 'public');
+                    \Log::info('Module image uploaded', ['path' => $imagePath]);
                 }
-                $imagePath = $this->moduleImage->store('modules', 'public');
+                $module->update([
+                    'title' => $this->moduleTitle,
+                    'description' => $this->moduleDescription,
+                    'order' => $this->moduleOrder,
+                    'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
+                    'image' => $imagePath,
+                ]);
+                if ($this->modulePrimaryProfessorId) {
+                    $module->professors()->syncWithoutDetaching([$this->modulePrimaryProfessorId => ['role' => 'professor']]);
+                }
+            } else {
+                $imagePath = null;
+                if ($this->moduleImage) {
+                    $imagePath = $this->moduleImage->store('modules', 'public');
+                    \Log::info('Module image uploaded', ['path' => $imagePath]);
+                }
+                $this->course->modules()->create([
+                    'title' => $this->moduleTitle,
+                    'description' => $this->moduleDescription,
+                    'order' => $this->moduleOrder,
+                    'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
+                    'image' => $imagePath,
+                ]);
             }
-            $module->update([
-                'title' => $this->moduleTitle,
-                'description' => $this->moduleDescription,
-                'order' => $this->moduleOrder,
-                'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
-                'image' => $imagePath,
-            ]);
-            if ($this->modulePrimaryProfessorId) {
-                $module->professors()->syncWithoutDetaching([$this->modulePrimaryProfessorId => ['role' => 'professor']]);
-            }
-        } else {
-            $imagePath = null;
-            if ($this->moduleImage) {
-                $imagePath = $this->moduleImage->store('modules', 'public');
-            }
-            $this->course->modules()->create([
-                'title' => $this->moduleTitle,
-                'description' => $this->moduleDescription,
-                'order' => $this->moduleOrder,
-                'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
-                'image' => $imagePath,
-            ]);
+        } catch (\Exception $e) {
+            \Log::error('Module save failed', ['error' => $e->getMessage()]);
+            $this->addError('general', 'An error occurred while saving the module. Please try again.');
+            return;
         }
 
         $this->showModuleModal = false;
         $this->resetModuleForm();
         $this->course->refresh();
+        $this->course->load('modules'); // Ensure modules are reloaded
+        session()->flash('message', $this->editingModuleId ? __('admin.module_updated_successfully') : __('admin.module_created_successfully'));
     }
 
     /**

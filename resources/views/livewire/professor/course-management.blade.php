@@ -394,7 +394,14 @@
                 <!-- Modules Tab (shows module professor and restricts actions) -->
                 <div class="space-y-6">
                     @forelse($course->modules->sortBy('order') as $module)
-                        <div class="bg-white border border-gray-200 rounded-lg">
+                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                            <!-- Module Image Header -->
+                            @if($module->image_url)
+                                <div class="h-52 bg-gray-100 overflow-hidden">
+                                    <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="w-full h-full object-cover">
+                                </div>
+                            @endif
+                            
                             <div class="p-4 border-b border-gray-200 flex items-center justify-between">
                                 <div class="flex items-center gap-3">
                                     <div class="font-semibold text-gray-900">{{ $module->title }}</div>

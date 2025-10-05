@@ -12,6 +12,18 @@
         ]"
     />
 
+    <!-- Success Message -->
+    @if(session()->has('message'))
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-green-800">{{ session('message') }}</span>
+            </div>
+        </div>
+    @endif
+
     <!-- Management Tabs -->
     <div class="bg-white rounded-lg shadow">
         <div class="border-b border-gray-200">
@@ -275,7 +287,14 @@
                     <!-- Modules Grid -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                         @forelse($course->modules->sortBy('order') as $module)
-                        <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow overflow-hidden">
+                            <!-- Module Image Header -->
+                            @if($module->image_url)
+                                <div class="h-52 bg-gray-100 overflow-hidden">
+                                    <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="w-full h-full object-cover">
+                                </div>
+                            @endif
+                            
                             <!-- Module Header -->
                             <div class="p-4 border-b border-gray-100">
                                 <div class="flex items-start justify-between">

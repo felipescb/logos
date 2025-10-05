@@ -20,6 +20,17 @@
             </div>
             @endif
 
+            @error('general')
+            <div class="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-red-800">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>{{ $message }}</span>
+                </div>
+            </div>
+            @enderror
+
             <div class="space-y-4">
                 <div>
                     <label for="module_title" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.module_title') ?? 'Module Title' }}</label>
@@ -57,7 +68,12 @@
                         @php $editingModule = $course->modules->firstWhere('id', $editingModuleId); @endphp
                         @if($editingModule && $editingModule->image_url)
                             <div class="mt-2">
+                                <p class="text-xs text-gray-500 mb-1">Current image:</p>
                                 <img src="{{ $editingModule->image_url }}" alt="{{ $editingModule->title }}" class="w-40 h-28 object-cover rounded border" />
+                            </div>
+                        @elseif($editingModule)
+                            <div class="mt-2">
+                                <p class="text-xs text-gray-500">No image currently set</p>
                             </div>
                         @endif
                     @endif

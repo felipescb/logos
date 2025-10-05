@@ -131,6 +131,8 @@ return [
     'progress_percentage' => 'Percentual de Progresso',
     'create_your_first_module' => 'Comece criando o primeiro módulo do curso.',
     'save_changes' => 'Salvar Alterações',
+    'module_created_successfully' => 'Módulo criado com sucesso!',
+    'module_updated_successfully' => 'Módulo atualizado com sucesso!',
     'professors' => 'Professores',
     'students' => 'Estudantes',
     'lessons' => 'Aulas',
