@@ -423,4 +423,19 @@ return [
     'by' => 'By',
     'expires' => 'Expires',
     'confirm_delete_announcement' => 'Are you sure you want to delete this announcement?',
+    
+    // Dashboard widgets
+    'total_students' => 'Total Students',
+    'total_assignments' => 'Total Assignments',
+    'total_lessons' => 'Total Lessons',
+    'total_courses' => 'Total Courses',
+    'pending_assignments' => 'Pending Assignments',
+    'pending_grades' => 'pending grades',
+    'grade' => 'Grade',
+    'no_pending_assignments' => 'No pending assignments',
+    'upcoming_deadlines' => 'Upcoming Deadlines',
+    'no_upcoming_deadlines' => 'No upcoming deadlines',
+    'recent_submissions' => 'Recent Submissions',
+    'needs_grading' => 'Needs grading',
+    'no_recent_submissions' => 'No recent submissions',
 ];

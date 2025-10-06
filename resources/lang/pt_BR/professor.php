@@ -437,4 +437,19 @@ return [
     'by' => 'Por',
     'expires' => 'Expira',
     'confirm_delete_announcement' => 'Tem certeza de que deseja excluir este anúncio?',
+    
+    // Dashboard widgets
+    'total_students' => 'Total de Estudantes',
+    'total_assignments' => 'Total de Tarefas',
+    'total_lessons' => 'Total de Aulas',
+    'total_courses' => 'Total de Cursos',
+    'pending_assignments' => 'Tarefas Pendentes',
+    'pending_grades' => 'notas pendentes',
+    'grade' => 'Avaliar',
+    'no_pending_assignments' => 'Nenhuma tarefa pendente',
+    'upcoming_deadlines' => 'Prazos Próximos',
+    'no_upcoming_deadlines' => 'Nenhum prazo próximo',
+    'recent_submissions' => 'Submissões Recentes',
+    'needs_grading' => 'Precisa avaliar',
+    'no_recent_submissions' => 'Nenhuma submissão recente',
 ];

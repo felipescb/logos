@@ -80,7 +80,7 @@
 
                         <!-- Search -->
                         <div class="mb-2">
-                            <input type="text" placeholder="{{ __('student.search_content') ?? 'Buscar conteúdo' }}" x-data x-model="query" class="w-full px-3 py-2 border border-gray-300 rounded-md  focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+                            <input type="text" placeholder="{{ __('student.search_content') ?? 'Buscar conteúdo' }}" x-data x-model="query" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900" />
                         </div>
 
                         <!-- Lessons List (supports modular grouping) -->
