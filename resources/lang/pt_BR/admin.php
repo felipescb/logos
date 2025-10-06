@@ -98,6 +98,7 @@ return [
     'delete_course' => 'Excluir Curso',
     'course_name' => 'Nome do Curso',
     'course_description' => 'Descrição do Curso',
+    'course_image' => 'Imagem do Curso',
     'course_code' => 'Código do Curso',
     'course_user_assignment' => 'Atribuição de Usuários aos Cursos',
     'assign_users' => 'Atribuir Usuários',
@@ -109,6 +110,7 @@ return [
     'danger_zone' => 'Zona de Perigo',
     'delete_course_warning' => 'Uma vez que você excluir um curso, não há como voltar atrás. Por favor, tenha certeza.',
     'delete_course_confirmation' => 'Tem certeza de que deseja excluir este curso? Isso excluirá permanentemente o curso e todos os dados associados, incluindo aulas, tarefas e progresso dos estudantes. Esta ação não pode ser desfeita.',
+    'course_updated_successfully' => 'Curso atualizado com sucesso!',
     'course_deleted_successfully' => 'Curso excluído com sucesso!',
     'reports' => 'Relatórios',
     'course_reports' => 'Relatórios do Curso',
@@ -133,6 +135,12 @@ return [
     'save_changes' => 'Salvar Alterações',
     'module_created_successfully' => 'Módulo criado com sucesso!',
     'module_updated_successfully' => 'Módulo atualizado com sucesso!',
+
+    // System Alerts
+    'system_alerts' => 'Alertas do Sistema',
+    'assignments_overdue' => ':count tarefas estão em atraso',
+    'courses_no_professors' => ':count cursos não têm professores atribuídos',
+    'users_inactive' => ':count usuários não fazem login há mais de 30 dias',
     'professors' => 'Professores',
     'students' => 'Estudantes',
     'lessons' => 'Aulas',

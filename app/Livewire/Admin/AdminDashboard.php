@@ -102,7 +102,7 @@ class AdminDashboard extends Component
         if ($overdueAssignments > 0) {
             $alerts[] = [
                 'type' => 'warning',
-                'message' => "{$overdueAssignments} assignments are overdue",
+                'message' => __('admin.assignments_overdue', ['count' => $overdueAssignments]),
                 'icon' => '⚠️'
             ];
         }
@@ -112,7 +112,7 @@ class AdminDashboard extends Component
         if ($coursesWithoutProfessors > 0) {
             $alerts[] = [
                 'type' => 'error',
-                'message' => "{$coursesWithoutProfessors} courses have no professors assigned",
+                'message' => __('admin.courses_no_professors', ['count' => $coursesWithoutProfessors]),
                 'icon' => '🚨'
             ];
         }
@@ -122,7 +122,7 @@ class AdminDashboard extends Component
         if ($inactiveUsers > 0) {
             $alerts[] = [
                 'type' => 'info',
-                'message' => "{$inactiveUsers} users haven't logged in for 30+ days",
+                'message' => __('admin.users_inactive', ['count' => $inactiveUsers]),
                 'icon' => 'ℹ️'
             ];
         }

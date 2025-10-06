@@ -325,6 +325,9 @@ return [
     'assignment_updated' => 'Assignment updated successfully!',
     'error_saving_lesson' => 'An error occurred while saving the lesson. Please try again.',
     'error_saving_assignment' => 'An error occurred while saving the assignment. Please try again.',
+    'lesson_deleted_successfully' => 'Lesson deleted successfully!',
+    'assignment_deleted_successfully' => 'Assignment deleted successfully!',
+    'bulk_grade_applied_successfully' => 'Bulk grade applied to :count submissions successfully!',
 
     // Course Management Additional Keys
     'student_progress_overview' => 'Student Progress Overview',

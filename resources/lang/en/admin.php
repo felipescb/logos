@@ -98,6 +98,7 @@ return [
     'delete_course' => 'Delete Course',
     'course_name' => 'Course Name',
     'course_description' => 'Course Description',
+    'course_image' => 'Course Image',
     'course_code' => 'Course Code',
     'course_user_assignment' => 'Course User Assignment',
     'assign_users' => 'Assign Users',
@@ -109,6 +110,7 @@ return [
     'danger_zone' => 'Danger Zone',
     'delete_course_warning' => 'Once you delete a course, there is no going back. Please be certain.',
     'delete_course_confirmation' => 'Are you sure you want to delete this course? This will permanently delete the course and all associated data including lessons, assignments, and student progress. This action cannot be undone.',
+    'course_updated_successfully' => 'Course updated successfully!',
     'course_deleted_successfully' => 'Course deleted successfully!',
     'reports' => 'Reports',
     'course_reports' => 'Course Reports',
@@ -133,6 +135,12 @@ return [
     'save_changes' => 'Save Changes',
     'module_created_successfully' => 'Module created successfully!',
     'module_updated_successfully' => 'Module updated successfully!',
+
+    // System Alerts
+    'system_alerts' => 'System Alerts',
+    'assignments_overdue' => ':count assignments are overdue',
+    'courses_no_professors' => ':count courses have no professors assigned',
+    'users_inactive' => ':count users haven\'t logged in for 30+ days',
     'professors' => 'Professors',
     'students' => 'Students',
     'lessons' => 'Lessons',

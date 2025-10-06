@@ -339,6 +339,9 @@ return [
     'assignment_updated' => 'Tarefa atualizada com sucesso!',
     'error_saving_lesson' => 'Ocorreu um erro ao salvar a aula. Tente novamente.',
     'error_saving_assignment' => 'Ocorreu um erro ao salvar a tarefa. Tente novamente.',
+    'lesson_deleted_successfully' => 'Aula excluída com sucesso!',
+    'assignment_deleted_successfully' => 'Tarefa excluída com sucesso!',
+    'bulk_grade_applied_successfully' => 'Avaliação em lote aplicada a :count submissões com sucesso!',
 
     // Course Management Additional Keys
     'student_progress_overview' => 'Visão Geral do Progresso dos Estudantes',

@@ -491,7 +491,7 @@ class CourseManagement extends Component
             }
             $lesson->delete();
             $this->course->refresh();
-            session()->flash('message', 'Lesson deleted successfully!');
+            session()->flash('message', __('professor.lesson_deleted_successfully'));
             $this->dispatch('lesson-deleted');
         } catch (\Exception $e) {
             session()->flash('error', 'An error occurred while deleting the lesson. Please try again.');
@@ -516,7 +516,7 @@ class CourseManagement extends Component
             }
             $assignment->delete();
             $this->course->refresh();
-            session()->flash('message', 'Assignment deleted successfully!');
+            session()->flash('message', __('professor.assignment_deleted_successfully'));
             $this->dispatch('assignment-deleted');
         } catch (\Exception $e) {
             session()->flash('error', 'An error occurred while deleting the assignment. Please try again.');
@@ -758,7 +758,7 @@ class CourseManagement extends Component
             }
             
             // Flash success message
-            session()->flash('message', "Bulk grade applied to {$updatedCount} submissions successfully!");
+            session()->flash('message', __('professor.bulk_grade_applied_successfully', ['count' => $updatedCount]));
             
             // Close modal and reset form
             $this->closeBulkGradingModal();
