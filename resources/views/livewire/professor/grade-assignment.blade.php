@@ -1,7 +1,7 @@
 <div>
     <!-- Grading Modal -->
     @if($showModal)
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" id="gradingModal" wire:ignore>
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="background-color: rgba(0, 0, 0, 0.5);" id="gradingModal" wire:ignore>
         <div class="relative top-20 mx-auto p-5 border w-2xl shadow-lg rounded-md bg-white max-w-2xl">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
