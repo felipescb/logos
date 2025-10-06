@@ -246,7 +246,24 @@
         </div>
         <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
         <script>
-            new window.VLibras.Widget();
+            document.addEventListener('DOMContentLoaded', function() {
+                // Wait for VLibras to be available
+                function initVLibras() {
+                    if (window.VLibras && window.VLibras.Widget) {
+                        try {
+                            new window.VLibras.Widget();
+                        } catch (error) {
+                            console.warn('VLibras initialization failed:', error);
+                        }
+                    } else {
+                        // Retry after a short delay
+                        setTimeout(initVLibras, 100);
+                    }
+                }
+                
+                // Start initialization
+                initVLibras();
+            });
         </script>
     </body>
 </html>
