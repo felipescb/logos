@@ -196,6 +196,7 @@ return [
     'update_assignment' => 'Update Assignment',
     'create_assignment' => 'Create Assignment',
     'manage_assignment_files' => 'Manage Assignment Files',
+    'assignment_files_description' => 'Upload documents, PDFs, images, and other materials that students can download for this assignment.',
     'no_lesson_assigned' => 'No lesson assigned',
     'due_date' => 'Due Date',
     'order' => 'Order',

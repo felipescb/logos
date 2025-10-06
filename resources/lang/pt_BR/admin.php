@@ -196,6 +196,7 @@ return [
     'update_assignment' => 'Atualizar Tarefa',
     'create_assignment' => 'Criar Tarefa',
     'manage_assignment_files' => 'Gerenciar Arquivos da Tarefa',
+    'assignment_files_description' => 'Faça upload de documentos, PDFs, imagens e outros materiais que os estudantes podem baixar para esta tarefa.',
     'no_lesson_assigned' => 'Nenhuma aula atribuída',
     'order' => 'Ordem',
     'course_modules' => 'Módulos do Curso',
