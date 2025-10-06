@@ -20,6 +20,7 @@ class StudentTracking extends Component
     public $showStudentDetail = false;
     public $showGradingModal = false;
     public $selectedSubmission = null;
+    public $viewMode = 'cards'; // 'cards', 'table', 'summary'
 
     // Grading properties
     #[Rule('required|integer|min:0')]
@@ -353,6 +354,75 @@ class StudentTracking extends Component
     }
 
     /**
+     * Get course summary statistics for dashboard view
+     */
+    public function getCourseSummaryStats()
+    {
+        if (!$this->selectedCourse) return [];
+
+        $students = $this->selectedCourse->students;
+        $totalStudents = $students->count();
+        
+        if ($totalStudents === 0) {
+            return [
+                'total_students' => 0,
+                'average_progress' => 0,
+                'average_assignment_completion' => 0,
+                'students_at_risk' => 0,
+                'top_performers' => 0,
+                'pending_grades' => 0,
+                'total_submissions' => 0,
+            ];
+        }
+
+        $progressSum = 0;
+        $assignmentSum = 0;
+        $atRiskCount = 0;
+        $topPerformerCount = 0;
+
+        foreach ($students as $student) {
+            $progress = $this->getStudentCourseProgress($student->id);
+            $assignmentCompletion = $this->getStudentAssignmentCompletion($student->id);
+            
+            $progressSum += $progress;
+            $assignmentSum += $assignmentCompletion;
+            
+            if ($progress < 30) $atRiskCount++;
+            if ($progress >= 80) $topPerformerCount++;
+        }
+
+        $pendingGrades = Submission::whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->selectedCourse->id);
+            })
+            ->whereNull('grade')
+            ->count();
+
+        $totalSubmissions = Submission::whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->selectedCourse->id);
+            })
+            ->count();
+
+        return [
+            'total_students' => $totalStudents,
+            'average_progress' => round($progressSum / $totalStudents),
+            'average_assignment_completion' => round($assignmentSum / $totalStudents),
+            'students_at_risk' => $atRiskCount,
+            'top_performers' => $topPerformerCount,
+            'pending_grades' => $pendingGrades,
+            'total_submissions' => $totalSubmissions,
+        ];
+    }
+
+    /**
+     * Set view mode
+     */
+    public function setViewMode($mode)
+    {
+        $this->viewMode = $mode;
+        $this->resetPage();
+    }
+
+    /**
      * Render the component
      */
     public function render()
@@ -385,12 +455,15 @@ class StudentTracking extends Component
                 ->orderBy('name')
                 ->paginate(20);
 
+            $summaryStats = $this->getCourseSummaryStats();
+
             return view('livewire.professor.student-tracking', [
                 'user' => $user,
                 'selectedCourse' => $this->selectedCourse,
                 'students' => $students,
                 'showStudentDetail' => false,
                 'accessibleModuleIds' => $this->accessibleModuleIds,
+                'summaryStats' => $summaryStats,
             ]);
         }
 

@@ -272,12 +272,182 @@
             </div>
         </div>
 
-        <!-- Search -->
-        <div class="max-w-md">
-            <input wire:model.live="search" placeholder="{{ __('professor.search_students') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
+        <!-- Controls -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+            <!-- Search -->
+            <div class="max-w-md">
+                <input wire:model.live="search" placeholder="{{ __('professor.search_students') }}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900" />
+            </div>
+            
+            <!-- View Mode Toggle -->
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-gray-600">{{ __('professor.view_mode') }}:</span>
+                <div class="flex bg-gray-100 rounded-lg p-1">
+                    <button wire:click="setViewMode('summary')" 
+                            class="px-3 py-1 text-xs rounded-md transition-colors {{ $viewMode === 'summary' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
+                        {{ __('professor.summary') }}
+                    </button>
+                    <button wire:click="setViewMode('table')" 
+                            class="px-3 py-1 text-xs rounded-md transition-colors {{ $viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
+                        {{ __('professor.table') }}
+                    </button>
+                    <button wire:click="setViewMode('cards')" 
+                            class="px-3 py-1 text-xs rounded-md transition-colors {{ $viewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
+                        {{ __('professor.cards') }}
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <!-- Students Grid -->
+        @if($viewMode === 'summary')
+            <!-- Summary Dashboard -->
+            <div class="space-y-6">
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600">{{ $summaryStats['total_students'] }}</div>
+                            <div class="text-sm text-gray-600">{{ __('professor.total_students') }}</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600">{{ $summaryStats['average_progress'] }}%</div>
+                            <div class="text-sm text-gray-600">{{ __('professor.avg_progress') }}</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-orange-600">{{ $summaryStats['students_at_risk'] }}</div>
+                            <div class="text-sm text-gray-600">{{ __('professor.students_at_risk') }}</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-red-600">{{ $summaryStats['pending_grades'] }}</div>
+                            <div class="text-sm text-gray-600">{{ __('professor.pending_grades') }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.performance_overview') }}</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600">{{ __('professor.top_performers') }}</span>
+                                <span class="font-semibold text-green-600">{{ $summaryStats['top_performers'] }}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600">{{ __('professor.avg_assignment_completion') }}</span>
+                                <span class="font-semibold text-blue-600">{{ $summaryStats['average_assignment_completion'] }}%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600">{{ __('professor.total_submissions') }}</span>
+                                <span class="font-semibold text-gray-900">{{ $summaryStats['total_submissions'] }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.quick_actions') }}</h3>
+                        <div class="space-y-2">
+                            <button wire:click="setViewMode('table')" class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md">
+                                📊 {{ __('professor.view_detailed_table') }}
+                            </button>
+                            <button wire:click="setViewMode('cards')" class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md">
+                                👥 {{ __('professor.view_student_cards') }}
+                            </button>
+                            <button class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md">
+                                📥 {{ __('professor.export_student_data') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        @elseif($viewMode === 'table')
+            <!-- Compact Table View -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.student') }}</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.email') }}</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.progress') }}</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.assignments') }}</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.status') }}</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.actions') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @forelse($students as $student)
+                                @php
+                                    $progress = $this->getStudentCourseProgress($student->id);
+                                    $assignmentCompletion = $this->getStudentAssignmentCompletion($student->id);
+                                    $status = $progress >= 80 ? 'excellent' : ($progress >= 50 ? 'good' : ($progress >= 30 ? 'needs_improvement' : 'at_risk'));
+                                @endphp
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-8 w-8">
+                                                <div class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center text-xs font-medium text-gray-700">
+                                                    {{ substr($student->name, 0, 2) }}
+                                                </div>
+                                            </div>
+                                            <div class="ml-3">
+                                                <div class="text-sm font-medium text-gray-900">{{ $student->name }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $student->email }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="flex items-center justify-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-blue-600 h-2 rounded-full" style="width: {{ $progress }}%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">{{ $progress }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="flex items-center justify-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-green-600 h-2 rounded-full" style="width: {{ $assignmentCompletion }}%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">{{ $assignmentCompletion }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        @if($status === 'excellent')
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ __('professor.excellent') }}</span>
+                                        @elseif($status === 'good')
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{ __('professor.good') }}</span>
+                                        @elseif($status === 'needs_improvement')
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">{{ __('professor.needs_improvement') }}</span>
+                                        @else
+                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">{{ __('professor.at_risk') }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                        <button wire:click="selectStudent({{ $student->id }})" class="text-blue-600 hover:text-blue-900">
+                                            {{ __('professor.view_details') }}
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">{{ __('professor.no_students_found') }}</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        @else
+            <!-- Cards View (Original) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($students as $student)
                 <div class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow cursor-pointer" 
@@ -318,10 +488,11 @@
                     <div class="text-gray-500">{{ __('professor.no_students_found') }}</div>
                 </div>
             @endforelse
-        </div>
+            </div>
+        @endif
         
-        <!-- Pagination -->
-        @if($students->hasPages())
+        <!-- Pagination (for table and cards views) -->
+        @if($viewMode !== 'summary' && $students->hasPages())
             <div class="flex justify-center">
                 {{ $students->links() }}
             </div>
