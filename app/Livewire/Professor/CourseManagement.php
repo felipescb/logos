@@ -54,6 +54,8 @@ class CourseManagement extends Component
     public $selectedLessonId = '';
     public $showAssignmentFilesModal = false;
     public $editingAssignmentForFiles = null;
+    public $showLessonFilesModal = false;
+    public $editingLessonForFiles = null;
 
     // Grading form properties
     public $grade = '';
@@ -536,11 +538,13 @@ class CourseManagement extends Component
         $this->showGradingModal = false;
         $this->showBulkGradingModal = false;
         $this->showAssignmentFilesModal = false;
+        $this->showLessonFilesModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->editingLessonId = null;
         $this->editingAssignmentId = null;
         $this->editingAssignmentForFiles = null;
+        $this->editingLessonForFiles = null;
         $this->selectedSubmission = null;
         $this->selectedAssignment = null;
         $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback', 'gradingErrorMessage']);
@@ -613,6 +617,21 @@ class CourseManagement extends Component
         }
         
         $this->showAssignmentFilesModal = true;
+    }
+
+    /**
+     * Show lesson files management modal
+     */
+    public function showLessonFiles($lessonId)
+    {
+        $this->editingLessonForFiles = Lesson::findOrFail($lessonId);
+        
+        // Verify the lesson belongs to this course
+        if ($this->editingLessonForFiles->course_id !== $this->course->id) {
+            abort(403, 'You do not have access to this lesson.');
+        }
+        
+        $this->showLessonFilesModal = true;
     }
 
     /**

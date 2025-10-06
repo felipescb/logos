@@ -360,15 +360,14 @@
                                 </div>
                                 
                                 @if($module->lessons->isNotEmpty())
-                                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                                    <div class="space-y-1 max-h-64 overflow-y-auto">
                                         @foreach($module->lessons->sortBy('order') as $lesson)
-                                            <div class="bg-gray-50 p-3 rounded-lg border">
-                                                <div class="flex items-start justify-between">
+                                            <div class="bg-gray-50 p-1.5 rounded border">
+                                                <div class="flex items-center justify-between">
                                                     <div class="flex-1">
-                                                        <div class="font-medium text-gray-900 text-sm">{{ $lesson->title }}</div>
-                                                        <div class="text-xs text-gray-500 mt-1">{{ __('admin.order') ?? 'Order' }}: {{ $lesson->order }}</div>
+                                                        <div class="font-medium text-gray-900 text-xs">{{ $lesson->title }}</div>
                                                         @if($lesson->assignments->isNotEmpty())
-                                                            <div class="text-xs text-purple-600 mt-1">{{ $lesson->assignments->count() }} {{ __('admin.assignments') }}</div>
+                                                            <div class="text-xs text-purple-600">{{ $lesson->assignments->count() }} {{ __('admin.assignments') }}</div>
                                                         @endif
                                                     </div>
                                                     <div class="flex items-center gap-1 ml-2">

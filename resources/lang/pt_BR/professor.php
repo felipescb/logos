@@ -452,4 +452,6 @@ return [
     'recent_submissions' => 'Submissões Recentes',
     'needs_grading' => 'Precisa avaliar',
     'no_recent_submissions' => 'Nenhuma submissão recente',
+    'manage_lesson_files' => 'Gerenciar Arquivos da Aula',
+    'no_module_assigned' => 'Nenhum módulo atribuído',
 ];

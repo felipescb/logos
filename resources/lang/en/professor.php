@@ -438,4 +438,6 @@ return [
     'recent_submissions' => 'Recent Submissions',
     'needs_grading' => 'Needs grading',
     'no_recent_submissions' => 'No recent submissions',
+    'manage_lesson_files' => 'Manage Lesson Files',
+    'no_module_assigned' => 'No module assigned',
 ];
