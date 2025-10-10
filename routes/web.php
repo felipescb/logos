@@ -32,8 +32,11 @@ Route::middleware([SetLocale::class])->group(function () {
         Volt::route('login', 'auth.login')
             ->name('login');
 
-        Volt::route('register', 'auth.register')
-            ->name('register');
+        // Registration route - only available if enabled in config
+        if (config('app.registration_enabled', false)) {
+            Volt::route('register', 'auth.register')
+                ->name('register');
+        }
 
         Volt::route('forgot-password', 'auth.forgot-password')
             ->name('password.request');

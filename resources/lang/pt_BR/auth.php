@@ -41,4 +41,7 @@ return [
     
     // Reset Password Page
     'reset_password_description' => 'Digite sua nova senha abaixo',
+    
+    // Registration
+    'registration_disabled' => 'O registro está desabilitado no momento.',
 ];
