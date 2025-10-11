@@ -90,7 +90,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             autocomplete="email"
             placeholder="email@example.com"
         />
-        <flux:error name="email" />
+        <!-- <flux:error name="email" /> -->
 
         <!-- Password -->
         <div class="relative">
@@ -103,7 +103,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
                 :placeholder="__('auth.password_placeholder')"
                 viewable
             />
-            <flux:error name="password" />
+            <!-- <flux:error name="password" /> -->
 
             @if (Route::has('password.request'))
                 <flux:link class="absolute end-0 top-0 text-sm" :href="route('password.request')" wire:navigate>
