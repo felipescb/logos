@@ -3,9 +3,10 @@
     <head>
         @include('partials.head')
         <style>
-            /* Override Flux grid system to ensure full height */
+            /* Ensure body can scroll */
             html, body {
-                height: 100vh !important;
+                height: auto !important;
+                min-height: 100vh !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow-x: hidden;
@@ -16,24 +17,28 @@
                 min-height: 100vh !important;
                 display: flex !important;
                 flex-direction: row !important;
-                align-items: stretch !important;
+                align-items: flex-start !important;
             }
             
-            /* Sidebar full height */
+            /* Sidebar full height and sticky */
             [data-flux-sidebar] {
                 height: 100vh !important;
                 min-height: 100vh !important;
                 max-height: 100vh !important;
+                position: sticky !important;
+                top: 0 !important;
                 display: flex !important;
                 flex-direction: column !important;
                 flex-shrink: 0 !important;
+                overflow-y: auto !important;
             }
             
-            /* Main content area */
+            /* Main content area - can grow and scroll */
             [data-flux-main] {
                 flex: 1 !important;
                 min-height: 100vh !important;
-                overflow-y: visible !important;
+                height: auto !important;
+                overflow: visible !important;
             }
             
             /* Ensure flex layout works properly */
@@ -302,13 +307,20 @@
                         
                         console.log('Sidebar height set to:', vh + 'px');
                         
-                        // Ensure main content can scroll
+                        // Ensure main content can scroll and grow
                         const mainContent = document.querySelector('[data-flux-main]');
                         if (mainContent) {
                             mainContent.style.height = 'auto';
                             mainContent.style.minHeight = vh + 'px';
                             mainContent.style.maxHeight = 'none';
+                            mainContent.style.overflow = 'visible';
+                            mainContent.style.position = 'relative';
                         }
+                        
+                        // Ensure body can scroll
+                        document.body.style.height = 'auto';
+                        document.body.style.minHeight = '100vh';
+                        document.body.style.overflow = 'visible';
                     }
                 }
                 
