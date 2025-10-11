@@ -50,7 +50,9 @@ class Module extends Model
         if (!$this->image) {
             return null;
         }
-        return asset('storage/' . $this->image);
+        // Add timestamp to prevent browser caching
+        $url = asset('storage/' . $this->image);
+        return $url . '?t=' . $this->updated_at->timestamp;
     }
 
     /**

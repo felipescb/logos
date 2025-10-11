@@ -326,20 +326,50 @@ class CourseManagement extends Component
         try {
             if ($this->editingModuleId) {
                 $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
+                $oldImagePath = $module->image;
                 $imagePath = $module->image;
+                
+                \Log::info('Module update attempt', [
+                    'module_id' => $this->editingModuleId,
+                    'old_image_path' => $oldImagePath,
+                    'new_image_provided' => $this->moduleImage ? 'Yes' : 'No'
+                ]);
+                
                 if ($this->moduleImage) {
+                    \Log::info('New image details', [
+                        'file_name' => $this->moduleImage->getClientOriginalName(),
+                        'file_size' => $this->moduleImage->getSize(),
+                        'mime_type' => $this->moduleImage->getMimeType()
+                    ]);
+                    
+                    // Delete old image if it exists
                     if ($module->image && \Storage::disk('public')->exists($module->image)) {
                         \Storage::disk('public')->delete($module->image);
+                        \Log::info('Old image deleted', ['path' => $module->image]);
                     }
+                    
                     $imagePath = $this->moduleImage->store('modules', 'public');
-                    \Log::info('Module image uploaded', ['path' => $imagePath]);
+                    \Log::info('New image uploaded', ['path' => $imagePath]);
+                } else {
+                    \Log::info('No new image provided, keeping existing', ['existing_path' => $imagePath]);
                 }
-                $module->update([
+                
+                $updateData = [
                     'title' => $this->moduleTitle,
                     'description' => $this->moduleDescription,
                     'order' => $this->moduleOrder,
                     'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
                     'image' => $imagePath,
+                ];
+                
+                \Log::info('Updating module with data', $updateData);
+                
+                $module->update($updateData);
+                
+                \Log::info('Module updated successfully', [
+                    'module_id' => $module->id,
+                    'new_image_path' => $module->fresh()->image,
+                    'image_url' => $module->fresh()->image_url
                 ]);
                 if ($this->modulePrimaryProfessorId) {
                     $module->professors()->syncWithoutDetaching([$this->modulePrimaryProfessorId => ['role' => 'professor']]);
@@ -383,8 +413,19 @@ class CourseManagement extends Component
 
         $this->showModuleModal = false;
         $this->resetModuleForm();
+        
+        // Clear any cached data
         $this->course->refresh();
         $this->course->load('modules'); // Ensure modules are reloaded
+        
+        // Clear view cache to ensure fresh data
+        \Artisan::call('view:clear');
+        
+        \Log::info('Module modal closed and form reset', [
+            'editing_module_id' => $this->editingModuleId,
+            'course_refreshed' => true,
+            'view_cache_cleared' => true
+        ]);
         session()->flash('message', $this->editingModuleId ? __('admin.module_updated_successfully') : __('admin.module_created_successfully'));
     }
 
