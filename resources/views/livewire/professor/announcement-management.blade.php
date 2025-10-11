@@ -67,14 +67,14 @@
                             </div>
                             
                             <div class="flex items-center space-x-1 ml-3">
-                                <flux:button wire:click="openEditModal({{ $announcement->id }})" variant="ghost" size="sm">
+                                <flux:button wire:click="openEditModal({{ $announcement->id }})" variant="ghost" size="sm" class="text-blue-600 hover:text-blue-800 hover:bg-blue-50">
                                     <flux:icon name="pencil" class="w-3 h-3" />
                                 </flux:button>
                                 <flux:button 
                                     wire:click="toggleActive({{ $announcement->id }})" 
                                     variant="ghost" 
                                     size="sm"
-                                    class="{{ $announcement->is_active ? 'text-yellow-600' : 'text-green-600' }}">
+                                    class="{{ $announcement->is_active ? 'text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50' : 'text-green-600 hover:text-green-800 hover:bg-green-50' }}">
                                     <flux:icon name="{{ $announcement->is_active ? 'eye-slash' : 'eye' }}" class="w-3 h-3" />
                                 </flux:button>
                                 <flux:button 
@@ -82,7 +82,7 @@
                                     wire:confirm="{{ __('professor.confirm_delete_announcement') }}"
                                     variant="ghost" 
                                     size="sm"
-                                    class="text-red-600">
+                                    class="text-red-600 hover:text-red-800 hover:bg-red-50">
                                     <flux:icon name="trash" class="w-3 h-3" />
                                 </flux:button>
                             </div>
