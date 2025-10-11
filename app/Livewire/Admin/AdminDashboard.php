@@ -5,7 +5,6 @@ namespace App\Livewire\Admin;
 use App\Models\User;
 use App\Models\Course;
 use App\Models\Submission;
-use App\Models\LessonProgress;
 use Livewire\Component;
 use Carbon\Carbon;
 
@@ -13,14 +12,12 @@ class AdminDashboard extends Component
 {
     public $systemStats = [];
     public $recentActivity = [];
-    public $courseStats = [];
     public $userStats = [];
 
     public function mount()
     {
         $this->loadSystemStats();
         $this->loadRecentActivity();
-        $this->loadCourseStats();
         $this->loadUserStats();
     }
 
@@ -43,14 +40,6 @@ class AdminDashboard extends Component
         ];
     }
 
-    public function loadCourseStats()
-    {
-        $this->courseStats = [
-            'completion_rates' => $this->getCourseCompletionRates(),
-            'popular_courses' => $this->getPopularCourses(),
-            'course_engagement' => $this->getCourseEngagement(),
-        ];
-    }
 
     public function loadUserStats()
     {
@@ -130,44 +119,8 @@ class AdminDashboard extends Component
         return $alerts;
     }
 
-    public function getCourseCompletionRates()
-    {
-        $courses = Course::withCount(['students', 'lessons'])->get();
-        
-        return $courses->map(function ($course) {
-            $completedLessons = LessonProgress::whereHas('lesson', function ($query) use ($course) {
-                $query->where('course_id', $course->id);
-            })->where('is_completed', true)->count();
-            
-            $totalLessons = $course->lessons->count();
-            $completionRate = $totalLessons > 0 ? round(($completedLessons / $totalLessons) * 100, 1) : 0;
-            
-            return [
-                'course_name' => $course->name,
-                'completion_rate' => $completionRate,
-                'total_students' => $course->students_count,
-            ];
-        })->sortByDesc('completion_rate')->take(5);
-    }
 
-    public function getPopularCourses()
-    {
-        return Course::withCount('students')
-            ->orderBy('students_count', 'desc')
-            ->limit(5)
-            ->get();
-    }
 
-    public function getCourseEngagement()
-    {
-        $totalSubmissions = Submission::count();
-        $totalUsers = User::where('role', 'student')->count();
-        
-        return [
-            'avg_submissions_per_student' => $totalUsers > 0 ? round($totalSubmissions / $totalUsers, 1) : 0,
-            'total_course_interactions' => LessonProgress::count() + Submission::count(),
-        ];
-    }
 
     public function getUserGrowth()
     {
