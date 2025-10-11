@@ -546,6 +546,15 @@ class UserManagement extends Component
     }
 
     /**
+     * Computed: whether parsed bulk rows contain any errors
+     */
+    public function getBulkHasErrorsProperty()
+    {
+        return !empty($this->bulkParsed) && 
+               !empty(array_filter($this->bulkParsed, fn($r) => !empty($r['errors'])));
+    }
+
+    /**
      * Render the component
      */
     public function render()
