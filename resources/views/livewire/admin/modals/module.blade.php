@@ -63,6 +63,7 @@
                 <div>
                     <label for="module_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.module_image') ?? 'Module Image' }}</label>
                     <input wire:model="moduleImage" id="module_image" type="file" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
+                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.image_upload_info') ?? 'Suporta JPG, PNG, GIF. Tamanho máximo: 4MB' }}</p>
                     @error('moduleImage') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                     @if($editingModuleId)
                         @php $editingModule = $course->modules->firstWhere('id', $editingModuleId); @endphp

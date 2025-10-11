@@ -7,7 +7,6 @@ use Livewire\WithPagination;
 use App\Models\Assignment;
 use App\Models\Submission;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class Dashboard extends Component
 {
@@ -33,7 +32,7 @@ class Dashboard extends Component
             ->orderBy('name')
             ->paginate(12);
 
-        // Dashboard widgets data
+        // Dashboard widgets data (without statistics)
         $widgets = $this->getDashboardWidgets($user);
 
         return view('livewire.professor.dashboard', [
@@ -44,7 +43,7 @@ class Dashboard extends Component
     }
 
     /**
-     * Get dashboard widgets data
+     * Get dashboard widgets data (without statistics)
      */
     private function getDashboardWidgets($user)
     {
@@ -94,26 +93,11 @@ class Dashboard extends Component
             ->take(5)
             ->get();
 
-        // Quick stats
-        $totalStudents = DB::table('course_user')
-            ->whereIn('course_id', $teachingCourseIds)
-            ->where('role', 'student')
-            ->distinct('user_id')
-            ->count();
-
-        $totalAssignments = Assignment::whereIn('course_id', $teachingCourseIds)->count();
-        $totalLessons = $user->teachingCourses()->withCount('lessons')->get()->sum('lessons_count');
-
         return [
             'pending_assignments' => $pendingAssignments,
             'recent_submissions' => $recentSubmissions,
             'upcoming_deadlines' => $upcomingDeadlines,
-            'stats' => [
-                'total_students' => $totalStudents,
-                'total_assignments' => $totalAssignments,
-                'total_lessons' => $totalLessons,
-                'total_courses' => $user->teachingCourses()->count(),
-            ],
         ];
     }
+
 }

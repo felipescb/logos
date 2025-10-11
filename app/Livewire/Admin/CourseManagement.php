@@ -293,13 +293,23 @@ class CourseManagement extends Component
      */
     public function saveModule()
     {
+        // Debug: Log module creation attempt
+        \Log::info('Module creation attempt', [
+            'title' => $this->moduleTitle,
+            'description' => $this->moduleDescription,
+            'order' => $this->moduleOrder,
+            'professor_id' => $this->modulePrimaryProfessorId,
+            'image' => $this->moduleImage ? 'File selected' : 'No file',
+            'editing_module_id' => $this->editingModuleId
+        ]);
+
         try {
             $this->validate([
                 'moduleTitle' => 'required|string|max:255',
                 'moduleDescription' => 'nullable|string',
                 'moduleOrder' => 'required|integer|min:1',
                 'modulePrimaryProfessorId' => 'required|exists:users,id',
-                'moduleImage' => 'nullable|image|max:2048',
+                'moduleImage' => 'nullable|image|max:4096',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Log validation errors for debugging
@@ -337,15 +347,32 @@ class CourseManagement extends Component
             } else {
                 $imagePath = null;
                 if ($this->moduleImage) {
+                    \Log::info('Attempting to upload module image', [
+                        'file_name' => $this->moduleImage->getClientOriginalName(),
+                        'file_size' => $this->moduleImage->getSize(),
+                        'mime_type' => $this->moduleImage->getMimeType()
+                    ]);
                     $imagePath = $this->moduleImage->store('modules', 'public');
-                    \Log::info('Module image uploaded', ['path' => $imagePath]);
+                    \Log::info('Module image uploaded successfully', ['path' => $imagePath]);
+                } else {
+                    \Log::info('No module image provided for creation');
                 }
-                $this->course->modules()->create([
+                
+                $moduleData = [
                     'title' => $this->moduleTitle,
                     'description' => $this->moduleDescription,
                     'order' => $this->moduleOrder,
                     'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
                     'image' => $imagePath,
+                ];
+                
+                \Log::info('Creating module with data:', $moduleData);
+                
+                $module = $this->course->modules()->create($moduleData);
+                
+                \Log::info('Module created successfully', [
+                    'module_id' => $module->id,
+                    'image_path' => $module->image
                 ]);
             }
         } catch (\Exception $e) {
