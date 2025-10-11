@@ -39,7 +39,7 @@ class CourseManagement extends Component
 
     public $lessonVideoUrl = '';
 
-
+    public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
     public $lessonModuleId = '';
@@ -172,7 +172,7 @@ class CourseManagement extends Component
      */
     public function resetLessonForm()
     {
-        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonOrder']);
+        $this->reset(['lessonTitle', 'lessonContent', 'lessonImage', 'lessonVideoUrl', 'lessonLearningObjectives', 'lessonOrder', 'lessonModuleId']);
         $this->resetValidation();
         $this->successMessage = '';
         $this->errorMessage = '';
@@ -233,6 +233,7 @@ class CourseManagement extends Component
         $this->lessonContent = $lesson->content;
         $this->lessonImage = null; // Reset image for new upload
         $this->lessonVideoUrl = $lesson->video_url;
+        $this->lessonLearningObjectives = $lesson->learning_objectives ?? '';
         $this->lessonOrder = $lesson->order;
         $this->lessonModuleId = $lesson->module_id ?? '';
         $this->showLessonModal = true;
@@ -290,13 +291,36 @@ class CourseManagement extends Component
         $this->errorMessage = '';
         
         try {
-            $this->validate([
+            $validationRules = [
                 'lessonTitle' => 'required|string|max:255',
                 'lessonContent' => 'required|string',
                 'lessonImage' => 'nullable|image|max:2048',
                 'lessonVideoUrl' => 'nullable|url',
                 'lessonLearningObjectives' => 'nullable|string',
                 'lessonOrder' => 'required|integer|min:1',
+            ];
+            
+            // For modular courses, require module selection
+            if ($this->course->isModular()) {
+                $validationRules['lessonModuleId'] = [
+                    'required',
+                    'exists:modules,id',
+                    function ($attribute, $value, $fail) {
+                        // Ensure the module belongs to this course
+                        if (!$this->course->modules()->where('id', $value)->exists()) {
+                            $fail(__('professor.module_not_in_course') ?? 'The selected module does not belong to this course.');
+                        }
+                        // Ensure the professor has access to this module
+                        if (!$this->isAuthorizedForModule((int)$value)) {
+                            $fail(__('professor.no_access_to_module') ?? 'You do not have access to this module.');
+                        }
+                    }
+                ];
+            }
+            
+            $this->validate($validationRules, [
+                'lessonModuleId.required' => __('professor.module_required') ?? 'Please select a module for this lesson.',
+                'lessonModuleId.exists' => __('professor.invalid_module') ?? 'The selected module is invalid.',
             ]);
 
             if ($this->editingLessonId) {
@@ -371,11 +395,9 @@ class CourseManagement extends Component
             $this->dispatch('lesson-saved', message: $this->successMessage);
             
         } catch (\Illuminate\Validation\ValidationException $e) {
-            // Handle validation errors specifically
-            $this->errorMessage = 'Validation failed: ' . implode(', ', array_map(function($field, $errors) {
-                return $field . ': ' . implode(', ', $errors);
-            }, array_keys($e->errors()), $e->errors()));
+            // Handle validation errors specifically - let Livewire handle displaying them
             \Log::error('Lesson validation failed', ['errors' => $e->errors()]);
+            throw $e; // Re-throw so Livewire can display field-specific errors
         } catch (\Illuminate\Database\QueryException $e) {
             // Handle database query errors specifically
             \Log::error('Database error saving lesson', [
@@ -383,7 +405,16 @@ class CourseManagement extends Component
                 'sql' => $e->getSql(),
                 'bindings' => $e->getBindings()
             ]);
-            $this->errorMessage = 'Database error: ' . $e->getMessage();
+            // Show a user-friendly message but include key details
+            $this->errorMessage = __('professor.database_error') ?? 'Database error: ' . $this->getDatabaseErrorMessage($e);
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            // Handle authorization errors
+            \Log::warning('Authorization error saving lesson', [
+                'user_id' => auth()->id(),
+                'course_id' => $this->course->id,
+                'message' => $e->getMessage()
+            ]);
+            $this->errorMessage = __('professor.not_authorized') ?? 'You are not authorized to perform this action.';
         } catch (\Exception $e) {
             // Log the actual error for debugging
             \Log::error('Error saving lesson', [
@@ -393,10 +424,32 @@ class CourseManagement extends Component
                 'trace' => $e->getTraceAsString()
             ]);
             
-            $this->errorMessage = __('professor.error_saving_lesson') ?? 'An error occurred while saving the lesson. Please try again.';
+            // Show the actual error message to help debug issues
+            $errorPrefix = __('professor.error_saving_lesson') ?? 'Error saving lesson';
+            $this->errorMessage = $errorPrefix . ': ' . $e->getMessage();
             $this->dispatch('lesson-save-error', message: $this->errorMessage);
         } finally {
             $this->isSavingLesson = false;
+        }
+    }
+
+    /**
+     * Get a user-friendly database error message
+     */
+    private function getDatabaseErrorMessage(\Illuminate\Database\QueryException $e): string
+    {
+        $errorCode = $e->errorInfo[1] ?? null;
+        
+        // Common MySQL error codes
+        switch ($errorCode) {
+            case 1062:
+                return __('professor.duplicate_entry') ?? 'A lesson with these details already exists.';
+            case 1452:
+                return __('professor.invalid_reference') ?? 'Invalid reference to course or module.';
+            case 1406:
+                return __('professor.data_too_long') ?? 'One or more fields contain too much data.';
+            default:
+                return __('professor.database_error_generic') ?? 'A database error occurred. Please check your input and try again.';
         }
     }
 
@@ -457,11 +510,9 @@ class CourseManagement extends Component
             $this->dispatch('assignment-saved', message: $this->successMessage);
             
         } catch (\Illuminate\Validation\ValidationException $e) {
-            // Handle validation errors specifically
-            $this->errorMessage = 'Validation failed: ' . implode(', ', array_map(function($field, $errors) {
-                return $field . ': ' . implode(', ', $errors);
-            }, array_keys($e->errors()), $e->errors()));
+            // Handle validation errors specifically - let Livewire handle displaying them
             \Log::error('Assignment validation failed', ['errors' => $e->errors()]);
+            throw $e; // Re-throw so Livewire can display field-specific errors
         } catch (\Illuminate\Database\QueryException $e) {
             // Handle database query errors specifically
             \Log::error('Database error saving assignment', [
@@ -469,9 +520,28 @@ class CourseManagement extends Component
                 'sql' => $e->getSql(),
                 'bindings' => $e->getBindings()
             ]);
-            $this->errorMessage = 'Database error: ' . $e->getMessage();
+            // Show a user-friendly message but include key details
+            $this->errorMessage = __('professor.database_error') ?? 'Database error: ' . $this->getDatabaseErrorMessage($e);
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            // Handle authorization errors
+            \Log::warning('Authorization error saving assignment', [
+                'user_id' => auth()->id(),
+                'course_id' => $this->course->id,
+                'message' => $e->getMessage()
+            ]);
+            $this->errorMessage = __('professor.not_authorized') ?? 'You are not authorized to perform this action.';
         } catch (\Exception $e) {
-            $this->errorMessage = __('professor.error_saving_assignment') ?? 'An error occurred while saving the assignment. Please try again.';
+            // Log the actual error for debugging
+            \Log::error('Error saving assignment', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            // Show the actual error message to help debug issues
+            $errorPrefix = __('professor.error_saving_assignment') ?? 'Error saving assignment';
+            $this->errorMessage = $errorPrefix . ': ' . $e->getMessage();
             $this->dispatch('assignment-save-error', message: $this->errorMessage);
         } finally {
             $this->isSavingAssignment = false;
@@ -496,7 +566,13 @@ class CourseManagement extends Component
             session()->flash('message', __('professor.lesson_deleted_successfully'));
             $this->dispatch('lesson-deleted');
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while deleting the lesson. Please try again.');
+            \Log::error('Error deleting lesson', [
+                'lesson_id' => $lessonId,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $errorPrefix = __('professor.error_deleting_lesson') ?? 'Error deleting lesson';
+            session()->flash('error', $errorPrefix . ': ' . $e->getMessage());
         } finally {
             $this->isDeletingLesson = false;
             $this->deletingLessonId = null;
@@ -521,7 +597,13 @@ class CourseManagement extends Component
             session()->flash('message', __('professor.assignment_deleted_successfully'));
             $this->dispatch('assignment-deleted');
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while deleting the assignment. Please try again.');
+            \Log::error('Error deleting assignment', [
+                'assignment_id' => $assignmentId,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $errorPrefix = __('professor.error_deleting_assignment') ?? 'Error deleting assignment';
+            session()->flash('error', $errorPrefix . ': ' . $e->getMessage());
         } finally {
             $this->isDeletingAssignment = false;
             $this->deletingAssignmentId = null;
@@ -675,13 +757,14 @@ class CourseManagement extends Component
             $this->course->refresh();
             
         } catch (\Exception $e) {
-            $this->gradingErrorMessage = __('professor.error_saving_grade_please_try_again');
             \Log::error('Error saving grade', [
                 'error' => $e->getMessage(),
                 'submission_id' => $this->selectedSubmission->id ?? null,
                 'user_id' => auth()->id(),
                 'trace' => $e->getTraceAsString()
             ]);
+            $errorPrefix = __('professor.error_saving_grade') ?? 'Error saving grade';
+            $this->gradingErrorMessage = $errorPrefix . ': ' . $e->getMessage();
         } finally {
             $this->isGrading = false;
             $this->gradingSubmissionId = null;
@@ -786,7 +869,13 @@ class CourseManagement extends Component
             $this->course->refresh();
             
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while applying bulk grades. Please try again.');
+            \Log::error('Error applying bulk grades', [
+                'assignment_id' => $this->selectedAssignment->id ?? null,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            $errorPrefix = __('professor.error_applying_bulk_grades') ?? 'Error applying bulk grades';
+            session()->flash('error', $errorPrefix . ': ' . $e->getMessage());
         } finally {
             $this->isBulkGrading = false;
         }
