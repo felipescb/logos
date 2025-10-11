@@ -45,7 +45,7 @@
                         wire:model="bulkDefaultRole" 
                         id="bulk_role" 
                         class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
-                        :disabled="$wire.isParsingBulk || $wire.isCreatingBulk"
+                        :disabled="$isParsingBulk || $isCreatingBulk"
                     >
                         <option value="student">{{ __('admin.roles.student') }}</option>
                         <option value="professor">{{ __('admin.roles.professor') }}</option>
@@ -59,7 +59,7 @@
                         wire:model="bulkCourseId" 
                         id="bulk_course" 
                         class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
-                        :disabled="$wire.isParsingBulk || $wire.isCreatingBulk"
+                        :disabled="$isParsingBulk || $isCreatingBulk"
                     >
                         <option value="">{{ __('admin.none') }}</option>
                         @foreach(\App\Models\Course::all() as $course)
@@ -79,7 +79,7 @@
                 rows="8"
                 placeholder="name,email,role,password,full_name,social_name,cpf,birth_date,rg_number,phone,cep,state,city,neighborhood,street,street_number,complement,identity_territory,university,course,university_function,education_level,gender,race_ethnicity,has_disability,disability_type,other_disability_type&#10;Jane Doe,jane@example.com,student,secret123,Jane Doe,Jane,,12345678901,1990-01-01,123456789,11999999999,12345678,SP,São Paulo,Centro,Rua A,123,Apt 1,26,ufba,Engenharia,estudante,superior_completo,mulher_cisgenero,branca,false,,,,&#10;John Smith,john@example.com,professor,password123,John Smith,John,,98765432101,1985-05-15,987654321,11888888888,87654321,BA,Salvador,Barra,Rua B,456,,1,ufba,Medicina,professor,doutorado_completo,homem_cisgenero,pardo,true,visual,"
                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 font-mono text-sm"
-                :disabled="$wire.isParsingBulk || $wire.isCreatingBulk"
+                :disabled="$isParsingBulk || $isCreatingBulk"
             ></textarea>
             @if(!empty($bulkErrors))
                 <ul class="mt-2 text-sm text-red-600 space-y-1">
@@ -108,10 +108,10 @@
                     <h3 class="text-lg font-medium text-gray-900">Preview ({{ count($bulkParsed) }} users)</h3>
                     <x-loading-button 
                         wire:click="createBulk"
-                        :loading="$wire.isCreatingBulk"
+                        :loading="$isCreatingBulk"
                         loading-text="{{ __('admin.creating') }}"
                         variant="primary"
-                        :disabled="$wire.bulkHasErrors"
+                        :disabled="$this->bulkHasErrors"
                     >
                         {{ __('admin.create_users') }}
                     </x-loading-button>
@@ -181,7 +181,7 @@
             <button 
                 wire:click="closeModal" 
                 class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 disabled:opacity-50"
-                :disabled="$wire.isParsingBulk || $wire.isCreatingBulk"
+                :disabled="$isParsingBulk || $isCreatingBulk"
             >
                 {{ __('ui.common.close') }}
             </button>
