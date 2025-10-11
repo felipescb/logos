@@ -269,8 +269,8 @@ class UserManagement extends Component
     }
 
     /**
-     * Parse bulk input. Accepts CSV with headers or simple lines:
-     * name,email[,role][,password]
+     * Parse bulk input. Accepts CSV with headers or simple lines with all user metadata fields:
+     * name,email[,role][,password][,metadata_fields...]
      */
     public function parseBulk()
     {
@@ -295,6 +295,14 @@ class UserManagement extends Component
             $rowNumber = $hasHeader ? 2 : 1;
             $emails = [];
 
+            // Define all possible metadata fields in order
+            $metadataFields = [
+                'full_name', 'social_name', 'cpf', 'birth_date', 'rg_number', 'phone',
+                'cep', 'state', 'city', 'neighborhood', 'street', 'street_number', 'complement', 'identity_territory',
+                'university', 'course', 'university_function', 'education_level',
+                'gender', 'race_ethnicity', 'has_disability', 'disability_type', 'other_disability_type'
+            ];
+
             foreach ($lines as $line) {
                 if (trim($line) === '') { $rowNumber++; continue; }
 
@@ -302,12 +310,21 @@ class UserManagement extends Component
                 $parts = str_getcsv($line);
                 $parts = array_map(fn($v) => trim((string) $v), $parts);
 
+                // Extract basic fields
                 $name = $parts[0] ?? '';
                 $email = $parts[1] ?? '';
                 $role = $parts[2] ?? $this->bulkDefaultRole;
                 $password = $parts[3] ?? '';
 
+                // Extract metadata fields (starting from index 4)
+                $metadata = [];
+                foreach ($metadataFields as $index => $field) {
+                    $metadata[$field] = $parts[4 + $index] ?? '';
+                }
+
                 $rowErrors = [];
+                
+                // Validate required fields
                 if ($name === '') { $rowErrors[] = 'Name is required'; }
                 if ($email === '') { $rowErrors[] = 'Email is required'; }
                 elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) { $rowErrors[] = 'Invalid email'; }
@@ -320,7 +337,10 @@ class UserManagement extends Component
 
                 // Default password
                 if ($password === '') { $password = \Str::password(12); }
-                if (strlen($password) < 8) { $rowErrors[] = 'Password must be at least 8 characters'; }
+                if (strlen($password) < 8 && $password !== '') { $rowErrors[] = 'Password must be at least 8 characters'; }
+
+                // Validate metadata fields
+                $this->validateMetadata($metadata, $rowErrors);
 
                 // Check duplicate in input
                 if (isset($emails[strtolower($email)])) {
@@ -340,6 +360,7 @@ class UserManagement extends Component
                     'email' => $email,
                     'role' => $role,
                     'password' => $password,
+                    'metadata' => $metadata,
                     'errors' => $rowErrors,
                 ];
 
@@ -348,6 +369,100 @@ class UserManagement extends Component
         } finally {
             $this->isParsingBulk = false;
         }
+    }
+
+    /**
+     * Validate metadata fields
+     */
+    private function validateMetadata(array $metadata, array &$rowErrors): void
+    {
+        // Validate CPF if provided
+        if (!empty($metadata['cpf']) && !$this->isValidCpf($metadata['cpf'])) {
+            $rowErrors[] = 'Invalid CPF format';
+        }
+
+        // Validate birth date if provided
+        if (!empty($metadata['birth_date'])) {
+            $date = \DateTime::createFromFormat('Y-m-d', $metadata['birth_date']);
+            if (!$date || $date->format('Y-m-d') !== $metadata['birth_date']) {
+                $rowErrors[] = 'Invalid birth date format (use YYYY-MM-DD)';
+            } elseif ($date > new \DateTime()) {
+                $rowErrors[] = 'Birth date cannot be in the future';
+            }
+        }
+
+        // Validate CEP if provided
+        if (!empty($metadata['cep']) && !preg_match('/^\d{5}-?\d{3}$/', $metadata['cep'])) {
+            $rowErrors[] = 'Invalid CEP format';
+        }
+
+        // Validate state if provided
+        if (!empty($metadata['state']) && !in_array(strtoupper($metadata['state']), array_keys(\App\Constants\UserMetadata::STATES))) {
+            $rowErrors[] = 'Invalid state code';
+        }
+
+        // Validate university function if provided
+        if (!empty($metadata['university_function']) && !in_array($metadata['university_function'], array_keys(\App\Constants\UserMetadata::UNIVERSITY_FUNCTIONS))) {
+            $rowErrors[] = 'Invalid university function';
+        }
+
+        // Validate education level if provided
+        if (!empty($metadata['education_level']) && !in_array($metadata['education_level'], array_keys(\App\Constants\UserMetadata::EDUCATION_LEVELS))) {
+            $rowErrors[] = 'Invalid education level';
+        }
+
+        // Validate gender if provided
+        if (!empty($metadata['gender']) && !in_array($metadata['gender'], array_keys(\App\Constants\UserMetadata::GENDERS))) {
+            $rowErrors[] = 'Invalid gender';
+        }
+
+        // Validate race/ethnicity if provided
+        if (!empty($metadata['race_ethnicity']) && !in_array($metadata['race_ethnicity'], array_keys(\App\Constants\UserMetadata::RACE_ETHNICITIES))) {
+            $rowErrors[] = 'Invalid race/ethnicity';
+        }
+
+        // Validate disability type if provided
+        if (!empty($metadata['disability_type']) && !in_array($metadata['disability_type'], array_keys(\App\Constants\UserMetadata::DISABILITY_TYPES))) {
+            $rowErrors[] = 'Invalid disability type';
+        }
+
+        // Validate identity territory if provided
+        if (!empty($metadata['identity_territory']) && !in_array($metadata['identity_territory'], array_keys(\App\Constants\UserMetadata::IDENTITY_TERRITORIES))) {
+            $rowErrors[] = 'Invalid identity territory';
+        }
+
+        // Validate has_disability boolean
+        if (!empty($metadata['has_disability']) && !in_array(strtolower($metadata['has_disability']), ['true', 'false', '1', '0'])) {
+            $rowErrors[] = 'has_disability must be true/false or 1/0';
+        }
+    }
+
+    /**
+     * Simple CPF validation
+     */
+    private function isValidCpf(string $cpf): bool
+    {
+        $cpf = preg_replace('/[^0-9]/', '', $cpf);
+        
+        if (strlen($cpf) !== 11) {
+            return false;
+        }
+        
+        if (preg_match('/(\d)\1{10}/', $cpf)) {
+            return false;
+        }
+        
+        for ($t = 9; $t < 11; $t++) {
+            for ($d = 0, $c = 0; $c < $t; $c++) {
+                $d += $cpf[$c] * (($t + 1) - $c);
+            }
+            $d = ((10 * $d) % 11) % 10;
+            if ($cpf[$c] != $d) {
+                return false;
+            }
+        }
+        
+        return true;
     }
 
     /**
@@ -375,12 +490,27 @@ class UserManagement extends Component
                 if (User::where('email', $row['email'])->exists()) {
                     continue;
                 }
-                $user = User::create([
+
+                // Prepare user data with metadata
+                $userData = [
                     'name' => $row['name'],
                     'email' => $row['email'],
                     'role' => $row['role'],
                     'password' => \Hash::make($row['password']),
-                ]);
+                ];
+
+                // Add metadata fields (filter out empty values)
+                $metadata = array_filter($row['metadata'], fn($value) => $value !== '');
+                
+                // Convert boolean values
+                if (isset($metadata['has_disability'])) {
+                    $metadata['has_disability'] = in_array(strtolower($metadata['has_disability']), ['true', '1']);
+                }
+
+                // Merge metadata into user data
+                $userData = array_merge($userData, $metadata);
+
+                $user = User::create($userData);
 
                 if ($course && in_array($row['role'], ['professor','student'], true)) {
                     $course->users()->syncWithoutDetaching([
