@@ -2,9 +2,31 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
+        <style>
+            /* Ensure sidebar takes full viewport height */
+            body {
+                height: 100vh !important;
+                overflow-x: hidden;
+            }
+            
+            [data-flux-sidebar] {
+                height: 100vh !important;
+                min-height: 100vh !important;
+            }
+            
+            /* Ensure flex layout works properly */
+            [data-flux-sidebar] > * {
+                flex-shrink: 0;
+            }
+            
+            [data-flux-sidebar] .flex-1 {
+                flex: 1 1 auto !important;
+                min-height: 0;
+            }
+        </style>
     </head>
-    <body class="min-h-screen bg-white">
-        <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 flex flex-col h-full">
+    <body class="min-h-screen bg-white h-screen">
+        <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 flex flex-col h-screen">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : (auth()->user()->isProfessor() ? route('professor.dashboard') : route('student.dashboard')) }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
