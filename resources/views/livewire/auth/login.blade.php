@@ -120,6 +120,26 @@ new #[Layout('components.layouts.auth')] class extends Component {
         </div>
     </form>
 
+    <script>
+        // Fix duplicate error messages
+        document.addEventListener('DOMContentLoaded', function() {
+            function hideDuplicateErrors() {
+                const errorMessages = document.querySelectorAll('[data-flux-error]');
+                errorMessages.forEach((error, index) => {
+                    if (index > 0) {
+                        error.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Hide duplicates immediately
+            hideDuplicateErrors();
+            
+            // Hide duplicates when Livewire updates
+            document.addEventListener('livewire:updated', hideDuplicateErrors);
+        });
+    </script>
+
     @if (Route::has('register'))
         <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
             <span>{{ __('auth.dont_have_account') }}</span>

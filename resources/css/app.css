@@ -190,13 +190,15 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-/* Fix for potential duplicate flux:error display */
+/* Fix for duplicate flux:error display */
 [data-flux-error] {
     display: block !important;
 }
 
-/* Ensure only one error message displays */
-[data-flux-error]:not(:first-of-type) {
+/* Hide duplicate error messages - simple approach */
+form [data-flux-error]:nth-of-type(2),
+form [data-flux-error]:nth-of-type(3),
+form [data-flux-error]:nth-of-type(4) {
     display: none !important;
 }
 
