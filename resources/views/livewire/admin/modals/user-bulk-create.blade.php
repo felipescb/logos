@@ -1,5 +1,5 @@
 @if($showBulkCreateModal)
-<x-modal :title="__('admin.bulk_create')" close="closeModal" class="max-w-6xl">
+<x-modal :title="__('admin.bulk_create')" close="closeModal" class="max-w-[95vw]" style="width: 95vw; max-width: 95vw;">
     <div class="space-y-6">
         <!-- Flash Messages within Modal -->
         @if(session()->has('error'))
