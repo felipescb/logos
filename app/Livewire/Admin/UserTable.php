@@ -10,7 +10,6 @@ use PowerComponents\LivewirePowerGrid\Facades\Filter;
 use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
 use PowerComponents\LivewirePowerGrid\PowerGridComponent;
 use PowerComponents\LivewirePowerGrid\PowerGridFields;
-use PowerComponents\LivewirePowerGrid\Components\SetUp\Exportable;
 use PowerComponents\LivewirePowerGrid\Traits\WithExport;
 
 final class UserTable extends PowerGridComponent
@@ -26,9 +25,9 @@ final class UserTable extends PowerGridComponent
         return [
             PowerGrid::header()
                 ->showSearchInput(),
-            Exportable::make('users')
-                ->striped()
-                ->type(Exportable::TYPE_XLS, Exportable::TYPE_CSV),
+            PowerGrid::exportable('users')
+                ->type('xlsx', 'csv')
+                ->striped(),
             PowerGrid::footer()
                 ->showPerPage(20, [10, 20, 50, 100])
                 ->showRecordCount(),
