@@ -3,63 +3,65 @@
     <head>
         @include('partials.head')
         <style>
-            /* Ensure body can scroll */
+            /* Ensure body can scroll freely */
             html, body {
-                height: auto !important;
-                min-height: 100vh !important;
-                margin: 0 !important;
-                padding: 0 !important;
+                height: 100%;
+                min-height: 100vh;
+                margin: 0;
+                padding: 0;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+            
+            /* Main container with flex layout */
+            body > * {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: row;
+                align-items: stretch;
+            }
+            
+            /* Sidebar - sticky, scrollable, fixed width */
+            [data-flux-sidebar] {
+                width: 16rem; /* w-64 */
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                max-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                flex-shrink: 0;
+                overflow-y: auto;
                 overflow-x: hidden;
             }
             
-            /* Override Flux grid layout */
-            *:has(>[data-flux-main]) {
-                min-height: 100vh !important;
-                display: flex !important;
-                flex-direction: row !important;
-                align-items: flex-start !important;
-            }
-            
-            /* Sidebar full height and sticky */
-            [data-flux-sidebar] {
-                height: 100vh !important;
-                min-height: 100vh !important;
-                max-height: 100vh !important;
-                position: sticky !important;
-                top: 0 !important;
-                display: flex !important;
-                flex-direction: column !important;
-                flex-shrink: 0 !important;
-                overflow-y: auto !important;
-            }
-            
-            /* Main content area - can grow and scroll */
+            /* Main content area - flexible, grows with content */
             [data-flux-main] {
-                flex: 1 !important;
-                min-height: 100vh !important;
-                height: auto !important;
-                overflow: visible !important;
+                flex: 1;
+                min-height: 100vh;
+                height: auto;
+                width: 0; /* Prevent overflow */
+                min-width: 0; /* Allow flex shrinking */
             }
             
-            /* Ensure flex layout works properly */
-            [data-flux-sidebar] > * {
-                flex-shrink: 0;
-            }
-            
+            /* Sidebar navigation scrollable area */
             [data-flux-sidebar] .flex-1 {
-                flex: 1 1 auto !important;
+                flex: 1 1 auto;
                 min-height: 0;
-                overflow-y: auto !important;
+                overflow-y: auto;
+                overflow-x: hidden;
             }
             
-            /* Force remove any grid constraints */
-            [data-flux-sidebar] {
-                grid-area: unset !important;
+            /* Mobile responsive */
+            @media (max-width: 1023px) {
+                [data-flux-sidebar] {
+                    width: auto;
+                }
             }
         </style>
     </head>
-    <body class="min-h-screen bg-white h-screen">
-        <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 flex flex-col h-screen">
+    <body class="min-h-screen bg-white">
+        <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : (auth()->user()->isProfessor() ? route('professor.dashboard') : route('student.dashboard')) }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>

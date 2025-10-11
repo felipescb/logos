@@ -489,7 +489,7 @@
 
             <!-- Sidebar - Course Navigation (right) -->
             <div class="lg:col-span-2 order-1 lg:order-2">
-                <div class="bg-white rounded-lg shadow-sm p-3 h-fit">
+                <div class="bg-white rounded-lg shadow-sm p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
                         <h3 class="text-sm font-semibold text-gray-900 mb-3">{{ __('student.course_content') }}</h3>
                         
                         <!-- Professor Information -->
