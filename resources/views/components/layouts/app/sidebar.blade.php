@@ -3,60 +3,20 @@
     <head>
         @include('partials.head')
         <style>
-            /* Ensure body can scroll freely */
-            html, body {
-                height: 100%;
-                min-height: 100vh;
-                margin: 0;
-                padding: 0;
-                overflow-x: hidden;
-                overflow-y: auto;
-            }
-            
-            /* Main container with flex layout */
-            body > * {
-                min-height: 100vh;
-                display: flex;
-                flex-direction: row;
-                align-items: stretch;
-            }
-            
-            /* Sidebar - sticky, scrollable, fixed width */
-            [data-flux-sidebar] {
-                width: 16rem; /* w-64 */
-                position: sticky;
-                top: 0;
-                height: 100vh;
-                max-height: 100vh;
-                display: flex;
-                flex-direction: column;
-                flex-shrink: 0;
-                overflow-y: auto;
-                overflow-x: hidden;
-            }
-            
-            /* Main content area - flexible, grows with content */
+            /* Simple layout fix - just ensure main content is visible */
             [data-flux-main] {
                 flex: 1;
                 min-height: 100vh;
-                height: auto;
-                width: 0; /* Prevent overflow */
-                min-width: 0; /* Allow flex shrinking */
+                width: auto;
+                overflow: visible;
             }
             
-            /* Sidebar navigation scrollable area */
-            [data-flux-sidebar] .flex-1 {
-                flex: 1 1 auto;
-                min-height: 0;
+            /* Sidebar stays sticky */
+            [data-flux-sidebar] {
+                position: sticky;
+                top: 0;
+                height: 100vh;
                 overflow-y: auto;
-                overflow-x: hidden;
-            }
-            
-            /* Mobile responsive */
-            @media (max-width: 1023px) {
-                [data-flux-sidebar] {
-                    width: auto;
-                }
             }
         </style>
     </head>

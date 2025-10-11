@@ -20,10 +20,18 @@ class StudentDashboard extends Component
 
     public function mount()
     {
-        $this->user = auth()->user();
-        
-        if (!$this->user) {
-            abort(401, __('student.user_not_authenticated'));
+        try {
+            $this->user = auth()->user();
+            
+            if (!$this->user) {
+                \Log::error('StudentDashboard: No authenticated user');
+                abort(401, __('student.user_not_authenticated'));
+            }
+            
+            \Log::info('StudentDashboard mounted', ['user_id' => $this->user->id]);
+        } catch (\Exception $e) {
+            \Log::error('StudentDashboard mount error: ' . $e->getMessage());
+            throw $e;
         }
     }
 
@@ -278,6 +286,8 @@ class StudentDashboard extends Component
 
     public function render()
     {
+        \Log::info('StudentDashboard render started');
+        
         // Initialize default values to prevent undefined variable errors
         $defaultData = [
             'overallProgress' => ['total_courses' => 0, 'overall_progress' => 0, 'completed_assignments' => 0, 'total_assignments' => 0, 'average_grade' => 0],
@@ -324,11 +334,15 @@ class StudentDashboard extends Component
                 ->with('professors')
                 ->orderBy('name')
                 ->paginate(12);
+                
+            \Log::info('StudentDashboard courses loaded', ['count' => $courses->count()]);
         } catch (\Exception $e) {
             \Log::error('Error loading courses: ' . $e->getMessage());
             $courses = collect()->paginate(12);
         }
 
+        \Log::info('StudentDashboard render completed');
+        
         return view('livewire.student.dashboard', [
             'user' => $this->user ?? auth()->user(),
             'courses' => $courses,
