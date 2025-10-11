@@ -3,15 +3,37 @@
     <head>
         @include('partials.head')
         <style>
-            /* Ensure sidebar takes full viewport height */
-            body {
+            /* Override Flux grid system to ensure full height */
+            html, body {
                 height: 100vh !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 overflow-x: hidden;
             }
             
+            /* Override Flux grid layout */
+            *:has(>[data-flux-main]) {
+                height: 100vh !important;
+                min-height: 100vh !important;
+                display: flex !important;
+                flex-direction: row !important;
+            }
+            
+            /* Sidebar full height */
             [data-flux-sidebar] {
                 height: 100vh !important;
                 min-height: 100vh !important;
+                max-height: 100vh !important;
+                display: flex !important;
+                flex-direction: column !important;
+                flex-shrink: 0 !important;
+            }
+            
+            /* Main content area */
+            [data-flux-main] {
+                flex: 1 !important;
+                height: 100vh !important;
+                overflow-y: auto !important;
             }
             
             /* Ensure flex layout works properly */
@@ -22,6 +44,12 @@
             [data-flux-sidebar] .flex-1 {
                 flex: 1 1 auto !important;
                 min-height: 0;
+                overflow-y: auto !important;
+            }
+            
+            /* Force remove any grid constraints */
+            [data-flux-sidebar] {
+                grid-area: unset !important;
             }
         </style>
     </head>
@@ -258,6 +286,39 @@
 
         @fluxScripts
         @livewireScripts
+        
+        <script>
+            // Force sidebar to full height after page load
+            document.addEventListener('DOMContentLoaded', function() {
+                function setSidebarHeight() {
+                    const sidebar = document.querySelector('[data-flux-sidebar]');
+                    const body = document.body;
+                    const html = document.documentElement;
+                    
+                    if (sidebar) {
+                        // Set full viewport height
+                        const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+                        sidebar.style.height = vh + 'px';
+                        sidebar.style.minHeight = vh + 'px';
+                        sidebar.style.maxHeight = vh + 'px';
+                        
+                        console.log('Sidebar height set to:', vh + 'px');
+                    }
+                }
+                
+                // Set height immediately
+                setSidebarHeight();
+                
+                // Set height again after a short delay to ensure everything is loaded
+                setTimeout(setSidebarHeight, 100);
+                
+                // Set height on window resize
+                window.addEventListener('resize', setSidebarHeight);
+                
+                // Set height when Livewire updates (for dynamic content)
+                document.addEventListener('livewire:navigated', setSidebarHeight);
+            });
+        </script>
         
         <!-- VLibras Widget -->
         <div vw class="enabled">
