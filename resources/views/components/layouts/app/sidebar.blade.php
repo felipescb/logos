@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-white">
-        <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+        <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 flex flex-col h-full">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : (auth()->user()->isProfessor() ? route('professor.dashboard') : route('student.dashboard')) }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
@@ -12,7 +12,8 @@
                 {{-- <span class="text-lg font-semibold">{{ __('ui.navigation.app_name') }}</span> --}}
             </a>
 
-            <flux:navlist variant="outline">
+            <div class="flex-1 flex flex-col">
+                <flux:navlist variant="outline" class="flex-1">
                 @if(auth()->user()->isAdmin())
                     <flux:navlist.group :heading="__('ui.navigation.administration')" class="grid">
                         <flux:navlist.item icon="chart-bar" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>{{ __('admin.system_overview') }}</flux:navlist.item>
@@ -111,9 +112,8 @@
                         @endif
                     </flux:navlist.group>
                 @endif
-            </flux:navlist>
-
-            <flux:spacer />
+                </flux:navlist>
+            </div>
 
             <!-- Language Switcher -->
             {{-- <div class="px-3 py-2">
