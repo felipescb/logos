@@ -13,10 +13,10 @@
             
             /* Override Flux grid layout */
             *:has(>[data-flux-main]) {
-                height: 100vh !important;
                 min-height: 100vh !important;
                 display: flex !important;
                 flex-direction: row !important;
+                align-items: stretch !important;
             }
             
             /* Sidebar full height */
@@ -32,8 +32,8 @@
             /* Main content area */
             [data-flux-main] {
                 flex: 1 !important;
-                height: 100vh !important;
-                overflow-y: auto !important;
+                min-height: 100vh !important;
+                overflow-y: visible !important;
             }
             
             /* Ensure flex layout works properly */
@@ -292,17 +292,23 @@
             document.addEventListener('DOMContentLoaded', function() {
                 function setSidebarHeight() {
                     const sidebar = document.querySelector('[data-flux-sidebar]');
-                    const body = document.body;
-                    const html = document.documentElement;
                     
                     if (sidebar) {
-                        // Set full viewport height
+                        // Set full viewport height for sidebar only
                         const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
                         sidebar.style.height = vh + 'px';
                         sidebar.style.minHeight = vh + 'px';
                         sidebar.style.maxHeight = vh + 'px';
                         
                         console.log('Sidebar height set to:', vh + 'px');
+                        
+                        // Ensure main content can scroll
+                        const mainContent = document.querySelector('[data-flux-main]');
+                        if (mainContent) {
+                            mainContent.style.height = 'auto';
+                            mainContent.style.minHeight = vh + 'px';
+                            mainContent.style.maxHeight = 'none';
+                        }
                     }
                 }
                 
