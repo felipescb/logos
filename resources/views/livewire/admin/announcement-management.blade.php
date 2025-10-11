@@ -37,7 +37,7 @@
                         <div class="flex items-start justify-between">
                             <div class="flex-1">
                                 <div class="flex items-center space-x-2 mb-1">
-                                    <flux:icon name="{{ $announcement->type_icon }}" class="w-4 h-4 text-{{ $announcement->type }}-600" />
+                                    <flux:icon name="{{ $announcement->type_icon }}" class="w-4 h-4 {{ $announcement->type === 'info' ? 'text-blue-600' : ($announcement->type === 'warning' ? 'text-yellow-600' : ($announcement->type === 'success' ? 'text-green-600' : ($announcement->type === 'urgent' ? 'text-red-600' : 'text-gray-600'))) }}" />
                                     <h3 class="text-base font-semibold text-gray-900">{{ $announcement->title }}</h3>
                                     <span class="px-2 py-0.5 text-xs font-medium rounded-full {{ $announcement->priority_class }}">
                                         {{ __('admin.announcement_priorities.' . $announcement->priority) }}
