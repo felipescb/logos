@@ -252,6 +252,10 @@
                         <button class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 bg-white text-blue-600 shadow-sm">
                             {{ __('student.assignments') }}
                         </button>
+                        <a href="{{ route('student.course.view', $course) }}?tab=discussion"
+                           class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900 text-center">
+                            {{ __('student.discussion') }}
+                        </a>
                     </div>
 
                     <!-- Assignments List -->
