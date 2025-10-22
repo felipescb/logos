@@ -21,6 +21,41 @@
         </style>
     </head>
     <body class="min-h-screen bg-white">
+        <div id="fb-root"></div>
+        <script>
+            window.fbAsyncInit = function() {
+                var appId = "{{ config('services.facebook.app_id') }}";
+                if (window.FB && window.FB.init) {
+                    FB.init({ appId: appId || undefined, xfbml: true, version: 'v24.0' });
+                }
+            };
+            (function(d, s, id) {
+                var js, fjs = d.getElementsByTagName(s)[0];
+                if (d.getElementById(id)) return;
+                js = d.createElement(s); js.id = id; js.async = true; js.defer = true; js.crossOrigin = 'anonymous';
+                var locale = "{{ app()->getLocale() === 'pt_BR' ? 'pt_BR' : 'en_US' }}";
+                var appId = "{{ config('services.facebook.app_id') }}";
+                js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v24.0' + (appId ? '&appId=' + appId : '');
+                fjs.parentNode.insertBefore(js, fjs);
+            }(document, 'script', 'facebook-jssdk'));
+            (function(){
+                function parseIfNeeded(){ if (window.FB && window.FB.XFBML) { FB.XFBML.parse(); } }
+                var observer = new MutationObserver(function(mutations){
+                    for (var i=0;i<mutations.length;i++){
+                        var added = mutations[i].addedNodes;
+                        for (var j=0;j<added.length;j++){
+                            var n = added[j];
+                            if (n.nodeType === 1 && (n.classList && n.classList.contains('fb-comments') || (n.querySelector && n.querySelector('.fb-comments')))){
+                                parseIfNeeded();
+                                return;
+                            }
+                        }
+                    }
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+                document.addEventListener('livewire:navigated', parseIfNeeded);
+            })();
+        </script>
         <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 

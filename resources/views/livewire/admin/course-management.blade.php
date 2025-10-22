@@ -538,13 +538,24 @@
                     </div>
                     <div id="fb-root"></div>
                     <script>
+                        window.fbAsyncInit = function() {
+                            var appId = "{{ config('services.facebook.app_id') }}";
+                            FB.init({
+                                appId: appId || undefined,
+                                xfbml: true,
+                                version: 'v24.0'
+                            });
+                            if (window.FB && document.querySelector('.fb-comments')) {
+                                FB.XFBML.parse();
+                            }
+                        };
                         (function(d, s, id) {
                             var js, fjs = d.getElementsByTagName(s)[0];
-                            if (d.getElementById(id)) return;
-                            js = d.createElement(s); js.id = id;
+                            if (d.getElementById(id)) { if (window.FB) { FB.XFBML.parse(); } return; }
+                            js = d.createElement(s); js.id = id; js.crossOrigin = 'anonymous';
                             var locale = "{{ app()->getLocale() === 'pt_BR' ? 'pt_BR' : 'en_US' }}";
                             var appId = "{{ config('services.facebook.app_id') }}";
-                            js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v19.0' + (appId ? '&appId=' + appId : '');
+                            js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v24.0' + (appId ? '&appId=' + appId : '');
                             fjs.parentNode.insertBefore(js, fjs);
                         }(document, 'script', 'facebook-jssdk'));
                     </script>
