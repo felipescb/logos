@@ -340,6 +340,7 @@ return [
     
     // Course View
     'course_details' => 'Course Details',
+    'discussion' => 'Discussion',
     
     // File Upload
     'attach_files' => 'Attach Files',

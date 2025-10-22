@@ -46,6 +46,9 @@
                 <button wire:click="setActiveTab('assignments')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('admin.assignments') }}
                 </button>
+                <button wire:click="setActiveTab('discussion')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'discussion' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('student.discussion') }}
+                </button>
                 <button wire:click="setActiveTab('users')" class="py-4 px-1 border-b-2 font-medium text-sm {{ $activeTab === 'users' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('admin.users') }}
                 </button>
@@ -524,6 +527,32 @@
                             @endif
                         </div>
                     </div>
+                </div>
+            @elseif($activeTab === 'discussion')
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-6 h-6 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v7a2 2 0 01-2 2H7l-4 4V10a2 2 0 012-2h2"></path>
+                        </svg>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ __('student.discussion') }}</h3>
+                    </div>
+                    <div id="fb-root"></div>
+                    <script>
+                        (function(d, s, id) {
+                            var js, fjs = d.getElementsByTagName(s)[0];
+                            if (d.getElementById(id)) return;
+                            js = d.createElement(s); js.id = id;
+                            var locale = "{{ app()->getLocale() === 'pt_BR' ? 'pt_BR' : 'en_US' }}";
+                            var appId = "{{ config('services.facebook.app_id') }}";
+                            js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v19.0' + (appId ? '&appId=' + appId : '');
+                            fjs.parentNode.insertBefore(js, fjs);
+                        }(document, 'script', 'facebook-jssdk'));
+                    </script>
+                    <div class="fb-comments"
+                         data-href="{{ route('student.course.view', $course->id) }}?tab=discussion"
+                         data-width="100%"
+                         data-numposts="10"
+                         data-order-by="reverse_time"></div>
                 </div>
             @endif
 

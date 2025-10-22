@@ -341,6 +341,7 @@ return [
     
     // Course View
     'course_details' => 'Detalhes do Curso',
+    'discussion' => 'Discussão',
     
     // File Upload
     'attach_files' => 'Anexar Arquivos',

@@ -49,7 +49,7 @@ class CourseDetail extends Component
         // Set active tab based on query parameter
         if (request()->has('tab')) {
             $tab = request()->get('tab');
-            if (in_array($tab, ['lessons', 'assignments'])) {
+            if (in_array($tab, ['lessons', 'assignments', 'discussion'])) {
                 $this->activeTab = $tab;
             }
         }
