@@ -574,7 +574,7 @@
                                 class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 {{ $activeTab === 'lessons' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                             {{ __('student.lessons') }}
                         </button>
-                        <a href="{{ route('student.course.assignments', $course->id) }}" 
+                        <a href="{{ route('student.course.assignments', $course) }}" 
                            class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900 text-center">
                             {{ __('student.assignments') }}
                         </a>

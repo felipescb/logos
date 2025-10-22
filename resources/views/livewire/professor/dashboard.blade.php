@@ -102,7 +102,7 @@
                                 <p class="text-xs text-red-600">{{ $assignment['pending_count'] }} {{ __('professor.pending_grades') }}</p>
                             </div>
                             <div class="ml-2">
-                                <a href="{{ route('professor.course.management', $assignment['course_id']) }}" 
+                                <a href="{{ route('professor.course.management', \App\Models\Course::find($assignment['course_id'])) }}" 
                                    class="text-blue-600 hover:text-blue-800 text-xs">
                                     {{ __('professor.grade') }}
                                 </a>
