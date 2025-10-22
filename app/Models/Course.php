@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Course extends Model
 {
@@ -21,7 +23,42 @@ class Course extends Model
         'description',
         'image',
         'structure',
+        'slug',
     ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Course $course) {
+            if (empty($course->slug) && !empty($course->name)) {
+                $course->slug = static::generateUniqueSlug($course->name);
+            }
+        });
+        static::updating(function (Course $course) {
+            if ($course->isDirty('name')) {
+                $new = static::generateUniqueSlug($course->name, $course->id);
+                $course->slug = $new;
+            }
+        });
+    }
+
+    public static function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'curso';
+        $slug = $base;
+        $i = 2;
+        while (static::query()
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$i;
+            $i++;
+        }
+        return $slug;
+    }
 
     /**
      * Get the professors teaching this course

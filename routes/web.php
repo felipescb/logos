@@ -120,7 +120,7 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('admin.courses');
             })->name('courses');
             
-            Route::get('/course/{course}', function (App\Models\Course $course) {
+            Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 \Log::info('Admin course route accessed with course: ' . $course->id . ' - ' . $course->name);
                 try {
                     return view('admin.course-management', compact('course'));
@@ -145,11 +145,11 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.dashboard');
             })->name('dashboard');
             
-            Route::get('/course/{courseId}', function ($courseId) {
-                return view('student.course', ['courseId' => $courseId]);
+            Route::get('/course/{course:slug}', function (App\Models\Course $course) {
+                return view('student.course', ['courseId' => $course->id]);
             })->name('course.view');
             
-            Route::get('/course/{course}/exercises', function (App\Models\Course $course) {
+            Route::get('/course/{course:slug}/exercises', function (App\Models\Course $course) {
                 return view('student.course-assignments', compact('course'));
             })->name('course.assignments');
             
@@ -168,17 +168,17 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('professor.dashboard');
             })->name('dashboard');
             
-            Route::get('/course/{course}', function (App\Models\Course $course) {
+            Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('professor.course-management', compact('course'));
             })->name('course.management');
             
             // Course-specific student tracking
-            Route::get('/course/{course}/students', function (App\Models\Course $course) {
+            Route::get('/course/{course:slug}/students', function (App\Models\Course $course) {
                 return view('professor.course-students', compact('course'));
             })->name('course.students');
             
             // Individual student tracking within a course
-            Route::get('/course/{course}/student/{student}', function (App\Models\Course $course, App\Models\User $student) {
+            Route::get('/course/{course:slug}/student/{student}', function (App\Models\Course $course, App\Models\User $student) {
                 return view('professor.student-detail', compact('course', 'student'));
             })->name('course.student.detail');
             

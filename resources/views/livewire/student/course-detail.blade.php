@@ -507,7 +507,7 @@
                         </script>
 
                         <div class="fb-comments"
-                             data-href="{{ route('student.course.view', $course->id) }}?tab=discussion"
+                             data-href="{{ route('student.course.view', $course) }}?tab=discussion"
                              data-width="100%"
                              data-numposts="10"
                              data-order-by="reverse_time"></div>

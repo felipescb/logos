@@ -493,34 +493,62 @@
                     </div>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Professors -->
+                        <!-- Professors Table -->
                         <div class="bg-gray-50 p-4 rounded-lg">
                             <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.professors') }} ({{ $course->professors->count() }})</h4>
                             @if($course->professors->count() > 0)
-                                <div class="space-y-2">
-                                    @foreach($course->professors as $professor)
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-sm text-gray-700">{{ $professor->name }}</span>
-                                            <span class="text-xs text-gray-500">{{ $professor->email }}</span>
-                                        </div>
-                                    @endforeach
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                        <thead class="bg-white">
+                                            <tr>
+                                                <th class="px-3 py-2 text-left font-medium text-gray-700">{{ __('admin.professors') }}</th>
+                                                <th class="px-3 py-2 text-left font-medium text-gray-700">{{ __('admin.email') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-100">
+                                            @foreach($course->professors as $professor)
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-3 py-2">
+                                                        <a href="{{ route('admin.user.profile', $professor) }}" class="text-blue-600 hover:text-blue-700 hover:underline">
+                                                            {{ $professor->name }}
+                                                        </a>
+                                                    </td>
+                                                    <td class="px-3 py-2 text-gray-600">{{ $professor->email }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
                                 </div>
                             @else
                                 <p class="text-sm text-gray-500">{{ __('admin.no_professors_assigned') }}</p>
                             @endif
                         </div>
-                        
-                        <!-- Students -->
+
+                        <!-- Students Table -->
                         <div class="bg-gray-50 p-4 rounded-lg">
                             <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.students') }} ({{ $course->students->count() }})</h4>
                             @if($course->students->count() > 0)
-                                <div class="space-y-2 max-h-40 overflow-y-auto">
-                                    @foreach($course->students as $student)
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-sm text-gray-700">{{ $student->name }}</span>
-                                            <span class="text-xs text-gray-500">{{ $student->email }}</span>
-                                        </div>
-                                    @endforeach
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                        <thead class="bg-white">
+                                            <tr>
+                                                <th class="px-3 py-2 text-left font-medium text-gray-700">{{ __('admin.student') }}</th>
+                                                <th class="px-3 py-2 text-left font-medium text-gray-700">{{ __('admin.email') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-100">
+                                            @foreach($course->students as $student)
+                                                <tr class="hover:bg-gray-50">
+                                                    <td class="px-3 py-2">
+                                                        <a href="{{ route('admin.user.profile', $student) }}" class="text-blue-600 hover:text-blue-700 hover:underline">
+                                                            {{ $student->name }}
+                                                        </a>
+                                                    </td>
+                                                    <td class="px-3 py-2 text-gray-600">{{ $student->email }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
                                 </div>
                             @else
                                 <p class="text-sm text-gray-500">{{ __('admin.no_students_enrolled') }}</p>
@@ -560,7 +588,7 @@
                         }(document, 'script', 'facebook-jssdk'));
                     </script>
                     <div class="fb-comments"
-                         data-href="{{ route('student.course.view', $course->id) }}?tab=discussion"
+                         data-href="{{ route('student.course.view', $course) }}?tab=discussion"
                          data-width="100%"
                          data-numposts="10"
                          data-order-by="reverse_time"></div>
