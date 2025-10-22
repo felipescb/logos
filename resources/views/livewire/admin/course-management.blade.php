@@ -1,4 +1,17 @@
 <div class="w-full space-y-6">
+    @push('head')
+        <link rel="canonical" href="{{ route('student.course.view', $course) }}" />
+        <meta property="og:url" content="{{ route('student.course.view', $course) }}" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="{{ $course->name }}" />
+        @if($course->description)
+            <meta property="og:description" content="{{ $course->description }}" />
+        @endif
+        @if($course->image_url)
+            <meta property="og:image" content="{{ $course->image_url }}" />
+        @endif
+        <meta property="og:locale" content="{{ app()->getLocale() }}" />
+    @endpush
     <x-page-header
         variant="compact"
         :title="$course->name"

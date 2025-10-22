@@ -1,20 +1,28 @@
-<x-layouts.app :title="__('student.assignment') . ': ' . $assignment->title">
-    <div class="min-h-screen bg-white">
-        <x-page-header
-            :title="$assignment->title"
-            :subtitle="$assignment->course->name . ' - ' . __('student.assignment')"
-            :back-url="route('student.course.view', $assignment->course->id)"
-            :show-breadcrumb="true"
-            :breadcrumb-items="[
+<x-layouts.app :title="__('student.assignment_details')">
+    @php $course = $assignment->course; @endphp
+    <x-page-header
+        :title="$assignment->title"
+        :subtitle="__('student.assignment')"
+        :image="$course->image_url"
+        :image-alt="$course->name"
+        :back-url="route('student.course.view', $course)"
+    >
+        <x-slot name="breadcrumb">
+            <x-breadcrumb :items="[
                 ['url' => route('student.dashboard'), 'label' => __('student.dashboard')],
-                ['url' => route('student.course.view', $assignment->course->id), 'label' => $assignment->course->name],
-                ['label' => $assignment->title]
-            ]"
-            :progress="[
-                ['label' => __('student.course'), 'value' => $assignment->course->name, 'color' => 'text-blue-600'],
-                ['label' => __('student.due_date'), 'value' => $assignment->due_date ? $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') : __('student.no_due_date'), 'color' => 'text-red-600']
-            ]"
-        />
+                ['url' => route('student.course.view', $course), 'label' => $course->name],
+                ['url' => '#', 'label' => __('student.assignment_details')],
+            ]" />
+        </x-slot>
+        <x-slot name="progress">
+            <x-progress-bar
+                :items="[
+                    ['label' => __('student.course'), 'value' => $course->name, 'color' => 'text-blue-600'],
+                    ['label' => __('student.due_date'), 'value' => $assignment->due_date ? $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') : __('student.no_due_date'), 'color' => 'text-red-600']
+                ]"
+            />
+        </x-slot>
+    </x-page-header>
 
         <!-- Course Content with Sidebar -->
         <div class="max-w-full mx-auto py-8 px-4 sm:px-6 lg:px-8">
@@ -68,11 +76,11 @@
                         
                         <!-- Navigation Tabs -->
                         <div class="flex space-x-1 mb-3 bg-gray-100 rounded-lg p-1">
-                            <a href="{{ route('student.course.view', $assignment->course->id) }}?tab=lessons" 
+                            <a href="{{ route('student.course.view', $course) }}?tab=lessons" 
                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900">
                                 {{ __('student.lessons') }}
                             </a>
-                            <a href="{{ route('student.course.view', $assignment->course->id) }}?tab=assignments" 
+                            <a href="{{ route('student.course.view', $course) }}?tab=assignments" 
                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 bg-white text-blue-600 shadow-sm">
                                 {{ __('student.assignments') }}
                             </a>

@@ -1,20 +1,19 @@
-<x-layouts.app :title="__('student.lesson') . ': ' . $lesson->title">
-    <div class="min-h-screen bg-white">
-        <x-page-header
-            :title="$lesson->title"
-            :subtitle="$lesson->course->name . ' - ' . __('student.lesson') . ' ' . $lesson->order"
-            :back-url="route('student.course.view', $lesson->course->id)"
-            :show-breadcrumb="true"
-            :breadcrumb-items="[
-                ['url' => route('student.dashboard'), 'label' => __('student.dashboard')],
-                ['url' => route('student.course.view', $lesson->course->id), 'label' => $lesson->course->name],
-                ['label' => $lesson->title]
-            ]"
-            :progress="[
-                ['label' => __('student.course'), 'value' => $lesson->course->name, 'color' => 'text-blue-600'],
-                ['label' => __('student.duration'), 'value' => $lesson->duration_minutes ? $lesson->duration_minutes . ' ' . __('student.min') : __('student.no_duration'), 'color' => 'text-green-600']
-            ]"
-        />
+<x-layouts.app :title="__('student.lesson_details')">
+    @php $course = $lesson->course; @endphp
+    <x-page-header
+        :title="$lesson->title"
+        :subtitle="__('student.lesson')"
+        :image="$course->image_url"
+        :image-alt="$course->name"
+        :back-url="route('student.course.view', $course)"
+    >
+        <x-slot name="breadcrumb">
+            <x-breadcrumb :items="[
+                ['url' => route('student.course.view', $course), 'label' => $course->name],
+                ['url' => '#', 'label' => __('student.lesson_details')],
+            ]" />
+        </x-slot>
+    </x-page-header>
 
         <!-- Course Content with Sidebar -->
         <div class="w-full py-8 px-4 sm:px-6 lg:px-8">
@@ -68,11 +67,11 @@
                         
                         <!-- Navigation Tabs -->
                         <div class="flex space-x-1 mb-3 bg-gray-100 rounded-lg p-1">
-                            <a href="{{ route('student.course.view', $lesson->course->id) }}?tab=lessons" 
+                            <a href="{{ route('student.course.view', $course) }}?tab=lessons" 
                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 bg-white text-blue-600 shadow-sm">
                                 {{ __('student.lessons') }}
                             </a>
-                            <a href="{{ route('student.course.view', $lesson->course->id) }}?tab=assignments" 
+                            <a href="{{ route('student.course.view', $course) }}?tab=assignments" 
                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900">
                                 {{ __('student.assignments') }}
                             </a>

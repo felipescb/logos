@@ -129,7 +129,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($courses as $course)
                         <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow cursor-pointer" 
-                             onclick="window.location.href='/student/course/{{ $course->id }}'">
+                             onclick="window.location.href='{{ route('student.course.view', $course) }}'">
                             <!-- Course Image -->
                             <div class="mb-4">
                                 <img src="{{ $course->image_url }}" alt="{{ $course->name }}" 
