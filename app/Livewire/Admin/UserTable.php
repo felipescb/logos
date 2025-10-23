@@ -137,19 +137,31 @@ final class UserTable extends PowerGridComponent
 
     public function delete($id): void
     {
+        \Log::info('PowerGrid delete method called with ID: ' . $id);
+        
         try {
             $user = User::findOrFail($id);
+            \Log::info('User found: ' . $user->name . ' (ID: ' . $user->id . ')');
             
             if ($user->id === auth()->id()) {
+                \Log::warning('Admin attempted to delete their own account via PowerGrid');
+                session()->flash('error', 'You cannot delete your own account.');
                 $this->dispatch('pg:eventRefresh-UserTable');
                 return;
             }
 
             $user->delete();
+            \Log::info('User deleted successfully via PowerGrid: ' . $user->name);
+            session()->flash('message', 'User deleted successfully!');
             $this->dispatch('pg:eventRefresh-UserTable');
             
         } catch (\Exception $e) {
-            // Handle error silently or show notification
+            \Log::error('User deletion failed in PowerGrid: ' . $e->getMessage(), [
+                'exception' => $e,
+                'user_id' => $id,
+                'auth_user_id' => auth()->id()
+            ]);
+            session()->flash('error', 'An error occurred while deleting the user. Please try again.');
         }
     }
 
