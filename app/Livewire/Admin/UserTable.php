@@ -18,14 +18,8 @@ final class UserTable extends PowerGridComponent
     
     public string $tableName = 'UserTable';
     
-    // Property to maintain role filter
-    public ?string $roleFilter = null;
-
-    public function mount(?string $roleFilter = null): void
-    {
-        // Initialize role filter from parameter or URL
-        $this->roleFilter = $roleFilter ?? request()->get('role');
-    }
+    // Store the role filter to maintain it during refreshes
+    public ?string $currentRoleFilter = null;
 
     public function setUp(): array
     {
@@ -47,9 +41,14 @@ final class UserTable extends PowerGridComponent
     {
         $query = User::query();
         
-        // Apply role filter if provided
-        if ($this->roleFilter) {
-            $query->where('role', $this->roleFilter);
+        // Initialize role filter if not set (first load)
+        if (!$this->currentRoleFilter && request()->has('role')) {
+            $this->currentRoleFilter = request()->get('role');
+        }
+        
+        // Apply role filter if we have one stored
+        if ($this->currentRoleFilter) {
+            $query->where('role', $this->currentRoleFilter);
         }
         
         return $query;

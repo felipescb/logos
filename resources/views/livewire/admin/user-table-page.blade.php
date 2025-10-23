@@ -66,7 +66,7 @@
     <!-- PowerGrid Table -->
     <div class="bg-white rounded-lg">
         <div class="overflow-x-auto">
-            <livewire:admin.user-table :role-filter="$roleFilter" />
+            <livewire:admin.user-table />
         </div>
     </div>
 
