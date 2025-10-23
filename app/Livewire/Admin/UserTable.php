@@ -17,6 +17,15 @@ final class UserTable extends PowerGridComponent
     use WithExport;
     
     public string $tableName = 'UserTable';
+    
+    // Property to maintain role filter
+    public ?string $roleFilter = null;
+
+    public function mount(?string $roleFilter = null): void
+    {
+        // Initialize role filter from parameter or URL
+        $this->roleFilter = $roleFilter ?? request()->get('role');
+    }
 
     public function setUp(): array
     {
@@ -39,8 +48,8 @@ final class UserTable extends PowerGridComponent
         $query = User::query();
         
         // Apply role filter if provided
-        if (request()->has('role') && request()->get('role')) {
-            $query->where('role', request()->get('role'));
+        if ($this->roleFilter) {
+            $query->where('role', $this->roleFilter);
         }
         
         return $query;
@@ -156,6 +165,8 @@ final class UserTable extends PowerGridComponent
             $user->delete();
             \Log::info('User deleted successfully via PowerGrid: ' . $user->name);
             session()->flash('message', 'User deleted successfully!');
+            
+            // Refresh the table while maintaining the role filter
             $this->dispatch('pg:eventRefresh-UserTable');
             
         } catch (\Exception $e) {
