@@ -137,10 +137,13 @@ final class UserTable extends PowerGridComponent
 
     public function delete($id): void
     {
-        \Log::info('PowerGrid delete method called with ID: ' . $id);
+        // Ensure $id is properly handled (PowerGrid might pass it as array)
+        $userId = is_array($id) ? ($id['id'] ?? $id[0] ?? null) : $id;
+        
+        \Log::info('PowerGrid delete method called with ID: ' . $userId);
         
         try {
-            $user = User::findOrFail($id);
+            $user = User::findOrFail($userId);
             \Log::info('User found: ' . $user->name . ' (ID: ' . $user->id . ')');
             
             if ($user->id === auth()->id()) {
@@ -158,7 +161,7 @@ final class UserTable extends PowerGridComponent
         } catch (\Exception $e) {
             \Log::error('User deletion failed in PowerGrid: ' . $e->getMessage(), [
                 'exception' => $e,
-                'user_id' => $id,
+                'user_id' => $userId,
                 'auth_user_id' => auth()->id()
             ]);
             session()->flash('error', 'An error occurred while deleting the user. Please try again.');
