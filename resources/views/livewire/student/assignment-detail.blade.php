@@ -403,12 +403,31 @@
 
     <!-- Submission Details Modal -->
     @if($submission)
-        <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="background-color: rgba(0, 0, 0, 0.5);" {{ $showSubmissionModal ? '' : 'hidden' }}>
-            <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" 
+             style="background-color: rgba(0, 0, 0, 0.5);" 
+             {{ $showSubmissionModal ? '' : 'hidden' }}
+             wire:click="closeSubmissionModal"
+             x-data="{ open: @entangle('showSubmissionModal') }"
+             x-show="open"
+             x-on:keydown.escape.window="open = false"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white"
+                 wire:click.stop
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform scale-95"
+                 x-transition:enter-end="opacity-100 transform scale-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100 transform scale-100"
+                 x-transition:leave-end="opacity-0 transform scale-95">
                 <div class="mt-3">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('student.submission_details') }}</h3>
-                        <button wire:click="showSubmissionModal = false" class="text-gray-400 hover:text-gray-600 cursor-pointer">
+                        <button wire:click="closeSubmissionModal" class="text-gray-400 hover:text-gray-600 cursor-pointer">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
@@ -489,7 +508,7 @@
                     </div>
                     
                     <div class="mt-6 flex justify-end">
-                        <button wire:click="showSubmissionModal = false" 
+                        <button wire:click="closeSubmissionModal" 
                                 class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-md transition-colors duration-150">
                             {{ __('student.close') }}
                         </button>

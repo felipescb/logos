@@ -125,6 +125,11 @@ class AssignmentDetail extends Component
         $this->showSubmissionModal = true;
     }
 
+    public function closeSubmissionModal()
+    {
+        $this->showSubmissionModal = false;
+    }
+
     public function getAssignmentStatus()
     {
         if (!$this->submission) {

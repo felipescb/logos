@@ -6,14 +6,13 @@
         :image="$course->image_url"
         :image-alt="$course->name"
         :back-url="route('student.course.view', $course)"
+        :show-breadcrumb="true"
+        :breadcrumb-items="[
+            ['url' => route('student.dashboard'), 'label' => __('student.dashboard')],
+            ['url' => route('student.course.view', $course), 'label' => $course->name],
+            ['url' => '#', 'label' => __('student.assignment_details')],
+        ]"
     >
-        <x-slot name="breadcrumb">
-            <x-breadcrumb :items="[
-                ['url' => route('student.dashboard'), 'label' => __('student.dashboard')],
-                ['url' => route('student.course.view', $course), 'label' => $course->name],
-                ['url' => '#', 'label' => __('student.assignment_details')],
-            ]" />
-        </x-slot>
         <x-slot name="progress">
             <x-progress-bar
                 :items="[

@@ -65,6 +65,7 @@ class CourseManagement extends Component
     public $assignmentDueDate = '';
     public $assignmentMaxGrade = 100;
     public $selectedLessonId = '';
+    public $selectedTeacherId = '';
     public $showAssignmentFilesModal = false;
     public $editingAssignmentForFiles = null;
 
@@ -112,7 +113,7 @@ class CourseManagement extends Component
      */
     public function resetAssignmentForm()
     {
-        $this->reset(['assignmentTitle', 'assignmentDescription', 'assignmentDueDate', 'assignmentMaxGrade', 'selectedLessonId']);
+        $this->reset(['assignmentTitle', 'assignmentDescription', 'assignmentDueDate', 'assignmentMaxGrade', 'selectedLessonId', 'selectedTeacherId']);
         $this->resetValidation();
     }
 
@@ -224,6 +225,7 @@ class CourseManagement extends Component
         $this->assignmentDueDate = optional($assignment->due_date)->format('Y-m-d');
         $this->assignmentMaxGrade = $assignment->max_grade;
         $this->selectedLessonId = $assignment->lesson_id;
+        $this->selectedTeacherId = $assignment->responsible_teacher_id;
         $this->showAssignmentModal = true;
     }
 
@@ -440,7 +442,15 @@ class CourseManagement extends Component
             'assignmentDueDate' => 'nullable|date',
             'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
             'selectedLessonId' => 'required|exists:lessons,id',
+            'selectedTeacherId' => 'required|exists:users,id',
         ]);
+
+        // Verify the selected teacher is a professor in this course
+        $isCourseProfessor = $this->course->professors()->where('users.id', $this->selectedTeacherId)->exists();
+        if (!$isCourseProfessor) {
+            $this->addError('selectedTeacherId', __('admin.selected_teacher_not_in_course'));
+            return;
+        }
 
         if ($this->editingAssignmentId) {
             // Update existing assignment
@@ -452,6 +462,7 @@ class CourseManagement extends Component
                 'max_grade' => $this->assignmentMaxGrade,
                 'lesson_id' => $this->selectedLessonId,
                 'course_id' => $this->course->id,
+                'responsible_teacher_id' => $this->selectedTeacherId,
             ]);
         } else {
             // Create new assignment
@@ -462,13 +473,14 @@ class CourseManagement extends Component
                 'max_grade' => $this->assignmentMaxGrade,
                 'lesson_id' => $this->selectedLessonId,
                 'course_id' => $this->course->id,
-                'responsible_teacher_id' => auth()->id(),
+                'responsible_teacher_id' => $this->selectedTeacherId,
             ]);
         }
 
         $this->showAssignmentModal = false;
         $this->resetAssignmentForm();
         $this->course->refresh();
+        session()->flash('message', $this->editingAssignmentId ? __('admin.assignment_updated_successfully') : __('admin.assignment_created_successfully'));
     }
 
     /**

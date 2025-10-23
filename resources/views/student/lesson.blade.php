@@ -6,13 +6,12 @@
         :image="$course->image_url"
         :image-alt="$course->name"
         :back-url="route('student.course.view', $course)"
+        :show-breadcrumb="true"
+        :breadcrumb-items="[
+            ['url' => route('student.course.view', $course), 'label' => $course->name],
+            ['url' => '#', 'label' => __('student.lesson_details')],
+        ]"
     >
-        <x-slot name="breadcrumb">
-            <x-breadcrumb :items="[
-                ['url' => route('student.course.view', $course), 'label' => $course->name],
-                ['url' => '#', 'label' => __('student.lesson_details')],
-            ]" />
-        </x-slot>
     </x-page-header>
 
         <!-- Course Content with Sidebar -->

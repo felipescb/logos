@@ -34,7 +34,7 @@
                     @error('assignmentDescription') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label for="assignment_lesson" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.associated_lesson') }}</label>
                         <select wire:model="selectedLessonId" id="assignment_lesson" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
@@ -47,13 +47,26 @@
                     </div>
                     
                     <div>
+                        <label for="assignment_teacher" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.responsible_teacher') }}</label>
+                        <select wire:model="selectedTeacherId" id="assignment_teacher" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
+                            <option value="">{{ __('admin.select_teacher') }}</option>
+                            @foreach($course->professors as $professor)
+                                <option value="{{ $professor->id }}">{{ $professor->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('selectedTeacherId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
                         <label for="assignment_due_date" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.due_date_optional') }}</label>
                         <input wire:model="assignmentDueDate" id="assignment_due_date" type="date" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                         @error('assignmentDueDate') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     
                     <div>
-                        <label for="assignment_max_grade" class="block text sm font-medium text-gray-700 mb-2">{{ __('admin.max_grade') }}</label>
+                        <label for="assignment_max_grade" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.max_grade') }}</label>
                         <input wire:model="assignmentMaxGrade" id="assignment_max_grade" type="number" min="1" max="1000" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
                         @error('assignmentMaxGrade') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>

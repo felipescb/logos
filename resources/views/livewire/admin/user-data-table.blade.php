@@ -224,7 +224,7 @@
             <flux:callout variant="danger" icon="x-circle">
                 <flux:callout.heading>Error</flux:callout.heading>
                 <flux:callout.text>{{ session('error') }}</flux:callout.text>
-            </flux:callout>
+            </flux:callout> 
         @endif
 
         <div class="space-y-4">
