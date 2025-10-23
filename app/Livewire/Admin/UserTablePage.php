@@ -298,7 +298,7 @@ class UserTablePage extends Component
 
     public function render()
     {
-        return view('livewire.admin.user-table', [
+        return view('livewire.admin.user-table-page', [
             'courses' => Course::orderBy('name')->get(['id','name']),
             'roleFilter' => $this->roleFilter,
         ]);
