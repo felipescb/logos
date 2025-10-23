@@ -51,6 +51,9 @@ final class UserTable extends PowerGridComponent
             $query->where('role', $this->currentRoleFilter);
         }
         
+        // Soft deletes are handled automatically by the SoftDeletes trait
+        // This will exclude soft-deleted users by default
+        
         return $query;
     }
 
@@ -161,8 +164,8 @@ final class UserTable extends PowerGridComponent
                 return;
             }
 
-            $user->delete();
-            \Log::info('User deleted successfully via PowerGrid: ' . $user->name);
+            $user->delete(); // This will now perform a soft delete
+            \Log::info('User soft deleted successfully via PowerGrid: ' . $user->name);
             session()->flash('message', 'User deleted successfully!');
             
             // Refresh the table while maintaining the role filter
@@ -175,6 +178,37 @@ final class UserTable extends PowerGridComponent
                 'auth_user_id' => auth()->id()
             ]);
             session()->flash('error', 'An error occurred while deleting the user. Please try again.');
+        }
+    }
+
+    /**
+     * Restore a soft-deleted user
+     */
+    public function restore($id): void
+    {
+        // Ensure $id is properly handled (PowerGrid might pass it as array)
+        $userId = is_array($id) ? ($id['id'] ?? $id[0] ?? null) : $id;
+        
+        \Log::info('PowerGrid restore method called with ID: ' . $userId);
+        
+        try {
+            $user = User::withTrashed()->findOrFail($userId);
+            \Log::info('Soft-deleted user found: ' . $user->name . ' (ID: ' . $user->id . ')');
+            
+            $user->restore();
+            \Log::info('User restored successfully via PowerGrid: ' . $user->name);
+            session()->flash('message', 'User restored successfully!');
+            
+            // Refresh the table while maintaining the role filter
+            $this->dispatch('pg:eventRefresh-UserTable');
+            
+        } catch (\Exception $e) {
+            \Log::error('User restoration failed in PowerGrid: ' . $e->getMessage(), [
+                'exception' => $e,
+                'user_id' => $userId,
+                'auth_user_id' => auth()->id()
+            ]);
+            session()->flash('error', 'An error occurred while restoring the user. Please try again.');
         }
     }
 
