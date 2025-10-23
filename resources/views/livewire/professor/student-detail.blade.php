@@ -25,15 +25,17 @@
 
     <!-- Flash Messages -->
     @if(session()->has('message'))
-        <x-flash-message type="success">
-            {{ session('message') }}
-        </x-flash-message>
+        <flux:callout variant="success" icon="check-circle">
+            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.text>{{ session('message') }}</flux:callout.text>
+        </flux:callout>
     @endif
 
     @if(session()->has('error'))
-        <x-flash-message type="error">
-            {{ session('error') }}
-        </x-flash-message>
+        <flux:callout variant="danger" icon="x-circle">
+            <flux:callout.heading>Error</flux:callout.heading>
+            <flux:callout.text>{{ session('error') }}</flux:callout.text>
+        </flux:callout>
     @endif
 
     <!-- Student Progress Overview -->

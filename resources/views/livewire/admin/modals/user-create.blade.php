@@ -3,9 +3,10 @@
     <div class="space-y-4">
         <!-- Flash Messages within Modal -->
         @if(session()->has('error'))
-            <x-flash-message type="error">
-                {{ session('error') }}
-            </x-flash-message>
+            <flux:callout variant="danger" icon="x-circle">
+                <flux:callout.heading>Error</flux:callout.heading>
+                <flux:callout.text>{{ session('error') }}</flux:callout.text>
+            </flux:callout>
         @endif
         <div>
             <label for="name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.name') }}</label>

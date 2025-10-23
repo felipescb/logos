@@ -3,9 +3,10 @@
     <div class="space-y-6">
         <!-- Flash Messages within Modal -->
         @if(session()->has('error'))
-            <x-flash-message type="error">
-                {{ session('error') }}
-            </x-flash-message>
+            <flux:callout variant="danger" icon="x-circle">
+                <flux:callout.heading>Error</flux:callout.heading>
+                <flux:callout.text>{{ session('error') }}</flux:callout.text>
+            </flux:callout>
         @endif
         
         <!-- Instructions and Settings Row -->

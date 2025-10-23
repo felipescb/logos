@@ -15,15 +15,17 @@
 
     <!-- Flash Messages -->
     @if(session()->has('message'))
-        <flux:alert type="success">
-            {{ session('message') }}
-        </flux:alert>
+        <flux:callout variant="success" icon="check-circle">
+            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.text>{{ session('message') }}</flux:callout.text>
+        </flux:callout>
     @endif
 
     @if(session()->has('error'))
-        <flux:alert type="error">
-            {{ session('error') }}
-        </flux:alert>
+        <flux:callout variant="danger" icon="x-circle">
+            <flux:callout.heading>Error</flux:callout.heading>
+            <flux:callout.text>{{ session('error') }}</flux:callout.text>
+        </flux:callout>
     @endif
 
     <!-- Filters -->
@@ -157,9 +159,10 @@
 
         <!-- Flash Messages within Modal -->
         @if(session()->has('error'))
-            <flux:alert type="error">
-                {{ session('error') }}
-            </flux:alert>
+            <flux:callout variant="danger" icon="x-circle">
+                <flux:callout.heading>Error</flux:callout.heading>
+                <flux:callout.text>{{ session('error') }}</flux:callout.text>
+            </flux:callout>
         @endif
 
         <div class="space-y-4">
@@ -218,9 +221,10 @@
 
         <!-- Flash Messages within Modal -->
         @if(session()->has('error'))
-            <flux:alert type="error">
-                {{ session('error') }}
-            </flux:alert>
+            <flux:callout variant="danger" icon="x-circle">
+                <flux:callout.heading>Error</flux:callout.heading>
+                <flux:callout.text>{{ session('error') }}</flux:callout.text>
+            </flux:callout>
         @endif
 
         <div class="space-y-4">
