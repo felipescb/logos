@@ -220,27 +220,38 @@ class UserManagement extends Component
      */
     public function deleteUser($userId)
     {
+        \Log::info('deleteUser called with userId: ' . $userId);
+        
         $this->isDeletingUser = true;
         $this->deletingUserId = $userId;
         
         try {
             $user = User::findOrFail($userId);
+            \Log::info('User found: ' . $user->name . ' (ID: ' . $user->id . ')');
             
             // Prevent admin from deleting themselves
             if ($user->id === auth()->id()) {
+                \Log::warning('Admin attempted to delete their own account');
                 session()->flash('error', 'You cannot delete your own account.');
                 return;
             }
 
             $user->delete();
+            \Log::info('User deleted successfully: ' . $user->name);
             session()->flash('message', 'User deleted successfully!');
             $this->dispatch('user-deleted');
             
         } catch (\Exception $e) {
+            \Log::error('User deletion failed: ' . $e->getMessage(), [
+                'exception' => $e,
+                'user_id' => $userId,
+                'auth_user_id' => auth()->id()
+            ]);
             session()->flash('error', 'An error occurred while deleting the user. Please try again.');
         } finally {
             $this->isDeletingUser = false;
             $this->deletingUserId = null;
+            \Log::info('Delete operation completed, loading states reset');
         }
     }
 
@@ -543,15 +554,6 @@ class UserManagement extends Component
             }
         }
         return false;
-    }
-
-    /**
-     * Computed: whether parsed bulk rows contain any errors
-     */
-    public function getBulkHasErrorsProperty()
-    {
-        return !empty($this->bulkParsed) && 
-               !empty(array_filter($this->bulkParsed, fn($r) => !empty($r['errors'])));
     }
 
     /**

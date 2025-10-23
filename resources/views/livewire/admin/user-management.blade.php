@@ -96,16 +96,16 @@
                                 <button 
                                     wire:click="showEdit({{ $user->id }})" 
                                     class="text-blue-600 hover:text-blue-900 mr-3 transition-colors duration-150 cursor-pointer"
-                                    :disabled="$wire.isDeletingUser && $wire.deletingUserId === {{ $user->id }}"
+                                    @if($isDeletingUser && $deletingUserId === $user->id) disabled @endif
                                 >
                                     {{ __('admin.edit') }}
                                 </button>
                                 @if($user->id !== auth()->id())
                                     <button 
                                         wire:click="deleteUser({{ $user->id }})" 
+                                        wire:confirm="{{ __('admin.delete_confirmation') }}"
                                         class="text-red-600 hover:text-red-900 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" 
-                                        onclick="return confirm('{{ __('admin.delete_confirmation') }}')"
-                                        :disabled="$wire.isDeletingUser && $wire.deletingUserId === {{ $user->id }}"
+                                        @if($isDeletingUser && $deletingUserId === $user->id) disabled @endif
                                     >
                                         @if($isDeletingUser && $deletingUserId === $user->id)
                                             <x-loading-spinner size="sm" color="red" />
