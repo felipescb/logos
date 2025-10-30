@@ -116,7 +116,7 @@
                                             {{ $enrollment->course_name }}
                                         </td>
                                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
-                                            {{ \Carbon\Carbon::parse($enrollment->created_at)->format('M j, Y') }}
+                                            {{ \Carbon\Carbon::parse($enrollment->created_at)->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -157,7 +157,7 @@
                                             {{ $submission->assignment->title ?? 'Unknown' }}
                                         </td>
                                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
-                                            {{ $submission->created_at->format('M j, Y') }}
+                                            {{ $submission->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                         </td>
                                     </tr>
                                 @endforeach

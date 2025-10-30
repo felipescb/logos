@@ -23,9 +23,9 @@
                                 </span>
                             @endif
                             <span>{{ __('student.by') }} {{ $announcement->user->name }}</span>
-                            <span>{{ $announcement->created_at->format('M j, g:i A') }}</span>
+                            <span>{{ $announcement->created_at->locale('pt_BR')->translatedFormat('d \d\e M H:i') }}</span>
                             @if($announcement->expires_at)
-                                <span>{{ __('student.expires') }}: {{ $announcement->expires_at->format('M j, g:i A') }}</span>
+                                <span>{{ __('student.expires') }}: {{ $announcement->expires_at->locale('pt_BR')->translatedFormat('d \d\e M H:i') }}</span>
                             @endif
                         </div>
                     </div>

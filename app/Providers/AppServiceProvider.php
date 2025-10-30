@@ -11,6 +11,7 @@ use App\Livewire\Student\Dashboard as StudentDashboard;
 use App\Livewire\Student\AssignmentSubmission;
 use App\Livewire\Admin\UserManagement;
 use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
+use Carbon\Carbon;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Set Carbon's default locale based on app locale
+        Carbon::setLocale(config('app.locale', 'pt_BR'));
+        
         // Register Livewire components
         Livewire::component('professor.dashboard', Dashboard::class);
         Livewire::component('professor.course-management', CourseManagement::class);

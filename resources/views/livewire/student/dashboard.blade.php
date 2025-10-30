@@ -354,8 +354,8 @@
                                                         <p class="text-sm text-gray-600">{{ $assignment->lesson->course->name }}</p>
                                                     </div>
                                                     <div class="text-right">
-                                                        <p class="text-sm font-medium text-red-600">{{ $assignment->due_date->format('M d') }}</p>
-                                                        <p class="text-xs text-red-500">{{ $assignment->due_date->diffForHumans() }}</p>
+                                                        <p class="text-sm font-medium text-red-600">{{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M') }}</p>
+                                                        <p class="text-xs text-red-500">{{ $assignment->due_date->locale('pt_BR')->diffForHumans() }}</p>
                                                     </div>
                                                 </div>
                                             @endforeach

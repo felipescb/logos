@@ -129,7 +129,7 @@
                                 <p class="text-sm font-medium text-gray-900 truncate">{{ $assignment->title }}</p>
                                 <p class="text-xs text-gray-500">{{ $assignment->course->name }}</p>
                                 <p class="text-xs text-orange-600">
-                                    {{ \Carbon\Carbon::parse($assignment->due_date)->format('d/m/Y') }}
+                                    {{ \Carbon\Carbon::parse($assignment->due_date)->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
                                 </p>
                             </div>
                         </div>

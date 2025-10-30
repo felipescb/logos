@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\Response;
+use Carbon\Carbon;
 
 class SetLocale
 {
@@ -57,6 +58,9 @@ class SetLocale
                 'url' => $request->url()
             ]);
         }
+        
+        // Set Carbon's locale to match app locale
+        Carbon::setLocale($newLocale);
 
         return $next($request);
     }

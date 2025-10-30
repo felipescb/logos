@@ -55,9 +55,9 @@
                                 
                                 <div class="flex items-center text-xs text-gray-500 space-x-3">
                                     <span>{{ __('admin.by') }} {{ $announcement->user->name }}</span>
-                                    <span>{{ $announcement->created_at->format('M j, Y g:i A') }}</span>
+                                    <span>{{ $announcement->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
                                     @if($announcement->expires_at)
-                                        <span>{{ __('admin.expires') }}: {{ $announcement->expires_at->format('M j, Y g:i A') }}</span>
+                                        <span>{{ __('admin.expires') }}: {{ $announcement->expires_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
                                     @endif
                                 </div>
                             </div>
