@@ -63,4 +63,25 @@ return [
     'delete_account_confirmation' => 'Are you sure you want to delete your account? Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
     'password_required_delete' => 'Password is required to delete your account.',
     'delete_account_final' => 'Delete Account',
+    
+    // Notification Preferences
+    'notifications' => 'Notifications',
+    'notifications_description' => 'Manage how and when you receive notifications',
+    'notification_type' => 'Notification Type',
+    'enable_all_notifications' => 'Enable All',
+    'disable_all_notifications' => 'Disable All',
+    'notification_preference_saved' => 'Notification preference updated successfully.',
+    'all_notifications_enabled' => 'All notifications have been enabled.',
+    'all_notifications_disabled' => 'All notifications have been disabled.',
+    'notification_info_title' => 'About Notification Channels',
+    'notification_info_email' => 'Email: Receive notifications via email',
+    'notification_info_database' => 'In-App: View notifications in the application',
+    'notification_info_preferences' => 'You can customize which notifications you receive for each type',
+    
+    // Notification Type Descriptions
+    'notification_type_assignment_created_description' => 'Get notified when new assignments are created',
+    'notification_type_submission_submitted_description' => 'Get notified when students submit assignments',
+    'notification_type_submission_graded_description' => 'Get notified when your assignments are graded',
+    'notification_type_announcement_created_description' => 'Get notified when new announcements are posted',
+    'notification_type_course_enrollment_description' => 'Get notified when you are enrolled in a new course',
 ];

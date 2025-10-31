@@ -59,11 +59,18 @@ class GradeAssignment extends Component
             return;
         }
 
+        $wasGraded = $this->submission->isGraded();
+        
         $this->submission->update([
             'grade' => $this->grade,
             'feedback' => $this->feedback,
             'graded_at' => now(),
         ]);
+
+        // Fire event for notifications (only if newly graded)
+        if (!$wasGraded) {
+            event(new \App\Events\SubmissionGraded($this->submission->fresh()));
+        }
 
         $this->showModal = false;
         $this->dispatch('submission-graded');

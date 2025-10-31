@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use App\Livewire\Professor\Dashboard;
 use App\Livewire\Professor\CourseManagement;
@@ -13,6 +14,20 @@ use App\Livewire\Admin\UserManagement;
 use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
 use Carbon\Carbon;
 
+// Notification Events
+use App\Events\AssignmentCreated;
+use App\Events\SubmissionSubmitted;
+use App\Events\SubmissionGraded;
+use App\Events\AnnouncementCreated;
+use App\Events\CourseEnrollment;
+
+// Notification Listeners
+use App\Listeners\SendAssignmentCreatedNotifications;
+use App\Listeners\SendSubmissionSubmittedNotifications;
+use App\Listeners\SendSubmissionGradedNotifications;
+use App\Listeners\SendAnnouncementCreatedNotifications;
+use App\Listeners\SendCourseEnrollmentNotifications;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -20,7 +35,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register notification service as singleton
+        $this->app->singleton(\App\Services\NotificationService::class);
     }
 
     /**
@@ -41,5 +57,12 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('admin.user-management', UserManagement::class);
         Livewire::component('admin.course-management', AdminCourseManagement::class);
         Livewire::component('admin.courses-list', \App\Livewire\Admin\CoursesList::class);
+
+        // Register event listeners for notifications
+        Event::listen(AssignmentCreated::class, SendAssignmentCreatedNotifications::class);
+        Event::listen(SubmissionSubmitted::class, SendSubmissionSubmittedNotifications::class);
+        Event::listen(SubmissionGraded::class, SendSubmissionGradedNotifications::class);
+        Event::listen(AnnouncementCreated::class, SendAnnouncementCreatedNotifications::class);
+        Event::listen(CourseEnrollment::class, SendCourseEnrollmentNotifications::class);
     }
 }

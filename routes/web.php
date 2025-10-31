@@ -82,6 +82,7 @@ Route::middleware([SetLocale::class])->group(function () {
         Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
         Volt::route('settings/password', 'settings.password')->name('settings.password');
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+        Volt::route('settings/notifications', 'settings.notifications')->name('settings.notifications');
         
         // Admin routes
         Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

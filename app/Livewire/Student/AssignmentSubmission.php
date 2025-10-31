@@ -98,6 +98,9 @@ class AssignmentSubmission extends Component
                     'submitted_at' => now(),
                 ]);
                 
+                // Fire event for notifications
+                event(new \App\Events\SubmissionSubmitted($this->submission));
+                
                 session()->flash('message', 'Assignment submitted successfully!');
             }
 

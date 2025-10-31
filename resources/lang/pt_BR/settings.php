@@ -63,4 +63,25 @@ return [
     'delete_account_confirmation' => 'Tem certeza de que deseja excluir sua conta? Depois que sua conta for excluída, todos os seus recursos e dados serão permanentemente excluídos. Digite sua senha para confirmar que deseja excluir permanentemente sua conta.',
     'password_required_delete' => 'A senha é necessária para excluir sua conta.',
     'delete_account_final' => 'Excluir Conta',
+    
+    // Notification Preferences
+    'notifications' => 'Notificações',
+    'notifications_description' => 'Gerencie como e quando você recebe notificações',
+    'notification_type' => 'Tipo de Notificação',
+    'enable_all_notifications' => 'Ativar Todas',
+    'disable_all_notifications' => 'Desativar Todas',
+    'notification_preference_saved' => 'Preferência de notificação atualizada com sucesso.',
+    'all_notifications_enabled' => 'Todas as notificações foram ativadas.',
+    'all_notifications_disabled' => 'Todas as notificações foram desativadas.',
+    'notification_info_title' => 'Sobre os Canais de Notificação',
+    'notification_info_email' => 'E-mail: Receba notificações por e-mail',
+    'notification_info_database' => 'No Aplicativo: Visualize notificações no aplicativo',
+    'notification_info_preferences' => 'Você pode personalizar quais notificações recebe para cada tipo',
+    
+    // Notification Type Descriptions
+    'notification_type_assignment_created_description' => 'Seja notificado quando novas atividades forem criadas',
+    'notification_type_submission_submitted_description' => 'Seja notificado quando alunos enviarem atividades',
+    'notification_type_submission_graded_description' => 'Seja notificado quando suas atividades forem avaliadas',
+    'notification_type_announcement_created_description' => 'Seja notificado quando novos anúncios forem publicados',
+    'notification_type_course_enrollment_description' => 'Seja notificado quando você for matriculado em um novo curso',
 ];

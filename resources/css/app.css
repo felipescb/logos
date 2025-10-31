@@ -295,7 +295,8 @@ form [data-flux-error]:nth-of-type(4) {
     /* Info callouts */
     &[data-flux-callout-variant="info"] {
         background-color: #eff6ff !important;
-        border-color: #93c5fd !important;
+        border-color: #3b82f6 !important;
+        border-width: 2px !important;
         color: #1e40af !important;
     }
     
@@ -309,8 +310,37 @@ form [data-flux-error]:nth-of-type(4) {
     }
     
     &[data-flux-callout-variant="info"] [data-flux-icon] {
-        color: #2563eb !important;
+        color: #3b82f6 !important;
     }
+}
+
+/* Settings navigation list - improved contrast */
+.settings-navlist [data-flux-navlist-item] {
+    color: #374151 !important; /* gray-700 */
+}
+
+.settings-navlist [data-flux-navlist-item]:hover {
+    color: #111827 !important; /* gray-900 */
+}
+
+.settings-navlist [data-flux-navlist-item][aria-current="page"],
+.settings-navlist [data-flux-navlist-item][data-current="true"] {
+    color: #111827 !important; /* gray-900 */
+    font-weight: 600 !important;
+}
+
+.dark .settings-navlist [data-flux-navlist-item] {
+    color: #d1d5db !important; /* gray-300 */
+}
+
+.dark .settings-navlist [data-flux-navlist-item]:hover {
+    color: #f9fafb !important; /* gray-100 */
+}
+
+.dark .settings-navlist [data-flux-navlist-item][aria-current="page"],
+.dark .settings-navlist [data-flux-navlist-item][data-current="true"] {
+    color: #f9fafb !important; /* gray-100 */
+    font-weight: 600 !important;
 }
 
 /* Additional Flux callout improvements with more specific selectors and better contrast */

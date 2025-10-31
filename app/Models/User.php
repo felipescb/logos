@@ -245,6 +245,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get notification preferences for this user
+     */
+    public function notificationPreferences()
+    {
+        return $this->hasMany(NotificationPreference::class);
+    }
+
+    /**
      * Get progress for a specific lesson
      */
     public function getLessonProgress($lessonId)

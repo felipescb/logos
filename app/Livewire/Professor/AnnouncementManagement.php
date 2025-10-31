@@ -70,7 +70,7 @@ class AnnouncementManagement extends Component
     {
         $this->validate();
 
-        Announcement::create([
+        $announcement = Announcement::create([
             'course_id' => $this->course->id,
             'user_id' => auth()->id(),
             'title' => $this->title,
@@ -80,6 +80,9 @@ class AnnouncementManagement extends Component
             'expires_at' => $this->expires_at ?: null,
             'is_active' => $this->is_active,
         ]);
+
+        // Fire event for notifications
+        event(new \App\Events\AnnouncementCreated($announcement));
 
         $this->closeModals();
         session()->flash('message', __('professor.announcement_created_successfully'));

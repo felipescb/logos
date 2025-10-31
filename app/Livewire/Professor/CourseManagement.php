@@ -491,7 +491,7 @@ class CourseManagement extends Component
                 if (! $this->isAuthorizedForLesson((int)$this->selectedLessonId)) {
                     abort(403, 'Not allowed to create assignment for this lesson.');
                 }
-                Assignment::create([
+                $assignment = Assignment::create([
                     'lesson_id' => $this->selectedLessonId,
                     'course_id' => $this->course->id,
                     'responsible_teacher_id' => auth()->id(),
@@ -500,6 +500,10 @@ class CourseManagement extends Component
                     'due_date' => $this->assignmentDueDate,
                     'max_grade' => $this->assignmentMaxGrade,
                 ]);
+                
+                // Fire event for notifications
+                event(new \App\Events\AssignmentCreated($assignment));
+                
                 $this->successMessage = __('professor.assignment_created') ?? 'Assignment created successfully!';
             }
 

@@ -139,6 +139,14 @@ class CourseUserAssignment extends Component
                     $studentData[$studentId] = ['role' => 'student'];
                 }
                 $this->course->users()->attach($studentData);
+                
+                // Fire events for course enrollment notifications
+                foreach ($this->selectedStudents as $studentId) {
+                    $student = \App\Models\User::find($studentId);
+                    if ($student) {
+                        event(new \App\Events\CourseEnrollment($this->course, $student, 'student'));
+                    }
+                }
             }
             
             // Refresh the course to get updated counts
