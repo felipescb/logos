@@ -77,6 +77,12 @@ return [
     'notification_info_email' => 'E-mail: Receba notificações por e-mail',
     'notification_info_database' => 'No Aplicativo: Visualize notificações no aplicativo',
     'notification_info_preferences' => 'Você pode personalizar quais notificações recebe para cada tipo',
+    'notification_quick_actions_title' => 'Ações rápidas',
+    'notification_quick_actions_description' => 'Altere todos os canais com um único clique',
+    'enable_channel' => 'Ativar notificações por :channel',
+    'disable_channel' => 'Desativar notificações por :channel',
+    'channel_enabled' => 'Ativado',
+    'channel_disabled' => 'Desativado',
     
     // Notification Type Descriptions
     'notification_type_assignment_created_description' => 'Seja notificado quando novas atividades forem criadas',

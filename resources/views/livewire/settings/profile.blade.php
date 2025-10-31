@@ -192,8 +192,8 @@ new class extends Component {
     }
 }; ?>
 
-<section class="w-full">
-    @include('partials.settings-heading')
+<section class="w-full px-3 py-6">
+    {{-- @include('partials.settings-heading') --}}
 
     <x-settings.layout :heading="__('settings.profile_information')" :subheading="__('settings.profile_information_description')" maxWidth="max-w-7xl">
         <div class="space-y-4">

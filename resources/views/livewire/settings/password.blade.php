@@ -37,42 +37,65 @@ new class extends Component {
     }
 }; ?>
 
-<section class="w-full">
-    @include('partials.settings-heading')
-
+<section class="w-full px-3 py-6">
     <x-settings.layout :heading="__('settings.update_password')" :subheading="__('settings.ensure_account_secure')">
-        <form wire:submit="updatePassword" class="mt-6 space-y-6">
-            <flux:input
-                wire:model="current_password"
-                :label="__('settings.current_password')"
-                type="password"
-                required
-                autocomplete="current-password"
-            />
-            <flux:input
-                wire:model="password"
-                :label="__('settings.new_password')"
-                type="password"
-                required
-                autocomplete="new-password"
-            />
-            <flux:input
-                wire:model="password_confirmation"
-                :label="__('settings.confirm_password')"
-                type="password"
-                required
-                autocomplete="new-password"
-            />
-
-            <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full">{{ __('settings.save') }}</flux:button>
+        <div class="bg-white shadow-sm border border-gray-200 rounded-lg">
+            <form wire:submit="updatePassword" class="px-6 py-6 space-y-6">
+                <div class="space-y-2">
+                    <label for="current_password" class="block text-sm font-semibold text-gray-900">{{ __('settings.current_password') }}</label>
+                    <input
+                        id="current_password"
+                        type="password"
+                        wire:model="current_password"
+                        required
+                        autocomplete="current-password"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                    />
+                    @error('current_password')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <x-action-message class="me-3" on="password-updated">
-                    {{ __('settings.password_updated') }}
-                </x-action-message>
-            </div>
-        </form>
+                <div class="space-y-2">
+                    <label for="password" class="block text-sm font-semibold text-gray-900">{{ __('settings.new_password') }}</label>
+                    <input
+                        id="password"
+                        type="password"
+                        wire:model="password"
+                        required
+                        autocomplete="new-password"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                    />
+                    @error('password')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="space-y-2">
+                    <label for="password_confirmation" class="block text-sm font-semibold text-gray-900">{{ __('settings.confirm_password') }}</label>
+                    <input
+                        id="password_confirmation"
+                        type="password"
+                        wire:model="password_confirmation"
+                        required
+                        autocomplete="new-password"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                    />
+                    @error('password_confirmation')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="flex items-center justify-between pt-6 border-t border-gray-200">
+                    <x-action-message class="text-green-700 font-semibold" on="password-updated">
+                        {{ __('settings.password_updated') }}
+                    </x-action-message>
+
+                    <flux:button variant="primary" type="submit" class="px-6 py-3 text-base font-semibold bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 text-white">
+                        {{ __('settings.save') }}
+                    </flux:button>
+                </div>
+            </form>
+        </div>
     </x-settings.layout>
 </section>

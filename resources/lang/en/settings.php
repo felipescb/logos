@@ -77,6 +77,12 @@ return [
     'notification_info_email' => 'Email: Receive notifications via email',
     'notification_info_database' => 'In-App: View notifications in the application',
     'notification_info_preferences' => 'You can customize which notifications you receive for each type',
+    'notification_quick_actions_title' => 'Quick actions',
+    'notification_quick_actions_description' => 'Toggle all channels with a single click',
+    'enable_channel' => 'Enable :channel notifications',
+    'disable_channel' => 'Disable :channel notifications',
+    'channel_enabled' => 'Enabled',
+    'channel_disabled' => 'Disabled',
     
     // Notification Type Descriptions
     'notification_type_assignment_created_description' => 'Get notified when new assignments are created',
