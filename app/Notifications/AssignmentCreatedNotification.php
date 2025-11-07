@@ -57,7 +57,7 @@ class AssignmentCreatedNotification extends Notification implements ShouldQueue
             ->line(__('notifications.assignment_due_date', [
                 'date' => $dueDate,
             ]))
-            ->action(__('notifications.view_assignment'), route('student.courses.show', $course->slug))
+            ->action(__('notifications.view_assignment'), route('student.assignment.view', $this->assignment))
             ->line(__('notifications.thank_you'));
     }
 

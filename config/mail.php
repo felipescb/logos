@@ -79,6 +79,11 @@ return [
             'transport' => 'array',
         ],
 
+        'sendgrid' => [
+            'transport' => 'sendgrid',
+            'api_key' => env('SENDGRID_KEY'),
+        ],
+
         'failover' => [
             'transport' => 'failover',
             'mailers' => [

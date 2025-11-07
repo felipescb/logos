@@ -54,7 +54,7 @@ class CourseEnrollmentNotification extends Notification implements ShouldQueue
             ->when($this->course->description, function ($mail) {
                 return $mail->line($this->course->description);
             })
-            ->action(__('notifications.view_course'), route('student.courses.show', $this->course->slug))
+            ->action(__('notifications.view_course'), route('student.course.view', $this->course))
             ->line(__('notifications.thank_you'));
     }
 

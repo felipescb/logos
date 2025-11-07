@@ -54,7 +54,7 @@ class SubmissionSubmittedNotification extends Notification implements ShouldQueu
             ->line(__('notifications.submitted_at', [
                 'date' => $this->submission->submitted_at->format('d/m/Y H:i'),
             ]))
-            ->action(__('notifications.review_submission'), route('professor.courses.show', $course->slug))
+            ->action(__('notifications.review_submission'), route('professor.course.management', $course))
             ->line(__('notifications.thank_you'));
     }
 

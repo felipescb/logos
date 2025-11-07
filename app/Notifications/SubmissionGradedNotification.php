@@ -61,7 +61,7 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
         }
 
         return $message
-            ->action(__('notifications.view_graded_assignment'), route('student.courses.show', $course->slug))
+            ->action(__('notifications.view_graded_assignment'), route('student.assignment.view', $assignment))
             ->line(__('notifications.thank_you'));
     }
 

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use App\Livewire\Professor\Dashboard;
 use App\Livewire\Professor\CourseManagement;
@@ -13,6 +14,7 @@ use App\Livewire\Student\AssignmentSubmission;
 use App\Livewire\Admin\UserManagement;
 use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
 use Carbon\Carbon;
+use App\Mail\Transport\SendGridTransport;
 
 // Notification Events
 use App\Events\AssignmentCreated;
@@ -47,6 +49,16 @@ class AppServiceProvider extends ServiceProvider
         // Set Carbon's default locale based on app locale
         Carbon::setLocale(config('app.locale', 'pt_BR'));
         
+        Mail::extend('sendgrid', function (array $config = []) {
+            $apiKey = $config['api_key'] ?? env('SENDGRID_KEY');
+
+            if (empty($apiKey)) {
+                throw new \InvalidArgumentException('SendGrid API key is not configured.');
+            }
+
+            return new SendGridTransport(new \SendGrid($apiKey));
+        });
+
         // Register Livewire components
         Livewire::component('professor.dashboard', Dashboard::class);
         Livewire::component('professor.course-management', CourseManagement::class);

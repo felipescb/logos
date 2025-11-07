@@ -59,7 +59,7 @@ class AnnouncementCreatedNotification extends Notification implements ShouldQueu
         }
 
         return $message
-            ->action(__('notifications.view_course'), route('student.courses.show', $course->slug))
+            ->action(__('notifications.view_course'), route('student.course.view', $course))
             ->line(__('notifications.thank_you'));
     }
 
