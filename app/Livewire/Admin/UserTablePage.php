@@ -24,6 +24,8 @@ class UserTablePage extends Component
     public $role = 'student';
     public $password = '';
     public $password_confirmation = '';
+    public $assignToCourse = false;
+    public $courseId = null;
 
     // Edit form properties
     public $editName = '';
@@ -59,7 +61,37 @@ class UserTablePage extends Component
     {
         $this->resetForm();
         $this->resetValidation();
+        // Explicitly initialize course assignment properties
+        $this->assignToCourse = false;
+        $this->courseId = null;
         $this->showCreateModal = true;
+    }
+
+    public function updatedRole(string $value): void
+    {
+        if ($value === 'admin') {
+            $this->assignToCourse = false;
+            $this->courseId = null;
+        } elseif ($this->assignToCourse && $this->courseId) {
+            // When role changes, verify the selected course is still available for the new role
+            $course = Course::find($this->courseId);
+            
+            if ($value === 'professor') {
+                // For professors: course must be modular OR have no professors
+                if ($course && $course->structure !== 'modular' && $course->professors()->exists()) {
+                    // Course is not available for professors, clear it
+                    $this->courseId = null;
+                }
+            }
+            // For students: all courses are available, so no need to clear
+        }
+    }
+
+    public function updatedAssignToCourse($value): void
+    {
+        if (! $value) {
+            $this->courseId = null;
+        }
     }
 
     public function showBulkCreate()
@@ -94,14 +126,25 @@ class UserTablePage extends Component
                 'role' => 'required|in:admin,professor,student',
                 'password' => 'required|min:8',
                 'password_confirmation' => 'required|same:password',
+                'courseId' => 'nullable|exists:courses,id',
             ]);
 
-            User::create([
+            $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
                 'role' => $this->role,
                 'password' => Hash::make($this->password),
             ]);
+
+            // Assign user to course if checkbox is checked and course is selected
+            if ($this->assignToCourse && $this->courseId && in_array($this->role, ['student', 'professor'], true)) {
+                $course = Course::find($this->courseId);
+                if ($course) {
+                    $course->users()->syncWithoutDetaching([
+                        $user->id => ['role' => $this->role],
+                    ]);
+                }
+            }
 
             session()->flash('message', 'User created successfully!');
             $this->showCreateModal = false;
@@ -172,7 +215,7 @@ class UserTablePage extends Component
 
     private function resetForm()
     {
-        $this->reset(['name', 'email', 'role', 'password', 'password_confirmation']);
+        $this->reset(['name', 'email', 'role', 'password', 'password_confirmation', 'assignToCourse', 'courseId']);
     }
 
     private function resetEditForm()
@@ -298,9 +341,26 @@ class UserTablePage extends Component
 
     public function render()
     {
+        // Get courses based on selected role
+        $coursesQuery = Course::query();
+        
+        // If role is professor, only show modular courses or courses without professors
+        if ($this->role === 'professor') {
+            $coursesQuery->where(function ($query) {
+                $query->where('structure', 'modular')
+                    ->orWhereDoesntHave('professors');
+            });
+        }
+        // If role is student, show all courses (no filter needed)
+        // If role is admin or not set, show all courses as well
+        
+        $courses = $coursesQuery->orderBy('name')->get(['id', 'name']);
+
         return view('livewire.admin.user-table-page', [
-            'courses' => Course::orderBy('name')->get(['id','name']),
+            'courses' => $courses,
             'roleFilter' => $this->roleFilter,
+            'assignToCourse' => $this->assignToCourse ?? false,
+            'courseId' => $this->courseId ?? null,
         ]);
     }
 }

@@ -25,6 +25,8 @@ class UserManagement extends Component
     public $avatar = '';
     public $password = '';
     public $password_confirmation = '';
+    public bool $assignToCourse = false;
+    public ?int $courseId = null;
 
     // Edit form properties
     public $editName = '';
@@ -56,7 +58,7 @@ class UserManagement extends Component
      */
     public function resetForm()
     {
-        $this->reset(['name', 'email', 'role', 'avatar', 'password', 'password_confirmation']);
+        $this->reset(['name', 'email', 'role', 'avatar', 'password', 'password_confirmation', 'assignToCourse', 'courseId']);
         $this->resetValidation();
     }
 
@@ -76,7 +78,25 @@ class UserManagement extends Component
     {
         $this->resetForm();
         $this->resetValidation();
+        // Explicitly initialize course assignment properties
+        $this->assignToCourse = false;
+        $this->courseId = null;
         $this->showCreateModal = true;
+    }
+
+    public function updatedRole(string $value): void
+    {
+        if ($value === 'admin') {
+            $this->assignToCourse = false;
+            $this->courseId = null;
+        }
+    }
+
+    public function updatedAssignToCourse($value): void
+    {
+        if (! $value) {
+            $this->courseId = null;
+        }
     }
 
     /**
@@ -128,12 +148,28 @@ class UserManagement extends Component
                 'password_confirmation' => 'required|same:password',
             ]);
 
-            User::create([
+            if ($this->assignToCourse && $this->role !== 'admin') {
+                $this->validate([
+                    'courseId' => 'required|exists:courses,id',
+                ]);
+            }
+
+            $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
                 'role' => $this->role,
                 'password' => Hash::make($this->password),
             ]);
+
+            if ($this->assignToCourse && $this->role !== 'admin' && $this->courseId) {
+                $course = Course::find($this->courseId);
+
+                if ($course) {
+                    $course->users()->syncWithoutDetaching([
+                        $user->id => ['role' => $this->role],
+                    ]);
+                }
+            }
 
             session()->flash('message', 'User created successfully!');
             $this->showCreateModal = false;
@@ -572,6 +608,8 @@ class UserManagement extends Component
         return view('livewire.admin.user-management', [
             'users' => $users,
             'courses' => Course::orderBy('name')->get(['id','name']),
+            'assignToCourse' => $this->assignToCourse ?? false,
+            'courseId' => $this->courseId ?? null,
         ]);
     }
 }

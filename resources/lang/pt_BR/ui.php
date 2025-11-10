@@ -25,7 +25,8 @@ return [
         'confirm' => 'Confirmar',
         'yes' => 'Sim',
         'no' => 'Não',
-        'ok' => 'OK'
+        'ok' => 'OK',
+        'select_option' => 'Selecione uma opção',
     ],
     'navigation' => [
         'home' => 'Início',
