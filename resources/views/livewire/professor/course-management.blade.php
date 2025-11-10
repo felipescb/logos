@@ -37,12 +37,12 @@
 
     <!-- Success Message -->
     @if($successMessage)
-        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div class="bg-green-50 border border-green-300 rounded-lg p-4">
             <div class="flex items-center">
-                <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-green-600 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span class="text-green-800">{{ $successMessage }}</span>
+                <span class="text-green-800 font-medium">{{ $successMessage }}</span>
             </div>
         </div>
     @endif
@@ -98,7 +98,7 @@
     <!-- Success Message -->
     @if(session()->has('message'))
         <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
             <flux:callout.text>{{ session('message') }}</flux:callout.text>
         </flux:callout>
     @endif
@@ -106,7 +106,7 @@
     <!-- Error Message -->
     @if(session()->has('error'))
         <flux:callout variant="danger" icon="x-circle">
-            <flux:callout.heading>Error</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.error') ?? __('ui.error') ?? 'Error' }}</flux:callout.heading>
             <flux:callout.text>{{ session('error') }}</flux:callout.text>
         </flux:callout>
     @endif
@@ -689,11 +689,6 @@
                                     <div class="flex justify-between items-start mb-4">
                                         <div class="flex-1">
                                             <h3 class="text-xl font-semibold text-gray-900">{{ $assignment->title }}</h3>
-                                            @if($assignment->lesson)
-                                                <p class="text-sm text-gray-600 mt-1">{{ __('professor.lesson_assignment', ['title' => $assignment->lesson->title]) ?? 'Lesson: ' . $assignment->lesson->title }}</p>
-                                            @else
-                                                <p class="text-sm text-gray-600 mt-1">{{ __('professor.course_wide_assignment') ?? 'Course Wide Assignment' }}</p>
-                                            @endif
                                             @if($assignment->responsible_teacher)
                                                 <p class="text-sm text-gray-700 mt-1 font-medium">
                                                     {{ __('professor.responsible_teacher') ?? 'Responsible Teacher' }}: {{ $assignment->responsible_teacher->name }}
@@ -825,10 +820,6 @@
                                                 {{ __('professor.view_only') ?? 'View Only' }}
                                             </span>
                                         </div>
-                                        
-                                        @if($assignment->lesson)
-                                            <p class="text-xs text-gray-600 mb-1">{{ __('professor.lesson') ?? 'Lesson' }}: {{ $assignment->lesson->title }}</p>
-                                        @endif
                                         
                                         @if($assignment->responsible_teacher)
                                             <p class="text-xs text-gray-700 mb-2 font-medium">

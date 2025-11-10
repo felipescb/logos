@@ -19,7 +19,7 @@
     <!-- Flash Messages -->
     @if (session()->has('message'))
         <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
             <flux:callout.text>{{ session('message') }}</flux:callout.text>
         </flux:callout>
     @endif
@@ -167,9 +167,29 @@
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label for="announcement_type" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.announcement_type') }}</label>
+                                <label for="announcement_type" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('admin.announcement_type') }}
+                                    @if($type)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($type === 'info') bg-blue-100 text-blue-800
+                                            @elseif($type === 'warning') bg-yellow-100 text-yellow-800
+                                            @elseif($type === 'success') bg-green-100 text-green-800
+                                            @elseif($type === 'urgent') bg-red-100 text-red-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($type === 'info') bg-blue-600
+                                                @elseif($type === 'warning') bg-yellow-600
+                                                @elseif($type === 'success') bg-green-600
+                                                @elseif($type === 'urgent') bg-red-600
+                                                @endif
+                                            "></span>
+                                            {{ __('admin.announcement_types.' . $type) }}
+                                        </span>
+                                    @endif
+                                </label>
                                 <select 
-                                    wire:model="type" 
+                                    wire:model.live="type" 
                                     id="announcement_type"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                                 >
@@ -177,13 +197,45 @@
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($type)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($type === 'info') text-blue-500
+                                            @elseif($type === 'warning') text-yellow-500
+                                            @elseif($type === 'success') text-green-500
+                                            @elseif($type === 'urgent') text-red-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('admin.announcement_type_descriptions.' . $type) }}
+                                    </p>
+                                @endif
                                 @error('type') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                             </div>
 
                             <div>
-                                <label for="announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.announcement_priority') }}</label>
+                                <label for="announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('admin.announcement_priority') }}
+                                    @if($priority)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($priority === 'low') bg-gray-100 text-gray-800
+                                            @elseif($priority === 'normal') bg-blue-100 text-blue-800
+                                            @elseif($priority === 'high') bg-orange-100 text-orange-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($priority === 'low') bg-gray-600
+                                                @elseif($priority === 'normal') bg-blue-600
+                                                @elseif($priority === 'high') bg-orange-600
+                                                @endif
+                                            "></span>
+                                            {{ __('admin.announcement_priorities.' . $priority) }}
+                                        </span>
+                                    @endif
+                                </label>
                                 <select 
-                                    wire:model="priority" 
+                                    wire:model.live="priority" 
                                     id="announcement_priority"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                                 >
@@ -191,7 +243,66 @@
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($priority)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($priority === 'low') text-gray-500
+                                            @elseif($priority === 'normal') text-blue-500
+                                            @elseif($priority === 'high') text-orange-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('admin.announcement_priority_descriptions.' . $priority) }}
+                                    </p>
+                                @endif
                                 @error('priority') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <!-- Reference Guide for Types and Priorities -->
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-3">Guia de Referência</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Tipos de Anúncio:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('admin.announcement_types') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'info') bg-blue-600
+                                                    @elseif($key === 'warning') bg-yellow-600
+                                                    @elseif($key === 'success') bg-green-600
+                                                    @elseif($key === 'urgent') bg-red-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('admin.announcement_type_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Níveis de Prioridade:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('admin.announcement_priorities') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'low') bg-gray-600
+                                                    @elseif($key === 'normal') bg-blue-600
+                                                    @elseif($key === 'high') bg-orange-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('admin.announcement_priority_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -279,9 +390,29 @@
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label for="edit_announcement_type" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.announcement_type') }}</label>
+                                <label for="edit_announcement_type" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('admin.announcement_type') }}
+                                    @if($type)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($type === 'info') bg-blue-100 text-blue-800
+                                            @elseif($type === 'warning') bg-yellow-100 text-yellow-800
+                                            @elseif($type === 'success') bg-green-100 text-green-800
+                                            @elseif($type === 'urgent') bg-red-100 text-red-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($type === 'info') bg-blue-600
+                                                @elseif($type === 'warning') bg-yellow-600
+                                                @elseif($type === 'success') bg-green-600
+                                                @elseif($type === 'urgent') bg-red-600
+                                                @endif
+                                            "></span>
+                                            {{ __('admin.announcement_types.' . $type) }}
+                                        </span>
+                                    @endif
+                                </label>
                                 <select 
-                                    wire:model="type" 
+                                    wire:model.live="type" 
                                     id="edit_announcement_type"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                                 >
@@ -289,13 +420,45 @@
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($type)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($type === 'info') text-blue-500
+                                            @elseif($type === 'warning') text-yellow-500
+                                            @elseif($type === 'success') text-green-500
+                                            @elseif($type === 'urgent') text-red-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('admin.announcement_type_descriptions.' . $type) }}
+                                    </p>
+                                @endif
                                 @error('type') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                             </div>
 
                             <div>
-                                <label for="edit_announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.announcement_priority') }}</label>
+                                <label for="edit_announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('admin.announcement_priority') }}
+                                    @if($priority)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($priority === 'low') bg-gray-100 text-gray-800
+                                            @elseif($priority === 'normal') bg-blue-100 text-blue-800
+                                            @elseif($priority === 'high') bg-orange-100 text-orange-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($priority === 'low') bg-gray-600
+                                                @elseif($priority === 'normal') bg-blue-600
+                                                @elseif($priority === 'high') bg-orange-600
+                                                @endif
+                                            "></span>
+                                            {{ __('admin.announcement_priorities.' . $priority) }}
+                                        </span>
+                                    @endif
+                                </label>
                                 <select 
-                                    wire:model="priority" 
+                                    wire:model.live="priority" 
                                     id="edit_announcement_priority"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                                 >
@@ -303,7 +466,66 @@
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($priority)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($priority === 'low') text-gray-500
+                                            @elseif($priority === 'normal') text-blue-500
+                                            @elseif($priority === 'high') text-orange-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('admin.announcement_priority_descriptions.' . $priority) }}
+                                    </p>
+                                @endif
                                 @error('priority') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <!-- Reference Guide for Types and Priorities -->
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-3">Guia de Referência</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Tipos de Anúncio:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('admin.announcement_types') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'info') bg-blue-600
+                                                    @elseif($key === 'warning') bg-yellow-600
+                                                    @elseif($key === 'success') bg-green-600
+                                                    @elseif($key === 'urgent') bg-red-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('admin.announcement_type_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Níveis de Prioridade:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('admin.announcement_priorities') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'low') bg-gray-600
+                                                    @elseif($key === 'normal') bg-blue-600
+                                                    @elseif($key === 'high') bg-orange-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('admin.announcement_priority_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

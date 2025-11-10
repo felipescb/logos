@@ -107,11 +107,11 @@ class Course extends Model
     }
 
     /**
-     * Get all assignments for this course through lessons
+     * Get all assignments for this course (both lesson-based and course-wide)
      */
     public function assignments()
     {
-        return $this->hasManyThrough(Assignment::class, Lesson::class);
+        return $this->hasMany(Assignment::class);
     }
 
     /**

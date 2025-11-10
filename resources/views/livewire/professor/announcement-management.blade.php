@@ -19,7 +19,7 @@
     <!-- Flash Messages -->
     @if (session()->has('message'))
         <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
             <flux:callout.text>{{ session('message') }}</flux:callout.text>
         </flux:callout>
     @endif
@@ -167,9 +167,29 @@
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label for="prof_announcement_type" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.announcement_type') }}</label>
+                                <label for="prof_announcement_type" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('professor.announcement_type') }}
+                                    @if($type)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($type === 'info') bg-blue-100 text-blue-800
+                                            @elseif($type === 'warning') bg-yellow-100 text-yellow-800
+                                            @elseif($type === 'success') bg-green-100 text-green-800
+                                            @elseif($type === 'urgent') bg-red-100 text-red-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($type === 'info') bg-blue-600
+                                                @elseif($type === 'warning') bg-yellow-600
+                                                @elseif($type === 'success') bg-green-600
+                                                @elseif($type === 'urgent') bg-red-600
+                                                @endif
+                                            "></span>
+                                            {{ __('professor.announcement_types.' . $type) }}
+                                        </span>
+                                    @endif
+                                </label>
                                 <select 
-                                    wire:model="type" 
+                                    wire:model.live="type" 
                                     id="prof_announcement_type"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                                 >
@@ -177,13 +197,45 @@
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($type)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($type === 'info') text-blue-500
+                                            @elseif($type === 'warning') text-yellow-500
+                                            @elseif($type === 'success') text-green-500
+                                            @elseif($type === 'urgent') text-red-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('professor.announcement_type_descriptions.' . $type) }}
+                                    </p>
+                                @endif
                                 @error('type') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                             </div>
 
                             <div>
-                                <label for="prof_announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.announcement_priority') }}</label>
+                                <label for="prof_announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('professor.announcement_priority') }}
+                                    @if($priority)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($priority === 'low') bg-gray-100 text-gray-800
+                                            @elseif($priority === 'normal') bg-blue-100 text-blue-800
+                                            @elseif($priority === 'high') bg-orange-100 text-orange-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($priority === 'low') bg-gray-600
+                                                @elseif($priority === 'normal') bg-blue-600
+                                                @elseif($priority === 'high') bg-orange-600
+                                                @endif
+                                            "></span>
+                                            {{ __('professor.announcement_priorities.' . $priority) }}
+                                        </span>
+                                    @endif
+                                </label>
                                 <select 
-                                    wire:model="priority" 
+                                    wire:model.live="priority" 
                                     id="prof_announcement_priority"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                                 >
@@ -191,7 +243,66 @@
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($priority)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($priority === 'low') text-gray-500
+                                            @elseif($priority === 'normal') text-blue-500
+                                            @elseif($priority === 'high') text-orange-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('professor.announcement_priority_descriptions.' . $priority) }}
+                                    </p>
+                                @endif
                                 @error('priority') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <!-- Reference Guide for Types and Priorities -->
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-3">Guia de Referência</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Tipos de Anúncio:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('professor.announcement_types') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'info') bg-blue-600
+                                                    @elseif($key === 'warning') bg-yellow-600
+                                                    @elseif($key === 'success') bg-green-600
+                                                    @elseif($key === 'urgent') bg-red-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('professor.announcement_type_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Níveis de Prioridade:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('professor.announcement_priorities') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'low') bg-gray-600
+                                                    @elseif($key === 'normal') bg-blue-600
+                                                    @elseif($key === 'high') bg-orange-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('professor.announcement_priority_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -250,76 +361,212 @@
                         </svg>
                     </button>
                 </div>
-        <form wire:submit="updateAnnouncement" class="space-y-6">
-            <div class="space-y-4">
-                <div>
-                    <flux:field>
-                        <flux:label>{{ __('professor.announcement_title') }}</flux:label>
-                        <flux:input wire:model="title" :placeholder="__('professor.enter_announcement_title')" />
-                        <flux:error name="title" />
-                    </flux:field>
-                </div>
+                <form wire:submit="updateAnnouncement">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="edit_prof_announcement_title" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.announcement_title') }}</label>
+                            <input 
+                                wire:model="title" 
+                                id="edit_prof_announcement_title" 
+                                type="text" 
+                                placeholder="{{ __('professor.enter_announcement_title') }}"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                            />
+                            @error('title') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                        </div>
 
-                <div>
-                    <flux:field>
-                        <flux:label>{{ __('professor.announcement_content') }}</flux:label>
-                        <flux:textarea wire:model="content" rows="4" :placeholder="__('professor.enter_announcement_content')" />
-                        <flux:error name="content" />
-                    </flux:field>
-                </div>
+                        <div>
+                            <label for="edit_prof_announcement_content" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.announcement_content') }}</label>
+                            <textarea 
+                                wire:model="content" 
+                                id="edit_prof_announcement_content" 
+                                rows="4" 
+                                placeholder="{{ __('professor.enter_announcement_content') }}"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                            ></textarea>
+                            @error('content') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                        </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <flux:field>
-                            <flux:label>{{ __('professor.announcement_type') }}</flux:label>
-                            <select wire:model="type" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="info">Info</option>
-                                <option value="warning">Warning</option>
-                                <option value="success">Success</option>
-                                <option value="urgent">Urgent</option>
-                            </select>
-                            <flux:error name="type" />
-                        </flux:field>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="edit_prof_announcement_type" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('professor.announcement_type') }}
+                                    @if($type)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($type === 'info') bg-blue-100 text-blue-800
+                                            @elseif($type === 'warning') bg-yellow-100 text-yellow-800
+                                            @elseif($type === 'success') bg-green-100 text-green-800
+                                            @elseif($type === 'urgent') bg-red-100 text-red-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($type === 'info') bg-blue-600
+                                                @elseif($type === 'warning') bg-yellow-600
+                                                @elseif($type === 'success') bg-green-600
+                                                @elseif($type === 'urgent') bg-red-600
+                                                @endif
+                                            "></span>
+                                            {{ __('professor.announcement_types.' . $type) }}
+                                        </span>
+                                    @endif
+                                </label>
+                                <select 
+                                    wire:model.live="type" 
+                                    id="edit_prof_announcement_type"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                                >
+                                    @foreach(__('professor.announcement_types') as $key => $label)
+                                        <option value="{{ $key }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @if($type)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($type === 'info') text-blue-500
+                                            @elseif($type === 'warning') text-yellow-500
+                                            @elseif($type === 'success') text-green-500
+                                            @elseif($type === 'urgent') text-red-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('professor.announcement_type_descriptions.' . $type) }}
+                                    </p>
+                                @endif
+                                @error('type') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div>
+                                <label for="edit_prof_announcement_priority" class="block text-sm font-medium text-gray-700 mb-2">
+                                    {{ __('professor.announcement_priority') }}
+                                    @if($priority)
+                                        <span class="inline-flex items-center ml-2 px-2 py-1 rounded-full text-xs font-medium
+                                            @if($priority === 'low') bg-gray-100 text-gray-800
+                                            @elseif($priority === 'normal') bg-blue-100 text-blue-800
+                                            @elseif($priority === 'high') bg-orange-100 text-orange-800
+                                            @endif
+                                        ">
+                                            <span class="w-2 h-2 rounded-full mr-1
+                                                @if($priority === 'low') bg-gray-600
+                                                @elseif($priority === 'normal') bg-blue-600
+                                                @elseif($priority === 'high') bg-orange-600
+                                                @endif
+                                            "></span>
+                                            {{ __('professor.announcement_priorities.' . $priority) }}
+                                        </span>
+                                    @endif
+                                </label>
+                                <select 
+                                    wire:model.live="priority" 
+                                    id="edit_prof_announcement_priority"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                                >
+                                    @foreach(__('professor.announcement_priorities') as $key => $label)
+                                        <option value="{{ $key }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @if($priority)
+                                    <p class="mt-2 text-sm text-gray-600 flex items-start">
+                                        <svg class="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0
+                                            @if($priority === 'low') text-gray-500
+                                            @elseif($priority === 'normal') text-blue-500
+                                            @elseif($priority === 'high') text-orange-500
+                                            @endif
+                                        " fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        {{ __('professor.announcement_priority_descriptions.' . $priority) }}
+                                    </p>
+                                @endif
+                                @error('priority') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <!-- Reference Guide for Types and Priorities -->
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-3">Guia de Referência</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Tipos de Anúncio:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('professor.announcement_types') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'info') bg-blue-600
+                                                    @elseif($key === 'warning') bg-yellow-600
+                                                    @elseif($key === 'success') bg-green-600
+                                                    @elseif($key === 'urgent') bg-red-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('professor.announcement_type_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600 mb-2">Níveis de Prioridade:</p>
+                                    <div class="space-y-2">
+                                        @foreach(__('professor.announcement_priorities') as $key => $label)
+                                            <div class="flex items-start">
+                                                <span class="w-3 h-3 rounded-full mt-1 mr-2 flex-shrink-0
+                                                    @if($key === 'low') bg-gray-600
+                                                    @elseif($key === 'normal') bg-blue-600
+                                                    @elseif($key === 'high') bg-orange-600
+                                                    @endif
+                                                "></span>
+                                                <div>
+                                                    <span class="text-xs font-medium text-gray-800">{{ $label }}</span>
+                                                    <p class="text-xs text-gray-600">{{ __('professor.announcement_priority_descriptions.' . $key) }}</p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="edit_prof_announcement_expires_at" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.announcement_expires_at') }}</label>
+                            <input 
+                                wire:model="expires_at" 
+                                id="edit_prof_announcement_expires_at" 
+                                type="datetime-local" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                            />
+                            @error('expires_at') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="flex items-center">
+                                <input 
+                                    wire:model="is_active" 
+                                    type="checkbox" 
+                                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                />
+                                <span class="ml-2 text-sm font-medium text-gray-700">{{ __('professor.announcement_is_active') }}</span>
+                            </label>
+                        </div>
                     </div>
 
-                    <div>
-                        <flux:field>
-                            <flux:label>{{ __('professor.announcement_priority') }}</flux:label>
-                            <select wire:model="priority" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="low">Low</option>
-                                <option value="normal">Normal</option>
-                                <option value="high">High</option>
-                            </select>
-                            <flux:error name="priority" />
-                        </flux:field>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button 
+                            type="button" 
+                            wire:click="closeModals"
+                            class="px-6 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+                        >
+                            {{ __('professor.cancel') }}
+                        </button>
+                        <button 
+                            type="submit"
+                            class="px-6 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+                        >
+                            {{ __('professor.edit_announcement') }}
+                        </button>
                     </div>
-                </div>
-
-                <div>
-                    <flux:field>
-                        <flux:label>{{ __('professor.announcement_expires_at') }}</flux:label>
-                        <flux:input type="datetime-local" wire:model="expires_at" />
-                        <flux:error name="expires_at" />
-                    </flux:field>
-                </div>
-
-                <div>
-                    <flux:field>
-                        <flux:checkbox wire:model="is_active" />
-                        <flux:label>{{ __('professor.announcement_is_active') }}</flux:label>
-                    </flux:field>
-                </div>
-            </div>
-
-            <div class="flex justify-end space-x-3">
-                <flux:button type="button" wire:click="closeModals" variant="ghost">
-{{ __('professor.cancel') }}
-                </flux:button>
-                <flux:button type="submit" variant="primary">
-{{ __('professor.edit_announcement') }}
-                </flux:button>
-            </div>
-        </form>
+                </form>
             </div>
         </div>
     @endif

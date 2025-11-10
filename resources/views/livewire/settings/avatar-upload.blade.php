@@ -2,14 +2,14 @@
     <!-- Flash Messages -->
     @if(session()->has('message'))
         <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
             <flux:callout.text>{{ session('message') }}</flux:callout.text>
         </flux:callout>
     @endif
 
     @if(session()->has('error'))
         <flux:callout variant="danger" icon="x-circle">
-            <flux:callout.heading>Error</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.error') ?? __('ui.error') ?? 'Error' }}</flux:callout.heading>
             <flux:callout.text>{{ session('error') }}</flux:callout.text>
         </flux:callout>
     @endif
@@ -148,8 +148,13 @@
                     </button>
 
                     <!-- Success message after server confirms -->
-                    <div x-show="success" x-transition class="mt-3 p-3 bg-green-50 border border-green-200 text-green-700 text-sm rounded" x-cloak>
-                        {{ __('settings.upload') }} {{ __('settings.success') ?? 'completed successfully.' }}
+                    <div x-show="success" x-transition class="mt-3 p-3 bg-green-50 border border-green-300 rounded text-sm" x-cloak>
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-green-600 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-green-800 font-medium">{{ __('settings.upload') }} {{ __('settings.success') ?? 'completed successfully.' }}</span>
+                        </div>
                     </div>
                 </div>
             </div>

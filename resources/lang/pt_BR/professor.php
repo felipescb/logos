@@ -424,10 +424,32 @@ return [
         'success' => 'Sucesso',
         'urgent' => 'Urgente',
     ],
+    'announcement_type_descriptions' => [
+        'info' => 'Para informações gerais, atualizações e comunicados normais que os estudantes devem conhecer.',
+        'warning' => 'Para avisos importantes que requerem atenção, como mudanças de cronograma ou lembretes.',
+        'success' => 'Para notícias positivas, conquistas e confirmações de eventos ou atividades bem-sucedidas.',
+        'urgent' => 'Para comunicados urgentes que requerem ação imediata ou atenção imediata dos estudantes.',
+    ],
+    'announcement_type_colors' => [
+        'info' => 'blue',
+        'warning' => 'yellow',
+        'success' => 'green',
+        'urgent' => 'red',
+    ],
     'announcement_priorities' => [
         'low' => 'Baixa',
         'normal' => 'Normal',
         'high' => 'Alta',
+    ],
+    'announcement_priority_descriptions' => [
+        'low' => 'Anúncios informativos que podem ser lidos quando conveniente. Não requerem ação imediata.',
+        'normal' => 'Anúncios padrão que devem ser lidos em breve. Requerem atenção moderada dos estudantes.',
+        'high' => 'Anúncios importantes que devem ser lidos com prioridade. Podem requerer ação ou atenção urgente.',
+    ],
+    'announcement_priority_colors' => [
+        'low' => 'gray',
+        'normal' => 'blue',
+        'high' => 'orange',
     ],
     'manage_announcements_for' => 'Gerenciar anúncios para',
     'enter_announcement_title' => 'Digite o título do anúncio',

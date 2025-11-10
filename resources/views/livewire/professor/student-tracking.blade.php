@@ -25,14 +25,14 @@
         <!-- Flash Messages -->
         @if(session()->has('message'))
             <flux:callout variant="success" icon="check-circle">
-                <flux:callout.heading>Success</flux:callout.heading>
+                <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
                 <flux:callout.text>{{ session('message') }}</flux:callout.text>
             </flux:callout>
         @endif
 
         @if(session()->has('error'))
             <flux:callout variant="danger" icon="x-circle">
-                <flux:callout.heading>Error</flux:callout.heading>
+                <flux:callout.heading>{{ __('admin.error') ?? __('ui.error') ?? 'Error' }}</flux:callout.heading>
                 <flux:callout.text>{{ session('error') }}</flux:callout.text>
             </flux:callout>
         @endif

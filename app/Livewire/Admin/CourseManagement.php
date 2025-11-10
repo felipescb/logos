@@ -59,7 +59,6 @@ class CourseManagement extends Component
     #[Rule('required|string|max:255')]
     public $assignmentTitle = '';
 
-    #[Rule('required|string')]
     public $assignmentDescription = '';
 
     public $assignmentDueDate = '';
@@ -442,54 +441,81 @@ class CourseManagement extends Component
      */
     public function saveAssignment()
     {
-        $this->validate([
-            'assignmentTitle' => 'required|string|max:255',
-            'assignmentDescription' => 'nullable|string',
-            'assignmentDueDate' => 'nullable|date',
-            'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
-            'selectedLessonId' => 'nullable|exists:lessons,id',
-            'selectedTeacherId' => 'required|exists:users,id',
-        ]);
-
-        // Verify the selected teacher is a professor in this course
-        $isCourseProfessor = $this->course->professors()->where('users.id', $this->selectedTeacherId)->exists();
-        if (!$isCourseProfessor) {
-            $this->addError('selectedTeacherId', __('admin.selected_teacher_not_in_course'));
-            return;
-        }
-
-        if ($this->editingAssignmentId) {
-            // Update existing assignment
-            // Preserve existing lesson_id if it exists, otherwise set to null (course-wide)
-            $assignment = Assignment::findOrFail($this->editingAssignmentId);
-            $assignment->update([
-                'title' => $this->assignmentTitle,
-                'description' => $this->assignmentDescription,
-                'due_date' => $this->assignmentDueDate,
-                'max_grade' => $this->assignmentMaxGrade,
-                // Keep existing lesson_id if it exists, otherwise null (course-wide)
-                // Since UI doesn't allow setting lesson, we preserve existing value
-                'lesson_id' => $assignment->lesson_id ?? null,
-                'course_id' => $this->course->id,
-                'responsible_teacher_id' => $this->selectedTeacherId,
+        try {
+            $this->validate([
+                'assignmentTitle' => 'required|string|max:255',
+                'assignmentDescription' => 'nullable|string',
+                'assignmentDueDate' => 'nullable|date',
+                'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
+                'selectedLessonId' => 'nullable|exists:lessons,id',
+                'selectedTeacherId' => 'required|exists:users,id',
             ]);
-        } else {
-            // Create new assignment - always course-wide (lesson_id = null)
-            Assignment::create([
-                'title' => $this->assignmentTitle,
-                'description' => $this->assignmentDescription,
-                'due_date' => $this->assignmentDueDate,
-                'max_grade' => $this->assignmentMaxGrade,
-                'lesson_id' => null, // All new assignments are course-wide
-                'course_id' => $this->course->id,
-                'responsible_teacher_id' => $this->selectedTeacherId,
-            ]);
-        }
 
-        $this->showAssignmentModal = false;
-        $this->resetAssignmentForm();
-        $this->course->refresh();
-        session()->flash('message', $this->editingAssignmentId ? __('admin.assignment_updated_successfully') : __('admin.assignment_created_successfully'));
+            // Normalize empty due_date to null
+            $dueDate = !empty($this->assignmentDueDate) ? $this->assignmentDueDate : null;
+
+            // Verify the selected teacher is a professor in this course
+            // Admin users can assign any teacher, so skip this check for admins
+            $user = auth()->user();
+            if (!$this->course->hasAdminAccess($user)) {
+                $isCourseProfessor = $this->course->professors()->where('users.id', $this->selectedTeacherId)->exists();
+                if (!$isCourseProfessor) {
+                    $this->addError('selectedTeacherId', __('admin.selected_teacher_not_in_course'));
+                    return;
+                }
+            }
+
+            // Verify the selected teacher exists and is a professor role
+            $teacher = \App\Models\User::find($this->selectedTeacherId);
+            if (!$teacher) {
+                $this->addError('selectedTeacherId', __('admin.selected_teacher_not_found'));
+                return;
+            }
+
+            if ($this->editingAssignmentId) {
+                // Update existing assignment
+                // Preserve existing lesson_id if it exists, otherwise set to null (course-wide)
+                $assignment = Assignment::findOrFail($this->editingAssignmentId);
+                $assignment->update([
+                    'title' => $this->assignmentTitle,
+                    'description' => $this->assignmentDescription ?: null,
+                    'due_date' => $dueDate,
+                    'max_grade' => $this->assignmentMaxGrade,
+                    // Keep existing lesson_id if it exists, otherwise null (course-wide)
+                    // Since UI doesn't allow setting lesson, we preserve existing value
+                    'lesson_id' => $assignment->lesson_id ?? null,
+                    'course_id' => $this->course->id,
+                    'responsible_teacher_id' => $this->selectedTeacherId,
+                ]);
+            } else {
+                // Create new assignment - always course-wide (lesson_id = null)
+                Assignment::create([
+                    'title' => $this->assignmentTitle,
+                    'description' => $this->assignmentDescription ?: null,
+                    'due_date' => $dueDate,
+                    'max_grade' => $this->assignmentMaxGrade,
+                    'lesson_id' => null, // All new assignments are course-wide
+                    'course_id' => $this->course->id,
+                    'responsible_teacher_id' => $this->selectedTeacherId,
+                ]);
+            }
+
+            $this->showAssignmentModal = false;
+            $this->resetAssignmentForm();
+            $this->course->refresh();
+            session()->flash('message', $this->editingAssignmentId ? __('admin.assignment_updated_successfully') : __('admin.assignment_created_successfully'));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-throw validation exceptions so they display properly
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Assignment save failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'assignment_title' => $this->assignmentTitle ?? null,
+                'course_id' => $this->course->id ?? null,
+            ]);
+            $this->addError('general', __('admin.assignment_save_error') ?? 'An error occurred while saving the assignment. Please try again.');
+        }
     }
 
     /**

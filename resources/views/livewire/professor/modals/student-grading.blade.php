@@ -14,7 +14,7 @@
                 <!-- Error Messages -->
                 @if (session()->has('error'))
                     <flux:callout variant="danger" icon="x-circle">
-                        <flux:callout.heading>Error</flux:callout.heading>
+                        <flux:callout.heading>{{ __('admin.error') ?? __('ui.error') ?? 'Error' }}</flux:callout.heading>
                         <flux:callout.text>{{ session('error') }}</flux:callout.text>
                     </flux:callout>
                 @endif

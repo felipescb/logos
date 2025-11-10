@@ -21,7 +21,7 @@
     <!-- Success Message -->
     @if(session()->has('message'))
         <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
             <flux:callout.text>{{ session('message') }}</flux:callout.text>
         </flux:callout>
     @endif

@@ -63,8 +63,8 @@ class Assignment extends Model
     /**
      * Get the responsible teacher for this assignment based on hierarchy:
      * 1. Assignment creator (responsible_teacher_id)
-     * 2. Module's primary professor (if modular course)
-     * 3. Course's first professor (if non-modular course)
+     * 2. Module's primary professor (if modular course and lesson-based assignment)
+     * 3. Course's first professor (if non-modular course or course-wide assignment)
      */
     public function getResponsibleTeacherAttribute()
     {
@@ -73,14 +73,15 @@ class Assignment extends Model
             return \App\Models\User::find($this->responsible_teacher_id);
         }
 
-        // 2. If modular course, get module's primary professor
-        if ($this->lesson && $this->lesson->module && $this->lesson->module->primary_professor_id) {
+        // 2. If lesson-based assignment and modular course, get module's primary professor
+        if ($this->lesson_id && $this->lesson && $this->lesson->module && $this->lesson->module->primary_professor_id) {
             return $this->lesson->module->primaryProfessor;
         }
 
-        // 3. If non-modular course, get course's first professor
-        if ($this->course && $this->course->professors()->count() > 0) {
-            return $this->course->professors()->first();
+        // 3. For course-wide assignments or non-modular courses, get course's first professor
+        $course = $this->course;
+        if ($course && $course->professors()->count() > 0) {
+            return $course->professors()->first();
         }
 
         return null;
@@ -115,13 +116,6 @@ class Assignment extends Model
         return $this->hasMany(Submission::class);
     }
 
-    /**
-     * Get the course that owns this assignment
-     */
-    public function getCourseAttribute()
-    {
-        return $this->lesson->course;
-    }
 
     /**
      * Check if the assignment is overdue
@@ -148,7 +142,8 @@ class Assignment extends Model
      */
     public function getEnrolledCountAttribute(): int
     {
-        return $this->course->students()->count();
+        $course = $this->course;
+        return $course ? $course->students()->count() : 0;
     }
 
     /**

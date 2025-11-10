@@ -75,12 +75,12 @@ new class extends Component {
         maxWidth="max-w-5xl">
         
         @if (session('notification-preference-saved'))
-            <div class="mb-6 rounded-xl border border-green-200 bg-green-50/90 px-5 py-4 text-sm font-medium text-green-800 shadow-sm">
+            <div class="mb-6 rounded-xl border border-green-300 bg-green-50 px-5 py-4 text-sm shadow-sm">
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-500/15 text-green-600">
+                    <span class="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-100 text-green-700 flex-shrink-0">
                         <flux:icon icon="check-circle" class="h-4 w-4" />
                     </span>
-                    <span>{{ session('notification-preference-saved') }}</span>
+                    <span class="text-green-800 font-medium">{{ session('notification-preference-saved') }}</span>
                 </div>
             </div>
         @endif

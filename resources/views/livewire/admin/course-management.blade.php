@@ -28,7 +28,7 @@
     <!-- Success Message -->
     @if(session()->has('message'))
         <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>Success</flux:callout.heading>
+            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
             <flux:callout.text>{{ session('message') }}</flux:callout.text>
         </flux:callout>
     @endif
@@ -453,11 +453,6 @@
                                                     <span>{{ __('admin.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</span>
                                                 @endif
                                                 <span>{{ __('admin.max_grade') }}: {{ $assignment->max_grade }}</span>
-                                                @if($assignment->lesson)
-                                                    <span>{{ __('admin.lesson') }}: {{ $assignment->lesson->title }}</span>
-                                                @else
-                                                    <span class="text-purple-600 font-medium">{{ __('admin.course_wide') ?? 'Course Wide' }}</span>
-                                                @endif
                                             </div>
                                         </div>
                                         <div class="flex space-x-2 ml-4">
