@@ -227,91 +227,135 @@ form [data-flux-error]:nth-of-type(4) {
     display: none !important;
 }
 
-/* Enhanced Flux callout contrast and legibility */
-/* Success callouts - better contrast with very dark green text */
+/* Enhanced Flux callout contrast and legibility - COMPREHENSIVE FIX */
+/* Target ALL possible Flux callout structures with maximum specificity */
+
+/* Success callouts - Maximum contrast with very dark text on light green background */
+[data-flux-callout][data-flux-callout-variant="success"],
 [data-flux-callout-variant="success"],
+div[data-flux-callout][data-flux-callout-variant="success"],
+div[data-flux-callout-variant="success"],
 flux-callout[variant="success"] {
     background-color: #f0fdf4 !important;
+    border: 2px solid #059669 !important;
     border-color: #059669 !important;
     border-width: 2px !important;
     color: #064e3b !important;
 }
 
-/* Success callout heading - very dark green */
+/* Success callout heading - VERY DARK green for maximum contrast */
 [data-flux-callout-variant="success"] [data-flux-callout-heading],
 [data-flux-callout-variant="success"] flux-callout-heading,
-flux-callout[variant="success"] [data-flux-callout-heading],
-flux-callout[variant="success"] flux-callout-heading,
+[data-flux-callout-variant="success"] [data-slot="heading"],
 [data-flux-callout-variant="success"] h3,
 [data-flux-callout-variant="success"] h4,
 [data-flux-callout-variant="success"] h5,
 [data-flux-callout-variant="success"] h6,
 [data-flux-callout-variant="success"] .font-semibold,
-[data-flux-callout-variant="success"] .font-bold {
-    color: #064e3b !important;
+[data-flux-callout-variant="success"] .font-bold,
+[data-flux-callout-variant="success"] .font-medium,
+flux-callout[variant="success"] [data-flux-callout-heading],
+flux-callout[variant="success"] flux-callout-heading,
+flux-callout[variant="success"] [data-slot="heading"],
+div[data-flux-callout-variant="success"] [data-flux-callout-heading],
+div[data-flux-callout-variant="success"] h3,
+div[data-flux-callout-variant="success"] h4 {
+    color: #022c22 !important; /* Much darker - emerald-950 */
     font-weight: 700 !important;
+    font-size: 1rem !important;
 }
 
-/* Success callout text - dark green - very aggressive selector */
+/* Success callout text - VERY DARK green for maximum readability */
 [data-flux-callout-variant="success"] [data-flux-callout-text],
 [data-flux-callout-variant="success"] flux-callout-text,
+[data-flux-callout-variant="success"] [data-slot="text"],
+[data-flux-callout-variant="success"] p,
+[data-flux-callout-variant="success"] span:not([data-flux-icon]):not([class*="icon"]):not([class*="text-green"]),
+[data-flux-callout-variant="success"] div[data-slot="text"],
 flux-callout[variant="success"] [data-flux-callout-text],
 flux-callout[variant="success"] flux-callout-text,
-[data-flux-callout-variant="success"] p,
-[data-flux-callout-variant="success"] span,
-[data-flux-callout-variant="success"] div {
-    color: #065f46 !important;
+flux-callout[variant="success"] [data-slot="text"],
+div[data-flux-callout-variant="success"] [data-flux-callout-text],
+div[data-flux-callout-variant="success"] p,
+div[data-flux-callout-variant="success"] [data-slot="text"] {
+    color: #064e3b !important; /* Very dark - emerald-900 */
     font-weight: 600 !important;
+    font-size: 0.875rem !important;
 }
 
-/* Success callout icon - medium dark green */
+/* Success callout icon - Medium green for visibility */
 [data-flux-callout-variant="success"] [data-flux-icon],
 [data-flux-callout-variant="success"] flux-icon,
 [data-flux-callout-variant="success"] svg,
+[data-flux-callout-variant="success"] [class*="icon"],
 flux-callout[variant="success"] [data-flux-icon],
-flux-callout[variant="success"] svg {
+flux-callout[variant="success"] svg,
+div[data-flux-callout-variant="success"] [data-flux-icon],
+div[data-flux-callout-variant="success"] svg,
+div[data-flux-callout-variant="success"] [class*="icon"] {
     color: #059669 !important;
     fill: #059669 !important;
+    stroke: #059669 !important;
 }
 
-/* Override for headings */
-[data-flux-callout-variant="success"] [data-flux-callout-heading],
-[data-flux-callout-variant="success"] [data-flux-callout-heading] *,
-[data-flux-callout-variant="success"] flux-callout-heading,
-[data-flux-callout-variant="success"] flux-callout-heading * {
-    color: #064e3b !important;
-    font-weight: 700 !important;
-}
-
-/* Keep icons green but visible */
-[data-flux-callout-variant="success"] svg,
-[data-flux-callout-variant="success"] [data-flux-icon] {
-    color: #059669 !important;
-    fill: #059669 !important;
-}
-
-/* Danger callouts - better contrast */
+/* Danger callouts - High contrast red */
+[data-flux-callout][data-flux-callout-variant="danger"],
 [data-flux-callout-variant="danger"],
+div[data-flux-callout][data-flux-callout-variant="danger"],
+div[data-flux-callout-variant="danger"],
 flux-callout[variant="danger"] {
-    background-color: var(--color-danger-50) !important;
-    border-color: var(--color-danger-200) !important;
-    color: var(--color-danger-800) !important;
+    background-color: #fef2f2 !important;
+    border: 2px solid #dc2626 !important;
+    border-color: #dc2626 !important;
+    border-width: 2px !important;
+    color: #991b1b !important;
 }
 
 [data-flux-callout-variant="danger"] [data-flux-callout-heading],
-[data-flux-callout-variant="danger"] flux-callout-heading {
-    color: var(--color-danger-900) !important;
-    font-weight: 600 !important;
+[data-flux-callout-variant="danger"] flux-callout-heading,
+[data-flux-callout-variant="danger"] [data-slot="heading"],
+[data-flux-callout-variant="danger"] h3,
+[data-flux-callout-variant="danger"] h4,
+[data-flux-callout-variant="danger"] .font-semibold,
+[data-flux-callout-variant="danger"] .font-bold,
+[data-flux-callout-variant="danger"] .font-medium,
+flux-callout[variant="danger"] [data-flux-callout-heading],
+flux-callout[variant="danger"] flux-callout-heading,
+div[data-flux-callout-variant="danger"] [data-flux-callout-heading],
+div[data-flux-callout-variant="danger"] h3,
+div[data-flux-callout-variant="danger"] h4 {
+    color: #7f1d1d !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
 }
 
 [data-flux-callout-variant="danger"] [data-flux-callout-text],
-[data-flux-callout-variant="danger"] flux-callout-text {
-    color: var(--color-danger-800) !important;
+[data-flux-callout-variant="danger"] flux-callout-text,
+[data-flux-callout-variant="danger"] [data-slot="text"],
+[data-flux-callout-variant="danger"] p,
+[data-flux-callout-variant="danger"] span:not([data-flux-icon]):not([class*="icon"]),
+[data-flux-callout-variant="danger"] div[data-slot="text"],
+flux-callout[variant="danger"] [data-flux-callout-text],
+flux-callout[variant="danger"] flux-callout-text,
+div[data-flux-callout-variant="danger"] [data-flux-callout-text],
+div[data-flux-callout-variant="danger"] p,
+div[data-flux-callout-variant="danger"] [data-slot="text"] {
+    color: #991b1b !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
 }
 
 [data-flux-callout-variant="danger"] [data-flux-icon],
-[data-flux-callout-variant="danger"] flux-icon {
-    color: var(--color-danger-600) !important;
+[data-flux-callout-variant="danger"] flux-icon,
+[data-flux-callout-variant="danger"] svg,
+[data-flux-callout-variant="danger"] [class*="icon"],
+flux-callout[variant="danger"] [data-flux-icon],
+flux-callout[variant="danger"] svg,
+div[data-flux-callout-variant="danger"] [data-flux-icon],
+div[data-flux-callout-variant="danger"] svg {
+    color: #dc2626 !important;
+    fill: #dc2626 !important;
+    stroke: #dc2626 !important;
 }
 
 /* Warning callouts */
@@ -392,66 +436,62 @@ flux-callout[variant="info"] {
     font-weight: 600 !important;
 }
 
-/* Additional Flux callout improvements with more specific selectors and better contrast */
-/* Updated with darker green colors for better contrast */
-.flux-callout[data-flux-callout-variant="success"],
-div[data-flux-callout-variant="success"],
-[data-flux-callout-variant="success"] {
-    background-color: #f0fdf4 !important;
-    border: 2px solid #059669 !important;
-    color: #064e3b !important;
-}
-
-.flux-callout[data-flux-callout-variant="success"] h3,
-.flux-callout[data-flux-callout-variant="success"] h4,
-.flux-callout[data-flux-callout-variant="success"] .flux-callout-heading,
-div[data-flux-callout-variant="success"] h3,
-div[data-flux-callout-variant="success"] h4,
-div[data-flux-callout-variant="success"] .flux-callout-heading,
-[data-flux-callout-variant="success"] h3,
-[data-flux-callout-variant="success"] h4,
-[data-flux-callout-variant="success"] .flux-callout-heading {
-    color: #064e3b !important;
+/* CRITICAL: Force text colors in data-slot elements - MAXIMUM CONTRAST */
+/* These target the actual rendered HTML structure from Flux with darkest colors */
+[data-flux-callout-variant="success"] [data-slot="heading"],
+[data-flux-callout-variant="success"] [data-slot="heading"] *,
+[data-flux-callout-variant="success"] div[data-slot="heading"],
+[data-flux-callout-variant="success"] div[data-slot="heading"] *,
+[data-flux-callout-variant="success"] [data-slot="heading"] span,
+[data-flux-callout-variant="success"] [data-slot="heading"] div {
+    color: #022c22 !important; /* emerald-950 - maximum darkness */
     font-weight: 700 !important;
-    font-size: 1.1em !important;
 }
 
-.flux-callout[data-flux-callout-variant="success"] p,
-.flux-callout[data-flux-callout-variant="success"] .flux-callout-text,
-div[data-flux-callout-variant="success"] p,
-div[data-flux-callout-variant="success"] .flux-callout-text,
-[data-flux-callout-variant="success"] p,
-[data-flux-callout-variant="success"] .flux-callout-text {
-    color: #065f46 !important;
+[data-flux-callout-variant="success"] [data-slot="text"],
+[data-flux-callout-variant="success"] [data-slot="text"] *,
+[data-flux-callout-variant="success"] div[data-slot="text"],
+[data-flux-callout-variant="success"] div[data-slot="text"] *,
+[data-flux-callout-variant="success"] [data-slot="content"],
+[data-flux-callout-variant="success"] [data-slot="content"] *,
+[data-flux-callout-variant="success"] [data-slot="text"] span,
+[data-flux-callout-variant="success"] [data-slot="text"] div,
+[data-flux-callout-variant="success"] [data-slot="content"] span,
+[data-flux-callout-variant="success"] [data-slot="content"] div {
+    color: #064e3b !important; /* emerald-900 - very dark */
     font-weight: 600 !important;
 }
 
-.flux-callout[data-flux-callout-variant="success"] svg,
-div[data-flux-callout-variant="success"] svg,
-[data-flux-callout-variant="success"] svg {
-    color: #059669 !important;
-    fill: #059669 !important;
+[data-flux-callout-variant="danger"] [data-slot="heading"],
+[data-flux-callout-variant="danger"] [data-slot="heading"] *,
+[data-flux-callout-variant="danger"] div[data-slot="heading"],
+[data-flux-callout-variant="danger"] div[data-slot="heading"] * {
+    color: #7f1d1d !important;
+    font-weight: 700 !important;
 }
 
-/* Override for headings */
-.flux-callout[data-flux-callout-variant="success"] h3,
-.flux-callout[data-flux-callout-variant="success"] h4,
-.flux-callout[data-flux-callout-variant="success"] .flux-callout-heading,
-.flux-callout[data-flux-callout-variant="success"] [data-flux-callout-heading],
-div[data-flux-callout-variant="success"] h3,
-div[data-flux-callout-variant="success"] h4,
-div[data-flux-callout-variant="success"] .flux-callout-heading,
-div[data-flux-callout-variant="success"] [data-flux-callout-heading] {
-    color: #064e3b !important;
+[data-flux-callout-variant="danger"] [data-slot="text"],
+[data-flux-callout-variant="danger"] [data-slot="text"] *,
+[data-flux-callout-variant="danger"] div[data-slot="text"],
+[data-flux-callout-variant="danger"] div[data-slot="text"] *,
+[data-flux-callout-variant="danger"] [data-slot="content"],
+[data-flux-callout-variant="danger"] [data-slot="content"] * {
+    color: #991b1b !important;
+    font-weight: 600 !important;
 }
 
-/* Keep icons visible */
-.flux-callout[data-flux-callout-variant="success"] svg,
-.flux-callout[data-flux-callout-variant="success"] [data-flux-icon],
-div[data-flux-callout-variant="success"] svg,
-div[data-flux-callout-variant="success"] [data-flux-icon] {
-    color: #059669 !important;
-    fill: #059669 !important;
+/* Target text nodes directly in callout containers with CSS variables */
+[data-flux-callout][data-flux-callout-variant="success"],
+[data-flux-callout-variant="success"] {
+    --callout-text-color: #064e3b !important; /* Very dark green */
+    --callout-heading-color: #022c22 !important; /* Maximum dark */
+    color: #064e3b !important; /* Default text color */
+}
+
+[data-flux-callout][data-flux-callout-variant="danger"],
+[data-flux-callout-variant="danger"] {
+    --callout-text-color: #991b1b !important;
+    --callout-heading-color: #7f1d1d !important;
 }
 
 /* \[:where(&)\]:size-4 {

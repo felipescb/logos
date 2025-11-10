@@ -24,6 +24,13 @@
         </flux:callout>
     @endif
 
+    @if (session()->has('error'))
+        <flux:callout variant="danger" icon="x-circle">
+            <flux:callout.heading>{{ __('admin.error') ?? __('ui.error') ?? 'Error' }}</flux:callout.heading>
+            <flux:callout.text>{{ session('error') }}</flux:callout.text>
+        </flux:callout>
+    @endif
+
     <!-- Announcements List -->
     <div class="bg-white rounded-lg shadow">
         @if($announcements->count() > 0)
