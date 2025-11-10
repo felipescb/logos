@@ -113,7 +113,17 @@ new #[Layout('components.layouts.auth')] class extends Component {
         </div>
 
         <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('auth.remember_me')" />
+        <label for="remember" class="flex cursor-pointer select-none items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <input
+                id="remember"
+                name="remember"
+                type="checkbox"
+                wire:model="remember"
+                value="1"
+                class="size-4 rounded border-zinc-300 text-zinc-800 focus:ring-2 focus:ring-zinc-800 focus:ring-offset-2 focus:ring-offset-white dark:border-zinc-600 dark:bg-zinc-900 dark:text-white dark:focus:ring-white dark:focus:ring-offset-zinc-900"
+            >
+            <span>{{ __('auth.remember_me') }}</span>
+        </label>
 
         <div class="flex items-center justify-end">
             <flux:button variant="primary" type="submit" class="w-full">{{ __('auth.log_in') }}</flux:button>

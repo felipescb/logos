@@ -34,7 +34,7 @@ The notification system is designed to be:
    - `SendSubmissionGradedNotifications`
    - `SendAnnouncementCreatedNotifications`
    - `SendCourseEnrollmentNotifications`
-
+    
 4. **Notification Service** (`app/Services/NotificationService.php`): Manages user preferences
 
 5. **Models**:
