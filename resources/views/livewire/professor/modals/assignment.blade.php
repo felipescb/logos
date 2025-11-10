@@ -82,28 +82,7 @@
                     @error('assignmentDescription') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div>
-                        <label for="assignment_lesson" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.lesson') }}</label>
-                        <select 
-                            wire:model="selectedLessonId" 
-                            id="assignment_lesson" 
-                            class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
-                            @if($isSavingAssignment) disabled @endif
-                        >
-                            <option value="">{{ __('professor.select_lesson') }}</option>
-                            @php
-                                $selectableLessons = $course->isModular()
-                                    ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
-                                    : $course->lessons;
-                            @endphp
-                            @foreach($selectableLessons as $lesson)
-                                <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
-                            @endforeach
-                        </select>
-                        @error('selectedLessonId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-                    
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label for="assignment_due_date" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.assignment_due_date') }} ({{ __('professor.optional') }})</label>
                         <input 

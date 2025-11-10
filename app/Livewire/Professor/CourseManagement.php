@@ -140,6 +140,18 @@ class CourseManagement extends Component
         return $this->isAuthorizedForModule($lesson->module_id ?? null);
     }
 
+    protected function isAuthorizedForCourse(): bool
+    {
+        $user = auth()->user();
+        if ($this->course->hasAdminAccess($user)) { return true; }
+        // For modular courses, check if professor has access to at least one module
+        if ($this->course->isModular()) {
+            return !empty($this->accessibleModuleIds);
+        }
+        // For non-modular courses, check if professor is assigned to the course
+        return $this->course->professors()->where('users.id', $user->id)->exists();
+    }
+
     /**
      * Set active tab
      */
@@ -250,16 +262,20 @@ class CourseManagement extends Component
         }
         
         $this->resetAssignmentForm();
+        // Ensure lesson_id is null for new assignments (course-wide only)
+        $this->selectedLessonId = null;
         $this->showAssignmentModal = true;
     }
 
+    /**
+     * Note: This method is kept for backward compatibility but now creates course-wide assignments
+     */
     public function showCreateAssignmentForLesson(int $lessonId)
     {
-        if (! $this->isAuthorizedForLesson($lessonId)) {
-            abort(403, 'Not allowed to manage assignments for this lesson.');
-        }
+        // No longer check lesson authorization since we're creating course-wide assignments
         $this->resetAssignmentForm();
-        $this->selectedLessonId = $lessonId;
+        // Force null to ensure all new assignments are course-wide
+        $this->selectedLessonId = null;
         $this->showAssignmentModal = true;
     }
 
@@ -269,7 +285,11 @@ class CourseManagement extends Component
     public function showEditAssignment($assignmentId)
     {
         $assignment = Assignment::findOrFail($assignmentId);
-        if (! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+        // Check authorization: if lesson_id exists, check lesson access; if null, check course access
+        if ($assignment->lesson_id && ! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+            abort(403, 'Not allowed to manage this assignment.');
+        }
+        if (!$assignment->lesson_id && !$this->isAuthorizedForCourse()) {
             abort(403, 'Not allowed to manage this assignment.');
         }
         $this->editingAssignmentId = $assignmentId;
@@ -277,7 +297,9 @@ class CourseManagement extends Component
         $this->assignmentDescription = $assignment->description;
         $this->assignmentDueDate = optional($assignment->due_date)->format('Y-m-d');
         $this->assignmentMaxGrade = $assignment->max_grade;
-        $this->selectedLessonId = $assignment->lesson_id;
+        // Don't set selectedLessonId - lesson association is hidden from UI
+        // Existing lesson_id will be preserved when saving if it exists
+        $this->selectedLessonId = null;
         $this->showAssignmentModal = true;
     }
 
@@ -468,13 +490,17 @@ class CourseManagement extends Component
                 'assignmentDescription' => 'nullable|string',
                 'assignmentDueDate' => 'nullable|date',
                 'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
-                'selectedLessonId' => 'required|exists:lessons,id',
+                'selectedLessonId' => 'nullable|exists:lessons,id',
             ]);
 
             if ($this->editingAssignmentId) {
                 // Update existing assignment
                 $assignment = Assignment::findOrFail($this->editingAssignmentId);
-                if (! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+                // Check authorization: if lesson_id exists, check lesson access; if null, check course access
+                if ($assignment->lesson_id && ! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+                    abort(403, 'Not allowed to update this assignment.');
+                }
+                if (!$assignment->lesson_id && !$this->isAuthorizedForCourse()) {
                     abort(403, 'Not allowed to update this assignment.');
                 }
                 $assignment->update([
@@ -482,17 +508,20 @@ class CourseManagement extends Component
                     'description' => $this->assignmentDescription,
                     'due_date' => $this->assignmentDueDate,
                     'max_grade' => $this->assignmentMaxGrade,
-                    'lesson_id' => $this->selectedLessonId,
+                    // Keep existing lesson_id if it exists, otherwise null (course-wide)
+                    // Since UI doesn't allow setting lesson, we preserve existing value
+                    'lesson_id' => $assignment->lesson_id ?? null,
                     'course_id' => $this->course->id,
                 ]);
                 $this->successMessage = __('professor.assignment_updated') ?? 'Assignment updated successfully!';
             } else {
-                // Create new assignment
-                if (! $this->isAuthorizedForLesson((int)$this->selectedLessonId)) {
-                    abort(403, 'Not allowed to create assignment for this lesson.');
+                // Create new assignment - always course-wide (lesson_id = null)
+                // Check course authorization
+                if (!$this->isAuthorizedForCourse()) {
+                    abort(403, 'Not allowed to create course-wide assignment.');
                 }
                 $assignment = Assignment::create([
-                    'lesson_id' => $this->selectedLessonId,
+                    'lesson_id' => null, // All new assignments are course-wide
                     'course_id' => $this->course->id,
                     'responsible_teacher_id' => auth()->id(),
                     'title' => $this->assignmentTitle,
@@ -593,7 +622,11 @@ class CourseManagement extends Component
         
         try {
             $assignment = Assignment::findOrFail($assignmentId);
-            if (! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+            // Check authorization: if lesson_id exists, check lesson access; if null, check course access
+            if ($assignment->lesson_id && ! $this->isAuthorizedForLesson($assignment->lesson_id)) {
+                abort(403, 'Not allowed to delete this assignment.');
+            }
+            if (!$assignment->lesson_id && !$this->isAuthorizedForCourse()) {
                 abort(403, 'Not allowed to delete this assignment.');
             }
             $assignment->delete();

@@ -81,11 +81,19 @@ class StudentDetail extends Component
         if ($totalAssignments === 0) return 0;
 
         $submittedAssignments = $this->student->submissions()
-            ->whereHas('assignment.lesson', function ($query) {
-                $query->where('course_id', $this->course->id);
-                if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
-                    $query->whereIn('module_id', $this->accessibleModuleIds);
-                }
+            ->whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->course->id)
+                    ->where(function ($q) {
+                        // Include course-wide assignments (null lesson_id)
+                        $q->whereNull('lesson_id')
+                            // Or include lesson-based assignments with module access
+                            ->orWhereHas('lesson', function ($lessonQuery) {
+                                $lessonQuery->where('course_id', $this->course->id);
+                                if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
+                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
+                                }
+                            });
+                    });
             })
             ->count();
 
@@ -98,11 +106,19 @@ class StudentDetail extends Component
     public function getStudentAverageGrade()
     {
         $submissionsQuery = $this->student->submissions()
-            ->whereHas('assignment.lesson', function ($query) {
-                $query->where('course_id', $this->course->id);
-                if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
-                    $query->whereIn('module_id', $this->accessibleModuleIds);
-                }
+            ->whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->course->id)
+                    ->where(function ($q) {
+                        // Include course-wide assignments (null lesson_id)
+                        $q->whereNull('lesson_id')
+                            // Or include lesson-based assignments with module access
+                            ->orWhereHas('lesson', function ($lessonQuery) {
+                                $lessonQuery->where('course_id', $this->course->id);
+                                if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
+                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
+                                }
+                            });
+                    });
             })
             ->whereNotNull('grade');
 

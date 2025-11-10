@@ -91,8 +91,14 @@ class StudentTracking extends Component
         try {
             $this->selectedStudent = User::with([
                 'submissions' => function ($query) {
-                    $query->whereHas('assignment.lesson', function ($q) {
-                        $q->where('course_id', $this->selectedCourse->id);
+                    $query->whereHas('assignment', function ($q) {
+                        $q->where('course_id', $this->selectedCourse->id)
+                            ->where(function ($assignmentQuery) {
+                                $assignmentQuery->whereNull('lesson_id')
+                                    ->orWhereHas('lesson', function ($lessonQuery) {
+                                        $lessonQuery->where('course_id', $this->selectedCourse->id);
+                                    });
+                            });
                     });
                 },
                 'lessonProgress' => function ($query) {
@@ -261,11 +267,19 @@ class StudentTracking extends Component
         if ($totalAssignments === 0) return 100;
 
         $completedAssignments = Submission::where('user_id', $studentId)
-            ->whereHas('assignment.lesson', function ($query) {
-                $query->where('course_id', $this->selectedCourse->id);
-                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
-                    $query->whereIn('module_id', $this->accessibleModuleIds);
-                }
+            ->whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->selectedCourse->id)
+                    ->where(function ($q) {
+                        // Include course-wide assignments (null lesson_id)
+                        $q->whereNull('lesson_id')
+                            // Or include lesson-based assignments with module access
+                            ->orWhereHas('lesson', function ($lessonQuery) {
+                                $lessonQuery->where('course_id', $this->selectedCourse->id);
+                                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
+                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
+                                }
+                            });
+                    });
             })
             ->count();
 
@@ -280,11 +294,19 @@ class StudentTracking extends Component
         if (!$this->selectedCourse) return null;
 
         $submissionsQuery = Submission::where('user_id', $studentId)
-            ->whereHas('assignment.lesson', function ($query) {
-                $query->where('course_id', $this->selectedCourse->id);
-                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
-                    $query->whereIn('module_id', $this->accessibleModuleIds);
-                }
+            ->whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->selectedCourse->id)
+                    ->where(function ($q) {
+                        // Include course-wide assignments (null lesson_id)
+                        $q->whereNull('lesson_id')
+                            // Or include lesson-based assignments with module access
+                            ->orWhereHas('lesson', function ($lessonQuery) {
+                                $lessonQuery->where('course_id', $this->selectedCourse->id);
+                                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
+                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
+                                }
+                            });
+                    });
             })
             ->whereNotNull('grade');
 
@@ -448,8 +470,14 @@ class StudentTracking extends Component
                           ->orWhere('email', 'like', '%' . $this->search . '%');
                 })
                 ->withCount(['submissions' => function ($query) {
-                    $query->whereHas('assignment.lesson', function ($q) {
-                        $q->where('course_id', $this->selectedCourse->id);
+                    $query->whereHas('assignment', function ($q) {
+                        $q->where('course_id', $this->selectedCourse->id)
+                            ->where(function ($assignmentQuery) {
+                                $assignmentQuery->whereNull('lesson_id')
+                                    ->orWhereHas('lesson', function ($lessonQuery) {
+                                        $lessonQuery->where('course_id', $this->selectedCourse->id);
+                                    });
+                            });
                     });
                 }])
                 ->orderBy('name')

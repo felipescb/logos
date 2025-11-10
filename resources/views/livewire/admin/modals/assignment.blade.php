@@ -34,28 +34,15 @@
                     @error('assignmentDescription') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label for="assignment_lesson" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.associated_lesson') }}</label>
-                        <select wire:model="selectedLessonId" id="assignment_lesson" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
-                            <option value="">{{ __('admin.select_a_lesson') }}</option>
-                            @foreach($course->lessons as $lesson)
-                                <option value="{{ $lesson->id }}">{{ $lesson->title }}</option>
-                            @endforeach
-                        </select>
-                        @error('selectedLessonId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-                    
-                    <div>
-                        <label for="assignment_teacher" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.responsible_teacher') }}</label>
-                        <select wire:model="selectedTeacherId" id="assignment_teacher" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
-                            <option value="">{{ __('admin.select_teacher') }}</option>
-                            @foreach($course->professors as $professor)
-                                <option value="{{ $professor->id }}">{{ $professor->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('selectedTeacherId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
+                <div>
+                    <label for="assignment_teacher" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.responsible_teacher') }}</label>
+                    <select wire:model="selectedTeacherId" id="assignment_teacher" class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
+                        <option value="">{{ __('admin.select_teacher') }}</option>
+                        @foreach($course->professors as $professor)
+                            <option value="{{ $professor->id }}">{{ $professor->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('selectedTeacherId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

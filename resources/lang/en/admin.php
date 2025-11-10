@@ -193,6 +193,7 @@ return [
     'create_new_assignment' => 'Create New Assignment',
     'assignment_title' => 'Assignment Title',
     'assignment_description' => 'Assignment Description',
+    'optional' => 'Optional',
     'associated_lesson' => 'Associated Lesson',
     'select_a_lesson' => 'Select a lesson',
     'responsible_teacher' => 'Responsible Teacher',

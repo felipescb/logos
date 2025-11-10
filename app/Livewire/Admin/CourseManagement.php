@@ -200,16 +200,20 @@ class CourseManagement extends Component
     public function showCreateAssignment()
     {
         $this->resetAssignmentForm();
+        // Ensure lesson_id is null for new assignments (course-wide only)
+        $this->selectedLessonId = null;
         $this->showAssignmentModal = true;
     }
 
     /**
      * Open create assignment modal for a specific lesson (nested under module)
+     * Note: This method is kept for backward compatibility but now creates course-wide assignments
      */
     public function showCreateAssignmentForLesson(int $lessonId): void
     {
         $this->resetAssignmentForm();
-        $this->selectedLessonId = $lessonId;
+        // Force null to ensure all new assignments are course-wide
+        $this->selectedLessonId = null;
         $this->showAssignmentModal = true;
     }
 
@@ -224,7 +228,9 @@ class CourseManagement extends Component
         $this->assignmentDescription = $assignment->description;
         $this->assignmentDueDate = optional($assignment->due_date)->format('Y-m-d');
         $this->assignmentMaxGrade = $assignment->max_grade;
-        $this->selectedLessonId = $assignment->lesson_id;
+        // Don't set selectedLessonId - lesson association is hidden from UI
+        // Existing lesson_id will be preserved when saving if it exists
+        $this->selectedLessonId = null;
         $this->selectedTeacherId = $assignment->responsible_teacher_id;
         $this->showAssignmentModal = true;
     }
@@ -441,7 +447,7 @@ class CourseManagement extends Component
             'assignmentDescription' => 'nullable|string',
             'assignmentDueDate' => 'nullable|date',
             'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
-            'selectedLessonId' => 'required|exists:lessons,id',
+            'selectedLessonId' => 'nullable|exists:lessons,id',
             'selectedTeacherId' => 'required|exists:users,id',
         ]);
 
@@ -454,24 +460,27 @@ class CourseManagement extends Component
 
         if ($this->editingAssignmentId) {
             // Update existing assignment
+            // Preserve existing lesson_id if it exists, otherwise set to null (course-wide)
             $assignment = Assignment::findOrFail($this->editingAssignmentId);
             $assignment->update([
                 'title' => $this->assignmentTitle,
                 'description' => $this->assignmentDescription,
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
-                'lesson_id' => $this->selectedLessonId,
+                // Keep existing lesson_id if it exists, otherwise null (course-wide)
+                // Since UI doesn't allow setting lesson, we preserve existing value
+                'lesson_id' => $assignment->lesson_id ?? null,
                 'course_id' => $this->course->id,
                 'responsible_teacher_id' => $this->selectedTeacherId,
             ]);
         } else {
-            // Create new assignment
+            // Create new assignment - always course-wide (lesson_id = null)
             Assignment::create([
                 'title' => $this->assignmentTitle,
                 'description' => $this->assignmentDescription,
                 'due_date' => $this->assignmentDueDate,
                 'max_grade' => $this->assignmentMaxGrade,
-                'lesson_id' => $this->selectedLessonId,
+                'lesson_id' => null, // All new assignments are course-wide
                 'course_id' => $this->course->id,
                 'responsible_teacher_id' => $this->selectedTeacherId,
             ]);

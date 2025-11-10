@@ -99,17 +99,27 @@ class StudentDashboard extends Component
                     ->where('is_completed', true)
                     ->count();
                 
-                // Count completed assignments
+                // Count completed assignments (include course-wide assignments)
                 $completedAssignments += Submission::where('user_id', $this->user->id)
-                    ->whereHas('assignment.lesson', function ($query) use ($course) {
-                        $query->where('course_id', $course->id);
+                    ->whereHas('assignment', function ($query) use ($course) {
+                        $query->where('course_id', $course->id)
+                            ->where(function ($q) use ($course) {
+                                $q->whereHas('lesson', function ($lessonQuery) use ($course) {
+                                    $lessonQuery->where('course_id', $course->id);
+                                })->orWhereNull('lesson_id');
+                            });
                     })
                     ->count();
                 
-                // Calculate grades
+                // Calculate grades (include course-wide assignments)
                 $submissions = Submission::where('user_id', $this->user->id)
-                    ->whereHas('assignment.lesson', function ($query) use ($course) {
-                        $query->where('course_id', $course->id);
+                    ->whereHas('assignment', function ($query) use ($course) {
+                        $query->where('course_id', $course->id)
+                            ->where(function ($q) use ($course) {
+                                $q->whereHas('lesson', function ($lessonQuery) use ($course) {
+                                    $lessonQuery->where('course_id', $course->id);
+                                })->orWhereNull('lesson_id');
+                            });
                     })
                     ->whereNotNull('grade')
                     ->get();
@@ -276,8 +286,13 @@ class StudentDashboard extends Component
         if ($totalAssignments === 0) return 100;
 
         $completedAssignments = Submission::where('user_id', $this->user->id)
-            ->whereHas('assignment.lesson', function ($query) use ($course) {
-                $query->where('course_id', $course->id);
+            ->whereHas('assignment', function ($query) use ($course) {
+                $query->where('course_id', $course->id)
+                    ->where(function ($q) use ($course) {
+                        $q->whereHas('lesson', function ($lessonQuery) use ($course) {
+                            $lessonQuery->where('course_id', $course->id);
+                        })->orWhereNull('lesson_id');
+                    });
             })
             ->count();
 

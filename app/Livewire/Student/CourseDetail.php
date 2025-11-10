@@ -128,8 +128,13 @@ class CourseDetail extends Component
         if ($totalAssignments === 0) return 100;
 
         $completedAssignments = Submission::where('user_id', $this->user->id)
-            ->whereHas('assignment.lesson', function ($query) {
-                $query->where('course_id', $this->course->id);
+            ->whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->course->id)
+                    ->where(function ($q) {
+                        $q->whereHas('lesson', function ($lessonQuery) {
+                            $lessonQuery->where('course_id', $this->course->id);
+                        })->orWhereNull('lesson_id');
+                    });
             })
             ->count();
 

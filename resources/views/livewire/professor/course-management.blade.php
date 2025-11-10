@@ -254,12 +254,26 @@
                             ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
                             : $course->lessons;
                         $visibleAssignmentsByLessonId = collect();
+                        $courseWideAssignments = collect();
                         if ($course->isModular()) {
-                            $visibleAssignmentsByLessonId = $course->assignments->filter(function($a) use ($accessibleModuleIds) {
-                                return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
-                            })->groupBy('lesson_id');
+                            $filteredAssignments = $course->assignments->filter(function($a) use ($accessibleModuleIds) {
+                                // Include assignments from accessible modules
+                                return $a->lesson_id !== null && in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                            });
+                            $visibleAssignmentsByLessonId = $filteredAssignments->groupBy('lesson_id');
+                            // Get course-wide assignments (null lesson_id) that are accessible
+                            $courseWideAssignments = $course->assignments->filter(function($a) use ($accessibleModuleIds) {
+                                return $a->lesson_id === null;
+                            });
                         } else {
-                            $visibleAssignmentsByLessonId = $course->assignments->groupBy('lesson_id');
+                            $filteredAssignments = $course->assignments->filter(function($a) {
+                                return $a->lesson_id !== null;
+                            });
+                            $visibleAssignmentsByLessonId = $filteredAssignments->groupBy('lesson_id');
+                            // Get course-wide assignments (null lesson_id)
+                            $courseWideAssignments = $course->assignments->filter(function($a) {
+                                return $a->lesson_id === null;
+                            });
                         }
                     @endphp
                     @if(($visibleLessons->count() ?? 0) > 0)
@@ -418,6 +432,65 @@
                                 @endif
                             </div>
                         @endforeach
+                        
+                        <!-- Course Wide Assignments Section -->
+                        @if($courseWideAssignments->count() > 0)
+                            <div class="bg-white border border-gray-200 rounded-lg mt-6">
+                                <div class="p-6 border-b border-gray-200">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h3 class="text-xl font-semibold text-gray-900">{{ __('professor.course_wide_assignments') ?? 'Course Wide Assignments' }}</h3>
+                                            <p class="text-sm text-gray-600 mt-1">{{ __('professor.assignments_not_tied_to_specific_lesson') ?? 'Assignments that apply to the entire course' }}</p>
+                                        </div>
+                                        <div class="flex space-x-2 ml-4">
+                                            <button wire:click="showCreateAssignment" class="text-purple-600 hover:text-purple-900 p-2 rounded-md hover:bg-purple-50 transition-colors duration-150 cursor-pointer" title="{{ __('professor.add_assignment') }}">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-6 bg-gray-50">
+                                    <div class="space-y-3">
+                                        @foreach($courseWideAssignments as $assignment)
+                                            <div class="bg-white border border-gray-200 rounded-lg p-4">
+                                                <div class="flex justify-between items-start">
+                                                    <div class="flex-1">
+                                                        <h5 class="font-medium text-gray-900">{{ $assignment->title }}</h5>
+                                                        <p class="text-sm text-gray-600 mt-1">{{ Str::limit($assignment->description, 100) }}</p>
+                                                        @if($assignment->due_date)
+                                                            <p class="text-sm text-gray-500 mt-1">
+                                                                {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
+                                                                @if($assignment->isOverdue())
+                                                                    <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
+                                                                @endif
+                                                            </p>
+                                                        @endif
+                                                        <p class="text-sm text-gray-500 mt-1">{{ __('professor.max_grade') }}: {{ $assignment->max_grade }}</p>
+                                                    </div>
+                                                    <div class="flex space-x-2 ml-4">
+                                                        <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer" title="{{ __('professor.edit_assignment') }}">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                            </svg>
+                                                        </button>
+                                                        <button wire:click="deleteAssignment({{ $assignment->id }})" 
+                                                                onclick="return confirm('{{ __('professor.delete_assignment_confirm') ?? 'Are you sure you want to delete this assignment? This action cannot be undone.' }}')"
+                                                                class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer" 
+                                                                title="{{ __('professor.delete_assignment') }}">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     @else
                         <div class="bg-white border border-gray-200 rounded-lg p-12 text-center">
                             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -590,7 +663,8 @@
                     @php
                         $visibleAssignments = $course->isModular()
                             ? $course->assignments->filter(function($a) use ($accessibleModuleIds) {
-                                return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                                // Include course-wide assignments (null lesson_id) and assignments from accessible modules
+                                return $a->lesson_id === null || in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
                             })
                             : $course->assignments;
                         
@@ -617,6 +691,8 @@
                                             <h3 class="text-xl font-semibold text-gray-900">{{ $assignment->title }}</h3>
                                             @if($assignment->lesson)
                                                 <p class="text-sm text-gray-600 mt-1">{{ __('professor.lesson_assignment', ['title' => $assignment->lesson->title]) ?? 'Lesson: ' . $assignment->lesson->title }}</p>
+                                            @else
+                                                <p class="text-sm text-gray-600 mt-1">{{ __('professor.course_wide_assignment') ?? 'Course Wide Assignment' }}</p>
                                             @endif
                                             @if($assignment->responsible_teacher)
                                                 <p class="text-sm text-gray-700 mt-1 font-medium">

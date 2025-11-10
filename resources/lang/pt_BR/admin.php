@@ -193,6 +193,7 @@ return [
     'create_new_assignment' => 'Criar Nova Tarefa',
     'assignment_title' => 'Título da Tarefa',
     'assignment_description' => 'Descrição da Tarefa',
+    'optional' => 'Opcional',
     'associated_lesson' => 'Aula Associada',
     'select_a_lesson' => 'Selecione uma aula',
     'responsible_teacher' => 'Professor Responsável',

@@ -455,6 +455,8 @@
                                                 <span>{{ __('admin.max_grade') }}: {{ $assignment->max_grade }}</span>
                                                 @if($assignment->lesson)
                                                     <span>{{ __('admin.lesson') }}: {{ $assignment->lesson->title }}</span>
+                                                @else
+                                                    <span class="text-purple-600 font-medium">{{ __('admin.course_wide') ?? 'Course Wide' }}</span>
                                                 @endif
                                             </div>
                                         </div>
