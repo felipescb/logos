@@ -5,6 +5,7 @@ use Livewire\Volt\Volt;
 use App\Http\Controllers\LanguageController;
 use App\Http\Middleware\SetLocale;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\FileAttachmentController;
 
 // Apply SetLocale middleware to all web routes
 Route::middleware([SetLocale::class])->group(function () {
@@ -83,6 +84,10 @@ Route::middleware([SetLocale::class])->group(function () {
         Volt::route('settings/password', 'settings.password')->name('settings.password');
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
         Volt::route('settings/notifications', 'settings.notifications')->name('settings.notifications');
+        
+        // File attachment download route (authorization handled in controller)
+        Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
+            ->name('attachments.download');
         
         // Admin routes
         Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

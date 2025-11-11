@@ -58,7 +58,7 @@ class FileAttachment extends Model
      */
     public function getFileUrlAttribute(): string
     {
-        return Storage::url($this->file_path);
+        return route('attachments.download', $this->id);
     }
 
     /**
