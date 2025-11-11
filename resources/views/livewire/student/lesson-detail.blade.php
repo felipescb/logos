@@ -45,13 +45,61 @@
             @if($lesson->video_url)
                 <!-- Video - Full Width Priority -->
                 <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg">
-                    <iframe src="{{ $lesson->embed_url ?? $lesson->video_url }}" 
+                    <iframe id="lesson-video-iframe" 
+                            src="{{ $lesson->embed_url ?? $lesson->video_url }}" 
+                            data-original-url="{{ $lesson->video_url }}"
                             class="w-full h-96 lg:h-[28rem] xl:h-[32rem]" 
                             frameborder="0" 
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                             allowfullscreen>
                     </iframe>
                 </div>
+                <script>
+                    (function() {
+                        const iframe = document.getElementById('lesson-video-iframe');
+                        if (!iframe) return;
+                        
+                        const originalUrl = iframe.getAttribute('data-original-url') || iframe.src;
+                        const currentSrc = iframe.src;
+                        
+                        // Check if current src is already an embed URL
+                        if (currentSrc.includes('youtube.com/embed/')) {
+                            return; // Already an embed URL
+                        }
+                        
+                        // Function to extract YouTube video ID from various URL formats
+                        function extractYouTubeId(url) {
+                            if (!url) return null;
+                            
+                            const patterns = [
+                                /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
+                                /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
+                                /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
+                                /m\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
+                                /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/i,
+                                /youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/i,
+                            ];
+                            
+                            for (const pattern of patterns) {
+                                const match = url.match(pattern);
+                                if (match && match[1]) {
+                                    return match[1];
+                                }
+                            }
+                            
+                            return null;
+                        }
+                        
+                        // Try to extract video ID and convert to embed URL
+                        const videoId = extractYouTubeId(originalUrl);
+                        if (videoId) {
+                            const embedUrl = 'https://www.youtube.com/embed/' + videoId;
+                            if (iframe.src !== embedUrl) {
+                                iframe.src = embedUrl;
+                            }
+                        }
+                    })();
+                </script>
             @elseif($lesson->hasImage())
                 <!-- Image Only - Centered -->
                 <div class="flex justify-center">

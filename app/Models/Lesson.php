@@ -150,10 +150,28 @@ class Lesson extends Model
             return null;
         }
 
-        // Extract video ID from various YouTube URL formats
-        $pattern = '/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i';
-        if (preg_match($pattern, $this->video_url, $matches)) {
-            return $matches[1];
+        $url = trim($this->video_url);
+        
+        // Handle various YouTube URL formats
+        $patterns = [
+            // Standard watch URLs: youtube.com/watch?v=VIDEO_ID
+            '/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i',
+            // Short URLs: youtu.be/VIDEO_ID
+            '/youtu\.be\/([a-zA-Z0-9_-]{11})/i',
+            // Embed URLs: youtube.com/embed/VIDEO_ID
+            '/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i',
+            // Mobile URLs: m.youtube.com/watch?v=VIDEO_ID
+            '/m\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i',
+            // Shorts URLs: youtube.com/shorts/VIDEO_ID
+            '/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/i',
+            // With additional parameters: youtube.com/watch?v=VIDEO_ID&feature=share
+            '/youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/i',
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $url, $matches)) {
+                return $matches[1];
+            }
         }
 
         return null;
@@ -168,19 +186,26 @@ class Lesson extends Model
             return null;
         }
 
-        // YouTube
+        $url = trim($this->video_url);
+
+        // Check if already an embed URL (clean it up if it has parameters)
+        if (preg_match('/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i', $url, $matches)) {
+            return "https://www.youtube.com/embed/{$matches[1]}";
+        }
+
+        // YouTube - extract video ID and convert to embed URL
         if ($videoId = $this->video_id) {
             return "https://www.youtube.com/embed/{$videoId}";
         }
 
         // Google Meet link formats: https://meet.google.com/abc-defg-hij or with params
-        if (preg_match('/https?:\\/\\/meet\\.google\\.com\\/[a-z]{3}-[a-z]{4}-[a-z]{3}/i', $this->video_url)) {
+        if (preg_match('/https?:\\/\\/meet\\.google\\.com\\/[a-z]{3}-[a-z]{4}-[a-z]{3}/i', $url)) {
             // For Meet, we can embed by using the original URL in an iframe
-            return $this->video_url;
+            return $url;
         }
 
-        // Fallback: return the raw URL for iframe usage
-        return $this->video_url;
+        // Fallback: return the raw URL for iframe usage (frontend JS will handle conversion)
+        return $url;
     }
 
     /**
