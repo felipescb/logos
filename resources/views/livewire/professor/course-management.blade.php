@@ -120,9 +120,34 @@
                     {{ __('professor.overview') }}
                 </button>
                 @php
-                    // Show all lessons and assignments from the course, regardless of teacher access
-                    $visibleLessonsCount = $course->lessons()->count();
-                    $visibleAssignmentsCount = $course->assignments()->count();
+                    // Calculate total counts
+                    $totalLessonsCount = $course->lessons()->count();
+                    $totalAssignmentsCount = $course->assignments()->count();
+                    
+                    // Calculate accessible counts
+                    if ($course->isModular()) {
+                        // Count lessons in accessible modules
+                        $accessibleLessonsCount = $course->lessons()
+                            ->whereIn('module_id', $accessibleModuleIds ?? [])
+                            ->count();
+                        // Count assignments from accessible modules or course-wide
+                        $accessibleAssignmentsCount = $course->assignments()
+                            ->where(function($query) use ($accessibleModuleIds) {
+                                $query->whereNull('lesson_id') // Course-wide assignments
+                                    ->orWhereHas('lesson', function($q) use ($accessibleModuleIds) {
+                                        $q->whereIn('module_id', $accessibleModuleIds ?? []);
+                                    });
+                            })
+                            ->count();
+                    } else {
+                        // For non-modular courses, teacher has access to all
+                        $accessibleLessonsCount = $totalLessonsCount;
+                        $accessibleAssignmentsCount = $totalAssignmentsCount;
+                    }
+                    
+                    // Format: "X/Y" (accessible/total)
+                    $lessonsDisplay = $accessibleLessonsCount . '/' . $totalLessonsCount;
+                    $assignmentsDisplay = $accessibleAssignmentsCount . '/' . $totalAssignmentsCount;
                 @endphp
                 @if($course->isModular())
                 <button wire:click="setActiveTab('modules')" 
@@ -132,11 +157,11 @@
                 @endif
                 <button wire:click="setActiveTab('lessons')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    {{ __('professor.lessons') }} ({{ $visibleLessonsCount }})
+                    {{ __('professor.lessons') }} ({{ $lessonsDisplay }})
                 </button>
                 <button wire:click="setActiveTab('assignments')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                    {{ __('professor.assignments') }} ({{ $visibleAssignmentsCount }})
+                    {{ __('professor.assignments') }} ({{ $assignmentsDisplay }})
                 </button>
                 <button wire:click="setActiveTab('discussion')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'discussion' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
