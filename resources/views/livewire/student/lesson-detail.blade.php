@@ -51,7 +51,8 @@
                             class="w-full h-96 lg:h-[28rem] xl:h-[32rem]" 
                             frameborder="0" 
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                            allowfullscreen>
+                            allowfullscreen
+                            referrerpolicy="strict-origin-when-cross-origin">
                     </iframe>
                 </div>
                 <script>
@@ -70,13 +71,16 @@
                                 // Remove any whitespace
                                 url = url.trim();
                                 
+                                // Remove query parameters and fragments for cleaner parsing
+                                const urlWithoutParams = url.split('?')[0].split('#')[0];
+                                
                                 const patterns = [
+                                    // Embed URLs (check first): youtube.com/embed/VIDEO_ID or www.youtube.com/embed/VIDEO_ID
+                                    /(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
                                     // Standard watch URLs: youtube.com/watch?v=VIDEO_ID
                                     /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
                                     // Short URLs: youtu.be/VIDEO_ID
                                     /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
-                                    // Embed URLs: youtube.com/embed/VIDEO_ID
-                                    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
                                     // Mobile URLs: m.youtube.com/watch?v=VIDEO_ID
                                     /m\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
                                     // Shorts URLs: youtube.com/shorts/VIDEO_ID
@@ -85,15 +89,23 @@
                                     /youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/i,
                                 ];
                                 
-                                for (const pattern of patterns) {
-                                    const match = url.match(pattern);
-                                    if (match && match[1] && match[1].length === 11) {
-                                        return match[1];
+                                // Try patterns on both original URL and URL without params
+                                const urlsToCheck = [url, urlWithoutParams];
+                                
+                                for (const urlToCheck of urlsToCheck) {
+                                    for (const pattern of patterns) {
+                                        const match = urlToCheck.match(pattern);
+                                        if (match && match[1] && match[1].length === 11) {
+                                            return match[1];
+                                        }
                                     }
                                 }
                                 
                                 return null;
                             }
+                            
+                            // Get current origin for YouTube API requirements
+                            const currentOrigin = window.location.origin;
                             
                             // Check if it's a YouTube URL
                             const isYouTube = /youtube\.com|youtu\.be/i.test(originalUrl);
@@ -102,8 +114,9 @@
                                 // Extract video ID and convert to embed URL
                                 const videoId = extractYouTubeId(originalUrl);
                                 if (videoId) {
-                                    // Clean embed URL with no parameters
-                                    const embedUrl = 'https://www.youtube.com/embed/' + videoId;
+                                    // Create clean embed URL with origin parameter (required by YouTube API)
+                                    // The origin parameter helps YouTube identify the source domain
+                                    const embedUrl = 'https://www.youtube.com/embed/' + videoId + '?origin=' + encodeURIComponent(currentOrigin);
                                     iframe.src = embedUrl;
                                     return;
                                 }
@@ -118,7 +131,13 @@
                             // Fallback: try to use the embed_url from backend if available
                             const backendEmbedUrl = @json($lesson->embed_url ?? null);
                             if (backendEmbedUrl) {
-                                iframe.src = backendEmbedUrl;
+                                // If backend URL doesn't have origin parameter, add it
+                                if (backendEmbedUrl.includes('youtube.com/embed/') && !backendEmbedUrl.includes('origin=')) {
+                                    const separator = backendEmbedUrl.includes('?') ? '&' : '?';
+                                    iframe.src = backendEmbedUrl + separator + 'origin=' + encodeURIComponent(currentOrigin);
+                                } else {
+                                    iframe.src = backendEmbedUrl;
+                                }
                             } else {
                                 // Last resort: use original URL
                                 iframe.src = originalUrl;
