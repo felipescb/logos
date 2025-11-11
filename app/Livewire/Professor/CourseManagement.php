@@ -944,6 +944,14 @@ class CourseManagement extends Component
                 'modules.lessons.assignments'
             ]);
         }
+        
+        // Always ensure assignments are loaded with lesson relationship for tab counts
+        if ($this->course && (! $this->course->relationLoaded('assignments') || 
+            ($this->course->relationLoaded('assignments') && 
+             $this->course->assignments->isNotEmpty() && 
+             ! $this->course->assignments->first()->relationLoaded('lesson')))) {
+            $this->course->load('assignments.lesson');
+        }
 
         // Keep access scope fresh
         $this->refreshAccessScope();

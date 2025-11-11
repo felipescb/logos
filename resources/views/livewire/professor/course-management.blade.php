@@ -130,13 +130,11 @@
                         $accessibleLessonsCount = $course->lessons()
                             ->whereIn('module_id', $accessibleModuleIds ?? [])
                             ->count();
-                        // Count assignments from accessible modules or course-wide
-                        $accessibleAssignmentsCount = $course->assignments()
-                            ->where(function($query) use ($accessibleModuleIds) {
-                                $query->whereNull('lesson_id') // Course-wide assignments
-                                    ->orWhereHas('lesson', function($q) use ($accessibleModuleIds) {
-                                        $q->whereIn('module_id', $accessibleModuleIds ?? []);
-                                    });
+                        // Count assignments using same logic as assignments tab (collection-based filtering)
+                        $accessibleAssignmentsCount = $course->assignments
+                            ->filter(function($a) use ($accessibleModuleIds) {
+                                // Include course-wide assignments (null lesson_id) and assignments from accessible modules
+                                return $a->lesson_id === null || in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
                             })
                             ->count();
                     } else {
