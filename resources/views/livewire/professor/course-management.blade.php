@@ -120,14 +120,25 @@
                     {{ __('professor.overview') }}
                 </button>
                 @php
-                    $visibleLessonsCount = $course->isModular()
-                        ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])->count()
-                        : ($stats['lessons_count'] ?? 0);
-                    $visibleAssignmentsCount = $course->isModular()
-                        ? $course->assignments->filter(function($a) use ($accessibleModuleIds) {
-                            return in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
-                        })->count()
-                        : ($stats['assignments_count'] ?? 0);
+                    if ($course->isModular()) {
+                        // For modular courses, count lessons in accessible modules
+                        $visibleLessonsCount = $course->lessons()
+                            ->whereIn('module_id', $accessibleModuleIds ?? [])
+                            ->count();
+                        // For modular courses, count assignments from accessible modules or course-wide
+                        $visibleAssignmentsCount = $course->assignments()
+                            ->where(function($query) use ($accessibleModuleIds) {
+                                $query->whereNull('lesson_id') // Course-wide assignments
+                                    ->orWhereHas('lesson', function($q) use ($accessibleModuleIds) {
+                                        $q->whereIn('module_id', $accessibleModuleIds ?? []);
+                                    });
+                            })
+                            ->count();
+                    } else {
+                        // For non-modular courses, use direct counts
+                        $visibleLessonsCount = $course->lessons()->count();
+                        $visibleAssignmentsCount = $course->assignments()->count();
+                    }
                 @endphp
                 @if($course->isModular())
                 <button wire:click="setActiveTab('modules')" 
