@@ -46,7 +46,7 @@
                 <!-- Video - Full Width Priority -->
                 <div class="bg-gray-100 rounded-lg overflow-hidden shadow-lg">
                     <iframe id="lesson-video-iframe" 
-                            src="{{ $lesson->embed_url ?? $lesson->video_url }}" 
+                            src="" 
                             data-original-url="{{ $lesson->video_url }}"
                             class="w-full h-96 lg:h-[28rem] xl:h-[32rem]" 
                             frameborder="0" 
@@ -56,47 +56,88 @@
                 </div>
                 <script>
                     (function() {
-                        const iframe = document.getElementById('lesson-video-iframe');
-                        if (!iframe) return;
-                        
-                        const originalUrl = iframe.getAttribute('data-original-url') || iframe.src;
-                        const currentSrc = iframe.src;
-                        
-                        // Check if current src is already an embed URL
-                        if (currentSrc.includes('youtube.com/embed/')) {
-                            return; // Already an embed URL
-                        }
-                        
-                        // Function to extract YouTube video ID from various URL formats
-                        function extractYouTubeId(url) {
-                            if (!url) return null;
+                        function initializeVideo() {
+                            const iframe = document.getElementById('lesson-video-iframe');
+                            if (!iframe) return;
                             
-                            const patterns = [
-                                /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
-                                /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
-                                /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
-                                /m\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
-                                /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/i,
-                                /youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/i,
-                            ];
+                            const originalUrl = iframe.getAttribute('data-original-url');
+                            if (!originalUrl) return;
                             
-                            for (const pattern of patterns) {
-                                const match = url.match(pattern);
-                                if (match && match[1]) {
-                                    return match[1];
+                            // Function to extract YouTube video ID from various URL formats
+                            function extractYouTubeId(url) {
+                                if (!url) return null;
+                                
+                                // Remove any whitespace
+                                url = url.trim();
+                                
+                                const patterns = [
+                                    // Standard watch URLs: youtube.com/watch?v=VIDEO_ID
+                                    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
+                                    // Short URLs: youtu.be/VIDEO_ID
+                                    /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
+                                    // Embed URLs: youtube.com/embed/VIDEO_ID
+                                    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
+                                    // Mobile URLs: m.youtube.com/watch?v=VIDEO_ID
+                                    /m\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
+                                    // Shorts URLs: youtube.com/shorts/VIDEO_ID
+                                    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/i,
+                                    // With additional parameters: youtube.com/watch?v=VIDEO_ID&feature=share
+                                    /youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/i,
+                                ];
+                                
+                                for (const pattern of patterns) {
+                                    const match = url.match(pattern);
+                                    if (match && match[1] && match[1].length === 11) {
+                                        return match[1];
+                                    }
+                                }
+                                
+                                return null;
+                            }
+                            
+                            // Check if it's a YouTube URL
+                            const isYouTube = /youtube\.com|youtu\.be/i.test(originalUrl);
+                            
+                            if (isYouTube) {
+                                // Extract video ID and convert to embed URL
+                                const videoId = extractYouTubeId(originalUrl);
+                                if (videoId) {
+                                    // Clean embed URL with no parameters
+                                    const embedUrl = 'https://www.youtube.com/embed/' + videoId;
+                                    iframe.src = embedUrl;
+                                    return;
                                 }
                             }
                             
-                            return null;
+                            // Check if it's a Google Meet URL
+                            if (/meet\.google\.com/i.test(originalUrl)) {
+                                iframe.src = originalUrl;
+                                return;
+                            }
+                            
+                            // Fallback: try to use the embed_url from backend if available
+                            const backendEmbedUrl = @json($lesson->embed_url ?? null);
+                            if (backendEmbedUrl) {
+                                iframe.src = backendEmbedUrl;
+                            } else {
+                                // Last resort: use original URL
+                                iframe.src = originalUrl;
+                            }
                         }
                         
-                        // Try to extract video ID and convert to embed URL
-                        const videoId = extractYouTubeId(originalUrl);
-                        if (videoId) {
-                            const embedUrl = 'https://www.youtube.com/embed/' + videoId;
-                            if (iframe.src !== embedUrl) {
-                                iframe.src = embedUrl;
-                            }
+                        // Run when DOM is ready
+                        if (document.readyState === 'loading') {
+                            document.addEventListener('DOMContentLoaded', initializeVideo);
+                        } else {
+                            // DOM is already ready
+                            initializeVideo();
+                        }
+                        
+                        // Also run after Livewire updates (if using Livewire)
+                        if (typeof Livewire !== 'undefined') {
+                            Livewire.hook('morph.updated', () => {
+                                setTimeout(initializeVideo, 100);
+                            });
                         }
                     })();
                 </script>
