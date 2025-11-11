@@ -271,33 +271,11 @@
                         $visibleLessons = $course->isModular()
                             ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
                             : $course->lessons;
-                        $visibleAssignmentsByLessonId = collect();
-                        $courseWideAssignments = collect();
-                        if ($course->isModular()) {
-                            $filteredAssignments = $course->assignments->filter(function($a) use ($accessibleModuleIds) {
-                                // Include assignments from accessible modules
-                                return $a->lesson_id !== null && in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
-                            });
-                            $visibleAssignmentsByLessonId = $filteredAssignments->groupBy('lesson_id');
-                            // Get course-wide assignments (null lesson_id) that are accessible
-                            $courseWideAssignments = $course->assignments->filter(function($a) use ($accessibleModuleIds) {
-                                return $a->lesson_id === null;
-                            });
-                        } else {
-                            $filteredAssignments = $course->assignments->filter(function($a) {
-                                return $a->lesson_id !== null;
-                            });
-                            $visibleAssignmentsByLessonId = $filteredAssignments->groupBy('lesson_id');
-                            // Get course-wide assignments (null lesson_id)
-                            $courseWideAssignments = $course->assignments->filter(function($a) {
-                                return $a->lesson_id === null;
-                            });
-                        }
                     @endphp
                     @if(($visibleLessons->count() ?? 0) > 0)
                         @foreach($visibleLessons as $lesson)
                             <div class="bg-white border border-gray-200 rounded-lg">
-                                <div class="p-6 border-b border-gray-200">
+                                <div class="p-6">
                                     <div class="flex justify-between items-start">
                                         <div class="flex-1">
                                             <div class="flex items-center gap-3 mb-2">
@@ -352,11 +330,6 @@
                                             </div>
                                         </div>
                                         <div class="flex space-x-2 ml-4">
-                                            <button wire:click="showCreateAssignmentForLesson({{ $lesson->id }})" class="text-purple-600 hover:text-purple-900 p-2 rounded-md hover:bg-purple-50 transition-colors duration-150 cursor-pointer" title="{{ __('professor.add_assignment') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                                </svg>
-                                            </button>
                                             <button wire:click="showEditLesson({{ $lesson->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer" title="{{ __('professor.edit_lesson') }}">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -379,136 +352,8 @@
                                         </div>
                                     </div>
                                 </div>
-                                
-                                            @php $lessonAssignments = $visibleAssignmentsByLessonId->get($lesson->id, collect()); @endphp
-                                            @if($lessonAssignments->count() > 0)
-                                    <div class="p-6 bg-gray-50">
-                                        <h4 class="text-lg font-medium text-gray-900 mb-4">{{ __('professor.assignments_for_lesson') ?? 'Assignments for this Lesson' }}</h4>
-                                        <div class="space-y-3">
-                                                    @foreach($lessonAssignments as $assignment)
-                                                <div class="bg-white border border-gray-200 rounded-lg p-4">
-                                                    <div class="flex justify-between items-start">
-                                                        <div>
-                                                            <h5 class="font-medium text-gray-900">{{ $assignment->title }}</h5>
-                                                            <p class="text-sm text-gray-600 mt-1">{{ Str::limit($assignment->description, 100) }}</p>
-                                                            @if($assignment->due_date)
-                                                                <p class="text-sm text-gray-500 mt-1">
-                                                                    {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
-                                                                    @if($assignment->isOverdue())
-                                                                        <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
-                                                                    @endif
-                                                                </p>
-                                                            @endif
-                                                            <p class="text-sm text-gray-500 mt-1">{{ __('professor.max_grade') }}: {{ $assignment->max_grade }}</p>
-                                                        </div>
-                                                        <div class="flex space-x-2">
-                                                            <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer">
-                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                                                </svg>
-                                                            </button>
-                                                            <button wire:click="deleteAssignment({{ $assignment->id }})" 
-                                                                    onclick="return confirm('{{ __('professor.delete_assignment_confirm') ?? 'Are you sure you want to delete this assignment? This action cannot be undone.' }}')"
-                                                                    class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                                                                    @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id) disabled @endif
-                                                                >
-                                                                    @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id)
-                                                                        <x-loading-spinner size="sm" color="red" />
-                                                                    @else
-                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                                        </svg>
-                                                                    @endif
-                                                                </button>
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    <!-- Submissions Summary -->
-                                                    @if($assignment->submissions->count() > 0)
-                                                        <div class="mt-4 pt-4 border-t border-gray-200">
-                                                            <h6 class="font-medium text-gray-900 mb-2">{{ __('professor.submissions_count', ['submitted' => $assignment->submitted_count, 'total' => $assignment->enrolled_count]) ?? 'Submissions (' . $assignment->submitted_count . '/' . $assignment->enrolled_count . ')' }}</h6>
-                                                            <div class="grid grid-cols-3 gap-4 text-sm">
-                                                                <div class="text-center">
-                                                                    <div class="font-semibold text-blue-600">{{ $assignment->submissions->where('grade', '!=', null)->count() }}</div>
-                                                                    <div class="text-gray-500">{{ __('professor.graded') ?? 'Graded' }}</div>
-                                                                </div>
-                                                                <div class="text-center">
-                                                                    <div class="font-semibold text-yellow-600">{{ $assignment->submissions->where('grade', null)->count() }}</div>
-                                                                    <div class="text-gray-500">{{ __('professor.pending') ?? 'Pending' }}</div>
-                                                                </div>
-                                                                <div class="text-center">
-                                                                    <div class="font-semibold text-gray-600">{{ $stats['students_count'] - $assignment->submissions->count() }}</div>
-                                                                    <div class="text-gray-500">{{ __('professor.not_submitted') ?? 'Not Submitted' }}</div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
                             </div>
                         @endforeach
-                        
-                        <!-- Course Wide Assignments Section -->
-                        @if($courseWideAssignments->count() > 0)
-                            <div class="bg-white border border-gray-200 rounded-lg mt-6">
-                                <div class="p-6 border-b border-gray-200">
-                                    <div class="flex justify-between items-start">
-                                        <div class="flex-1">
-                                            <h3 class="text-xl font-semibold text-gray-900">{{ __('professor.course_wide_assignments') ?? 'Course Wide Assignments' }}</h3>
-                                            <p class="text-sm text-gray-600 mt-1">{{ __('professor.assignments_not_tied_to_specific_lesson') ?? 'Assignments that apply to the entire course' }}</p>
-                                        </div>
-                                        <div class="flex space-x-2 ml-4">
-                                            <button wire:click="showCreateAssignment" class="text-purple-600 hover:text-purple-900 p-2 rounded-md hover:bg-purple-50 transition-colors duration-150 cursor-pointer" title="{{ __('professor.add_assignment') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="p-6 bg-gray-50">
-                                    <div class="space-y-3">
-                                        @foreach($courseWideAssignments as $assignment)
-                                            <div class="bg-white border border-gray-200 rounded-lg p-4">
-                                                <div class="flex justify-between items-start">
-                                                    <div class="flex-1">
-                                                        <h5 class="font-medium text-gray-900">{{ $assignment->title }}</h5>
-                                                        <p class="text-sm text-gray-600 mt-1">{{ Str::limit($assignment->description, 100) }}</p>
-                                                        @if($assignment->due_date)
-                                                            <p class="text-sm text-gray-500 mt-1">
-                                                                {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
-                                                                @if($assignment->isOverdue())
-                                                                    <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
-                                                                @endif
-                                                            </p>
-                                                        @endif
-                                                        <p class="text-sm text-gray-500 mt-1">{{ __('professor.max_grade') }}: {{ $assignment->max_grade }}</p>
-                                                    </div>
-                                                    <div class="flex space-x-2 ml-4">
-                                                        <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-blue-600 hover:text-blue-900 p-2 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer" title="{{ __('professor.edit_assignment') }}">
-                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                                            </svg>
-                                                        </button>
-                                                        <button wire:click="deleteAssignment({{ $assignment->id }})" 
-                                                                onclick="return confirm('{{ __('professor.delete_assignment_confirm') ?? 'Are you sure you want to delete this assignment? This action cannot be undone.' }}')"
-                                                                class="text-red-600 hover:text-red-900 p-2 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer" 
-                                                                title="{{ __('professor.delete_assignment') }}">
-                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                            </svg>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
                     @else
                         <div class="bg-white border border-gray-200 rounded-lg p-12 text-center">
                             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -608,9 +453,6 @@
                                                 <div class="flex items-center justify-between p-1.5 cursor-pointer" @click="open = !open">
                                                     <div class="flex-1">
                                                         <div class="text-xs font-medium text-gray-900 truncate">{{ $lesson->title }}</div>
-                                                        @if($lesson->assignments->isNotEmpty())
-                                                            <div class="text-xs text-purple-600">{{ $lesson->assignments->count() }} {{ __('professor.assignments') }}</div>
-                                                        @endif
                                                     </div>
                                                     <div class="ml-2">
                                                         <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -623,13 +465,6 @@
                                                 <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform scale-100" x-transition:leave-end="opacity-0 transform scale-95" class="border-t border-gray-200 bg-white rounded-b">
                                                     <div class="p-2 space-y-1">
                                                         @if(in_array($module->id, $accessibleModuleIds, true))
-                                                            <button wire:click="showCreateAssignmentForLesson({{ $lesson->id }})" class="w-full flex items-center px-2 py-1.5 text-xs text-purple-600 hover:bg-purple-50 rounded transition-colors duration-150">
-                                                                <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                                                </svg>
-                                                                {{ __('professor.add_assignment') }}
-                                                            </button>
-                                                            
                                                             <button wire:click="showLessonFiles({{ $lesson->id }})" class="w-full flex items-center px-2 py-1.5 text-xs text-green-600 hover:bg-green-50 rounded transition-colors duration-150">
                                                                 <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
