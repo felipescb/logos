@@ -49,7 +49,7 @@ class Dashboard extends Component
     {
         $teachingCourseIds = $user->teachingCourses()->pluck('courses.id');
 
-        // Pending assignments to grade
+        // Pending assignments to grade - Only show assignments the professor is authorized to grade
         $pendingAssignments = Assignment::whereIn('course_id', $teachingCourseIds)
             ->whereHas('submissions', function ($query) {
                 $query->whereNull('grade');
@@ -58,6 +58,10 @@ class Dashboard extends Component
                 $query->whereNull('grade');
             }])
             ->get()
+            ->filter(function ($assignment) use ($user) {
+                // Filter to only include assignments the professor is authorized to grade
+                return $assignment->isAuthorizedToGrade($user);
+            })
             ->map(function ($assignment) {
                 return [
                     'id' => $assignment->id,
@@ -71,27 +75,37 @@ class Dashboard extends Component
             ->sortBy('due_date')
             ->take(5);
 
-        // Recent submissions (last 7 days)
+        // Recent submissions (last 7 days) - Only show submissions for assignments the professor can grade
         $recentSubmissions = Submission::whereIn('assignment_id', function ($query) use ($teachingCourseIds) {
                 $query->select('id')
                       ->from('assignments')
                       ->whereIn('course_id', $teachingCourseIds);
             })
             ->where('created_at', '>=', Carbon::now()->subDays(7))
-            ->with(['assignment.course', 'student'])
-            ->orderBy('created_at', 'desc')
+            ->with(['assignment.course', 'assignment.responsibleTeacher', 'student'])
+            ->get()
+            ->filter(function ($submission) use ($user) {
+                // Filter to only include submissions for assignments the professor is authorized to grade
+                return $submission->assignment->isAuthorizedToGrade($user);
+            })
+            ->sortByDesc('created_at')
             ->take(5)
-            ->get();
+            ->values();
 
-        // Upcoming deadlines (next 7 days)
+        // Upcoming deadlines (next 7 days) - Only show assignments the professor is authorized to grade
         $upcomingDeadlines = Assignment::whereIn('course_id', $teachingCourseIds)
             ->whereNotNull('due_date')
             ->where('due_date', '>=', Carbon::now())
             ->where('due_date', '<=', Carbon::now()->addDays(7))
             ->with('course')
-            ->orderBy('due_date')
+            ->get()
+            ->filter(function ($assignment) use ($user) {
+                // Filter to only include assignments the professor is authorized to grade
+                return $assignment->isAuthorizedToGrade($user);
+            })
+            ->sortBy('due_date')
             ->take(5)
-            ->get();
+            ->values();
 
         return [
             'pending_assignments' => $pendingAssignments,

@@ -102,7 +102,7 @@
                                 <p class="text-xs text-red-600">{{ $assignment['pending_count'] }} {{ __('professor.pending_grades') }}</p>
                             </div>
                             <div class="ml-2">
-                                <a href="{{ route('professor.course.management', \App\Models\Course::find($assignment['course_id'])) }}" 
+                                <a href="{{ route('professor.course.management', \App\Models\Course::find($assignment['course_id'])) }}?tab=assignments&assignment_id={{ $assignment['id'] }}" 
                                    class="text-blue-600 hover:text-blue-800 text-xs">
                                     {{ __('professor.grade') }}
                                 </a>
@@ -161,7 +161,10 @@
                                 @if($submission->grade)
                                     <span class="text-xs text-green-600 font-medium">{{ $submission->grade }}/{{ $submission->assignment->max_grade }}</span>
                                 @else
-                                    <span class="text-xs text-orange-600">{{ __('professor.needs_grading') }}</span>
+                                    <a href="{{ route('professor.course.management', $submission->assignment->course) }}?tab=assignments&assignment_id={{ $submission->assignment->id }}" 
+                                       class="text-xs text-orange-600 hover:text-orange-800 hover:underline">
+                                        {{ __('professor.needs_grading') }}
+                                    </a>
                                 @endif
                             </div>
                         </div>

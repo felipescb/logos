@@ -96,6 +96,26 @@ class CourseManagement extends Component
         }
 
         $this->refreshAccessScope();
+
+        // Set active tab from query parameter
+        if (request()->has('tab')) {
+            $tab = request()->get('tab');
+            if (in_array($tab, ['overview', 'modules', 'lessons', 'assignments', 'discussion', 'announcements'])) {
+                $this->activeTab = $tab;
+            }
+        }
+
+        // If assignment ID is provided, select it (will be used to highlight or scroll to it)
+        if (request()->has('assignment_id')) {
+            $assignmentId = request()->get('assignment_id');
+            $assignment = Assignment::find($assignmentId);
+            // If assignment exists and belongs to this course, select it
+            if ($assignment && $assignment->course_id === $this->course->id) {
+                $this->selectedAssignment = $assignment;
+                // Ensure we're on the assignments tab
+                $this->activeTab = 'assignments';
+            }
+        }
     }
 
     /**

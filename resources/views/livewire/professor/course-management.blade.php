@@ -537,7 +537,7 @@
                             <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.your_assignments') ?? 'Your Assignments' }} ({{ $authorizedAssignments->count() }})</h3>
                             <div class="space-y-6">
                                 @foreach($authorizedAssignments as $assignment)
-                            <div class="bg-white border border-gray-200 rounded-lg">
+                            <div id="assignment-{{ $assignment->id }}" class="bg-white border border-gray-200 rounded-lg transition-all duration-300 {{ $selectedAssignment && $selectedAssignment->id === $assignment->id ? 'ring-2 ring-blue-500 shadow-lg' : '' }}">
                                 <div class="p-6">
                                     <div class="flex justify-between items-start mb-4">
                                         <div class="flex-1">
@@ -793,3 +793,36 @@
     @include('livewire.professor.modals.assignment-files')
     @include('livewire.professor.modals.lesson-files')
 </div>
+
+@push('scripts')
+<script>
+    // Scroll to selected assignment when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        @if($selectedAssignment && $activeTab === 'assignments')
+            setTimeout(function() {
+                const assignmentElement = document.getElementById('assignment-{{ $selectedAssignment->id }}');
+                if (assignmentElement) {
+                    assignmentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // Add a temporary highlight effect
+                    assignmentElement.classList.add('ring-2', 'ring-blue-500', 'shadow-lg');
+                    setTimeout(function() {
+                        assignmentElement.classList.remove('ring-2', 'ring-blue-500', 'shadow-lg');
+                    }, 2000);
+                }
+            }, 500);
+        @endif
+    });
+
+    // Handle Livewire updates
+    document.addEventListener('livewire:load', function() {
+        @if($selectedAssignment && $activeTab === 'assignments')
+            setTimeout(function() {
+                const assignmentElement = document.getElementById('assignment-{{ $selectedAssignment->id }}');
+                if (assignmentElement) {
+                    assignmentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 500);
+        @endif
+    });
+</script>
+@endpush
