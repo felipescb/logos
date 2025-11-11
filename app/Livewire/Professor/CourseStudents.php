@@ -126,7 +126,7 @@ class CourseStudents extends Component
     public function viewStudent($studentId)
     {
         return redirect()->route('professor.course.student.detail', [
-            'course' => $this->course->id,
+            'course' => $this->course, // Course model will use slug via route key binding
             'student' => $studentId
         ]);
     }
