@@ -143,6 +143,10 @@ return [
     // Analytics and Reports
     'analytics' => 'Analytics',
     'reports' => 'Reports',
+    'course_reports' => 'Course Reports',
+    'reports_description' => 'Track lesson completion, assignment submissions, and grades for your students.',
+    'student_grades_overview' => 'Student Grades Overview',
+    'student_grades_description' => 'Monitor lesson completion, assignment submissions, and grade averages.',
     'course_analytics' => 'Course Analytics',
     'student_analytics' => 'Student Analytics',
     'performance_reports' => 'Performance Reports',
@@ -300,6 +304,12 @@ return [
     'no_courses_found' => 'No courses found',
     'student' => 'Student',
     'assignment' => 'Assignment',
+    'enrolled_date' => 'Enrolled Date',
+    'lessons_completed' => 'Lessons Completed',
+    'assignments_submitted' => 'Assignments Submitted',
+    'progress_percentage' => 'Progress Percentage',
+    'completed_lessons' => 'Completed Lessons',
+    'no_students_enrolled' => 'No students enrolled yet.',
 
     // Modal fields
     'lesson' => 'Lesson',
