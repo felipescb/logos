@@ -91,7 +91,7 @@ class LmsSeeder extends Seeder
             'title' => 'Build Your First Webpage',
             'description' => 'Create a simple HTML page with your personal information and interests.',
             'due_date' => now()->addDays(7),
-            'max_grade' => 100,
+            'max_grade' => 10,
         ]);
 
         Assignment::create([
@@ -99,7 +99,7 @@ class LmsSeeder extends Seeder
             'title' => 'Style Your Webpage',
             'description' => 'Add CSS styling to your HTML page to make it visually appealing.',
             'due_date' => now()->addDays(14),
-            'max_grade' => 100,
+            'max_grade' => 10,
         ]);
 
         Assignment::create([
@@ -107,7 +107,7 @@ class LmsSeeder extends Seeder
             'title' => 'Interactive Elements',
             'description' => 'Add JavaScript functionality to your webpage with interactive features.',
             'due_date' => now()->addDays(21),
-            'max_grade' => 100,
+            'max_grade' => 10,
         ]);
 
         $this->command->info('Sample LMS data created successfully!');

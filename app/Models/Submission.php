@@ -32,6 +32,7 @@ class Submission extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'grade' => 'decimal:1',
         'submitted_at' => 'datetime',
         'graded_at' => 'datetime',
     ];

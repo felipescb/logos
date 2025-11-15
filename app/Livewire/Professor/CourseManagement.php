@@ -50,7 +50,7 @@ class CourseManagement extends Component
     public $assignmentDescription = '';
 
     public $assignmentDueDate = '';
-    public $assignmentMaxGrade = 100;
+    public $assignmentMaxGrade = 10;
     public $selectedLessonId = '';
     public $showAssignmentFilesModal = false;
     public $editingAssignmentForFiles = null;
@@ -505,13 +505,13 @@ class CourseManagement extends Component
         $this->errorMessage = '';
         
         try {
-            $this->validate([
-                'assignmentTitle' => 'required|string|max:255',
-                'assignmentDescription' => 'nullable|string',
-                'assignmentDueDate' => 'nullable|date',
-                'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
-                'selectedLessonId' => 'nullable|exists:lessons,id',
-            ]);
+        $this->validate([
+            'assignmentTitle' => 'required|string|max:255',
+            'assignmentDescription' => 'nullable|string',
+            'assignmentDueDate' => 'nullable|date',
+            'assignmentMaxGrade' => 'required|integer|min:1|max:10',
+            'selectedLessonId' => 'nullable|exists:lessons,id',
+        ]);
 
             if ($this->editingAssignmentId) {
                 // Update existing assignment
@@ -782,8 +782,9 @@ class CourseManagement extends Component
         $this->gradingSubmissionId = $this->selectedSubmission->id;
         
         try {
+            $maxGrade = $this->selectedSubmission->assignment->max_grade ?? 10;
             $this->validate([
-                'grade' => 'required|numeric|min:0|max:100',
+                'grade' => 'required|numeric|min:0|max:' . $maxGrade,
                 'feedback' => 'nullable|string|max:1000'
             ]);
             
@@ -894,7 +895,7 @@ class CourseManagement extends Component
         
         try {
             $this->validate([
-                'bulkGrade' => 'required|integer|min:0|max:' . $this->selectedAssignment->max_grade,
+                'bulkGrade' => 'required|numeric|min:0|max:' . $this->selectedAssignment->max_grade,
                 'bulkFeedback' => 'nullable|string|max:1000',
             ]);
             

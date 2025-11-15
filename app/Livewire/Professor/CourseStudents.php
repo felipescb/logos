@@ -15,7 +15,7 @@ class CourseStudents extends Component
     public Course $course;
     public $search = '';
 
-    #[Rule('required|integer|min:0')]
+    #[Rule('required|numeric|min:0|max:10')]
     public $grade = '';
 
     #[Rule('nullable|string')]
@@ -117,7 +117,7 @@ class CourseStudents extends Component
 
         if (empty($grades)) return null;
 
-        return round(array_sum($grades) / count($grades));
+        return round(array_sum($grades) / count($grades), 1);
     }
 
     /**

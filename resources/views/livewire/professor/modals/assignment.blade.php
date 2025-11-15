@@ -102,7 +102,7 @@
                             type="number" 
                             id="assignment_max_grade" 
                             min="1" 
-                            max="1000" 
+                            max="10" 
                             class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
                             @if($isSavingAssignment) disabled @endif
                         />

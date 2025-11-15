@@ -13,7 +13,7 @@ class StudentDetail extends Component
     public Course $course;
     public User $student;
     
-    #[Rule('required|integer|min:0')]
+    #[Rule('required|numeric|min:0|max:10')]
     public $grade = '';
 
     #[Rule('nullable|string')]

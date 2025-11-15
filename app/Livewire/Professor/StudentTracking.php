@@ -23,7 +23,7 @@ class StudentTracking extends Component
     public $viewMode = 'cards'; // 'cards', 'table', 'summary'
 
     // Grading properties
-    #[Rule('required|integer|min:0')]
+    #[Rule('required|numeric|min:0|max:10')]
     public $grade = '';
 
     #[Rule('nullable|string')]

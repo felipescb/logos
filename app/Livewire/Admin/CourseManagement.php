@@ -62,7 +62,7 @@ class CourseManagement extends Component
     public $assignmentDescription = '';
 
     public $assignmentDueDate = '';
-    public $assignmentMaxGrade = 100;
+    public $assignmentMaxGrade = 10;
     public $selectedLessonId = '';
     public $selectedTeacherId = '';
     public $showAssignmentFilesModal = false;
@@ -446,7 +446,7 @@ class CourseManagement extends Component
                 'assignmentTitle' => 'required|string|max:255',
                 'assignmentDescription' => 'nullable|string',
                 'assignmentDueDate' => 'nullable|date',
-                'assignmentMaxGrade' => 'required|integer|min:1|max:1000',
+                'assignmentMaxGrade' => 'required|integer|min:1|max:10',
                 'selectedLessonId' => 'nullable|exists:lessons,id',
                 'selectedTeacherId' => 'required|exists:users,id',
             ]);

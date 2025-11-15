@@ -37,7 +37,7 @@
                             {{ __('professor.grade_to_apply', ['max' => $selectedAssignment->max_grade]) ?? 'Grade to Apply (Max: ' . $selectedAssignment->max_grade . ')' }}
                         </label>
                         <input wire:model="bulkGrade" type="number" id="bulk_grade" 
-                               min="0" max="{{ $selectedAssignment->max_grade }}" 
+                               min="0" max="{{ $selectedAssignment->max_grade }}" step="0.1"
                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" />
                         @error('bulkGrade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
