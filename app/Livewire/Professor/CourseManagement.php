@@ -100,7 +100,7 @@ class CourseManagement extends Component
         // Set active tab from query parameter
         if (request()->has('tab')) {
             $tab = request()->get('tab');
-            if (in_array($tab, ['overview', 'modules', 'lessons', 'assignments', 'discussion', 'announcements'])) {
+            if (in_array($tab, ['overview', 'modules', 'lessons', 'assignments', 'discussion', 'announcements', 'reports'])) {
                 $this->activeTab = $tab;
             }
         }
@@ -946,6 +946,82 @@ class CourseManagement extends Component
         $this->showBulkGradingModal = false;
         $this->selectedAssignment = null;
         $this->reset(['bulkGrade', 'bulkFeedback']);
+    }
+
+    /**
+     * Export student data to CSV (visible to authorized professors)
+     */
+    public function exportStudentData()
+    {
+        if (! $this->isAuthorizedForCourse()) {
+            abort(403, 'Not allowed to export course data.');
+        }
+
+        $course = $this->course;
+        $students = $course->students()->with(['submissions.assignment', 'lessonProgress.lesson'])->get();
+
+        $filename = 'course_' . $course->id . '_students_' . now()->format('Y-m-d_H-i-s') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+
+        $callback = function () use ($students, $course) {
+            $file = fopen('php://output', 'w');
+
+            fputcsv($file, [
+                __('professor.student_name') ?? __('admin.student_name') ?? 'Student',
+                __('professor.email') ?? __('admin.email') ?? 'Email',
+                __('professor.enrolled_date') ?? __('admin.enrolled_date') ?? 'Enrolled Date',
+                __('professor.lessons_completed') ?? __('admin.lessons_completed') ?? 'Lessons Completed',
+                __('professor.total_lessons') ?? __('admin.total_lessons') ?? 'Total Lessons',
+                __('professor.assignments_submitted') ?? __('admin.assignments_submitted') ?? 'Assignments Submitted',
+                __('professor.total_assignments') ?? __('admin.total_assignments') ?? 'Total Assignments',
+                __('professor.average_grade') ?? __('admin.average_grade') ?? 'Average Grade',
+                __('professor.progress_percentage') ?? __('admin.progress_percentage') ?? 'Progress',
+            ]);
+
+            foreach ($students as $student) {
+                $enrollment = $student->pivot;
+                $lessonsCompleted = $student->lessonProgress()
+                    ->whereHas('lesson', function ($q) use ($course) {
+                        $q->where('course_id', $course->id);
+                    })
+                    ->where('is_completed', true)
+                    ->count();
+                $totalLessons = $course->lessons()->count();
+                $assignmentsSubmitted = $student->submissions()
+                    ->whereHas('assignment', function ($q) use ($course) {
+                        $q->where('course_id', $course->id);
+                    })
+                    ->count();
+                $totalAssignments = $course->assignments()->count();
+                $averageGrade = $student->submissions()
+                    ->whereHas('assignment', function ($q) use ($course) {
+                        $q->where('course_id', $course->id);
+                    })
+                    ->whereNotNull('grade')
+                    ->avg('grade');
+                $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
+
+                fputcsv($file, [
+                    $student->name,
+                    $student->email,
+                    optional($enrollment->created_at)->format('Y-m-d'),
+                    $lessonsCompleted,
+                    $totalLessons,
+                    $assignmentsSubmitted,
+                    $totalAssignments,
+                    $averageGrade ? number_format($averageGrade, 2) : '',
+                    $progress . '%',
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**

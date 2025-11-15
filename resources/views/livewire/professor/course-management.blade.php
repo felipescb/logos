@@ -169,6 +169,10 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'announcements' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.announcements') }}
                 </button>
+                <button wire:click="setActiveTab('reports')" 
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'reports' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('professor.reports') ?? __('admin.reports') ?? 'Reports' }}
+                </button>
             </nav>
         </div>
 
@@ -763,12 +767,223 @@
                          data-width="100%"
                          data-numposts="10"
                          data-order-by="reverse_time"></div>
-                </div
-            @endif
-
-            @if($activeTab === 'announcements')
-                <!-- Announcements Tab -->
+                </div>
+            @elseif($activeTab === 'announcements')
                 <livewire:professor.announcement-management :course="$course" />
+            @elseif($activeTab === 'reports')
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900">{{ __('professor.course_reports') ?? __('admin.course_reports') ?? 'Course Reports' }}</h3>
+                            <p class="text-sm text-gray-600">{{ __('professor.reports_description') ?? __('admin.reports_description') ?? 'Track student performance and export course data.' }}</p>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button 
+                                wire:click="exportStudentData" 
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-150"
+                            >
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                {{ __('professor.export_student_data') ?? __('admin.export_student_data') ?? 'Export Student Data' }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Student Grades Table -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                        <div class="px-4 py-5 sm:px-6">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">{{ __('professor.student_grades_overview') ?? __('admin.student_grades_overview') ?? 'Student Grades Overview' }}</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-gray-500">{{ __('professor.student_grades_description') ?? __('admin.student_grades_description') ?? 'Monitor lesson completion, assignment submissions, and grade averages.' }}</p>
+                        </div>
+                        <div class="border-t border-gray-200">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.student') ?? __('admin.student') ?? 'Student' }}</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.email') ?? __('admin.email') ?? 'Email' }}</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.enrolled_date') ?? __('admin.enrolled_date') ?? 'Enrolled' }}</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.lessons_completed') ?? __('admin.lessons_completed') ?? 'Lessons Completed' }}</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.assignments_submitted') ?? __('admin.assignments_submitted') ?? 'Assignments Submitted' }}</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.average_grade') ?? __('admin.average_grade') ?? 'Average Grade' }}</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('professor.progress') ?? __('admin.progress') ?? 'Progress' }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        @forelse($course->students as $student)
+                                            @php
+                                                $enrollment = $student->pivot;
+                                                $lessonsCompleted = $student->lessonProgress()
+                                                    ->whereHas('lesson', function($q) use ($course) { 
+                                                        $q->where('course_id', $course->id); 
+                                                    })
+                                                    ->where('is_completed', true)
+                                                    ->count();
+                                                $totalLessons = $course->lessons()->count();
+                                                $assignmentsSubmitted = $student->submissions()
+                                                    ->whereHas('assignment', function($q) use ($course) { 
+                                                        $q->where('course_id', $course->id); 
+                                                    })
+                                                    ->count();
+                                                $totalAssignments = $course->assignments()->count();
+                                                $averageGrade = $student->submissions()
+                                                    ->whereHas('assignment', function($q) use ($course) { 
+                                                        $q->where('course_id', $course->id); 
+                                                    })
+                                                    ->whereNotNull('grade')
+                                                    ->avg('grade');
+                                                $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
+                                            @endphp
+                                            <tr class="hover:bg-gray-50">
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10">
+                                                            <img class="h-10 w-10 rounded-full object-cover" src="{{ $student->avatar_url }}" alt="{{ $student->name }}">
+                                                        </div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">{{ $student->name }}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $student->email }}</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {{ optional($enrollment->created_at)->locale(app()->getLocale())->translatedFormat('d/m/Y') }}
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $lessonsCompleted === $totalLessons && $totalLessons > 0 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                                        {{ $lessonsCompleted }}/{{ $totalLessons }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $assignmentsSubmitted === $totalAssignments && $totalAssignments > 0 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                                        {{ $assignmentsSubmitted }}/{{ $totalAssignments }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    @if($averageGrade !== null)
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $averageGrade >= 7 ? 'bg-green-100 text-green-800' : ($averageGrade >= 5 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
+                                                            {{ number_format($averageGrade, 1) }}
+                                                        </span>
+                                                    @else
+                                                        <span class="text-gray-400">{{ __('professor.no_grades') ?? __('admin.no_grades') ?? 'No grades' }}</span>
+                                                    @endif
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                                            <div class="bg-blue-600 h-2 rounded-full" style="width: {{ $progress }}%"></div>
+                                                        </div>
+                                                        <span class="text-sm text-gray-500">{{ $progress }}%</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">{{ __('professor.no_students_enrolled') ?? __('admin.no_students_enrolled') ?? 'No students enrolled yet.' }}</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Statistics -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">{{ __('professor.total_students') ?? __('admin.total_students') }}</dt>
+                                            <dd class="text-lg font-medium text-gray-900">{{ $course->students()->count() }}</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">{{ __('professor.completed_lessons') ?? __('admin.completed_lessons') ?? 'Completed Lessons' }}</dt>
+                                            <dd class="text-lg font-medium text-gray-900">
+                                                {{ $course->students()->withCount(['lessonProgress' => function($q) use ($course) { 
+                                                    $q->whereHas('lesson', function($q2) use ($course) { 
+                                                        $q2->where('course_id', $course->id); 
+                                                    })->where('is_completed', true); 
+                                                }])->get()->sum('lesson_progress_count') }}
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">{{ __('professor.assignments_submitted') ?? __('admin.assignments_submitted') }}</dt>
+                                            <dd class="text-lg font-medium text-gray-900">
+                                                {{ $course->assignments()->withCount('submissions')->get()->sum('submissions_count') }}
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 11V5a2 2 0 012-2h4a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2v-4a2 2 0 012-2h4z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">{{ __('professor.average_grade') ?? __('admin.average_grade') }}</dt>
+                                            <dd class="text-lg font-medium text-gray-900">
+                                                @php
+                                                    $courseAverage = $course->assignments()
+                                                        ->with('submissions')
+                                                        ->get()
+                                                        ->flatMap(function ($assignment) {
+                                                            return $assignment->submissions;
+                                                        })
+                                                        ->where('grade', '!=', null)
+                                                        ->avg('grade');
+                                                @endphp
+                                                {{ $courseAverage ? number_format($courseAverage, 1) : __('professor.no_grades') ?? __('admin.no_grades') ?? 'N/A' }}
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             @endif
         </div>
     </div>
