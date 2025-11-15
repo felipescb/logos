@@ -475,5 +475,6 @@ return [
     'needs_improvement' => 'Needs Improvement',
     'at_risk' => 'At Risk',
     'view_details' => 'View Details',
+    'view_course_profile' => 'View Course Profile',
     'no_students_found' => 'No students found',
 ];

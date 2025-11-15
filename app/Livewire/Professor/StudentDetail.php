@@ -36,10 +36,14 @@ class StudentDetail extends Component
         
         // Set accessible module IDs based on course structure and professor assignment
         if ($this->course->isModular()) {
-            $this->accessibleModuleIds = $this->course->modules()
-                ->where('primary_professor_id', auth()->id())
-                ->pluck('id')
-                ->all();
+            if (auth()->user()->isAdmin()) {
+                $this->accessibleModuleIds = $this->course->modules()->pluck('id')->all();
+            } else {
+                $this->accessibleModuleIds = $this->course->modules()
+                    ->where('primary_professor_id', auth()->id())
+                    ->pluck('id')
+                    ->all();
+            }
         } else {
             // For single structure courses, professor has access to all content
             $this->accessibleModuleIds = [];

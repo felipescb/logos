@@ -837,14 +837,16 @@
                                             @endphp
                                             <tr class="hover:bg-gray-50">
                                                 <td class="px-6 py-4 whitespace-nowrap">
-                                                    <div class="flex items-center">
+                                                    <a href="{{ route('professor.course.student.detail', ['course' => $course, 'student' => $student]) }}"
+                                                       class="flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md -mx-2 px-2 py-1 transition-colors duration-150">
                                                         <div class="flex-shrink-0 h-10 w-10">
                                                             <img class="h-10 w-10 rounded-full object-cover" src="{{ $student->avatar_url }}" alt="{{ $student->name }}">
                                                         </div>
                                                         <div class="ml-4">
-                                                            <div class="text-sm font-medium text-gray-900">{{ $student->name }}</div>
+                                                            <div class="text-sm font-medium text-gray-900 group-hover:text-blue-600">{{ $student->name }}</div>
+                                                            <div class="text-xs text-blue-500 group-hover:underline">{{ __('professor.view_course_profile') }}</div>
                                                         </div>
-                                                    </div>
+                                                    </a>
                                                 </td>
                                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $student->email }}</td>
                                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

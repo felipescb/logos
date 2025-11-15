@@ -307,6 +307,7 @@ return [
     'no_grades' => 'Sem Notas',
     'click_to_view_details' => 'Clique para ver detalhes',
     'view_details' => 'Ver Detalhes',
+    'view_course_profile' => 'Ver perfil do curso',
     'no_students_found' => 'Nenhum estudante encontrado',
     'select_course_to_track' => 'Selecione um curso para acompanhar o progresso dos seus estudantes',
     'click_to_track_students' => 'Clique para acompanhar estudantes',
