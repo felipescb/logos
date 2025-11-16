@@ -55,7 +55,7 @@
         <div class="bg-white rounded-lg shadow p-6">
             <div class="text-center">
                 @if($this->getStudentAverageGrade())
-                    <div class="text-2xl font-bold text-purple-600">{{ $this->getStudentAverageGrade() }}%</div>
+                    <div class="text-2xl font-bold text-purple-600">{{ $this->getStudentAverageGrade() }}</div>
                     <div class="text-sm text-gray-600">{{ __('professor.average_grade') }}</div>
                 @else
                     <div class="text-2xl font-bold text-gray-400">-</div>
@@ -250,7 +250,6 @@
                                         <div class="flex items-center justify-between">
                                             <div>
                                                 <span class="font-medium text-green-900">{{ __('professor.grade') }}: {{ $submission->grade }}/{{ $assignment->max_grade }}</span>
-                                                <span class="text-green-600 ml-2">({{ $submission->grade_percentage }}% - {{ $submission->grade_letter }})</span>
                                             </div>
                                             @if($isAuthorized)
                                                 <button wire:click="showGrading({{ $submission->id }})" class="text-green-600 hover:text-green-800 text-sm cursor-pointer">

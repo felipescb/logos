@@ -137,7 +137,8 @@ class StudentDetail extends Component
 
         if ($totalMaxGrade === 0) return null;
 
-        return round(($totalGrade / $totalMaxGrade) * 100, 1);
+        // Return average grade on a 0-10 scale (not percentage)
+        return round(($totalGrade / $totalMaxGrade) * 10, 1);
     }
 
     /**
