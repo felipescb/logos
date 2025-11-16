@@ -1026,6 +1026,182 @@ class CourseManagement extends Component
     }
 
     /**
+     * Export complete student data with all assignments and grades to Excel
+     * Each assignment becomes a separate sheet
+     */
+    public function exportCompleteStudentData()
+    {
+        if (! $this->isAuthorizedForCourse()) {
+            abort(403, 'Not allowed to export course data.');
+        }
+
+        $course = $this->course;
+        $students = $course->students()->orderBy('name')->get();
+        $assignments = $course->assignments()->orderBy('created_at')->get();
+
+        $filename = 'course_' . $course->id . '_complete_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $spreadsheet->removeSheetByIndex(0); // Remove default sheet
+
+        // Create a summary sheet first
+        $summarySheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, __('professor.summary') ?? 'Summary');
+        $spreadsheet->addSheet($summarySheet, 0);
+        $summarySheet->setCellValue('A1', __('professor.student_name') ?? 'Student Name');
+        $summarySheet->setCellValue('B1', __('professor.email') ?? 'Email');
+        $summarySheet->setCellValue('C1', __('professor.enrolled_date') ?? 'Enrolled Date');
+        $summarySheet->setCellValue('D1', __('professor.lessons_completed') ?? 'Lessons Completed');
+        $summarySheet->setCellValue('E1', __('professor.total_lessons') ?? 'Total Lessons');
+        $summarySheet->setCellValue('F1', __('professor.assignments_submitted') ?? 'Assignments Submitted');
+        $summarySheet->setCellValue('G1', __('professor.total_assignments') ?? 'Total Assignments');
+        $summarySheet->setCellValue('H1', __('professor.average_grade') ?? 'Average Grade');
+        $summarySheet->setCellValue('I1', __('professor.progress') ?? 'Progress');
+
+        // Style header row
+        $headerStyle = [
+            'font' => ['bold' => true],
+            'fill' => [
+                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'E5E7EB']
+            ]
+        ];
+        $summarySheet->getStyle('A1:I1')->applyFromArray($headerStyle);
+
+        $row = 2;
+        foreach ($students as $student) {
+            $enrollment = $student->pivot;
+            $lessonsCompleted = $student->lessonProgress()
+                ->whereHas('lesson', function ($q) use ($course) {
+                    $q->where('course_id', $course->id);
+                })
+                ->where('is_completed', true)
+                ->count();
+            $totalLessons = $course->lessons()->count();
+            $assignmentsSubmitted = $student->submissions()
+                ->whereHas('assignment', function ($q) use ($course) {
+                    $q->where('course_id', $course->id);
+                })
+                ->count();
+            $totalAssignments = $course->assignments()->count();
+            $averageGrade = $student->submissions()
+                ->whereHas('assignment', function ($q) use ($course) {
+                    $q->where('course_id', $course->id);
+                })
+                ->whereNotNull('grade')
+                ->avg('grade');
+            $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
+
+            $summarySheet->setCellValue('A' . $row, $student->name);
+            $summarySheet->setCellValue('B' . $row, $student->email);
+            $summarySheet->setCellValue('C' . $row, optional($enrollment->created_at)->format('Y-m-d'));
+            $summarySheet->setCellValue('D' . $row, $lessonsCompleted);
+            $summarySheet->setCellValue('E' . $row, $totalLessons);
+            $summarySheet->setCellValue('F' . $row, $assignmentsSubmitted);
+            $summarySheet->setCellValue('G' . $row, $totalAssignments);
+            $summarySheet->setCellValue('H' . $row, $averageGrade ? number_format($averageGrade, 1) : '');
+            $summarySheet->setCellValue('I' . $row, $progress . '%');
+            $row++;
+        }
+
+        // Auto-size columns for summary sheet
+        foreach (range('A', 'I') as $col) {
+            $summarySheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Create one sheet per assignment
+        foreach ($assignments as $assignment) {
+            // Clean sheet name (Excel has a 31 character limit and doesn't allow certain characters)
+            $sheetName = mb_substr(preg_replace('/[\\\\\/\?\*\[\]]/', '', $assignment->title), 0, 31);
+            if (empty($sheetName)) {
+                $sheetName = 'Assignment_' . $assignment->id;
+            }
+
+            $sheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, $sheetName);
+            $spreadsheet->addSheet($sheet);
+
+            $currentRow = 1;
+
+            // Assignment info rows
+            $sheet->setCellValue('A' . $currentRow, __('professor.assignment') ?? 'Assignment:');
+            $sheet->setCellValue('B' . $currentRow, $assignment->title);
+            $sheet->mergeCells('B' . $currentRow . ':G' . $currentRow);
+            $sheet->getStyle('A' . $currentRow . ':G' . $currentRow)->getFont()->setBold(true);
+            $currentRow++;
+
+            if ($assignment->description) {
+                $sheet->setCellValue('A' . $currentRow, __('professor.description') ?? 'Description:');
+                $sheet->setCellValue('B' . $currentRow, $assignment->description);
+                $sheet->mergeCells('B' . $currentRow . ':G' . $currentRow);
+                $currentRow++;
+            }
+
+            // Add a blank row for spacing
+            $currentRow++;
+
+            // Headers
+            $headerRow = $currentRow;
+            $sheet->setCellValue('A' . $headerRow, __('professor.student_name') ?? 'Student Name');
+            $sheet->setCellValue('B' . $headerRow, __('professor.email') ?? 'Email');
+            $sheet->setCellValue('C' . $headerRow, __('professor.submitted') ?? 'Submitted');
+            $sheet->setCellValue('D' . $headerRow, __('professor.grade') ?? 'Grade');
+            $sheet->setCellValue('E' . $headerRow, __('professor.max_grade') ?? 'Max Grade');
+            $sheet->setCellValue('F' . $headerRow, __('professor.feedback') ?? 'Feedback');
+            $sheet->setCellValue('G' . $headerRow, __('professor.graded_at') ?? 'Graded At');
+
+            // Style header row
+            $sheet->getStyle('A' . $headerRow . ':G' . $headerRow)->applyFromArray($headerStyle);
+
+            $row = $currentRow + 1;
+
+            // Add all students with their submission data
+            foreach ($students as $student) {
+                $submission = $student->submissions()
+                    ->where('assignment_id', $assignment->id)
+                    ->first();
+
+                $sheet->setCellValue('A' . $row, $student->name);
+                $sheet->setCellValue('B' . $row, $student->email);
+                $sheet->setCellValue('C' . $row, $submission && $submission->submitted_at 
+                    ? $submission->submitted_at->format('Y-m-d H:i') 
+                    : __('professor.not_submitted') ?? 'Not Submitted');
+                $sheet->setCellValue('D' . $row, $submission && $submission->grade !== null 
+                    ? number_format($submission->grade, 1) 
+                    : '');
+                $sheet->setCellValue('E' . $row, $assignment->max_grade);
+                $sheet->setCellValue('F' . $row, $submission ? ($submission->feedback ?? '') : '');
+                $sheet->setCellValue('G' . $row, $submission && $submission->graded_at 
+                    ? $submission->graded_at->format('Y-m-d H:i') 
+                    : '');
+
+                $row++;
+            }
+
+            // Auto-size columns
+            foreach (range('A', 'G') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // Set column F (feedback) to wrap text
+            if ($row > ($currentRow + 1)) {
+                $sheet->getStyle('F' . ($currentRow + 1) . ':F' . ($row - 1))->getAlignment()->setWrapText(true);
+            }
+        }
+
+        // Set active sheet to summary
+        $spreadsheet->setActiveSheetIndex(0);
+
+        // Create writer and save to temporary file
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $tempFile = tempnam(sys_get_temp_dir(), 'excel_export_');
+        $writer->save($tempFile);
+
+        // Return file as download
+        return response()->download($tempFile, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
      * Render the component
      */
     public function render()
