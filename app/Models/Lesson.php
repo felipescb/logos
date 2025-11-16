@@ -268,8 +268,9 @@ class Lesson extends Model
 
         // For YouTube videos, generate thumbnail URL
         if ($videoId = $this->video_id) {
-            // Try maxresdefault first (highest quality), fallback to hqdefault
-            return "https://img.youtube.com/vi/{$videoId}/maxresdefault.jpg";
+            // Use hqdefault as primary (more reliable than maxresdefault)
+            // maxresdefault doesn't exist for all videos
+            return "https://img.youtube.com/vi/{$videoId}/hqdefault.jpg";
         }
 
         // For Google Meet or other video sources, return null (no thumbnail available)

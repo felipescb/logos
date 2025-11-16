@@ -399,6 +399,7 @@ return [
     'other_lessons' => 'Other Lessons',
     'other_lessons_description' => 'Lessons from other teachers in this course. You can view them but cannot edit.',
     'video_thumbnail' => 'Video Thumbnail',
+    'lesson_media' => 'Lesson Media',
     'lesson' => 'Lesson',
     
     // Announcements

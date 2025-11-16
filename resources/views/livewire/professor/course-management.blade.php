@@ -341,28 +341,37 @@
                                                 @endif
                                             </div>
                                             
-                                            @if($lesson->hasImage())
+                                            @if($lesson->hasImage() || $lesson->hasVideoThumbnail())
                                                 <div class="mb-3">
-                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.lesson_image') ?? 'Lesson Image:' }}</h4>
-                                                    <img src="{{ $lesson->image_url }}" 
-                                                         alt="{{ $lesson->title }}" 
-                                                         class="w-32 h-24 object-cover rounded border">
-                                                </div>
-                                            @endif
-                                            
-                                            @if($lesson->hasVideoThumbnail())
-                                                <div class="mb-3">
-                                                    <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.video_thumbnail') ?? 'Video Thumbnail:' }}</h4>
-                                                    <div class="relative inline-block">
-                                                        <img src="{{ $lesson->video_thumbnail_url }}" 
-                                                             alt="{{ $lesson->title }} - Video Thumbnail" 
-                                                             class="w-64 h-36 object-cover rounded border"
-                                                             onerror="this.onerror=null; this.src='https://img.youtube.com/vi/{{ $lesson->video_id }}/hqdefault.jpg';">
-                                                        <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded hover:bg-opacity-40 transition-opacity">
-                                                            <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path>
-                                                            </svg>
-                                                        </div>
+                                                    <h4 class="text-sm font-medium text-gray-700 mb-2">{{ __('professor.lesson_media') ?? 'Lesson Media:' }}</h4>
+                                                    <div class="flex flex-wrap gap-4">
+                                                        @if($lesson->hasImage())
+                                                            <div>
+                                                                <p class="text-xs text-gray-600 mb-1">{{ __('professor.lesson_image') ?? 'Lesson Image' }}</p>
+                                                                <img src="{{ $lesson->image_url }}" 
+                                                                     alt="{{ $lesson->title }}" 
+                                                                     class="w-48 h-32 object-cover rounded border">
+                                                            </div>
+                                                        @endif
+                                                        
+                                                        @if($lesson->hasVideoThumbnail())
+                                                            <div>
+                                                                <p class="text-xs text-gray-600 mb-1">{{ __('professor.video_thumbnail') ?? 'Video Thumbnail' }}</p>
+                                                                <div class="relative inline-block group">
+                                                                    <img src="{{ $lesson->video_thumbnail_url }}" 
+                                                                         alt="{{ $lesson->title }} - Video Thumbnail" 
+                                                                         class="w-64 h-36 object-cover rounded border cursor-pointer"
+                                                                         loading="lazy">
+                                                                    <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-10 rounded group-hover:bg-opacity-20 transition-opacity cursor-pointer pointer-events-none">
+                                                                        <div class="bg-black bg-opacity-50 rounded-full p-3 group-hover:bg-opacity-70 transition-all">
+                                                                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path>
+                                                                            </svg>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        @endif
                                                     </div>
                                                 </div>
                                             @endif
@@ -458,28 +467,37 @@
                                                         @endif
                                                     </div>
                                                     
-                                                    @if($lesson->hasImage())
+                                                    @if($lesson->hasImage() || $lesson->hasVideoThumbnail())
                                                         <div class="mb-3">
-                                                            <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.lesson_image') ?? 'Lesson Image:' }}</h4>
-                                                            <img src="{{ $lesson->image_url }}" 
-                                                                 alt="{{ $lesson->title }}" 
-                                                                 class="w-32 h-24 object-cover rounded border">
-                                                        </div>
-                                                    @endif
-                                                    
-                                                    @if($lesson->hasVideoThumbnail())
-                                                        <div class="mb-3">
-                                                            <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.video_thumbnail') ?? 'Video Thumbnail:' }}</h4>
-                                                            <div class="relative inline-block">
-                                                                <img src="{{ $lesson->video_thumbnail_url }}" 
-                                                                     alt="{{ $lesson->title }} - Video Thumbnail" 
-                                                                     class="w-64 h-36 object-cover rounded border"
-                                                                     onerror="this.onerror=null; this.src='https://img.youtube.com/vi/{{ $lesson->video_id }}/hqdefault.jpg';">
-                                                                <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded hover:bg-opacity-40 transition-opacity">
-                                                                    <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                                                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path>
-                                                                    </svg>
-                                                                </div>
+                                                            <h4 class="text-sm font-medium text-gray-700 mb-2">{{ __('professor.lesson_media') ?? 'Lesson Media:' }}</h4>
+                                                            <div class="flex flex-wrap gap-4">
+                                                                @if($lesson->hasImage())
+                                                                    <div>
+                                                                        <p class="text-xs text-gray-600 mb-1">{{ __('professor.lesson_image') ?? 'Lesson Image' }}</p>
+                                                                        <img src="{{ $lesson->image_url }}" 
+                                                                             alt="{{ $lesson->title }}" 
+                                                                             class="w-48 h-32 object-cover rounded border">
+                                                                    </div>
+                                                                @endif
+                                                                
+                                                                @if($lesson->hasVideoThumbnail())
+                                                                    <div>
+                                                                        <p class="text-xs text-gray-600 mb-1">{{ __('professor.video_thumbnail') ?? 'Video Thumbnail' }}</p>
+                                                                        <div class="relative inline-block group">
+                                                                            <img src="{{ $lesson->video_thumbnail_url }}" 
+                                                                                 alt="{{ $lesson->title }} - Video Thumbnail" 
+                                                                                 class="w-64 h-36 object-cover rounded border cursor-pointer"
+                                                                                 loading="lazy">
+                                                                            <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-10 rounded group-hover:bg-opacity-20 transition-opacity cursor-pointer pointer-events-none">
+                                                                                <div class="bg-black bg-opacity-50 rounded-full p-3 group-hover:bg-opacity-70 transition-all">
+                                                                                    <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                                                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path>
+                                                                                    </svg>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     @endif
