@@ -413,6 +413,7 @@ return [
     'my_lessons_description' => 'Aulas que você pode gerenciar e editar.',
     'other_lessons' => 'Outras Aulas',
     'other_lessons_description' => 'Aulas de outros professores neste curso. Você pode visualizá-las, mas não pode editá-las.',
+    'video_thumbnail' => 'Miniatura do Vídeo',
     'lesson' => 'Aula',
     
     // Announcements

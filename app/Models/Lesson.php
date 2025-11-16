@@ -256,4 +256,31 @@ class Lesson extends Model
     {
         return !empty($this->image);
     }
+
+    /**
+     * Get the video thumbnail URL (for YouTube videos)
+     */
+    public function getVideoThumbnailUrlAttribute()
+    {
+        if (!$this->hasVideo()) {
+            return null;
+        }
+
+        // For YouTube videos, generate thumbnail URL
+        if ($videoId = $this->video_id) {
+            // Try maxresdefault first (highest quality), fallback to hqdefault
+            return "https://img.youtube.com/vi/{$videoId}/maxresdefault.jpg";
+        }
+
+        // For Google Meet or other video sources, return null (no thumbnail available)
+        return null;
+    }
+
+    /**
+     * Check if video thumbnail is available (YouTube only)
+     */
+    public function hasVideoThumbnail()
+    {
+        return $this->video_thumbnail_url !== null;
+    }
 }
