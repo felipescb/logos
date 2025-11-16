@@ -270,14 +270,42 @@
 
             @elseif($activeTab === 'lessons')
                 <!-- Lessons Tab -->
-                <div class="space-y-6">
+                <div class="space-y-8">
                     @php
-                        $visibleLessons = $course->isModular()
-                            ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
-                            : $course->lessons;
+                        $user = auth()->user();
+                        $allLessons = $course->lessons;
+                        
+                        // Separate lessons into manageable and other lessons
+                        $myLessons = collect();
+                        $otherLessons = collect();
+                        
+                        foreach ($allLessons as $lesson) {
+                            if ($course->isModular()) {
+                                // For modular courses, check if lesson's module is accessible
+                                $canManage = in_array($lesson->module_id, $accessibleModuleIds ?? [], true);
+                            } else {
+                                // For non-modular courses, if professor is assigned, they can manage all lessons
+                                // But we still want to show all lessons, so check if professor is assigned
+                                $canManage = $course->professors()->where('users.id', $user->id)->exists();
+                            }
+                            
+                            if ($canManage) {
+                                $myLessons->push($lesson);
+                            } else {
+                                $otherLessons->push($lesson);
+                            }
+                        }
                     @endphp
-                    @if(($visibleLessons->count() ?? 0) > 0)
-                        @foreach($visibleLessons as $lesson)
+                    
+                    <!-- My Lessons Section -->
+                    @if($myLessons->count() > 0)
+                        <div>
+                            <div class="mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900">{{ __('professor.my_lessons') ?? 'My Lessons' }}</h3>
+                                <p class="text-sm text-gray-600">{{ __('professor.my_lessons_description') ?? 'Lessons you can manage and edit.' }}</p>
+                            </div>
+                            <div class="space-y-6">
+                                @foreach($myLessons as $lesson)
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="p-6">
                                     <div class="flex justify-between items-start">
@@ -358,13 +386,98 @@
                                 </div>
                             </div>
                         @endforeach
-                    @else
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <!-- Other Lessons Section (Read-Only) -->
+                    @if($otherLessons->count() > 0)
+                        <div>
+                            <div class="mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900">{{ __('professor.other_lessons') ?? 'Other Lessons' }}</h3>
+                                <p class="text-sm text-gray-600">{{ __('professor.other_lessons_description') ?? 'Lessons from other teachers in this course. You can view them but cannot edit.' }}</p>
+                            </div>
+                            <div class="space-y-6">
+                                @foreach($otherLessons as $lesson)
+                                    <div class="bg-gray-50 border border-gray-200 rounded-lg">
+                                        <div class="p-6">
+                                            <div class="flex justify-between items-start">
+                                                <div class="flex-1">
+                                                    <div class="flex items-center gap-3 mb-2">
+                                                        <h3 class="text-xl font-semibold text-gray-900">{{ $lesson->title }}</h3>
+                                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                            Lesson {{ $lesson->order }}
+                                                        </span>
+                                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                            </svg>
+                                                            {{ __('professor.view_only') ?? 'View Only' }}
+                                                        </span>
+                                                        @if($lesson->hasImage())
+                                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                                                </svg>
+                                                                Image
+                                                            </span>
+                                                        @endif
+                                                        @if($lesson->hasVideo())
+                                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                                    <path d="M2 6a2 2 0 012-2h6l2 2h6a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path>
+                                                                </svg>
+                                                                Video
+                                                            </span>
+                                                        @endif
+                                                        @if($lesson->duration_minutes)
+                                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                                                </svg>
+                                                                {{ $lesson->formatted_duration }}
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                    
+                                                    @if($lesson->hasImage())
+                                                        <div class="mb-3">
+                                                            <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.lesson_image') ?? 'Lesson Image:' }}</h4>
+                                                            <img src="{{ $lesson->image_url }}" 
+                                                                 alt="{{ $lesson->title }}" 
+                                                                 class="w-32 h-24 object-cover rounded border">
+                                                        </div>
+                                                    @endif
+                                                    
+                                                    @if($lesson->learning_objectives)
+                                                        <div class="mb-3">
+                                                            <h4 class="text-sm font-medium text-gray-700 mb-1">{{ __('professor.learning_objectives') ?? 'Learning Objectives:' }}</h4>
+                                                            <p class="text-sm text-gray-600">{{ $lesson->learning_objectives }}</p>
+                                                        </div>
+                                                    @endif
+                                                    
+                                                    <div class="prose max-w-none text-gray-700 text-sm">
+                                                        {{ Str::limit($lesson->content, 200) }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    
+                    <!-- Empty State -->
+                    @if($myLessons->count() === 0 && $otherLessons->count() === 0)
                         <div class="bg-white border border-gray-200 rounded-lg p-12 text-center">
                             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
                             </svg>
                             <h3 class="mt-2 text-sm font-medium text-gray-900">{{ __('professor.no_lessons_available') }}</h3>
                             <p class="mt-1 text-sm text-gray-500">{{ __('professor.get_started_create_lesson') ?? 'Get started by creating your first lesson.' }}</p>
+                            @if(!$course->isModular() || !empty($accessibleModuleIds))
                             <div class="mt-6">
                                 <x-loading-button 
                                     wire:click="showCreateLesson"
@@ -375,6 +488,7 @@
                                     {{ __('professor.create_first_lesson') ?? 'Create Your First Lesson' }}
                                 </x-loading-button>
                             </div>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -878,7 +992,7 @@
                                                         </span>
                                                     @else
                                                         <span class="text-gray-400">{{ __('professor.no_grades') ?? __('admin.no_grades') ?? 'No grades' }}</span>
-                                                    @endif
+            @endif
                                                 </td>
                                                 <td class="px-6 py-4 whitespace-nowrap">
                                                     <div class="flex items-center">

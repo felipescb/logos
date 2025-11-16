@@ -394,6 +394,10 @@ return [
     'other_assignments' => 'Other Assignments',
     'other_assignments_description' => 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.',
     'view_only' => 'View Only',
+    'my_lessons' => 'My Lessons',
+    'my_lessons_description' => 'Lessons you can manage and edit.',
+    'other_lessons' => 'Other Lessons',
+    'other_lessons_description' => 'Lessons from other teachers in this course. You can view them but cannot edit.',
     'lesson' => 'Lesson',
     
     // Announcements
