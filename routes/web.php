@@ -23,9 +23,9 @@ Route::middleware([SetLocale::class])->group(function () {
         ]);
     })->name('debug.locale');
 
-    // Redirect home to login page
+    // Public home page
     Route::get('/', function () {
-        return redirect()->route('login');
+        return view('welcome');
     })->name('home');
 
     // Auth routes (guest)
