@@ -73,7 +73,9 @@
                 </div>
             </section>
 
-            <section id="sobre" class="bg-[#f8c34f] text-[#2a2320]">
+            <section id="sobre" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
+            style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
+            >
                 <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
                     <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#2a2320]/70">Nosso curso</p>
                     <h2 class="mt-4 text-2xl font-bold md:text-3xl">Economia Criativa e Elaboração/Gestão de Projetos Culturais</h2>
@@ -90,7 +92,8 @@
                 </div>
             </section>
 
-            <section id="curso" class="bg-[#2f2a2a] text-white">
+            <section id="curso" class="bg-[#2f2a2a] text-white bg-no-repeat"
+                     style="background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right; min-height: 527px;">
                 <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
                     <div class="flex items-center justify-between">
                         <h2 class="text-2xl font-bold md:text-3xl">Nossos professores</h2>
@@ -136,7 +139,11 @@
                 </div>
             </section>
 
-            <section class="bg-[#f8c34f] text-[#2a2320]">
+            <section
+                id="vantagens"
+                class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat min-h-[450px]"
+                style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
+            >
                 <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
                     <h2 class="text-center text-2xl font-bold md:text-3xl">Vantagens</h2>
                     <div class="mt-8 grid gap-6 text-center sm:grid-cols-3 md:grid-cols-5">
