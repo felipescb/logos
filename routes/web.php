@@ -160,14 +160,15 @@ Route::middleware([SetLocale::class])->group(function () {
         
         // Student routes
         Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
+            // New dashboard design (default)
             Route::get('/dashboard', function () {
-                return view('student.dashboard');
+                return view('student.dashboard-new');
             })->name('dashboard');
             
-            // New dashboard design (preserves old dashboard at /dashboard)
-            Route::get('/dashboard/new', function () {
-                return view('student.dashboard-new');
-            })->name('dashboard.new');
+            // Old dashboard design (preserved at /dashboard/old)
+            Route::get('/dashboard/old', function () {
+                return view('student.dashboard');
+            })->name('dashboard.old');
             
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('student.course', ['courseId' => $course->id]);

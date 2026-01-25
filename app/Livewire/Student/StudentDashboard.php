@@ -358,10 +358,10 @@ class StudentDashboard extends Component
 
         \Log::info('StudentDashboard render completed');
         
-        // Check if we should use the new dashboard view
-        $viewName = request()->routeIs('student.dashboard.new') 
-            ? 'livewire.student.dashboard-new' 
-            : 'livewire.student.dashboard';
+        // Check if we should use the old dashboard view
+        $viewName = request()->routeIs('student.dashboard.old') 
+            ? 'livewire.student.dashboard' 
+            : 'livewire.student.dashboard-new';
         
         return view($viewName, [
             'user' => $this->user ?? auth()->user(),
