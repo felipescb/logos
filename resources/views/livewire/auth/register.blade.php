@@ -8,8 +8,9 @@ use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.auth')] class extends Component {
-    public string $name = '';
+new #[Layout('components.layouts.public-auth')] class extends Component {
+    public string $first_name = '';
+    public string $last_name = '';
     public string $email = '';
     public string $password = '';
     public string $password_confirmation = '';
@@ -20,12 +21,15 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public function register(): void
     {
         $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $validated['name'] = trim($validated['first_name'].' '.$validated['last_name']);
         $validated['password'] = Hash::make($validated['password']);
+        unset($validated['first_name'], $validated['last_name']);
 
         event(new Registered(($user = User::create($validated))));
 
@@ -35,65 +39,81 @@ new #[Layout('components.layouts.auth')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('auth.create_account')" :description="__('auth.create_account_description')" />
+<div class="flex w-full max-w-2xl flex-col items-center gap-8 text-center">
+    <div class="w-full max-w-md rounded-[32px] bg-white px-8 py-8 shadow-sm">
+        <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+        <form wire:submit="register" class="flex flex-col gap-5 text-left">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label for="first_name" class="text-sm font-semibold text-[#6b6b6b]">Nome</label>
+                    <input
+                        id="first_name"
+                        name="first_name"
+                        type="text"
+                        wire:model="first_name"
+                        required
+                        autofocus
+                        autocomplete="given-name"
+                        class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                    >
+                    @error('first_name')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-    <form wire:submit="register" class="flex flex-col gap-6">
-        <!-- Name -->
-        <flux:input
-            wire:model="name"
-            :label="__('auth.name')"
-            type="text"
-            required
-            autofocus
-            autocomplete="name"
-            :placeholder="__('auth.full_name')"
-        />
+                <div class="space-y-2">
+                    <label for="last_name" class="text-sm font-semibold text-[#6b6b6b]">Sobrenome</label>
+                    <input
+                        id="last_name"
+                        name="last_name"
+                        type="text"
+                        wire:model="last_name"
+                        required
+                        autocomplete="family-name"
+                        class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                    >
+                    @error('last_name')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
 
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('auth.email_address')"
-            type="email"
-            required
-            autocomplete="email"
-            placeholder="email@example.com"
-        />
+            <div class="space-y-2">
+                <label for="email" class="text-sm font-semibold text-[#6b6b6b]">E-mail</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    wire:model="email"
+                    required
+                    autocomplete="email"
+                    class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                >
+                @error('email')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Password -->
-        <flux:input
-            wire:model="password"
-            :label="__('auth.password_label')"
-            type="password"
-            required
-            autocomplete="new-password"
-            :placeholder="__('auth.password_placeholder')"
-            viewable
-        />
+            <div class="space-y-2">
+                <label for="password" class="text-sm font-semibold text-[#6b6b6b]">Senha</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    wire:model="password"
+                    required
+                    autocomplete="new-password"
+                    class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                >
+                @error('password')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Confirm Password -->
-        <flux:input
-            wire:model="password_confirmation"
-            :label="__('auth.confirm_password')"
-            type="password"
-            required
-            autocomplete="new-password"
-            :placeholder="__('auth.confirm_password_placeholder')"
-            viewable
-        />
-
-        <div class="flex items-center justify-end">
-            <flux:button type="submit" variant="primary" class="w-full">
-                {{ __('auth.create_account') }}
-            </flux:button>
-        </div>
-    </form>
-
-    <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-        <span>{{ __('auth.already_have_account') }}</span>
-        <flux:link :href="route('login')" wire:navigate>{{ __('auth.log_in') }}</flux:link>
+            <button type="submit" class="mt-2 w-full rounded-full bg-[#f6a23a] px-6 py-3 text-base font-semibold text-[#2a2320]">
+                Cadastre-se
+            </button>
+        </form>
     </div>
 </div>

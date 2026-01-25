@@ -11,7 +11,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.auth')] class extends Component {
+new #[Layout('components.layouts.public-auth')] class extends Component {
     #[Validate('required|string|email')]
     public string $email = '';
 
@@ -73,87 +73,56 @@ new #[Layout('components.layouts.auth')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('auth.login_to_account')" :description="__('auth.login_description')" />
+<div class="flex w-full max-w-2xl flex-col items-center gap-8 text-center">
+    <h1 class="text-3xl font-bold uppercase tracking-wide md:text-4xl">Conecte-se</h1>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+    <div class="w-full max-w-md rounded-[32px] bg-white px-8 py-8 shadow-sm">
+        <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('auth.email_address')"
-            type="email"
-            required
-            autofocus
-            autocomplete="email"
-            placeholder="email@example.com"
-        />
-        <!-- <flux:error name="email" /> -->
+        <form wire:submit="login" class="flex flex-col gap-5 text-left">
+            <div class="space-y-2">
+                <label for="email" class="text-sm font-semibold text-[#6b6b6b]">E-mail</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    wire:model="email"
+                    required
+                    autofocus
+                    autocomplete="email"
+                    class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                >
+                @error('email')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                :label="__('auth.password_label')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('auth.password_placeholder')"
-                viewable
-            />
-            <!-- <flux:error name="password" /> -->
+            <div class="space-y-2">
+                <label for="password" class="text-sm font-semibold text-[#6b6b6b]">Senha</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    wire:model="password"
+                    required
+                    autocomplete="current-password"
+                    class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                >
+                @error('password')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
 
-            @if (Route::has('password.request'))
-                <flux:link class="absolute end-0 top-0 text-sm" :href="route('password.request')" wire:navigate>
-                    {{ __('auth.forgot_password') }}
-                </flux:link>
-            @endif
-        </div>
+            <button type="submit" class="mt-2 w-full rounded-full bg-[#f6a23a] px-6 py-3 text-base font-semibold text-[#2a2320]">
+                Entre
+            </button>
+        </form>
 
-        <!-- Remember Me -->
-        <label for="remember" class="flex cursor-pointer select-none items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            <input
-                id="remember"
-                name="remember"
-                type="checkbox"
-                wire:model="remember"
-                value="1"
-                class="size-4 rounded border-zinc-300 text-zinc-800 focus:ring-2 focus:ring-zinc-800 focus:ring-offset-2 focus:ring-offset-white dark:border-zinc-600 dark:bg-zinc-900 dark:text-white dark:focus:ring-white dark:focus:ring-offset-zinc-900"
-            >
-            <span>{{ __('auth.remember_me') }}</span>
-        </label>
-
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('auth.log_in') }}</flux:button>
-        </div>
-    </form>
-
-    <script>
-        // Fix duplicate error messages
-        document.addEventListener('DOMContentLoaded', function() {
-            function hideDuplicateErrors() {
-                const errorMessages = document.querySelectorAll('[data-flux-error]');
-                errorMessages.forEach((error, index) => {
-                    if (index > 0) {
-                        error.style.display = 'none';
-                    }
-                });
-            }
-            
-            // Hide duplicates immediately
-            hideDuplicateErrors();
-            
-            // Hide duplicates when Livewire updates
-            document.addEventListener('livewire:updated', hideDuplicateErrors);
-        });
-    </script>
-
-    @if (Route::has('register'))
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('auth.dont_have_account') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('auth.sign_up') }}</flux:link>
-        </div>
-    @endif
+        @if (Route::has('register'))
+            <p class="mt-4 text-center text-sm text-[#f0552a]">
+                Ainda não tem cadastro?
+                <a class="font-semibold hover:underline" href="{{ route('register') }}">Clique Aqui.</a>
+            </p>
+        @endif
+    </div>
 </div>

@@ -28,6 +28,11 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('welcome');
     })->name('home');
 
+    // Public about page
+    Route::get('/sobre', function () {
+        return view('sobre');
+    })->name('sobre');
+
     // Auth routes (guest)
     Route::middleware('guest')->group(function () {
         Volt::route('login', 'auth.login')

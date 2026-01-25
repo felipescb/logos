@@ -4,33 +4,7 @@
         @include('partials.head')
     </head>
     <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
-        <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-black/5">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 font-semibold">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white">
-                        <span class="sr-only">Logos</span>
-                        <x-brand.logo class="h-8 w-8" />
-                    </span>
-                    <span class="text-sm uppercase tracking-[0.2em]">Logos</span>
-                </a>
-
-                <nav class="hidden items-center gap-6 text-sm font-medium md:flex">
-                    <a href="#home" class="hover:text-[#f0552a]">Home</a>
-                    <a href="#sobre" class="hover:text-[#f0552a]">Sobre</a>
-                    <a href="#curso" class="hover:text-[#f0552a]">Curso</a>
-                    <a href="#contato" class="hover:text-[#f0552a]">Contato</a>
-                </nav>
-
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('login') }}" class="hidden text-sm font-semibold text-[#2a2320] hover:text-[#f0552a] md:inline">
-                        Entrar
-                    </a>
-                    <a href="#curso" class="inline-flex items-center rounded-full bg-[#f0552a] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm">
-                        Comece aqui
-                    </a>
-                </div>
-            </div>
-        </header>
+        @include('partials.home-navbar')
 
         <main id="home">
             <section
@@ -236,30 +210,6 @@
             </section>
         </main>
 
-        <footer id="contato" class="bg-[#f0552a] text-white bg-no-repeat"
-                style="background-image: url('/images/home/footer_overlay.png'); background-position: center right; min-height: 120px;">
-            <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-2 md:px-8">
-                <div>
-                    <h3 class="text-sm font-semibold uppercase tracking-[0.25em] text-white/80">Contato</h3>
-                    <p class="mt-4 text-sm">logos.ufba@gmail.com</p>
-                    <p class="text-sm">(75) 9 9854-8767</p>
-                </div>
-
-                <div class="md:text-right">
-                    <h3 class="text-sm font-semibold uppercase tracking-[0.25em] text-white/80">Realização</h3>
-                    <div class="mt-4 flex flex-wrap items-center gap-3 md:justify-end">
-                        <div class="flex h-10 w-24 items-center justify-center rounded bg-white/20 text-xs font-semibold uppercase">
-                            Logo A
-                        </div>
-                        <div class="flex h-10 w-24 items-center justify-center rounded bg-white/20 text-xs font-semibold uppercase">
-                            Logo B
-                        </div>
-                        <div class="flex h-10 w-24 items-center justify-center rounded bg-white/20 text-xs font-semibold uppercase">
-                            Logo C
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        @include('partials.home-footer')
     </body>
 </html>

@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'registration_enabled' => env('REGISTRATION_ENABLED', false),
+    'registration_enabled' => env('REGISTRATION_ENABLED', true),
 
     /*
     |--------------------------------------------------------------------------
