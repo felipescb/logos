@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        @include('partials.head')
+    </head>
+    <body class="bg-[#2a2320] text-white antialiased">
+        {{-- White Header (matching home pattern) --}}
+        <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-black/5">
+            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
+                <a href="{{ route('student.dashboard') }}" class="flex items-center gap-2 font-semibold">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white">
+                        <span class="sr-only">Logos</span>
+                        <x-brand.logo class="h-8 w-8" />
+                    </span>
+                    <span class="text-sm uppercase tracking-[0.2em] text-[#2a2320]">logos</span>
+                </a>
+
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('settings.profile') }}" class="inline-flex items-center rounded-full bg-[#f0552a] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm hover:bg-[#f0552a]/90 transition-colors">
+                        Meu perfil
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        {{-- Dark Gray Main Content with Orange Overlay Background --}}
+        <main class="bg-[#2a2320] min-h-screen relative bg-no-repeat"
+              style="background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right; background-size: contain;">
+            <div class="relative z-10">
+                {{ $slot }}
+            </div>
+        </main>
+
+        {{-- Orange Footer --}}
+        @include('partials.home-footer')
+
+        @fluxScripts
+        @livewireScripts
+    </body>
+</html>

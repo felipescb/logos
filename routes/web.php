@@ -164,6 +164,11 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.dashboard');
             })->name('dashboard');
             
+            // New dashboard design (preserves old dashboard at /dashboard)
+            Route::get('/dashboard/new', function () {
+                return view('student.dashboard-new');
+            })->name('dashboard.new');
+            
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('student.course', ['courseId' => $course->id]);
             })->name('course.view');
