@@ -170,9 +170,15 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.dashboard');
             })->name('dashboard.old');
             
+            // New course view (default)
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
-                return view('student.course', ['courseId' => $course->id]);
+                return view('student.course-new', ['course' => $course]);
             })->name('course.view');
+            
+            // Old course view (preserved at /course/{course}/old)
+            Route::get('/course/{course:slug}/old', function (App\Models\Course $course) {
+                return view('student.course', ['courseId' => $course->id]);
+            })->name('course.view.old');
             
             Route::get('/course/{course:slug}/exercises', function (App\Models\Course $course) {
                 return view('student.course-assignments', compact('course'));

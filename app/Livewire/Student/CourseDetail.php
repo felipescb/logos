@@ -145,7 +145,12 @@ class CourseDetail extends Component
 
     public function render()
     {
-        return view('livewire.student.course-detail', [
+        // Check if we should use the old course view
+        $viewName = request()->routeIs('student.course.view.old') 
+            ? 'livewire.student.course-detail' 
+            : 'livewire.student.course-detail-new';
+        
+        return view($viewName, [
             'course' => $this->course,
             'user' => $this->user,
             'activeTab' => $this->activeTab,
