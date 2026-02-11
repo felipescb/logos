@@ -17,9 +17,10 @@
 
                 <div class="flex items-center gap-3">
                     <a href="{{ route('student.dashboard') }}" class="text-sm font-medium text-[#2a2320] hover:text-[#f0552a] transition-colors">
-                        home
+                        meu aprendizado
                     </a>
-                    <a href="{{ route('settings.profile') }}" class="inline-flex items-center rounded-full bg-[#f0552a] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm hover:bg-[#f0552a]/90 transition-colors">
+                    <a href="{{ route('settings.profile') }}" class="inline-flex items-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm transition-all duration-200"
+                       style="background: linear-gradient(to right, #FD4047, #FFAF35);">
                         meu perfil
                     </a>
                 </div>

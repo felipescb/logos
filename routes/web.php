@@ -85,7 +85,12 @@ Route::middleware([SetLocale::class])->group(function () {
     Route::middleware(['auth'])->group(function () {
         Route::redirect('settings', 'settings/profile');
 
-        Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
+        // New profile view (default)
+        Route::get('settings/profile', function () {
+            return view('settings.profile-new');
+        })->name('settings.profile');
+        // Old profile view (preserved at /settings/profile/old)
+        Volt::route('settings/profile/old', 'settings.profile')->name('settings.profile.old');
         Volt::route('settings/password', 'settings.password')->name('settings.password');
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
         Volt::route('settings/notifications', 'settings.notifications')->name('settings.notifications');
@@ -188,9 +193,15 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.assignment', compact('assignment'));
             })->name('assignment.view');
             
+            // New lesson view (default)
             Route::get('/lesson/{lesson}', function (App\Models\Lesson $lesson) {
-                return view('student.lesson', compact('lesson'));
+                return view('student.lesson-new', compact('lesson'));
             })->name('lesson.view');
+            
+            // Old lesson view (preserved at /lesson/{lesson}/old)
+            Route::get('/lesson/{lesson}/old', function (App\Models\Lesson $lesson) {
+                return view('student.lesson', compact('lesson'));
+            })->name('lesson.view.old');
         });
         
         // Professor routes (professor-only)

@@ -37,6 +37,7 @@ class CourseDetail extends Component
             'modules.lessons' => function ($query) {
                 $query->orderBy('order');
             },
+            'modules.primaryProfessor',
             'assignments.lesson',
             'professors'
         ])->findOrFail($courseId);
@@ -64,7 +65,7 @@ class CourseDetail extends Component
     public function selectModule($moduleId)
     {
         $this->selectedModule = $this->course->modules->find($moduleId);
-        $this->activeTab = 'module-lessons';
+        $this->activeTab = 'lessons'; // Keep on lessons tab, view will show module content
     }
 
     public function backToModules()
