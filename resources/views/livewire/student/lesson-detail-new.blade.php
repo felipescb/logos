@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-6xl py-8 px-4 md:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
             {{-- Left Column (5/7 width) - Video Player Area --}}
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5 relative">
                 {{-- Back Button --}}
                 <a href="{{ route('student.course.view', $lesson->course) }}" 
                    class="inline-flex items-center mb-6 text-white/70 hover:text-white transition-colors">
@@ -141,18 +141,10 @@
                 @endif
                 
                 {{-- Next Lessons Button --}}
-                @php
-                    $nextLesson = $this->getNextLesson();
-                @endphp
-                @if($nextLesson)
-                    <div class="flex justify-end mt-6">
-                        <a href="{{ route('student.lesson.view', $nextLesson->id) }}" 
-                           class="inline-flex items-center px-8 py-4 text-white font-bold uppercase tracking-wide rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
-                           style="background: linear-gradient(to right, #FD4047, #FFAF35);">
-                            PRÓXIMAS AULAS
-                        </a>
-                    </div>
-                @endif
+                <a href="{{ route('student.course.view', $lesson->course) }}" 
+                   class="absolute bottom-4 right-4 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#FD4047] to-[#FFAF35] px-8 py-4 text-sm font-bold uppercase tracking-wide text-white shadow-lg hover:shadow-xl transition-all duration-300">
+                    PRÓXIMAS AULAS
+                </a>
             </div>
             
             {{-- Right Column (2/7 width) - Course Content Sidebar --}}
