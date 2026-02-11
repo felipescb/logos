@@ -20,24 +20,39 @@
                             Um curso voltado para a capacitação de agentes culturais <br /> universitários, articulando teoria e
                             prática no desenvolvimento de <br /> projetos culturais reais conectados aos territórios da Bahia.
                         </p>
-                        <div class="relative inline-flex items-center gap-4 rounded bg-white px-4 py-3 text-[#2a2320] before:absolute before:right-0 before:top-0 before:h-full before:w-6 before:skew-x-[-18deg] before:bg-[#f8c34f] before:content-['']">
-                            <div class="flex h-10 w-20 items-center justify-center text-xs font-semibold uppercase text-[#2a2320]/70">
-                                <x-logos.partners.ufba />
-                            </div>
-                            <div class="flex h-10 w-20 items-center justify-center text-xs font-semibold uppercase text-[#2a2320]/70">
-                                <x-logos.partners.facom />
-                            </div>
-                            <div class="flex h-10 w-20 items-center justify-center text-xs font-semibold uppercase text-[#2a2320]/70">
-                                <x-logos.partners.logos-cultura />
-                            </div>
-                            <div class="flex h-10 w-20 items-center justify-center text-xs font-semibold uppercase text-[#2a2320]/70">
-                                <x-logos.partners.pnab-aldir-blanc />
-                            </div>
-                            <div class="flex h-10 w-20 items-center justify-center text-xs font-semibold uppercase text-[#2a2320]/70">
-                                <x-logos.partners.ministerio-cultura-brasil />
-                            </div>
-                            <div class="flex h-10 w-20 items-center justify-center text-xs font-semibold uppercase text-[#2a2320]/70">
-                                <x-logos.partners.governo-bahia />
+                        <div class="relative -ml-4 md:-ml-8 bg-white px-4 md:px-8 py-4 text-[#2a2320]">
+                            <div class="absolute -right-6 top-0 h-full w-6 bg-[#f8c34f]" style="clip-path: polygon(0 0, 100% 50%, 0 100%);"></div>
+                            <div class="flex flex-col md:flex-row">
+                                <!-- REALIZAÇÃO -->
+                                <div class="flex-1">
+                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
+                                    <div class="flex flex-wrap items-center gap-6 md:gap-8">
+                                        <div class="flex w-[35px] h-[54px] items-center justify-center">
+                                            <x-logos.partners.ufba />
+                                        </div>
+                                        <div class="flex w-[96px] h-[41px]  items-center justify-center">
+                                            <x-logos.partners.facom />
+                                        </div>
+                                        <div class="flex w-[91px] h-[30px]  items-center justify-center">
+                                            <x-logos.partners.logos-cultura />
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- APOIO FINANCEIRO -->
+                                <div class="flex-1">
+                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
+                                    <div class="flex flex-wrap items-center gap-6 md:gap-8">
+                                        <div class="flex w-[133px] h-[47px]  items-center justify-center">
+                                            <x-logos.partners.pnab-aldir-blanc />
+                                        </div>
+                                        <div class="flex w-[102px] h-[80px]  items-center justify-center">
+                                            <x-logos.partners.ministerio-cultura-brasil />
+                                        </div>
+                                        <div class="flex w-[191px] h-[62px] items-center justify-center">
+                                            <x-logos.partners.governo-bahia />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                                 </div>
