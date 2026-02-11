@@ -9,10 +9,10 @@
             <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
                 <a href="{{ route('student.dashboard') }}" class="flex items-center gap-2 font-semibold">
                     <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white">
-                        <span class="sr-only">Logos</span>
+                        <span class="sr-only">CursosEad</span>
                         <x-brand.logo class="h-8 w-8" />
                     </span>
-                    <span class="text-sm uppercase tracking-[0.2em] text-[#2a2320]">logos</span>
+                    <span class="text-[38px] font-bold text-black off-tracking-[0.2em]">CursosEad</span>
                 </a>
 
                 <div class="flex items-center gap-3">
