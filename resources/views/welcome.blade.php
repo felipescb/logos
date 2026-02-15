@@ -45,7 +45,7 @@
                 class="bg-[#e54a2a] text-white bg-no-repeat"
                 style="background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right; min-height: 527px;"
             >
-                <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
+                <div class="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
                     <div class="space-y-6 mt-8">
                         <h1 class="text-4xl font-bold uppercase leading-10">
                             Formação em Economia Criativa <br /> e Gestão de Projetos Culturais
@@ -231,7 +231,7 @@
                 style="background-image: url('/images/home/overlay_side.png'), url('/images/home/overlay_orange_bg.png'); 
                 background-position: left center, right center; background-repeat: no-repeat, no-repeat; background-size: 70%, auto; min-height: 50px;"
             >
-                <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
+                <div class="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
                     <h2 class="text-center text-3xl font-bold uppercase mb-8">Formulário de Inscrição</h2>
                     <div class="flex justify-center">
                         <div class="relative w-full max-w-xl bg-white rounded-tl-2xl rounded-br-2xl p-8 shadow-xl border-t-[6px] border-r-[6px] border-[#e54a2a] overflow-hidden"
