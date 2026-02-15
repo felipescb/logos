@@ -13,6 +13,7 @@
             <a href="{{ route('sobre') }}" class="hover:text-[#f0552a]">sobre</a>
             <a href="{{ route('home') }}#curso" class="hover:text-[#f0552a]">cursos</a>
             <a href="{{ route('home') }}#contato" class="hover:text-[#f0552a]">contato</a>
+            <a href="{{ route('login') }}" class="hover:text-[#f0552a]">login</a>
         </nav>
 
         {{-- <div class="flex items-center gap-3">

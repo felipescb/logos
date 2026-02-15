@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.auth')] class extends Component {
+new #[Layout('components.layouts.public-auth')] class extends Component {
     public string $email = '';
 
     /**
@@ -22,28 +22,34 @@ new #[Layout('components.layouts.auth')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('auth.forgot_password')" :description="__('auth.forgot_password_description')" />
+<div class="flex w-full max-w-md flex-col items-center gap-8">
+    <div class="w-full rounded-3xl bg-white px-8 py-8 shadow-sm">
+        <h2 class="text-xl font-bold text-[#2a2320] mb-2">Recuperar senha</h2>
+        <p class="text-sm text-[#6b6b6b] mb-6">Para recuperar sua senha, digite o e-mail cadastrado.</p>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+        <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-    <form wire:submit="sendPasswordResetLink" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('auth.email_address')"
-            type="email"
-            required
-            autofocus
-            placeholder="email@example.com"
-        />
+        <form wire:submit="sendPasswordResetLink" class="flex flex-col gap-5 text-left">
+            <div class="space-y-2">
+                <label for="email" class="text-sm font-semibold text-[#2a2320]">E-mail*</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    wire:model="email"
+                    required
+                    autofocus
+                    autocomplete="email"
+                    class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
+                >
+                @error('email')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <flux:button variant="primary" type="submit" class="w-full">{{ __('auth.email_password_reset_link') }}</flux:button>
-    </form>
-
-    <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-400">
-        <span>{{ __('auth.or_return_to') }}</span>
-        <flux:link :href="route('login')" wire:navigate>{{ __('auth.log_in') }}</flux:link>
+            <button type="submit" class="mt-2 w-full rounded-full bg-[#f6a23a] px-6 py-3 text-base font-semibold text-white uppercase">
+                Avançar
+            </button>
+        </form>
     </div>
 </div>

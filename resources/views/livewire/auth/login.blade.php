@@ -118,10 +118,10 @@ new #[Layout('components.layouts.public-auth')] class extends Component {
             </button>
         </form>
 
-        @if (Route::has('register'))
+        @if (Route::has('password.request'))
             <p class="mt-4 text-center text-sm text-[#f0552a]">
-                Ainda não tem cadastro?
-                <a class="font-semibold hover:underline" href="{{ route('register') }}">Clique Aqui.</a>
+                Esqueceu a senha?
+                <a class="font-semibold hover:underline" href="{{ route('password.request') }}">Clique Aqui.</a>
             </p>
         @endif
     </div>
