@@ -7,7 +7,7 @@
         @include('partials.home-navbar')
 
         <main class="bg-[#f8c34f] text-[#2a2320] flex-1">
-            <div class="mx-auto flex max-w-6xl items-center justify-center px-4 py-12 md:px-8 md:py-16">
+            <div class="mx-auto flex max-w-7xl items-center justify-center px-4 py-12 md:px-8 md:py-16">
                 {{ $slot }}
             </div>
         </main>

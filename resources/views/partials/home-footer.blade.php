@@ -3,7 +3,7 @@
     class="bg-[#f0552a] text-white"
     style="min-height: 120px;"
 >
-    <div class="mx-auto grid max-w-6xl px-4 py-12 md:grid-cols-8">
+    <div class="mx-auto grid max-w-7xl px-4 py-12 md:grid-cols-8">
         <div class="md:col-span-2">
             {{-- <h3 class="text-sm font-semibold uppercase tracking-[0.25em] text-white/80">Contato</h3>
             <p class="mt-4 text-sm">logos.ufba@gmail.com</p>
