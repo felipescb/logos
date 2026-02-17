@@ -23,7 +23,7 @@
                             <div class="flex w-[160px] h-[67px]  items-center justify-center">
                                 <x-logos.partners.facom />
                             </div>
-                            <div class="flex w-[148px] h-[50px]  items-center justify-center">
+                            <div class="flex w-[147px] h-[49px]  items-center justify-center">
                                 <x-logos.partners.logos-cultura />
                             </div>
                         </div>
@@ -32,7 +32,7 @@
                     <div class="off-flex-1">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
                         <div class="flex flex-wrap items-center gap-6">
-                            <div class="flex w-[136px] h-[76px]  items-center justify-center">
+                            <div class="flex w-[135px] h-[76px]  items-center justify-center">
                                 <x-logos.partners.pnab-aldir-blanc />
                             </div>
                             <div class="flex w-[165px] h-[87px]  items-center justify-center">
