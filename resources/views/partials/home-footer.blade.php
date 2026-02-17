@@ -17,13 +17,13 @@
                     <div class="off-flex-1 mr-[45px]">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
                         <div class="flex flex-wrap items-center gap-6">
-                            <div class="flex w-[45px] h-[69px] items-center justify-center">
+                            <div class="flex w-[50px] h-[77px] items-center justify-center">
                                 <x-logos.partners.ufba />
                             </div>
-                            <div class="flex w-[126px] h-[53px]  items-center justify-center">
+                            <div class="flex w-[141px] h-[59px]  items-center justify-center">
                                 <x-logos.partners.facom />
                             </div>
-                            <div class="flex w-[117px] h-[39px]  items-center justify-center">
+                            <div class="flex w-[131px] h-[44px]  items-center justify-center">
                                 <x-logos.partners.logos-cultura />
                             </div>
                         </div>
@@ -32,13 +32,13 @@
                     <div class="off-flex-1">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
                         <div class="flex flex-wrap items-center gap-6">
-                            <div class="flex w-[107px] h-[60px]  items-center justify-center">
+                            <div class="flex w-[120px] h-[67px]  items-center justify-center">
                                 <x-logos.partners.pnab-aldir-blanc />
                             </div>
-                            <div class="flex w-[130px] h-[69px]  items-center justify-center">
+                            <div class="flex w-[146px] h-[77px]  items-center justify-center">
                                 <x-logos.partners.ministerio-cultura-brasil />
                             </div>
-                            <div class="flex w-[122px] h-[40px] items-center justify-center">
+                            <div class="flex w-[137px] h-[45px] items-center justify-center">
                                 <x-logos.partners.governo-bahia />
                             </div>
                         </div>
