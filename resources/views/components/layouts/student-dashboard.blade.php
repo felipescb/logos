@@ -5,7 +5,7 @@
     </head>
     <body class="bg-[#2a2320] text-white antialiased">
         {{-- White Header (matching home pattern) --}}
-        <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-black/5">
+        <header class="relative z-50 bg-white/95 backdrop-blur border-b border-black/5">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
                 <a href="{{ route('student.dashboard') }}" class="flex items-center gap-2 font-semibold">
                     <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white">
@@ -27,13 +27,24 @@
             </div>
         </header>
 
+        {{-- Floating Menu --}}
+        <x-student.floating-menu />
+
         {{-- Dark Gray Main Content with Orange Overlay Background --}}
-        <main class="bg-[#2a2320] min-h-screen relative bg-no-repeat"
-              style="background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right; background-size: contain;">
+        <main id="main-content" class="bg-[#2a2320] min-h-screen relative bg-no-repeat transition-all duration-300"
+              style="off-background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right; background-size: contain;">
             <div class="relative z-10">
                 {{ $slot }}
             </div>
         </main>
+
+        {{-- Background Filler Image Before Footer --}}
+        <div class="relative w-full bg-[#2a2320]">
+            <img src="/images/lay/background_student_filler.png" 
+                 alt="" 
+                 class="w-full h-auto object-cover"
+                 style="display: block;">
+        </div>
 
         {{-- Orange Footer --}}
         @include('partials.home-footer')

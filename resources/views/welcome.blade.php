@@ -6,7 +6,7 @@
     <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
         @include('partials.home-navbar')
 
-        <main id="home">
+        <main id="home" class="pt-[57px]">
             @php
                 $professors = [
                     [

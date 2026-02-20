@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-black/5">
+<header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-b border-black/5">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
         <a href="{{ route('home') }}" class="flex items-center gap-2 font-semibold">
             <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white">

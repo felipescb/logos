@@ -6,7 +6,7 @@
     <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
         @include('partials.home-navbar')
 
-        <main>
+        <main class="pt-[57px]">
             <section
                 class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
                 style="background-image: url('/images/home/rainbow_down.png'); background-position: right bottom;"

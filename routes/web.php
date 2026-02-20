@@ -91,9 +91,19 @@ Route::middleware([SetLocale::class])->group(function () {
         })->name('settings.profile');
         // Old profile view (preserved at /settings/profile/old)
         Volt::route('settings/profile/old', 'settings.profile')->name('settings.profile.old');
-        Volt::route('settings/password', 'settings.password')->name('settings.password');
+        // New password view (default) - uses student dashboard layout
+        Route::get('settings/password', function () {
+            return view('settings.password-new');
+        })->name('settings.password');
+        // Old password view (preserved at /settings/password/old)
+        Volt::route('settings/password/old', 'settings.password-old')->name('settings.password.old');
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
-        Volt::route('settings/notifications', 'settings.notifications')->name('settings.notifications');
+        // New notifications view (default) - uses student dashboard layout
+        Route::get('settings/notifications', function () {
+            return view('settings.notifications-new');
+        })->name('settings.notifications');
+        // Old notifications view (preserved at /settings/notifications/old)
+        Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
         
         // File attachment download route (authorization handled in controller)
         Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
