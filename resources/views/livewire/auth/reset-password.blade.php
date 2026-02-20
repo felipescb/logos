@@ -75,7 +75,7 @@ new #[Layout('components.layouts.public-auth')] class extends Component {
 
         <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-        <form wire:submit="resetPassword" class="flex flex-col gap-5 text-left">
+        <form wire:submit="resetPassword" method="POST" class="flex flex-col gap-5 text-left">
             <!-- Email Address -->
             <div class="space-y-2">
                 <label for="email" class="text-sm font-semibold text-[#2a2320]">E-mail*</label>

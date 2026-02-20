@@ -14,6 +14,7 @@ use App\Livewire\Student\AssignmentSubmission;
 use App\Livewire\Admin\UserManagement;
 use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\URL;
 use App\Mail\Transport\SendGridTransport;
 
 // Notification Events
@@ -46,6 +47,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Force HTTPS in production so Livewire/Vite assets load correctly
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Set Carbon's default locale based on app locale
         Carbon::setLocale(config('app.locale', 'pt_BR'));
         

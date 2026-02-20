@@ -43,7 +43,7 @@ new #[Layout('components.layouts.public-auth')] class extends Component {
     <div class="w-full max-w-md rounded-[32px] bg-white px-8 py-8 shadow-sm">
         <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-        <form wire:submit="register" class="flex flex-col gap-5 text-left">
+        <form wire:submit="register" method="POST" class="flex flex-col gap-5 text-left">
             <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-2">
                     <label for="first_name" class="text-sm font-semibold text-[#6b6b6b]">Nome</label>
