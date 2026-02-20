@@ -18,6 +18,7 @@ class AssignmentCreatedNotification extends Notification implements ShouldQueue
     public function __construct(
         public Assignment $assignment
     ) {
+        $this->locale = config('app.locale', 'pt_BR');
     }
 
     /**

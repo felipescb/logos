@@ -19,6 +19,7 @@ class CourseEnrollmentNotification extends Notification implements ShouldQueue
         public Course $course,
         public string $role
     ) {
+        $this->locale = config('app.locale', 'pt_BR');
     }
 
     /**

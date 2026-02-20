@@ -18,6 +18,7 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
     public function __construct(
         public Submission $submission
     ) {
+        $this->locale = config('app.locale', 'pt_BR');
     }
 
     /**

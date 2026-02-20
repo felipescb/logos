@@ -18,6 +18,7 @@ class AnnouncementCreatedNotification extends Notification implements ShouldQueu
     public function __construct(
         public Announcement $announcement
     ) {
+        $this->locale = config('app.locale', 'pt_BR');
     }
 
     /**
