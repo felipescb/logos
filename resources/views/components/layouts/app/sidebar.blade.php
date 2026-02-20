@@ -288,7 +288,6 @@
         {{ $slot }}
 
         @fluxScripts
-        @livewireScripts
         
         <script>
             // Force sidebar to full height after page load
