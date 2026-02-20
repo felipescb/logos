@@ -79,7 +79,7 @@ new #[Layout('components.layouts.public-auth')] class extends Component {
     <div class="w-full max-w-md rounded-[32px] bg-white px-8 py-8 shadow-sm">
         <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-        <form wire:submit="login" method="POST" class="flex flex-col gap-5 text-left">
+        <form wire:submit="login" class="flex flex-col gap-5 text-left">
             <div class="space-y-2">
                 <label for="email" class="text-sm font-semibold text-[#6b6b6b]">E-mail</label>
                 <input
