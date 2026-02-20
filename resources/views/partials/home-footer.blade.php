@@ -3,14 +3,14 @@
     class="bg-[#f0552a] text-white"
     style="min-height: 120px;"
 >
-    <div class="mx-auto grid max-w-7xl px-4 py-12 md:grid-cols-9">
+    <div class="mx-auto grid max-w-7xl px-4 py-12 md:grid-cols-12">
         <div class="md:col-span-2">
             {{-- <h3 class="text-sm font-semibold uppercase tracking-[0.25em] text-white/80">Contato</h3>
             <p class="mt-4 text-sm">logos.ufba@gmail.com</p>
             <p class="text-sm">(75) 9 9854-8767</p> --}}
         </div>
 
-        <div class="md:col-span-7">
+        <div class="md:col-span-10">
             <div class="relative bg-white px-4 py-4 text-[#2a2320] rounded-3xl">
                 <div class="flex flex-col md:flex-row">
                     <!-- REALIZAÇÃO -->
