@@ -22,19 +22,37 @@
         @if(app()->environment('production'))
         <script>
             // Check if Livewire loaded, if not, load from CDN
-            window.addEventListener('DOMContentLoaded', function() {
-                setTimeout(function() {
+            (function() {
+                function loadLivewireFromCDN() {
                     if (typeof window.Livewire === 'undefined') {
                         console.warn('Livewire not loaded from local route, trying CDN fallback...');
                         var script = document.createElement('script');
-                        script.src = 'https://cdn.jsdelivr.net/npm/livewire@3.6.4/dist/livewire.min.js';
+                        script.type = 'text/javascript';
+                        script.src = 'https://unpkg.com/livewire@3.6.4/dist/livewire.min.js';
+                        script.crossOrigin = 'anonymous';
                         script.onerror = function() {
                             console.error('Failed to load Livewire from CDN. Please configure your server to route /livewire/* through Laravel.');
                         };
+                        script.onload = function() {
+                            console.log('Livewire loaded successfully from CDN fallback');
+                            // Re-initialize Livewire if needed
+                            if (window.Livewire && typeof window.Livewire.start === 'function') {
+                                window.Livewire.start();
+                            }
+                        };
                         document.head.appendChild(script);
                     }
-                }, 1000);
-            });
+                }
+                
+                // Check immediately
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function() {
+                        setTimeout(loadLivewireFromCDN, 500);
+                    });
+                } else {
+                    setTimeout(loadLivewireFromCDN, 500);
+                }
+            })();
         </script>
         @endif
     </body>
