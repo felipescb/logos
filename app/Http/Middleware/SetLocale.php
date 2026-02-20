@@ -18,6 +18,11 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Skip locale setting for Livewire asset routes (they need to return JavaScript, not HTML)
+        if (str_starts_with($request->path(), 'livewire/')) {
+            return $next($request);
+        }
+        
         $originalLocale = app()->getLocale() ?? 'en';
         
         // Check if user has a preferred language in session
