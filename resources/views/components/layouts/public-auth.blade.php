@@ -17,5 +17,25 @@
 
         @fluxScripts
         @livewireScripts
+        
+        {{-- Fallback to CDN if local Livewire route fails (production server issue) --}}
+        @if(app()->environment('production'))
+        <script>
+            // Check if Livewire loaded, if not, load from CDN
+            window.addEventListener('DOMContentLoaded', function() {
+                setTimeout(function() {
+                    if (typeof window.Livewire === 'undefined') {
+                        console.warn('Livewire not loaded from local route, trying CDN fallback...');
+                        var script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/npm/livewire@3.6.4/dist/livewire.min.js';
+                        script.onerror = function() {
+                            console.error('Failed to load Livewire from CDN. Please configure your server to route /livewire/* through Laravel.');
+                        };
+                        document.head.appendChild(script);
+                    }
+                }, 1000);
+            });
+        </script>
+        @endif
     </body>
 </html>
