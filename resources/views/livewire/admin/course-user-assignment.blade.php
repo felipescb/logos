@@ -2,7 +2,7 @@
     <!-- User Assignment Modal -->
     @if($showModal)
     <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999]" style="background-color: rgba(0, 0, 0, 0.5);" wire:click="closeModal">
-        <div class="relative top-10 mx-auto p-6 border max-w-6xl w-full shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop>
+        <div class="relative top-10 mx-auto p-6 border max-w-7xl w-full shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop>
             <div class="flex items-center justify-between mb-6">
                 <h3 class="text-lg font-semibold text-gray-900">{{ __('admin.assign_users_to_course') }}: {{ $course->name }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">

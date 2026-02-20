@@ -302,14 +302,10 @@
     const savedPosition = localStorage.getItem('floatingMenuPosition');
     const isMinimized = savedState !== 'expanded'; // Default to minimized if no saved state
     
-    // Adjust main content margin
-    const mainContent = document.getElementById('main-content');
-    
     if (isMinimized) {
         container.classList.add('hidden');
         container.classList.add('-translate-x-full');
         minimized.classList.remove('hidden');
-        if (mainContent) mainContent.style.marginLeft = '0';
         if (savedPosition) {
             const pos = JSON.parse(savedPosition);
             minimized.style.left = pos.x + 'px';
@@ -319,18 +315,10 @@
         container.classList.remove('hidden');
         container.classList.remove('-translate-x-full');
         minimized.classList.add('hidden');
-        if (mainContent && parseInt(container.style.left) <= 0) {
-            mainContent.style.marginLeft = '320px';
-        }
         if (savedPosition) {
             const pos = JSON.parse(savedPosition);
             container.style.left = pos.x + 'px';
             container.style.top = (pos.y || 120) + 'px';
-            if (mainContent && pos.x <= 0) {
-                mainContent.style.marginLeft = '320px';
-            }
-        } else if (mainContent) {
-            mainContent.style.marginLeft = '320px';
         }
     }
     
@@ -351,11 +339,6 @@
             container.style.top = minPos.y + 'px';
             container.classList.remove('hidden');
             
-            // Adjust main content margin if menu is on the left
-            if (mainContent && minPos.x <= 0) {
-                mainContent.style.marginLeft = '320px';
-            }
-            
             // Trigger animation by removing translate class
             setTimeout(() => {
                 container.classList.remove('-translate-x-full');
@@ -372,11 +355,6 @@
             };
             
             container.classList.add('-translate-x-full');
-            
-            // Remove main content margin
-            if (mainContent && currentPos.x <= 0) {
-                mainContent.style.marginLeft = '0';
-            }
             
             setTimeout(() => {
                 container.classList.add('hidden');

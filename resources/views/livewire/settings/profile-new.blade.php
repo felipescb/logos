@@ -192,7 +192,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="mx-auto max-w-6xl py-8 px-4 md:px-8">
+<div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
         <form wire:submit="updateProfileInformation" class="space-y-8">
             {{-- Informações Básicas --}}
             <div>

@@ -6,7 +6,7 @@
     <body class="bg-[#2a2320] text-white antialiased">
         {{-- White Header (matching home pattern) --}}
         <header class="relative z-50 bg-white/95 backdrop-blur border-b border-black/5">
-            <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8">
+            <div class="mx-auto flex max-w-7xl items-center justify-between px-4 md:px-8">
                 <a href="{{ route('student.dashboard') }}" class="flex items-center gap-2 font-semibold">
                     <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white">
                         <span class="sr-only">CursosEad</span>

@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-[#2a2320]">
-    <div class="mx-auto max-w-6xl py-8 px-4 md:px-8">
+    <div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
             {{-- Left Column (5/7 width) - Course Info, Progress, Announcements, Modules --}}
             <div class="lg:col-span-5 space-y-6">
@@ -257,10 +257,10 @@
                                 class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 {{ $activeTab === 'lessons' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white hover:text-white' }}">
                             Aulas
                         </button>
-                        <button wire:click="setActiveTab('assignments')" 
-                                class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 {{ $activeTab === 'assignments' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white hover:text-white' }}">
+                        <a href="{{ route('student.course.assignments.list', $course) }}" 
+                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white text-center">
                             Tarefas
-                        </button>
+                        </a>
                         <button wire:click="setActiveTab('discussion')" 
                                 class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 {{ $activeTab === 'discussion' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white hover:text-white' }}">
                             Discussão

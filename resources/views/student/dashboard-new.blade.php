@@ -1,5 +1,5 @@
 <x-layouts.student-dashboard :title="__('student.student_dashboard')">
-    <div class="mx-auto max-w-6xl px-4 py-8 md:px-8">
+    <div class="mx-auto max-w-7xl px-4 py-8 md:px-8">
         {{-- Greeting --}}
         <div class="mb-8">
             <h1 class="text-4xl font-bold uppercase mb-2">Olá, {{ auth()->user()->name }}!</h1>

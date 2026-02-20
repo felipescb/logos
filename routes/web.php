@@ -199,9 +199,20 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.course-assignments', compact('course'));
             })->name('course.assignments');
             
+            // Course assignments list page
+            Route::get('/course/{course:slug}/assignments', function (App\Models\Course $course) {
+                return view('student.assignments', compact('course'));
+            })->name('course.assignments.list');
+            
+            // Single assignment detail view (default)
             Route::get('/assignment/{assignment}', function (App\Models\Assignment $assignment) {
                 return view('student.assignment', compact('assignment'));
             })->name('assignment.view');
+            
+            // Old assignment view (preserved at /assignment/{assignment}/old)
+            Route::get('/assignment/{assignment}/old', function (App\Models\Assignment $assignment) {
+                return view('student.assignment', compact('assignment'));
+            })->name('assignment.view.old');
             
             // New lesson view (default)
             Route::get('/lesson/{lesson}', function (App\Models\Lesson $lesson) {

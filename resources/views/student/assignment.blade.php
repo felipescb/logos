@@ -5,11 +5,12 @@
         :subtitle="__('student.assignment')"
         :image="$course->image_url"
         :image-alt="$course->name"
-        :back-url="route('student.course.view', $course)"
+        :back-url="route('student.course.assignments.list', $course)"
         :show-breadcrumb="true"
         :breadcrumb-items="[
             ['url' => route('student.dashboard'), 'label' => __('student.dashboard')],
             ['url' => route('student.course.view', $course), 'label' => $course->name],
+            ['url' => route('student.course.assignments.list', $course), 'label' => __('student.assignments')],
             ['url' => '#', 'label' => __('student.assignment_details')],
         ]"
     >
