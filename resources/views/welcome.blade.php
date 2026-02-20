@@ -54,7 +54,7 @@
                             Um curso voltado para a capacitação de agentes culturais <br /> universitários, articulando teoria e
                             prática no desenvolvimento de <br /> projetos culturais reais conectados aos territórios da Bahia.
                         </p>
-                        <div class="relative ml-[-450px] bg-white px-4 md:px-8 py-4 text-[#2a2320] max-w-[1250px]">
+                        <div class="relative ml-[-450px] bg-white px-4 md:px-8 py-4 text-[#2a2320] max-w-[1431px]">
                             <div class="absolute right-[-13px] top-0 h-full w-6 bg-[#f8c34f]" style="clip-path: polygon(0 0, 60% 0, 100% 100%, 40% 100%);"></div>
                             <div class="flex flex-col-reverse md:flex-row-reverse">
                                 <!-- REALIZAÇÃO -->
