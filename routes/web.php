@@ -7,7 +7,10 @@ use App\Http\Middleware\SetLocale;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\FileAttachmentController;
 
-// Apply SetLocale middleware to all web routes
+// Livewire routes must be registered BEFORE SetLocale middleware
+// They are automatically registered by LivewireServiceProvider, but we ensure they work
+
+// Apply SetLocale middleware to all web routes (Livewire routes are excluded in SetLocale middleware)
 Route::middleware([SetLocale::class])->group(function () {
     // Language switching route
     Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
