@@ -57,12 +57,28 @@ class AssignmentDetail extends Component
 
     public function submitAssignment()
     {
-        $this->validate();
+        // Validate that either content or files are provided
+        $this->validate([
+            'content' => 'nullable|string',
+            'files.*' => 'nullable|max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
+        ]);
+
+        // Check if at least content or files are provided
+        $hasContent = !empty(trim($this->content ?? ''));
+        $hasFiles = !empty($this->files) && count($this->files) > 0;
+        
+        // Also check if there are existing files attached to the submission
+        $hasExistingFiles = $this->submission && $this->submission->fileAttachments && $this->submission->fileAttachments->count() > 0;
+
+        if (!$hasContent && !$hasFiles && !$hasExistingFiles) {
+            $this->addError('content', 'Você deve fornecer pelo menos uma resposta em texto ou anexar pelo menos um arquivo.');
+            return;
+        }
 
         if ($this->submission) {
             // Update existing submission
             $this->submission->update([
-                'content' => $this->content,
+                'content' => $this->content ?? '',
                 'submitted_at' => now(),
             ]);
         } else {
@@ -70,19 +86,21 @@ class AssignmentDetail extends Component
             $this->submission = Submission::create([
                 'assignment_id' => $this->assignment->id,
                 'user_id' => $this->user->id,
-                'content' => $this->content,
+                'content' => $this->content ?? '',
                 'submitted_at' => now(),
             ]);
         }
 
         // Handle file uploads if any
-        if (!empty($this->files)) {
-            $this->validate(['files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv']);
+        if ($hasFiles) {
             $this->uploadFiles();
         }
 
         $this->dispatch('assignment-submitted');
         session()->flash('message', __('student.assignment_submitted_successfully'));
+        
+        // Reload the page to show updated submission
+        return $this->redirect(route('assignment.view', $this->assignment->id), navigate: true);
     }
 
     public function uploadFiles()

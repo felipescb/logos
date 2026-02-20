@@ -159,7 +159,7 @@
                                         </div>
                                     </div>
                                     <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
-                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Arquivos</div>
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Material</div>
                                         <div class="bg-white px-4 py-3">
                                             @if($assignment->fileAttachments && $assignment->fileAttachments->count() > 0)
                                                 <div class="space-y-2">
