@@ -9,18 +9,23 @@ use App\Http\Controllers\FileAttachmentController;
 
 // Test route to verify Livewire routes work (remove after testing)
 Route::get('test-livewire-route', function () {
+    $livewireRoutes = collect(\Illuminate\Support\Facades\Route::getRoutes())
+        ->filter(fn($route) => str_starts_with($route->uri(), 'livewire/'))
+        ->map(fn($route) => [
+            'uri' => $route->uri(),
+            'methods' => $route->methods(),
+            'name' => $route->getName(),
+            'action' => $route->getActionName(),
+        ])
+        ->values()
+        ->toArray();
+    
     return response()->json([
         'livewire_routes_exist' => \Illuminate\Support\Facades\Route::has('livewire.update'),
-        'livewire_js_route' => route('livewire.js', [], false),
-        'all_livewire_routes' => collect(\Illuminate\Support\Facades\Route::getRoutes())
-            ->filter(fn($route) => str_starts_with($route->uri(), 'livewire/'))
-            ->map(fn($route) => [
-                'uri' => $route->uri(),
-                'methods' => $route->methods(),
-                'name' => $route->getName(),
-            ])
-            ->values()
-            ->toArray(),
+        'livewire_js_url' => url('/livewire/livewire.js'),
+        'livewire_js_route_exists' => collect($livewireRoutes)->contains(fn($r) => $r['uri'] === 'livewire/livewire.js'),
+        'all_livewire_routes' => $livewireRoutes,
+        'total_livewire_routes' => count($livewireRoutes),
     ], 200, ['Content-Type' => 'application/json']);
 })->name('test.livewire.route');
 
