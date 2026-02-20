@@ -14,5 +14,8 @@
         </main>
 
         @include('partials.home-footer')
+
+        @fluxScripts
+        @livewireScripts
     </body>
 </html>
