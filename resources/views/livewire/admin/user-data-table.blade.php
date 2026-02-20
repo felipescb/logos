@@ -42,10 +42,10 @@
         <!-- Role Filter -->
         <div class="w-48">
             <flux:select wire:model.live="role" placeholder="All Roles">
-                <flux:option value="">All Roles</flux:option>har
-                <flux:option value="admin">{{ __('admin.roles.admin') }}</flux:option>
-                <flux:option value="professor">{{ __('admin.roles.professor') }}</flux:option>
-                <flux:option value="student">{{ __('admin.roles.student') }}</flux:option>
+                <flux:select.option value="">All Roles</flux:select.option>
+                <flux:select.option value="admin">{{ __('admin.roles.admin') }}</flux:select.option>
+                <flux:select.option value="professor">{{ __('admin.roles.professor') }}</flux:select.option>
+                <flux:select.option value="student">{{ __('admin.roles.student') }}</flux:select.option>
             </flux:select>
         </div>
     </div>
@@ -181,9 +181,9 @@
             <flux:field>
                 <flux:label>{{ __('admin.role') }}</flux:label>
                 <flux:select wire:model="userRole" :disabled="$isCreatingUser">
-                    <flux:option value="student">{{ __('admin.roles.student') }}</flux:option>
-                    <flux:option value="professor">{{ __('admin.roles.professor') }}</flux:option>
-                    <flux:option value="admin">{{ __('admin.roles.admin') }}</flux:option>
+                    <flux:select.option value="student">{{ __('admin.roles.student') }}</flux:select.option>
+                    <flux:select.option value="professor">{{ __('admin.roles.professor') }}</flux:select.option>
+                    <flux:select.option value="admin">{{ __('admin.roles.admin') }}</flux:select.option>
                 </flux:select>
                 <flux:error name="userRole" />
             </flux:field>
@@ -243,9 +243,9 @@
             <flux:field>
                 <flux:label>{{ __('admin.role') }}</flux:label>
                 <flux:select wire:model="editRole" :disabled="$isUpdatingUser">
-                    <flux:option value="student">{{ __('admin.roles.student') }}</flux:option>
-                    <flux:option value="professor">{{ __('admin.roles.professor') }}</flux:option>
-                    <flux:option value="admin">{{ __('admin.roles.admin') }}</flux:option>
+                    <flux:select.option value="student">{{ __('admin.roles.student') }}</flux:select.option>
+                    <flux:select.option value="professor">{{ __('admin.roles.professor') }}</flux:select.option>
+                    <flux:select.option value="admin">{{ __('admin.roles.admin') }}</flux:select.option>
                 </flux:select>
                 <flux:error name="editRole" />
             </flux:field>
