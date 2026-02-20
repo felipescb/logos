@@ -261,10 +261,6 @@
                            class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white text-center">
                             Tarefas
                         </a>
-                        <button wire:click="setActiveTab('discussion')" 
-                                class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 {{ $activeTab === 'discussion' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white hover:text-white' }}">
-                            Discussão
-                        </button>
                     </div>
                     
                     {{-- Tab Content --}}

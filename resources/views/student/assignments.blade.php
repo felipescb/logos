@@ -10,16 +10,19 @@
         // Load course relationships
         $course->load(['assignments', 'professors', 'modules.lessons']);
         
-        // Get assignments for this course
-        $assignments = $course->assignments->map(function($assignment) use ($user) {
+        // Get assignments for this course with relationships
+        $assignments = $course->assignments()->with(['lesson.module'])->get()->map(function($assignment, $index) use ($user) {
             return [
                 'assignment' => $assignment,
                 'submission' => \App\Models\Submission::where([
                     'user_id' => $user->id,
                     'assignment_id' => $assignment->id
-                ])->first()
+                ])->first(),
+                'index' => $index + 1
             ];
-        })->sortBy('assignment.order');
+        })->sortBy(function($item) {
+            return $item['assignment']->order ?? $item['index'];
+        });
         
         // Calculate progress
         $totalModules = $course->isModular() ? $course->modules->count() : 0;
@@ -107,14 +110,33 @@
                             @php
                                 $assignment = $item['assignment'];
                                 $submission = $item['submission'];
+                                $index = $item['index'];
+                                
+                                // Get module and lesson info
+                                $lesson = $assignment->lesson;
+                                $module = $lesson ? $lesson->module : null;
+                                
+                                // Build title text
+                                $titleText = '';
+                                if ($module && $lesson) {
+                                    $titleText = 'CONTEÚDO DO MÓDULO ' . $module->order . ' - TAREFA ' . str_pad($index, 2, '0', STR_PAD_LEFT);
+                                } elseif ($lesson) {
+                                    $titleText = 'TAREFA ' . str_pad($index, 2, '0', STR_PAD_LEFT);
+                                } else {
+                                    $titleText = 'TAREFA ' . str_pad($index, 2, '0', STR_PAD_LEFT);
+                                }
                             @endphp
                             
                             <div class="bg-[#FFAF35] rounded-lg overflow-hidden">
+                                {{-- Header with badge and title --}}
                                 <button @click="open[{{ $assignment->id }}] = !open[{{ $assignment->id }}]" 
-                                        class="w-full p-4 flex items-center justify-between text-left">
+                                        class="w-full p-4 flex items-center justify-between text-left bg-[#FFAF35]">
                                     <div class="flex items-center space-x-3 flex-1">
-                                        <div class="text-white font-semibold text-sm">
-                                            {{ $assignment->title }}
+                                        <div class="w-8 h-8 bg-[#FD4047] rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                                            {{ $index }}
+                                        </div>
+                                        <div class="text-white font-semibold text-sm uppercase">
+                                            {{ $titleText }}
                                         </div>
                                     </div>
                                     <svg class="w-5 h-5 text-white transform transition-transform" 
@@ -124,60 +146,67 @@
                                     </svg>
                                 </button>
                                 
+                                {{-- Content area with red background --}}
                                 <div x-show="open[{{ $assignment->id }}]" 
                                      x-collapse
-                                     class="bg-white border-t border-[#FFAF35]/20">
-                                    <div class="p-4 space-y-4">
-                                        {{-- Task Fields --}}
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-xs font-semibold text-gray-700 mb-1">Tarefa</label>
-                                                <div class="text-sm text-gray-900">{{ $assignment->title }}</div>
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-gray-700 mb-1">Entrega</label>
-                                                <div class="text-sm text-gray-900">
-                                                    @if($assignment->due_date)
-                                                        {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}
-                                                    @else
-                                                        Sem prazo
-                                                    @endif
+                                     class="bg-[#FD4047]">
+                                    <div class="p-4">
+                                        <div class="grid grid-cols-[1fr_auto] gap-4 items-end">
+                                            {{-- Left side: Table structure --}}
+                                            <div class="space-y-0">
+                                                {{-- Table rows --}}
+                                                <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                                    <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Tarefa</div>
+                                                    <div class="bg-white px-4 py-3 text-gray-900 text-sm">{{ $assignment->title }}</div>
+                                                </div>
+                                                <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                                    <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Entrega</div>
+                                                    <div class="bg-white px-4 py-3 text-gray-900 text-sm">
+                                                        @if($assignment->due_date)
+                                                            {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}
+                                                        @else
+                                                            Sem prazo
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                                    <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Submissão</div>
+                                                    <div class="bg-white px-4 py-3 text-gray-900 text-sm">
+                                                        @if($submission && $submission->submitted_at)
+                                                            {{ $submission->submitted_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}
+                                                        @else
+                                                            Não enviado
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                                    <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Nota</div>
+                                                    <div class="bg-white px-4 py-3 text-gray-900 text-sm">
+                                                        @if($submission && $submission->grade !== null)
+                                                            {{ $submission->grade }}/{{ $assignment->max_grade }}
+                                                        @else
+                                                            -
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <div class="grid grid-cols-[120px_1fr]">
+                                                    <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Ações</div>
+                                                    <div class="bg-white px-4 py-3"></div>
                                                 </div>
                                             </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-gray-700 mb-1">Submissão</label>
-                                                <div class="text-sm text-gray-900">
-                                                    @if($submission && $submission->submitted_at)
-                                                        {{ $submission->submitted_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}
-                                                    @else
-                                                        Não enviado
-                                                    @endif
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-gray-700 mb-1">Nota</label>
-                                                <div class="text-sm text-gray-900">
-                                                    @if($submission && $submission->grade !== null)
-                                                        {{ $submission->grade }}/{{ $assignment->max_grade }}
-                                                    @else
-                                                        -
-                                                    @endif
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-semibold text-gray-700 mb-1">Ações</label>
-                                                <div class="flex space-x-2">
-                                                    @if($assignment->fileAttachments->count() > 0)
-                                                        <a href="{{ route('student.assignment.view', $assignment->id) }}" 
-                                                           class="inline-flex items-center px-3 py-1.5 bg-[#FD4047] text-white text-xs font-semibold rounded hover:bg-[#FD4047]/90 transition-colors">
-                                                            Material
-                                                        </a>
-                                                    @endif
+                                            
+                                            {{-- Right side: Action buttons stacked vertically, aligned to bottom --}}
+                                            <div class="flex flex-col gap-2">
+                                                @if($assignment->fileAttachments->count() > 0)
                                                     <a href="{{ route('student.assignment.view', $assignment->id) }}" 
-                                                       class="inline-flex items-center px-3 py-1.5 bg-[#FD4047] text-white text-xs font-semibold rounded hover:bg-[#FD4047]/90 transition-colors">
-                                                        Adicionar Envio
+                                                       class="inline-flex items-center justify-center px-4 py-2 bg-[#FFAF35] text-white text-xs font-semibold rounded hover:bg-[#FFAF35]/90 transition-colors whitespace-nowrap">
+                                                        Material
                                                     </a>
-                                                </div>
+                                                @endif
+                                                <a href="{{ route('student.assignment.view', $assignment->id) }}" 
+                                                   class="inline-flex items-center justify-center px-4 py-2 bg-[#FFAF35] text-white text-xs font-semibold rounded hover:bg-[#FFAF35]/90 transition-colors whitespace-nowrap">
+                                                    Adicionar Envio
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
@@ -219,10 +248,6 @@
                         <a href="{{ route('student.course.assignments.list', $course) }}" 
                            class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#FFAF35] text-white">
                             Tarefas
-                        </a>
-                        <a href="{{ route('student.course.view', $course) }}?tab=discussion" 
-                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white">
-                            Discussão
                         </a>
                     </div>
                     
