@@ -1,242 +1,416 @@
-<x-layouts.app :title="__('student.assignment_details')">
-    @php $course = $assignment->course; @endphp
-    <x-page-header
-        :title="$assignment->title"
-        :subtitle="__('student.assignment')"
-        :image="$course->image_url"
-        :image-alt="$course->name"
-        :back-url="route('student.course.assignments.list', $course)"
-        :show-breadcrumb="true"
-        :breadcrumb-items="[
-            ['url' => route('student.dashboard'), 'label' => __('student.dashboard')],
-            ['url' => route('student.course.view', $course), 'label' => $course->name],
-            ['url' => route('student.course.assignments.list', $course), 'label' => __('student.assignments')],
-            ['url' => '#', 'label' => __('student.assignment_details')],
-        ]"
-    >
-        <x-slot name="progress">
-            <x-progress-bar
-                :items="[
-                    ['label' => __('student.course'), 'value' => $course->name, 'color' => 'text-blue-600'],
-                    ['label' => __('student.due_date'), 'value' => $assignment->due_date ? $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') : __('student.no_due_date'), 'color' => 'text-red-600']
-                ]"
-            />
-        </x-slot>
-    </x-page-header>
+<x-layouts.student-dashboard :title="__('student.assignment_details')">
+    @php 
+        $course = $assignment->course;
+        $user = auth()->user();
+        
+        // Load course relationships
+        $course->load(['assignments', 'professors', 'modules.lessons']);
+        
+        // Load assignment file attachments
+        $assignment->load('fileAttachments');
+        
+        // Get submission for current assignment with relationships
+        $submission = \App\Models\Submission::where([
+            'user_id' => $user->id,
+            'assignment_id' => $assignment->id
+        ])->with('fileAttachments')->first();
+        
+        // Get assignment index
+        $assignmentIndex = $course->assignments->sortBy('order')->search(function($a) use ($assignment) {
+            return $a->id === $assignment->id;
+        });
+        $assignmentIndex = $assignmentIndex !== false ? $assignmentIndex + 1 : 1;
+        
+        // Get module and lesson info
+        $lesson = $assignment->lesson;
+        $module = $lesson ? $lesson->module : null;
+        
+        // Build title text
+        $titleText = '';
+        if ($module && $lesson) {
+            $titleText = 'CONTEÚDO DO MÓDULO ' . $module->order . ' - TAREFA ' . str_pad($assignmentIndex, 2, '0', STR_PAD_LEFT);
+        } elseif ($lesson) {
+            $titleText = 'TAREFA ' . str_pad($assignmentIndex, 2, '0', STR_PAD_LEFT);
+        } else {
+            $titleText = 'TAREFA ' . str_pad($assignmentIndex, 2, '0', STR_PAD_LEFT);
+        }
+        
+        // Calculate progress
+        $totalModules = $course->isModular() ? $course->modules->count() : 0;
+        $completedModules = 0;
+        if ($course->isModular()) {
+            foreach ($course->modules as $mod) {
+                $totalLessons = $mod->lessons->count();
+                if ($totalLessons > 0) {
+                    $completedLessons = $mod->lessons->filter(function($l) use ($user) {
+                        $p = \App\Models\LessonProgress::where(['user_id' => $user->id, 'lesson_id' => $l->id])->first();
+                        return $p && $p->is_completed;
+                    })->count();
+                    if ($completedLessons == $totalLessons) {
+                        $completedModules++;
+                    }
+                }
+            }
+        }
+        
+        $totalAssignments = $course->assignments->count();
+        $completedAssignments = \App\Models\Submission::where('user_id', $user->id)
+            ->whereHas('assignment', function ($query) use ($course) {
+                $query->where('course_id', $course->id);
+            })
+            ->count();
+    @endphp
 
-        <!-- Course Content with Sidebar -->
-        <div class="max-w-full mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-8 gap-8">
-                <!-- Main Content Area (Assignment Details) on the left -->
-                <div class="lg:col-span-6 order-2 lg:order-1">
-                    @livewire('student.assignment-detail', ['assignment' => $assignment])
-                </div>
-
-                <!-- Sidebar - Course Navigation on the right -->
-                <div class="lg:col-span-2 order-1 lg:order-2">
-                    <div class="bg-white rounded-lg shadow-sm border p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-                        <h3 class="text-sm font-semibold text-gray-900 mb-3">{{ __('student.course_content') }}</h3>
+    <div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
+            {{-- Left Column (5/7 width) - Course Info, Progress, Announcements, Assignment Details --}}
+            <div class="lg:col-span-5 space-y-6">
+                {{-- Course Info and Progress Section --}}
+                <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6">
+                    <h1 class="text-xl font-bold text-white mb-3">{{ $course->name }}</h1>
+                    @if($course->description)
+                        <p class="text-sm text-white/70 mb-4">{{ Str::limit($course->description, 150) }}</p>
+                    @endif
+                    
+                    {{-- Progress Section --}}
+                    <div class="mt-4">
+                        <h3 class="text-sm font-semibold text-white mb-3">Seu progresso</h3>
                         
-                        <!-- Professor Information -->
-                        <div class="mb-4 pb-4 border-b border-gray-200">
-                            <h4 class="text-xs font-medium text-gray-900 mb-2">{{ __('student.course_instructor') }}</h4>
-                            @if($assignment->course->isModular())
-                                <!-- Modular Course - Show all professors -->
-                                <div class="space-y-2">
-                                    @foreach($assignment->course->professors as $professor)
-                                        <div class="flex items-center space-x-2">
-                                            <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-600">
-                                                {{ substr($professor->name, 0, 1) }}
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-xs font-medium text-gray-900 truncate">{{ $professor->name }}</div>
-                                                <div class="text-xs text-gray-500 truncate">{{ $professor->email }}</div>
+                        {{-- Modules Progress --}}
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs text-white/70">Módulos</span>
+                                <span class="text-xs text-white/70">{{ $completedModules }}/{{ $totalModules }}</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
+                                     style="width: {{ $totalModules > 0 ? round(($completedModules / $totalModules) * 100) : 0 }}%"></div>
+                            </div>
+                        </div>
+                        
+                        {{-- Tasks Progress --}}
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs text-white/70">Tarefas</span>
+                                <span class="text-xs text-white/70">{{ $completedAssignments }}/{{ $totalAssignments }}</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
+                                     style="width: {{ $totalAssignments > 0 ? round(($completedAssignments / $totalAssignments) * 100) : 0 }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {{-- Announcements Section --}}
+                <div class="bg-[#FD4047] rounded-lg p-6">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                        </svg>
+                        <h2 class="text-lg font-bold text-white uppercase">ANÚCIOS DO CURSO</h2>
+                    </div>
+                    <livewire:student.announcement-display :course="$course" :limit="5" />
+                </div>
+                
+                {{-- Assignment Details Card --}}
+                <div class="bg-[#FFAF35] rounded-lg overflow-hidden">
+                    {{-- Header with badge and title --}}
+                    <div class="p-4 flex items-center justify-between bg-[#FFAF35]">
+                        <div class="flex items-center space-x-3 flex-1">
+                            <div class="w-8 h-8 bg-[#FD4047] rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                                {{ $assignmentIndex }}
+                            </div>
+                            <div class="text-white font-semibold text-sm uppercase">
+                                {{ $titleText }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {{-- Content area with red background --}}
+                    <div class="bg-[#FD4047]">
+                        <div class="p-4">
+                            <div class="grid grid-cols-[1fr_auto] gap-4 items-end">
+                                {{-- Left side: Table structure --}}
+                                <div class="space-y-0">
+                                    {{-- Table rows --}}
+                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Tarefa</div>
+                                        <div class="bg-white px-4 py-3 text-gray-900 text-sm">{{ $assignment->title }}</div>
+                                    </div>
+                                    @if($assignment->description && trim($assignment->description) !== '')
+                                        <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                            <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Descrição</div>
+                                            <div class="bg-white px-4 py-3">
+                                                <div class="text-gray-900 text-sm leading-relaxed">
+                                                    {!! nl2br(e($assignment->description)) !!}
+                                                </div>
                                             </div>
                                         </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <!-- Single Course - Show main professor -->
-                                @if($assignment->course->professors->count() > 0)
-                                    @php $mainProfessor = $assignment->course->professors->first(); @endphp
-                                    <div class="flex items-center space-x-2">
-                                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-600">
-                                            {{ substr($mainProfessor->name, 0, 1) }}
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-xs font-medium text-gray-900 truncate">{{ $mainProfessor->name }}</div>
-                                            <div class="text-xs text-gray-500 truncate">{{ $mainProfessor->email }}</div>
+                                    @endif
+                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Entrega</div>
+                                        <div class="bg-white px-4 py-3 text-gray-900 text-sm">
+                                            @if($assignment->due_date)
+                                                {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}
+                                            @else
+                                                Sem prazo
+                                            @endif
                                         </div>
                                     </div>
-                                @else
-                                    <div class="text-xs text-gray-500">{{ __('student.no_instructor_assigned') }}</div>
-                                @endif
-                            @endif
-                        </div>
-                        
-                        <!-- Navigation Tabs -->
-                        <div class="flex space-x-1 mb-3 bg-gray-100 rounded-lg p-1">
-                            <a href="{{ route('student.course.view', $course) }}?tab=lessons" 
-                               class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900">
-                                {{ __('student.lessons') }}
-                            </a>
-                            <a href="{{ route('student.course.view', $course) }}?tab=assignments" 
-                               class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 bg-white text-blue-600 shadow-sm">
-                                {{ __('student.assignments') }}
-                            </a>
-                        </div>
-
-                        <!-- Lessons List (supports modular grouping) -->
-                        @if($assignment->course->isModular())
-                            <div class="space-y-2" x-data="{ open: {} }">
-                                @foreach($assignment->course->modules->sortBy('order') as $mod)
-                                    @php
-                                        $total = $mod->lessons->count();
-                                        $done = $mod->lessons->filter(function($l){
-                                            $p = \App\Models\LessonProgress::where(['user_id'=>auth()->id(),'lesson_id'=>$l->id])->first();
-                                            return $p && $p->is_completed;
-                                        })->count();
-                                        $pct = $total > 0 ? round(($done/$total)*100) : 0;
-                                    @endphp
-                                    <div class="border rounded-lg">
-                                        <button class="w-full flex items-center justify-between px-3 py-2 text-left" @click="open['m{{ $mod->id }}'] = !open['m{{ $mod->id }}']">
-                                            <div>
-                                                <div class="text-sm font-semibold text-gray-900">{{ $mod->title }}</div>
-                                                <div class="text-xs text-gray-500 mt-1">{{ $pct }}%</div>
-                                                @if($mod->primaryProfessor)
-                                                    <div class="text-xs text-blue-600 mt-1">{{ __('student.instructor') }}: {{ $mod->primaryProfessor->name }}</div>
-                                                @endif
-                                            </div>
-                                            <svg class="w-4 h-4 text-gray-400" :class="open['m{{ $mod->id }}'] ? 'transform rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                        </button>
-                                        <div class="px-2 pb-2 space-y-1" x-show="open['m{{ $mod->id }}']" x-collapse>
-                                            @foreach($mod->lessons->sortBy('order') as $lesson)
-                                                <a href="{{ route('student.lesson.view', $lesson->id) }}" 
-                                                   class="w-full text-left p-3 rounded-lg border transition-colors duration-150 border-gray-200 hover:border-gray-300 hover:bg-gray-50 block group">
-                                                    <div class="flex items-center justify-between">
-                                                        <div class="flex-1 min-w-0">
+                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Arquivos</div>
+                                        <div class="bg-white px-4 py-3">
+                                            @if($assignment->fileAttachments && $assignment->fileAttachments->count() > 0)
+                                                <div class="space-y-2">
+                                                    @foreach($assignment->fileAttachments as $attachment)
+                                                        <div class="flex items-center justify-between bg-gray-50 rounded px-2 py-1.5 border border-gray-200">
                                                             <div class="flex items-center space-x-2">
-                                                                <span class="text-sm font-medium text-gray-900">{{ $lesson->order }}.</span>
-                                                                <span class="text-sm font-medium text-gray-900 truncate">{{ $lesson->title }}</span>
+                                                                @if($attachment->isImage())
+                                                                    <svg class="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                                    </svg>
+                                                                @elseif($attachment->isPdf())
+                                                                    <svg class="w-3 h-3 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                    </svg>
+                                                                @elseif($attachment->isExcel())
+                                                                    <svg class="w-3 h-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"></path>
+                                                                    </svg>
+                                                                @else
+                                                                    <svg class="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                    </svg>
+                                                                @endif
+                                                                <span class="text-xs text-gray-700">{{ $attachment->original_filename }}</span>
+                                                                <span class="text-xs text-gray-500">({{ $attachment->formatted_file_size }})</span>
                                                             </div>
-                                                            @if($lesson->duration_minutes)
-                                                                <p class="text-xs text-gray-500 mt-1">{{ $lesson->duration_minutes }} {{ __('student.min') }}</p>
-                                                            @endif
-                                                        </div>
-                                                        <div class="flex items-center space-x-2">
-                                                            @php
-                                                                $progress = \App\Models\LessonProgress::where([
-                                                                    'user_id' => auth()->id(),
-                                                                    'lesson_id' => $lesson->id
-                                                                ])->first();
-                                                            @endphp
-                                                            @if($progress && $progress->is_completed)
-                                                                <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                                            <a href="{{ $attachment->file_url }}" target="_blank" class="text-[#FFAF35] hover:text-[#FFAF35]/80">
+                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                                                 </svg>
-                                                            @endif
-                                                            <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                                            </svg>
+                                                            </a>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @else
+                                                <div class="text-gray-900 text-sm">Nenhum arquivo</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Submissão</div>
+                                        <div class="bg-white px-4 py-3">
+                                            @if($submission && $submission->submitted_at)
+                                                <div class="space-y-3">
+                                                    {{-- Status badges --}}
+                                                    <div class="space-y-2">
+                                                        <div class="bg-gray-200 rounded px-3 py-2 text-gray-700 text-xs">
+                                                            Tarefa enviada
+                                                        </div>
+                                                        @if($submission->grade !== null)
+                                                            <div class="bg-green-500/20 border border-green-500/30 rounded px-3 py-2">
+                                                                <span class="text-green-300 text-xs">
+                                                                    Avaliado
+                                                                </span>
+                                                            </div>
+                                                        @else
+                                                            <div class="bg-[#8b6a2e] rounded px-3 py-2">
+                                                                <span class="text-yellow-300 text-xs">
+                                                                    Enviado e aguardando avaliação
+                                                                </span>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                    
+                                                    {{-- Submission content --}}
+                                                    <div>
+                                                        <h5 class="text-xs font-semibold text-gray-700 mb-1">Sua resposta:</h5>
+                                                        <div class="bg-gray-50 rounded px-3 py-2 border border-gray-200">
+                                                            <div class="text-xs text-gray-700 whitespace-pre-wrap">
+                                                                {!! nl2br(e($submission->content)) !!}
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </a>
-                                            @endforeach
+                                                    
+                                                    {{-- Attached files --}}
+                                                    @if($submission->fileAttachments && $submission->fileAttachments->count() > 0)
+                                                        <div>
+                                                            <h5 class="text-xs font-semibold text-gray-700 mb-1">Arquivos anexados:</h5>
+                                                            <div class="space-y-1">
+                                                                @foreach($submission->fileAttachments as $attachment)
+                                                                    <div class="flex items-center justify-between bg-gray-50 rounded px-2 py-1 border border-gray-200">
+                                                                        <div class="flex items-center space-x-2">
+                                                                            @if($attachment->isImage())
+                                                                                <svg class="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                                                </svg>
+                                                                            @elseif($attachment->isPdf())
+                                                                                <svg class="w-3 h-3 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                                </svg>
+                                                                            @elseif($attachment->isExcel())
+                                                                                <svg class="w-3 h-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"></path>
+                                                                                </svg>
+                                                                            @else
+                                                                                <svg class="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                                                </svg>
+                                                                            @endif
+                                                                            <span class="text-xs text-gray-700">{{ $attachment->original_filename }}</span>
+                                                                            <span class="text-xs text-gray-500">({{ $attachment->formatted_file_size }})</span>
+                                                                        </div>
+                                                                        <a href="{{ $attachment->file_url }}" target="_blank" class="text-[#FFAF35] hover:text-[#FFAF35]/80">
+                                                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                                            </svg>
+                                                                        </a>
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    
+                                                    {{-- Grade and feedback --}}
+                                                    @if($submission->grade !== null)
+                                                        <div>
+                                                            <h5 class="text-xs font-semibold text-gray-700 mb-1">Nota e feedback:</h5>
+                                                            <div class="bg-green-50 border border-green-200 rounded px-3 py-2">
+                                                                <div class="text-xs">
+                                                                    <p class="text-green-700 font-semibold">
+                                                                        <strong>Nota:</strong> {{ $submission->grade }}/{{ $assignment->max_grade }} ({{ round(($submission->grade / $assignment->max_grade) * 100, 1) }}%)
+                                                                    </p>
+                                                                    @if($submission->feedback)
+                                                                        <p class="text-green-600 mt-1">
+                                                                            <strong>Feedback:</strong> {{ $submission->feedback }}
+                                                                        </p>
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    
+                                                    {{-- Dates --}}
+                                                    <div class="text-xs text-gray-500 space-y-0.5">
+                                                        <p><strong>Enviado em:</strong> {{ $submission->submitted_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}</p>
+                                                        @if($submission->graded_at)
+                                                            <p><strong>Avaliado em:</strong> {{ $submission->graded_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}</p>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @else
+                                                <div class="text-gray-900 text-sm">Não enviado</div>
+                                            @endif
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <!-- Single Course Lessons -->
-                            <div class="space-y-1">
-                                @foreach($assignment->course->lessons->sortBy('order') as $lesson)
-                                    <a href="{{ route('student.lesson.view', $lesson->id) }}" 
-                                       class="w-full text-left p-3 rounded-lg border transition-colors duration-150 border-gray-200 hover:border-gray-300 hover:bg-gray-50 block group">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex-1 min-w-0">
-                                                <div class="flex items-center space-x-2">
-                                                    <span class="text-sm font-medium text-gray-900">{{ $lesson->order }}.</span>
-                                                    <span class="text-sm font-medium text-gray-900 truncate">{{ $lesson->title }}</span>
-                                                </div>
-                                                @if($lesson->duration_minutes)
-                                                    <p class="text-xs text-gray-500 mt-1">{{ $lesson->duration_minutes }} {{ __('student.min') }}</p>
-                                                @endif
-                                            </div>
-                                            <div class="flex items-center space-x-2">
-                                                @php
-                                                    $progress = \App\Models\LessonProgress::where([
-                                                        'user_id' => auth()->id(),
-                                                        'lesson_id' => $lesson->id
-                                                    ])->first();
-                                                @endphp
-                                                @if($progress && $progress->is_completed)
-                                                    <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                                                    </svg>
-                                                @endif
-                                                <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                                </svg>
-                                            </div>
+                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Nota</div>
+                                        <div class="bg-white px-4 py-3 text-gray-900 text-sm">
+                                            @if($submission && $submission->grade !== null)
+                                                {{ $submission->grade }}/{{ $assignment->max_grade }}
+                                            @else
+                                                -
+                                            @endif
                                         </div>
+                                    </div>
+                                    <div class="grid grid-cols-[120px_1fr]">
+                                        <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Ações</div>
+                                        <div class="bg-white px-4 py-3"></div>
+                                    </div>
+                                </div>
+                                
+                                {{-- Right side: Action buttons stacked vertically --}}
+                                <div class="flex flex-col gap-2">
+                                    <a href="#submission" 
+                                       class="inline-flex items-center justify-center px-4 py-2 bg-[#FFAF35] text-white text-xs font-semibold rounded hover:bg-[#FFAF35]/90 transition-colors whitespace-nowrap">
+                                        Adicionar Envio
                                     </a>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        <!-- Assignments List -->
-                        <div class="mt-3">
-                            <h4 class="text-xs font-medium text-gray-900 mb-2">{{ __('student.assignments') }}</h4>
-                            <div class="space-y-1">
-                                @foreach($assignment->course->assignments as $courseAssignment)
-                                    <a href="{{ route('student.assignment.view', $courseAssignment->id) }}" 
-                                       class="w-full text-left p-3 rounded-lg border transition-colors duration-150 {{ $courseAssignment->id === $assignment->id ? 'border-blue-300 bg-blue-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50' }} block group">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-sm font-medium text-gray-900 truncate">{{ $courseAssignment->title }}</div>
-                                                @if($courseAssignment->due_date)
-                                                    <p class="text-xs text-gray-500 mt-1">{{ __('student.due') }}: {{ $courseAssignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</p>
-                                                @endif
-                                            </div>
-                                            <div class="flex items-center space-x-2">
-                                                @php
-                                                    $submission = \App\Models\Submission::where([
-                                                        'user_id' => auth()->id(),
-                                                        'assignment_id' => $courseAssignment->id
-                                                    ])->first();
-                                                    $status = $submission ? ($submission->grade !== null ? 'graded' : 'submitted') : 'not_started';
-                                                @endphp
-                                                @if($status === 'graded')
-                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                        {{ __('student.graded') }}
-                                                    </span>
-                                                @elseif($status === 'submitted')
-                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                                        {{ __('student.submitted') }}
-                                                    </span>
-                                                @else
-                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                        {{ __('student.not_started') }}
-                                                    </span>
-                                                @endif
-                                                @if($courseAssignment->id === $assignment->id)
-                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                                                    </svg>
-                                                @else
-                                                    <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                                    </svg>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </a>
-                                @endforeach
+                                </div>
                             </div>
                         </div>
+                        
+                        {{-- Submission Section --}}
+                        <div id="submission" class="mt-4 pt-4 border-t border-white/20">
+                            @livewire('student.assignment-detail', ['assignment' => $assignment], key('assignment-detail-' . $assignment->id))
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {{-- Right Column (2/7 width) - Course Content Sidebar --}}
+            <div class="lg:col-span-2">
+                <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6">
+                    <h2 class="text-lg font-bold text-white mb-4">CONTEÚDO DO CURSO</h2>
+                    
+                    {{-- Instructor Information --}}
+                    <div class="mb-4 pb-4 border-b border-white/10">
+                        <h3 class="text-sm font-semibold text-white/70 mb-2">Instrutor do Curso</h3>
+                        @if($course->professors->count() > 0)
+                            @foreach($course->professors as $professor)
+                                <div class="text-sm text-white/90 mb-1">{{ $professor->name }}</div>
+                                <div class="text-xs text-white/60 mb-3">{{ $professor->email }}</div>
+                            @endforeach
+                        @else
+                            <div class="text-sm text-white/60">Nenhum instrutor atribuído</div>
+                        @endif
+                    </div>
+                    
+                    {{-- Navigation Tabs --}}
+                    <div class="flex gap-2 mb-4">
+                        <a href="{{ route('student.course.view', $course) }}?tab=lessons" 
+                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white">
+                            Aulas
+                        </a>
+                        <a href="{{ route('student.course.assignments.list', $course) }}" 
+                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#FFAF35] text-white">
+                            Tarefas
+                        </a>
+                    </div>
+                    
+                    {{-- Assignments List --}}
+                    <div class="space-y-3">
+                        @forelse($course->assignments->sortBy('order') as $courseAssignment)
+                            @php
+                                $assignmentSubmission = \App\Models\Submission::where([
+                                    'user_id' => $user->id,
+                                    'assignment_id' => $courseAssignment->id
+                                ])->first();
+                                
+                                $status = $assignmentSubmission ? ($assignmentSubmission->grade !== null ? 'graded' : 'submitted') : 'not_started';
+                            @endphp
+                            
+                            <a href="{{ route('student.assignment.view', $courseAssignment->id) }}" 
+                               class="block bg-[#3a3330] border border-white/10 rounded-lg p-3 hover:bg-[#3a3330]/80 transition-colors {{ $courseAssignment->id === $assignment->id ? 'ring-2 ring-[#FFAF35]' : '' }}">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="text-sm font-semibold text-white truncate">{{ $courseAssignment->title }}</div>
+                                        @if($courseAssignment->due_date)
+                                            <div class="text-xs text-white/70">Prazo: {{ $courseAssignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</div>
+                                        @endif
+                                    </div>
+                                    @if($status === 'graded')
+                                        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
+                                            Avaliado
+                                        </span>
+                                    @elseif($status === 'submitted')
+                                        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
+                                            Enviado
+                                        </span>
+                                    @endif
+                                </div>
+                            </a>
+                        @empty
+                            <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6 text-center">
+                                <p class="text-sm text-white/70">Nenhuma tarefa disponível no momento.</p>
+                            </div>
+                        @endforelse
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.student-dashboard>
