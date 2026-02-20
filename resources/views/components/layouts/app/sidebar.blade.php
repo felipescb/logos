@@ -290,7 +290,7 @@
         @fluxScripts
         @livewireScripts
         
-        {{-- Fallback to CDN if local Livewire route fails (production server issue) --}}
+        {{-- Fallback to CDN if local route fails (production server issue) --}}
         @if(app()->environment('production'))
         <script>
             (function() {
@@ -302,7 +302,7 @@
                         script.src = 'https://unpkg.com/livewire@3.6.4/dist/livewire.min.js';
                         script.crossOrigin = 'anonymous';
                         script.onerror = function() {
-                            console.error('Failed to load Livewire from CDN. Please configure your server to route /livewire/* through Laravel.');
+                            console.error('Failed to load Livewire from CDN. Please check server configuration.');
                         };
                         script.onload = function() {
                             console.log('Livewire loaded successfully from CDN fallback');
@@ -316,10 +316,10 @@
                 
                 if (document.readyState === 'loading') {
                     document.addEventListener('DOMContentLoaded', function() {
-                        setTimeout(loadLivewireFromCDN, 500);
+                        setTimeout(loadLivewireFromCDN, 1000);
                     });
                 } else {
-                    setTimeout(loadLivewireFromCDN, 500);
+                    setTimeout(loadLivewireFromCDN, 1000);
                 }
             })();
         </script>
