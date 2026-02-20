@@ -1,4 +1,5 @@
-<x-layouts.app.sidebar :title="$title ?? null">
+@props(['title' => null])
+<x-layouts.app.sidebar :title="$title">
     <flux:main>
         {{ $slot }}
     </flux:main>
