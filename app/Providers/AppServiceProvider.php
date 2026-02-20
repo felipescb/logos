@@ -50,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         // Force HTTPS in production so Livewire/Vite assets load correctly
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+            URL::forceRootUrl(config('app.url'));
         }
 
         // Set Carbon's default locale based on app locale
