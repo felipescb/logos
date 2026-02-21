@@ -192,13 +192,14 @@
                         avatar="{{ auth()->user()->avatar_url }}"
                         size="sm" 
                         icon:trailing="chevrons-up-down"
-                        class="shrink-0 rounded-lg"
+                        class="cursor-pointer shrink-0 rounded-lg"
                     />
                 @else
                     <flux:profile
                         :name="auth()->user()->name"
                         :initials="auth()->user()->initials()"
                         icon:trailing="chevrons-up-down"
+                        class="cursor-pointer"
                     />
                 @endif
 
