@@ -19,6 +19,15 @@
                 height: 100vh;
                 overflow-y: auto;
             }
+            
+            /* Allow dropdowns to overflow sidebar */
+            [data-flux-sidebar] [data-flux-dropdown] {
+                position: relative;
+            }
+            
+            [data-flux-sidebar] [popover] {
+                position: fixed;
+            }
         </style>
     </head>
     <body class="min-h-screen bg-white">
@@ -184,7 +193,8 @@
             </flux:navlist> --}}
 
             <!-- Desktop User Menu -->
-            <flux:dropdown class="hidden lg:block" position="bottom" align="start">
+            <div class="mt-auto px-3 py-2 hidden lg:block flex-shrink-0" style="overflow: visible; position: relative; z-index: 10;">
+                <flux:dropdown position="bottom" align="start">
                 @if(auth()->user()->hasAvatar())
                     <flux:profile
                         circle
@@ -233,6 +243,7 @@
                     </form>
                 </flux:menu>
             </flux:dropdown>
+            </div>
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
