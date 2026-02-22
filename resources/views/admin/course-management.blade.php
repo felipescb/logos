@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('admin.course_management') . ' - ' . $course->name">
+<x-layouts.app.header :title="__('admin.course_management') . ' - ' . $course->name">
     <div class="min-h-screen bg-gray-50">
         <!-- Course Header -->
         <div class="bg-white shadow-sm border-b">
@@ -73,4 +73,4 @@
             @livewire('admin.course-management', ['course' => $course])
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.app.header>

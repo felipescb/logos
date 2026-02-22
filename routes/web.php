@@ -83,26 +83,23 @@ Route::middleware([SetLocale::class])->group(function () {
     })->middleware(['auth', 'verified'])->name('dashboard');
 
     Route::middleware(['auth'])->group(function () {
-        Route::redirect('settings', 'settings/profile');
+        Route::redirect('settings', 'settings/profile/old');
 
-        // New profile view (default)
-        Route::get('settings/profile', function () {
-            return view('settings.profile-new');
-        })->name('settings.profile');
-        // Old profile view (preserved at /settings/profile/old)
+        // Redirect to old versions
+        Route::redirect('settings/profile', 'settings/profile/old')->name('settings.profile');
+        // Old profile view
         Volt::route('settings/profile/old', 'settings.profile')->name('settings.profile.old');
-        // New password view (default) - uses student dashboard layout
-        Route::get('settings/password', function () {
-            return view('settings.password-new');
-        })->name('settings.password');
-        // Old password view (preserved at /settings/password/old)
+        
+        // Redirect to old versions
+        Route::redirect('settings/password', 'settings/password/old')->name('settings.password');
+        // Old password view
         Volt::route('settings/password/old', 'settings.password-old')->name('settings.password.old');
+        
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
-        // New notifications view (default) - uses student dashboard layout
-        Route::get('settings/notifications', function () {
-            return view('settings.notifications-new');
-        })->name('settings.notifications');
-        // Old notifications view (preserved at /settings/notifications/old)
+        
+        // Redirect to old versions
+        Route::redirect('settings/notifications', 'settings/notifications/old')->name('settings.notifications');
+        // Old notifications view
         Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
         
         // File attachment download route (authorization handled in controller)

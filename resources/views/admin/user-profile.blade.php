@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('admin.user_profile') . ' - ' . $user->name">
+<x-layouts.app.header :title="__('admin.user_profile') . ' - ' . $user->name">
     <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
         <!-- Header -->
         <div class="bg-white overflow-hidden sm:rounded-lg">
@@ -257,4 +257,4 @@
             </div>
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.app.header>
