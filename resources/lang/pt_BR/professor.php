@@ -498,6 +498,13 @@ return [
     'submissions_to_correct_description' => 'Todos os exercícios que você deve avaliar, agrupados por curso.',
     'ungraded' => 'Não avaliadas',
     'more_submissions' => 'mais submissões',
+    'no_submissions_to_correct' => 'Tudo em dia!',
+    'no_submissions_to_correct_description' => 'Não há submissões aguardando avaliação. Novas submissões dos seus cursos aparecerão aqui.',
+
+    'submission_history' => 'Histórico de Submissões',
+    'submission_history_description' => 'Exercícios que você já avaliou, por curso e estudante.',
+    'no_submission_history' => 'Nenhuma submissão avaliada ainda',
+    'no_submission_history_description' => 'As submissões avaliadas aparecerão aqui quando você corrigir trabalhos dos estudantes.',
 
     // Student tracking view modes
     'view_mode' => 'Modo de Visualização',

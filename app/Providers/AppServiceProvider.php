@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use App\Livewire\Professor\Dashboard;
+use App\Livewire\Professor\SubmissionsToCorrect;
+use App\Livewire\Professor\SubmissionHistory;
 use App\Livewire\Professor\CourseManagement;
 use App\Livewire\Professor\GradeAssignment;
 use App\Livewire\Student\Dashboard as StudentDashboard;
@@ -68,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Register Livewire components
         Livewire::component('professor.dashboard', Dashboard::class);
+        Livewire::component('professor.submissions-to-correct', SubmissionsToCorrect::class);
+        Livewire::component('professor.submission-history', SubmissionHistory::class);
         Livewire::component('professor.course-management', CourseManagement::class);
         Livewire::component('professor.grade-assignment', GradeAssignment::class);
         Livewire::component('professor.student-tracking', \App\Livewire\Professor\StudentTracking::class);

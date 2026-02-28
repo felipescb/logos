@@ -227,6 +227,14 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/dashboard', function () {
                 return view('professor.dashboard');
             })->name('dashboard');
+
+            Route::get('/submissions-to-correct', function () {
+                return view('professor.submissions-to-correct');
+            })->name('submissions-to-correct');
+
+            Route::get('/submission-history', function () {
+                return view('professor.submission-history');
+            })->name('submission-history');
             
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('professor.course-management', compact('course'));

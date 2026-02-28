@@ -114,6 +114,8 @@
                 @if(auth()->user()->isProfessor())
                     <flux:navlist.group :heading="__('ui.navigation.teaching')" class="grid">
                         <flux:navlist.item icon="academic-cap" :href="route('professor.dashboard')" :current="request()->routeIs('professor.dashboard')" wire:navigate>{{ __('professor.my_courses') }}</flux:navlist.item>
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('professor.submissions-to-correct')" :current="request()->routeIs('professor.submissions-to-correct')" wire:navigate>{{ __('professor.submissions_to_correct') }}</flux:navlist.item>
+                        <flux:navlist.item icon="clock" :href="route('professor.submission-history')" :current="request()->routeIs('professor.submission-history')" wire:navigate>{{ __('professor.submission_history') }}</flux:navlist.item>
                         {{-- <flux:navlist.item icon="users" :href="route('professor.student-tracking')" :current="request()->routeIs('professor.student-tracking')" wire:navigate>{{ __('professor.student_tracking') }}</flux:navlist.item> --}}
 
                         @php

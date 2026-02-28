@@ -461,6 +461,13 @@ return [
     'submissions_to_correct_description' => 'All exercises you are responsible for grading, grouped by course.',
     'ungraded' => 'Ungraded',
     'more_submissions' => 'more submissions',
+    'no_submissions_to_correct' => 'All caught up!',
+    'no_submissions_to_correct_description' => 'You have no submissions waiting to be graded. New submissions from your courses will appear here.',
+
+    'submission_history' => 'Submission History',
+    'submission_history_description' => 'Exercises you have already graded, by course and student.',
+    'no_submission_history' => 'No graded submissions yet',
+    'no_submission_history_description' => 'Graded submissions will appear here once you grade student work.',
 
     // Student tracking view modes
     'view_mode' => 'View Mode',
