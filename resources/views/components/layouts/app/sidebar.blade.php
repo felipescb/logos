@@ -80,6 +80,9 @@
                     <flux:navlist.group :heading="__('ui.navigation.administration')" class="grid">
                         <flux:navlist.item icon="chart-bar" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>{{ __('admin.system_overview') }}</flux:navlist.item>
                         <flux:navlist.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>{{ __('admin.user_management') }}</flux:navlist.item>
+                        <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('admin.course_management') }}</flux:navlist.item>
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('admin.teachers-grading-history')" :current="request()->routeIs('admin.teachers-grading-history')" wire:navigate>{{ __('admin.teachers_grading_history') }}</flux:navlist.item>
+                        <flux:navlist.item icon="film" :href="route('admin.student-activity-history')" :current="request()->routeIs('admin.student-activity-history')" wire:navigate>{{ __('admin.student_activity_history') }}</flux:navlist.item>
                         
                         <!-- User Role Filters -->
                         <div class="mt-2 pl-2 text-[11px] uppercase tracking-wide text-gray-500">{{ __('admin.user_filters') }}</div>
@@ -87,8 +90,6 @@
                         <flux:navlist.item icon="academic-cap" :href="route('admin.users', ['role' => 'professor'])" :current="request()->routeIs('admin.users') && request()->get('role') === 'professor'" wire:navigate class="pl-8 text-sm">{{ __('admin.professors') }}</flux:navlist.item>
                         <flux:navlist.item icon="user-group" :href="route('admin.users', ['role' => 'student'])" :current="request()->routeIs('admin.users') && request()->get('role') === 'student'" wire:navigate class="pl-8 text-sm">{{ __('admin.students') }}</flux:navlist.item>
                         
-                        <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('admin.course_management') }}</flux:navlist.item>
-
                         @php
                             $recentAdminCourses = \App\Models\Course::orderBy('updated_at', 'desc')->limit(5)->get();
                         @endphp

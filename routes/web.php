@@ -111,6 +111,14 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/dashboard', function () {
                 return view('admin.dashboard');
             })->name('dashboard');
+
+            Route::get('/teachers-grading-history', function () {
+                return view('admin.teachers-grading-history');
+            })->name('teachers-grading-history');
+
+            Route::get('/student-activity-history', function () {
+                return view('admin.student-activity-history');
+            })->name('student-activity-history');
             
             // Test route for debugging
             Route::get('/test', function () {

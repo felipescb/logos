@@ -248,6 +248,31 @@ return [
     'user_activity' => 'Atividade do Usuário',
     'course_performance' => 'Desempenho do Curso',
 
+    'teachers_grading_history' => 'Histórico de Notas dos Professores',
+    'teachers_grading_history_description' => 'Todas as notas atribuídas pelos professores aos estudantes, por curso.',
+    'grades_recorded' => 'notas registradas',
+    'teacher' => 'Professor',
+    'grade' => 'Nota',
+    'grades' => 'Notas',
+    'no_grading_history' => 'Nenhum histórico de notas ainda',
+    'no_grading_history_description' => 'O histórico de notas aparecerá aqui quando os professores corrigirem trabalhos.',
+
+    'all_courses' => 'Todos os cursos',
+
+    'student_activity_history' => 'Histórico de Atividade dos Estudantes',
+    'student_activity_history_description' => 'Quando os estudantes assistiram ou concluíram aulas, enviaram tarefas e receberam notas, por curso.',
+    'activities' => 'atividades',
+    'action' => 'Ação',
+    'detail' => 'Detalhe',
+    'date' => 'Data',
+    'activity_lesson_completed' => 'Concluiu aula',
+    'activity_lesson_viewed' => 'Assistiu aula',
+    'activity_lesson_started' => 'Iniciou aula',
+    'activity_submission_submitted' => 'Enviou tarefa',
+    'activity_submission_graded' => 'Recebeu nota',
+    'no_student_activity' => 'Nenhuma atividade de estudantes ainda',
+    'no_student_activity_description' => 'A atividade aparecerá aqui quando os estudantes assistirem aulas, enviarem trabalhos ou receberem notas.',
+
     // Dashboard
     'admin_dashboard' => 'Painel do Administrador',
     'dashboard' => 'Painel',

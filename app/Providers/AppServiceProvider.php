@@ -32,6 +32,10 @@ use App\Listeners\SendSubmissionSubmittedNotifications;
 use App\Listeners\SendSubmissionGradedNotifications;
 use App\Listeners\SendAnnouncementCreatedNotifications;
 use App\Listeners\SendCourseEnrollmentNotifications;
+use App\Models\LessonProgress;
+use App\Models\Submission;
+use App\Observers\LessonProgressObserver;
+use App\Observers\SubmissionObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -78,6 +82,8 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('student.dashboard', StudentDashboard::class);
         Livewire::component('student.assignment-submission', AssignmentSubmission::class);
         Livewire::component('admin.user-management', UserManagement::class);
+        Livewire::component('admin.teachers-grading-history', \App\Livewire\Admin\TeachersGradingHistory::class);
+        Livewire::component('admin.student-activity-history', \App\Livewire\Admin\StudentActivityHistory::class);
         Livewire::component('admin.course-management', AdminCourseManagement::class);
         Livewire::component('admin.courses-list', \App\Livewire\Admin\CoursesList::class);
 
@@ -87,5 +93,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SubmissionGraded::class, SendSubmissionGradedNotifications::class);
         Event::listen(AnnouncementCreated::class, SendAnnouncementCreatedNotifications::class);
         Event::listen(CourseEnrollment::class, SendCourseEnrollmentNotifications::class);
+
+        LessonProgress::observe(LessonProgressObserver::class);
+        Submission::observe(SubmissionObserver::class);
     }
 }

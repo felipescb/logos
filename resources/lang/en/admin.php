@@ -249,6 +249,31 @@ return [
     'user_activity' => 'User Activity',
     'course_performance' => 'Course Performance',
 
+    'teachers_grading_history' => 'Teachers\' Grading History',
+    'teachers_grading_history_description' => 'All grades given by teachers to students, by course.',
+    'grades_recorded' => 'grades recorded',
+    'teacher' => 'Teacher',
+    'grade' => 'Grade',
+    'grades' => 'Grades',
+    'no_grading_history' => 'No grading history yet',
+    'no_grading_history_description' => 'Grading history will appear here once teachers grade student work.',
+
+    'all_courses' => 'All courses',
+
+    'student_activity_history' => 'Student Activity History',
+    'student_activity_history_description' => 'When students viewed or completed lessons, submitted assignments, and received grades, by course.',
+    'activities' => 'activities',
+    'action' => 'Action',
+    'detail' => 'Detail',
+    'date' => 'Date',
+    'activity_lesson_completed' => 'Completed lesson',
+    'activity_lesson_viewed' => 'Viewed lesson',
+    'activity_lesson_started' => 'Started lesson',
+    'activity_submission_submitted' => 'Submitted assignment',
+    'activity_submission_graded' => 'Grade received',
+    'no_student_activity' => 'No student activity yet',
+    'no_student_activity_description' => 'Activity will appear here when students view lessons, submit work, or receive grades.',
+
     // Dashboard
     'admin_dashboard' => 'Admin Dashboard',
     'dashboard' => 'Dashboard',
