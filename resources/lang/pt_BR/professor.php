@@ -493,7 +493,12 @@ return [
     'no_recent_submissions' => 'Nenhuma submissão recente',
     'manage_lesson_files' => 'Gerenciar Arquivos da Aula',
     'no_module_assigned' => 'Nenhum módulo atribuído',
-    
+
+    'submissions_to_correct' => 'Submissões para Corrigir',
+    'submissions_to_correct_description' => 'Todos os exercícios que você deve avaliar, agrupados por curso.',
+    'ungraded' => 'Não avaliadas',
+    'more_submissions' => 'mais submissões',
+
     // Student tracking view modes
     'view_mode' => 'Modo de Visualização',
     'summary' => 'Resumo',

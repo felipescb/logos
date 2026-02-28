@@ -175,4 +175,101 @@
             </div>
         </div>
     </div>
+
+    <!-- Submissions to Correct — Course-wide overview -->
+    @if($submissionsToCorrectByCourse->isNotEmpty())
+    <div class="mt-10 pt-8 border-t border-gray-200">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-gray-900">{{ __('professor.submissions_to_correct') }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">{{ __('professor.submissions_to_correct_description') }}</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 text-sm font-medium px-3 py-1.5 rounded-full border border-amber-200">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                {{ $submissionsToCorrectByCourse->sum('total_pending') }} {{ __('professor.pending_grades') }}
+            </span>
+        </div>
+
+        <div class="space-y-6">
+            @foreach($submissionsToCorrectByCourse as $group)
+            @php $course = $group['course']; $assignments = $group['assignments']; @endphp
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+                <div class="flex flex-col sm:flex-row">
+                    <!-- Course thumbnail -->
+                    <div class="sm:w-48 h-32 sm:h-auto sm:min-h-[140px] bg-gray-100 flex-shrink-0">
+                        <img src="{{ $course->image_url }}" alt="{{ $course->name }}" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="flex-1 p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">{{ $course->name }}</h3>
+                            <a href="{{ route('professor.course.management', $course) }}" 
+                               class="text-sm text-blue-600 hover:text-blue-800 font-medium hover:underline">
+                                {{ __('professor.manage_course') }}
+                            </a>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-medium px-2 py-0.5 rounded-full">
+                                {{ $group['total_pending'] }} {{ __('professor.submissions') }} {{ __('professor.needs_grading') }}
+                            </span>
+                        </div>
+
+                        <div class="space-y-4">
+                            @foreach($assignments as $item)
+                            @php $assignment = $item['assignment']; $submissions = $item['submissions']; @endphp
+                            <div class="rounded-lg border border-gray-100 bg-gray-50/50 overflow-hidden">
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/80 border-b border-gray-100">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-gray-900">{{ $assignment->title }}</p>
+                                        @if($assignment->due_date)
+                                        <p class="text-xs text-gray-500 mt-0.5">
+                                            {{ __('professor.due_date') }}: {{ $assignment->due_date->locale(app()->getLocale())->translatedFormat('d M Y') }}
+                                            @if($assignment->isOverdue())
+                                            <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
+                                            @endif
+                                        </p>
+                                        @endif
+                                    </div>
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        <span class="text-xs text-gray-500">{{ $item['pending_count'] }} {{ __('professor.ungraded') }}</span>
+                                        <a href="{{ route('professor.course.management', $course) }}?tab=assignments&assignment_id={{ $assignment->id }}" 
+                                           class="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                                            {{ __('professor.grade') }}
+                                        </a>
+                                    </div>
+                                </div>
+                                <ul class="divide-y divide-gray-100">
+                                    @foreach($submissions->take(8) as $submission)
+                                    <li class="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-white/50 transition-colors">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <x-avatar :user="$submission->student" size="xs" class="flex-shrink-0" />
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-medium text-gray-900 truncate">{{ $submission->student->name }}</p>
+                                                <p class="text-xs text-gray-500">
+                                                    {{ ($submission->submitted_at ?? $submission->created_at)->diffForHumans() }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <a href="{{ route('professor.course.management', $course) }}?tab=assignments&assignment_id={{ $assignment->id }}" 
+                                           class="text-xs text-blue-600 hover:text-blue-800 font-medium whitespace-nowrap">
+                                            {{ __('professor.grade') }}
+                                        </a>
+                                    </li>
+                                    @endforeach
+                                </ul>
+                                @if($submissions->count() > 8)
+                                <div class="px-4 py-2 bg-gray-50 border-t border-gray-100">
+                                    <a href="{{ route('professor.course.management', $course) }}?tab=assignments&assignment_id={{ $assignment->id }}" 
+                                       class="text-xs text-blue-600 hover:text-blue-800 font-medium">
+                                        + {{ $submissions->count() - 8 }} {{ __('professor.more_submissions') }}
+                                    </a>
+                                </div>
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
 </div>

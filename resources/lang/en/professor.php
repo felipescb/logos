@@ -456,7 +456,12 @@ return [
     'no_recent_submissions' => 'No recent submissions',
     'manage_lesson_files' => 'Manage Lesson Files',
     'no_module_assigned' => 'No module assigned',
-    
+
+    'submissions_to_correct' => 'Submissions to Correct',
+    'submissions_to_correct_description' => 'All exercises you are responsible for grading, grouped by course.',
+    'ungraded' => 'Ungraded',
+    'more_submissions' => 'more submissions',
+
     // Student tracking view modes
     'view_mode' => 'View Mode',
     'summary' => 'Summary',

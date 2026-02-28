@@ -83,22 +83,22 @@ Route::middleware([SetLocale::class])->group(function () {
     })->middleware(['auth', 'verified'])->name('dashboard');
 
     Route::middleware(['auth'])->group(function () {
-        Route::redirect('settings', 'settings/profile/old');
+        Route::redirect('settings', '/settings/profile/old');
 
-        // Redirect to old versions
-        Route::redirect('settings/profile', 'settings/profile/old')->name('settings.profile');
+        // Redirect to old versions (use absolute paths to avoid settings/settings/...)
+        Route::redirect('settings/profile', '/settings/profile/old')->name('settings.profile');
         // Old profile view
         Volt::route('settings/profile/old', 'settings.profile')->name('settings.profile.old');
         
         // Redirect to old versions
-        Route::redirect('settings/password', 'settings/password/old')->name('settings.password');
+        Route::redirect('settings/password', '/settings/password/old')->name('settings.password');
         // Old password view
         Volt::route('settings/password/old', 'settings.password-old')->name('settings.password.old');
         
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
         
         // Redirect to old versions
-        Route::redirect('settings/notifications', 'settings/notifications/old')->name('settings.notifications');
+        Route::redirect('settings/notifications', '/settings/notifications/old')->name('settings.notifications');
         // Old notifications view
         Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
         

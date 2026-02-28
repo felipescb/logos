@@ -35,10 +35,14 @@ class Dashboard extends Component
         // Dashboard widgets data (without statistics)
         $widgets = $this->getDashboardWidgets($user);
 
+        // Submissions to correct grouped by course (for the overview section)
+        $submissionsToCorrectByCourse = $this->getSubmissionsToCorrectByCourse($user);
+
         return view('livewire.professor.dashboard', [
             'user' => $user,
             'courses' => $courses,
             'widgets' => $widgets,
+            'submissionsToCorrectByCourse' => $submissionsToCorrectByCourse,
         ]);
     }
 
@@ -112,6 +116,45 @@ class Dashboard extends Component
             'recent_submissions' => $recentSubmissions,
             'upcoming_deadlines' => $upcomingDeadlines,
         ];
+    }
+
+    /**
+     * Get all submissions to correct grouped by course (only assignments the professor is authorized to grade).
+     * Returns a collection of [ 'course' => Course, 'assignments' => [ [ 'assignment' => Assignment, 'submissions' => Collection ], ... ] ].
+     */
+    private function getSubmissionsToCorrectByCourse($user)
+    {
+        $teachingCourseIds = $user->teachingCourses()->pluck('courses.id');
+
+        $assignmentsWithPending = Assignment::whereIn('course_id', $teachingCourseIds)
+            ->whereHas('submissions', function ($query) {
+                $query->whereNull('grade');
+            })
+            ->with(['course', 'submissions' => function ($query) {
+                $query->whereNull('grade')->with('student');
+            }])
+            ->get()
+            ->filter(function ($assignment) use ($user) {
+                return $assignment->isAuthorizedToGrade($user);
+            });
+
+        $byCourse = $assignmentsWithPending->groupBy('course_id')->map(function ($assignments, $courseId) {
+            $course = $assignments->first()->course;
+            $items = $assignments->map(function ($assignment) {
+                return [
+                    'assignment' => $assignment,
+                    'submissions' => $assignment->submissions->sortByDesc('submitted_at')->values(),
+                    'pending_count' => $assignment->submissions->count(),
+                ];
+            })->values();
+            return [
+                'course' => $course,
+                'assignments' => $items,
+                'total_pending' => $items->sum('pending_count'),
+            ];
+        })->sortByDesc(fn ($group) => $group['total_pending'])->values();
+
+        return $byCourse;
     }
 
 }
