@@ -231,7 +231,7 @@
                     <!-- Professor Information -->
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.course_professors') }}</h3>
-                        <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex flex-wrap items-start content-start gap-4">
                             @foreach($course->professors as $professor)
                                 <div class="flex items-center gap-3 min-w-0 shrink-0">
                                     <x-avatar :user="$professor" size="lg" />
