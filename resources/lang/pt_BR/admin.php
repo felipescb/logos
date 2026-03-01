@@ -273,6 +273,17 @@ return [
     'no_student_activity' => 'Nenhuma atividade de estudantes ainda',
     'no_student_activity_description' => 'A atividade aparecerá aqui quando os estudantes assistirem aulas, enviarem trabalhos ou receberem notas.',
 
+    'notification_log' => 'Registro de Notificações',
+    'notification_log_description' => 'Notificações em banco enviadas aos usuários (in-app). Use para depurar atividade recente.',
+    'type' => 'Tipo',
+    'filter_by_type' => 'Filtrar por tipo',
+    'recipient' => 'Destinatário',
+    'read_at' => 'Lido em',
+    'view_data' => 'Ver dados',
+    'clear_filters' => 'Limpar filtros',
+    'no_notifications_in_log' => 'Nenhuma notificação corresponde aos filtros.',
+    'user_id' => 'ID do usuário',
+
     // Dashboard
     'admin_dashboard' => 'Painel do Administrador',
     'dashboard' => 'Painel',

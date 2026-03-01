@@ -119,6 +119,10 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/student-activity-history', function () {
                 return view('admin.student-activity-history');
             })->name('student-activity-history');
+
+            Route::get('/notification-log', function () {
+                return view('admin.notification-log');
+            })->name('notification-log');
             
             // Test route for debugging
             Route::get('/test', function () {

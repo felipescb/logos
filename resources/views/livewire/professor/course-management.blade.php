@@ -231,10 +231,10 @@
                     <!-- Professor Information -->
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.course_professors') }}</h3>
-                        <div class="flex flex-wrap items-start content-start gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-4">
                             @foreach($course->professors as $professor)
-                                <div class="flex items-center gap-3 min-w-0 shrink-0">
-                                    <x-avatar :user="$professor" size="lg" />
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <x-avatar :user="$professor" size="lg" class="shrink-0" />
                                     <div class="min-w-0">
                                         <div class="text-sm font-medium text-gray-900 truncate">{{ $professor->name }}</div>
                                         <div class="text-xs text-gray-500 truncate">{{ $professor->email }}</div>

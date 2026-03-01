@@ -274,6 +274,17 @@ return [
     'no_student_activity' => 'No student activity yet',
     'no_student_activity_description' => 'Activity will appear here when students view lessons, submit work, or receive grades.',
 
+    'notification_log' => 'Notification Log',
+    'notification_log_description' => 'Database notifications sent to users (in-app). Use for debugging recent activity.',
+    'type' => 'Type',
+    'filter_by_type' => 'Filter by type',
+    'recipient' => 'Recipient',
+    'read_at' => 'Read at',
+    'view_data' => 'View data',
+    'clear_filters' => 'Clear filters',
+    'no_notifications_in_log' => 'No notifications match the filters.',
+    'user_id' => 'User ID',
+
     // Dashboard
     'admin_dashboard' => 'Admin Dashboard',
     'dashboard' => 'Dashboard',

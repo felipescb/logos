@@ -83,6 +83,7 @@
                         <flux:navlist.item icon="academic-cap" :href="route('admin.courses')" :current="request()->routeIs('admin.courses')" wire:navigate>{{ __('admin.course_management') }}</flux:navlist.item>
                         <flux:navlist.item icon="clipboard-document-check" :href="route('admin.teachers-grading-history')" :current="request()->routeIs('admin.teachers-grading-history')" wire:navigate>{{ __('admin.teachers_grading_history') }}</flux:navlist.item>
                         <flux:navlist.item icon="film" :href="route('admin.student-activity-history')" :current="request()->routeIs('admin.student-activity-history')" wire:navigate>{{ __('admin.student_activity_history') }}</flux:navlist.item>
+                        <flux:navlist.item icon="bell" :href="route('admin.notification-log')" :current="request()->routeIs('admin.notification-log')" wire:navigate>{{ __('admin.notification_log') }}</flux:navlist.item>
                         
                         <!-- User Role Filters -->
                         <div class="mt-2 pl-2 text-[11px] uppercase tracking-wide text-gray-500">{{ __('admin.user_filters') }}</div>
