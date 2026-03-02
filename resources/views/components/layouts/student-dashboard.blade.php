@@ -24,6 +24,7 @@
                        style="background: linear-gradient(to right, #FD4047, #FFAF35);">
                         meu perfil
                     </a>
+                    @livewire('student.notification-bell')
                 </div>
             </div>
         </header>

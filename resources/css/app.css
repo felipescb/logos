@@ -11,6 +11,11 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Alpine.js: hide elements until Alpine has processed them */
+[x-cloak] {
+  display: none !important;
+}
+
 /* PowerGrid export dropdown readability */
 /* Handle both initial [x-cloak] and the opened state (element keeps [x-show]) */
 #pg-header-export [x-cloak],
