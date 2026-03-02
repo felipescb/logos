@@ -16,6 +16,14 @@
   display: none !important;
 }
 
+/* Home page: mobile partner logos – scale SVG to fit box so all logos show */
+.home-partner-logos-mobile .home-partner-logo-box svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 /* PowerGrid export dropdown readability */
 /* Handle both initial [x-cloak] and the opened state (element keeps [x-show]) */
 #pg-header-export [x-cloak],

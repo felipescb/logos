@@ -54,7 +54,8 @@
                             Um curso voltado para a capacitação de agentes culturais <br /> universitários, articulando teoria e
                             prática no desenvolvimento de <br /> projetos culturais reais conectados aos territórios da Bahia.
                         </p>
-                        <div class="relative ml-[-450px] bg-white px-4 md:px-8 py-4 text-[#2a2320] max-w-[1431px]">
+                        {{-- Desktop: constrained width + negative margin + yellow wedge --}}
+                        <div class="relative hidden md:block ml-[-450px] bg-white px-4 md:px-8 py-4 text-[#2a2320] max-w-[1431px]">
                             <div class="absolute right-[-13px] top-0 h-full w-6 bg-[#f8c34f]" style="clip-path: polygon(0 0, 60% 0, 100% 100%, 40% 100%);"></div>
                             <div class="flex flex-col-reverse md:flex-row-reverse">
                                 <!-- REALIZAÇÃO -->
@@ -89,8 +90,44 @@
                                 </div>
                             </div>
                         </div>
+
+                        {{-- Mobile: full-width box, all logos scale to fit their boxes --}}
+                        <div class="block md:hidden relative bg-white py-5 px-4 text-[#2a2320] rounded-lg border border-[#2a2320]/10 shadow-sm w-full home-partner-logos-mobile">
+                            <div class="flex flex-col gap-8">
+                                <!-- REALIZAÇÃO -->
+                                <div>
+                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
+                                    <div class="flex flex-wrap items-center justify-center gap-6">
+                                        <div class="home-partner-logo-box flex w-[70px] h-[90px] items-center justify-center shrink-0">
+                                            <x-logos.partners.ufba />
+                                        </div>
+                                        <div class="home-partner-logo-box flex w-[120px] h-[60px] items-center justify-center shrink-0">
+                                            <x-logos.partners.facom />
+                                        </div>
+                                        <div class="home-partner-logo-box flex w-[140px] h-[50px] items-center justify-center shrink-0">
+                                            <x-logos.partners.logos-cultura />
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- APOIO FINANCEIRO -->
+                                <div>
+                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
+                                    <div class="flex flex-wrap items-center justify-center gap-6">
+                                        <div class="home-partner-logo-box flex w-[120px] h-[70px] items-center justify-center shrink-0">
+                                            <x-logos.partners.pnab-aldir-blanc />
+                                        </div>
+                                        <div class="home-partner-logo-box flex w-[160px] h-[50px] items-center justify-center shrink-0">
+                                            <x-logos.partners.ministerio-cultura-brasil />
+                                        </div>
+                                        <div class="home-partner-logo-box flex w-[140px] h-[50px] items-center justify-center shrink-0">
+                                            <x-logos.partners.governo-bahia />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <section id="sobre" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
