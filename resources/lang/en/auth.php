@@ -26,7 +26,10 @@ return [
     'already_registered' => 'Already registered?',
     'create_account' => 'Create account',
     'welcome' => 'Welcome',
+    'home' => 'Home',
     'dashboard' => 'Dashboard',
+    'about' => 'About',
+    'verify_email' => 'Verify email',
     
     // Forgot Password Page
     'forgot_password_description' => 'Enter your email to receive a password reset link',

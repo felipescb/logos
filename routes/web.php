@@ -25,12 +25,12 @@ Route::middleware([SetLocale::class])->group(function () {
 
     // Public home page
     Route::get('/', function () {
-        return view('welcome');
+        return view('welcome', ['title' => __('auth.home')]);
     })->name('home');
 
     // Public about page
     Route::get('/sobre', function () {
-        return view('sobre');
+        return view('sobre', ['title' => __('auth.about')]);
     })->name('sobre');
 
     // Auth routes (guest)

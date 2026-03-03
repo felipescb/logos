@@ -26,7 +26,10 @@ return [
     'already_registered' => 'Já registrado?',
     'create_account' => 'Criar conta',
     'welcome' => 'Bem-vindo',
+    'home' => 'Início',
     'dashboard' => 'Painel',
+    'about' => 'Sobre',
+    'verify_email' => 'Verificar e-mail',
     
     // Forgot Password Page
     'forgot_password_description' => 'Digite seu e-mail para receber um link de redefinição de senha',
