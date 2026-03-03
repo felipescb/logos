@@ -10,35 +10,35 @@
             <p class="text-sm">(75) 9 9854-8767</p> --}}
         </div>
 
-        <div class="md:col-span-10">
-            <div class="relative bg-white px-4 py-4 text-[#2a2320] rounded-3xl">
-                <div class="flex flex-col md:flex-row">
+        <div class="md:col-span-10 min-w-0">
+            <div class="relative bg-white px-4 py-4 text-[#2a2320] rounded-3xl overflow-hidden">
+                <div class="flex flex-col gap-8 md:flex-row md:gap-0">
                     <!-- REALIZAÇÃO -->
-                    <div class="off-flex-1 mr-[45px]">
+                    <div class="off-flex-1 min-w-0 mr-0 md:mr-[45px]">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
-                        <div class="flex items-center gap-6">
-                            <div class="flex w-[56px] h-[86px] items-center justify-center">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-6">
+                            <div class="flex shrink-0 w-[56px] h-[86px] items-center justify-center">
                                 <x-logos.partners.ufba />
                             </div>
-                            <div class="flex w-[158px] h-[66px]  items-center justify-center">
+                            <div class="flex shrink-0 w-[158px] h-[66px] items-center justify-center">
                                 <x-logos.partners.facom />
                             </div>
-                            <div class="flex w-[146px] h-[49px]  items-center justify-center">
+                            <div class="flex shrink-0 w-[146px] h-[49px] items-center justify-center">
                                 <x-logos.partners.logos-cultura />
                             </div>
                         </div>
                     </div>
                     <!-- APOIO FINANCEIRO -->
-                    <div class="off-flex-1">
+                    <div class="off-flex-1 min-w-0">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
-                        <div class="flex items-center gap-6">
-                            <div class="flex w-[134px] h-[75px]  items-center justify-center">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-6">
+                            <div class="flex shrink-0 w-[134px] h-[75px] items-center justify-center">
                                 <x-logos.partners.pnab-aldir-blanc />
                             </div>
-                            <div class="flex w-[163px] h-[86px]  items-center justify-center">
+                            <div class="flex shrink-0 w-[163px] h-[86px] items-center justify-center">
                                 <x-logos.partners.ministerio-cultura-brasil />
                             </div>
-                            <div class="flex w-[153px] h-[50px] items-center justify-center">
+                            <div class="flex shrink-0 w-[153px] h-[50px] items-center justify-center">
                                 <x-logos.partners.governo-bahia />
                             </div>
                         </div>
