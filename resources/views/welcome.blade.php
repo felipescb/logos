@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
+        @php $loadAppJs = false; @endphp
         @include('partials.head')
     </head>
     <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
@@ -58,33 +59,34 @@
                         <div class="relative hidden md:block ml-[-450px] bg-white px-4 md:px-8 py-4 text-[#2a2320] max-w-[1431px]">
                             <div class="absolute right-[-13px] top-0 h-full w-6 bg-[#f8c34f]" style="clip-path: polygon(0 0, 60% 0, 100% 100%, 40% 100%);"></div>
                             <div class="flex flex-col-reverse md:flex-row-reverse">
+                                
+                                <!-- APOIO FINANCEIRO -->
+                                <div class="off-flex-1">
+                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
+                                    <div class="flex flex-wrap items-center gap-6">
+                                        <div class="flex w-[153px] h-[50px] items-center justify-center">
+                                            <x-logos.partners.governo-bahia  svg/>
+                                        </div>
+                                        <div class="flex w-[134px] h-[75px]  items-center justify-center">
+                                            <x-logos.partners.pnab-aldir-blanc svg />
+                                        </div>
+                                        <div class="flex w-[163px] h-[86px]  items-center justify-center">
+                                            <x-logos.partners.ministerio-cultura-brasil svg />
+                                        </div>
+                                    </div>
+                                </div>
                                 <!-- REALIZAÇÃO -->
                                 <div class="off-flex-1 mr-[45px]">
                                     <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
                                     <div class="flex flex-wrap items-center gap-6">
                                         <div class="flex w-[56px] h-[86px] items-center justify-center">
-                                            <x-logos.partners.ufba />
+                                            <x-logos.partners.ufba svg />
                                         </div>
                                         <div class="flex w-[158px] h-[66px]  items-center justify-center">
-                                            <x-logos.partners.facom />
+                                            <x-logos.partners.facom svg />
                                         </div>
                                         <div class="flex w-[146px] h-[49px]  items-center justify-center">
-                                            <x-logos.partners.logos-cultura />
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- APOIO FINANCEIRO -->
-                                <div class="off-flex-1">
-                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
-                                    <div class="flex flex-wrap items-center gap-6">
-                                        <div class="flex w-[134px] h-[75px]  items-center justify-center">
-                                            <x-logos.partners.pnab-aldir-blanc />
-                                        </div>
-                                        <div class="flex w-[163px] h-[86px]  items-center justify-center">
-                                            <x-logos.partners.ministerio-cultura-brasil />
-                                        </div>
-                                        <div class="flex w-[153px] h-[50px] items-center justify-center">
-                                            <x-logos.partners.governo-bahia />
+                                            <x-logos.partners.logos-cultura svg />
                                         </div>
                                     </div>
                                 </div>
@@ -92,7 +94,7 @@
                         </div>
 
                         {{-- Mobile: full-width box, all logos scale to fit their boxes --}}
-                        <div class="block md:hidden relative bg-white py-5 px-4 text-[#2a2320] rounded-lg border border-[#2a2320]/10 shadow-sm w-full home-partner-logos-mobile">
+                        <div class="block md:hidden relative bg-white py-5 px-4 text-[#2a2320] rounded-lg border border-[#2a2320]/10 shadow-sm w-full home-partner-logos-mobile overflow-visible">
                             <div class="flex flex-col gap-8">
                                 <!-- REALIZAÇÃO -->
                                 <div>
@@ -113,14 +115,14 @@
                                 <div>
                                     <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
                                     <div class="flex flex-wrap items-center justify-center gap-6">
+                                        <div class="home-partner-logo-box flex w-[140px] h-[50px] items-center justify-center shrink-0">
+                                            <x-logos.partners.governo-bahia />
+                                        </div>
                                         <div class="home-partner-logo-box flex w-[120px] h-[70px] items-center justify-center shrink-0">
                                             <x-logos.partners.pnab-aldir-blanc />
                                         </div>
                                         <div class="home-partner-logo-box flex w-[160px] h-[50px] items-center justify-center shrink-0">
                                             <x-logos.partners.ministerio-cultura-brasil />
-                                        </div>
-                                        <div class="home-partner-logo-box flex w-[140px] h-[50px] items-center justify-center shrink-0">
-                                            <x-logos.partners.governo-bahia />
                                         </div>
                                     </div>
                                 </div>
@@ -130,13 +132,15 @@
                 </div>
             </section>
 
-            <section id="sobre" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
+            <section id="sobre" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat sobre-section"
             style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
             >
                 <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
                     <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#2a2320]/70">Nosso curso</p>
-                    <h2 class="mt-4 text-2xl font-bold md:text-3xl">Economia Criativa e Elaboração/Gestão de Projetos Culturais</h2>
-                    <p class="mt-4 text-sm leading-relaxed text-[#2a2320]/80">
+                    {{-- Subtitle: hidden on mobile --}}
+                    <h2 class="hidden md:block mt-4 text-2xl font-bold md:text-3xl">Economia Criativa e Elaboração/Gestão de Projetos Culturais</h2>
+                    {{-- Desktop text --}}
+                    <p class="hidden md:block mt-4 text-sm leading-relaxed text-[#2a2320]/80">
                         O Curso de Formação em Economia Criativa e Elaboração/Gestão de Projetos  Culturais é uma ação na modalidade EAD, 
                         voltada à capacitação de agentes  culturais universitários residentes em quatro territórios de identidade da Bahia:
                         Metropolitano de Salvador, Recôncavo, Chapada Diamantina e Litoral Sul. Com duração de seis meses e carga horária 
@@ -145,6 +149,10 @@
                         captados e executados por meio da Plataforma de  Financiamento Colaborativo Rede Logos, em diálogo com os
                         territórios de origem  dos estudantes. Trata-se de uma iniciativa que visa formar uma rede de agentes 
                         culturais a partir da formação e elaboração de projetos por discentes de IES públicas do Estado da Bahia.
+                    </p>
+                    {{-- Mobile text: shorter, no title --}}
+                    <p class="block md:hidden mt-4 text- leading-relaxed text-[#2a2320]/80 text-center px-10">
+                        O curso de Formação em Economia Criativa e Gestão de Projetos Culturais é uma iniciativa EAD com carga horária de 200 horas, voltada à capacitação de agentes culturais universitários de quatro territórios da Bahia. A formação articula teoria e prática, promovendo a elaboração, captação e execução de projetos culturais em diálogo com os territórios de origem dos estudantes, com o objetivo de fortalecer uma rede de agentes culturais das instituições públicas de ensino superior do estado.
                     </p>
                 </div>
             </section>

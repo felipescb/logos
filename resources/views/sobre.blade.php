@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
+        @php $loadAppJs = false; @endphp
         @include('partials.head')
     </head>
     <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
