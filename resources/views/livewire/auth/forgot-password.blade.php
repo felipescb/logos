@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.public-auth', ['title' => __('auth.reset_password')])] class extends Component {
+new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] class extends Component {
     public string $email = '';
 
     /**

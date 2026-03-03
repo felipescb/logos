@@ -11,7 +11,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.public-auth', ['title' => __('auth.login')])] class extends Component {
+new #[Layout('components.layouts.public-auth', ['title' => 'Login'])] class extends Component {
     #[Validate('required|string|email')]
     public string $email = '';
 
