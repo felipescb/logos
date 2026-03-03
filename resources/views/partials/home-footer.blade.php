@@ -11,12 +11,12 @@
         </div>
 
         <div class="md:col-span-10 min-w-0">
-            <div class="relative bg-white px-4 py-4 text-[#2a2320] rounded-3xl overflow-hidden">
-                <div class="flex flex-col gap-8 md:flex-row md:gap-0">
+            <div class="relative bg-white px-6 py-6 md:px-4 md:py-4 text-[#2a2320] rounded-3xl overflow-hidden">
+                <div class="flex flex-col gap-10 md:flex-row md:gap-0">
                     <!-- REALIZAÇÃO -->
                     <div class="off-flex-1 min-w-0 mr-0 md:mr-[45px]">
-                        <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
-                        <div class="flex flex-wrap items-center gap-3 sm:gap-6">
+                        <h3 class="text-sm font-bold uppercase mb-5 text-[#2a2320]">Realização</h3>
+                        <div class="flex flex-col md:flex-row items-center gap-6">
                             <div class="flex shrink-0 w-[56px] h-[86px] items-center justify-center">
                                 <x-logos.partners.ufba />
                             </div>
@@ -30,8 +30,8 @@
                     </div>
                     <!-- APOIO FINANCEIRO -->
                     <div class="off-flex-1 min-w-0">
-                        <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
-                        <div class="flex flex-wrap items-center gap-3 sm:gap-6">
+                        <h3 class="text-sm font-bold uppercase mb-5 text-[#2a2320]">Apoio Financeiro</h3>
+                        <div class="flex flex-col md:flex-row items-center gap-6">
                             <div class="flex shrink-0 w-[134px] h-[75px] items-center justify-center">
                                 <x-logos.partners.pnab-aldir-blanc />
                             </div>
