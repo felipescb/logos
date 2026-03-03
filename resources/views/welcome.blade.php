@@ -169,7 +169,7 @@
                         </button>
                         
                         <!-- Carousel Container -->
-                        <div id="professors-carousel" class="overflow-hidden" style="margin: 0 auto;">
+                        <div id="professors-carousel" class="overflow-hidden touch-pan-y" style="margin: 0 auto;">
                             <div id="professors-track" class="flex gap-6 transition-transform duration-300 ease-in-out">
                                 @foreach($professors ?? [] as $professor)
                                 <div class="bg-white rounded-2xl shadow-lg flex flex-col flex-shrink-0" style="width: calc(((100% - 96px) / 5) * 0.7); min-width: 320px;">
@@ -211,20 +211,23 @@
                     if (!track || !carousel || !prevBtn || !nextBtn) return;
                     
                     const gap = 24; // gap-6 = 1.5rem = 24px
-                    const maxVisibleCards = 3; // Show maximum 3 cards
+                    let maxVisibleCards = 3;
                     let currentIndex = 0;
                     const cards = track.children;
                     const totalCards = cards.length;
                     
                     if (totalCards === 0) return;
                     
-                    // Set container width to show max 3 cards
+                    // Set container width and visible cards count (responsive for mobile)
                     function setContainerWidth() {
                         const firstCard = cards[0];
-                        if (firstCard) {
-                            const cardWidth = firstCard.offsetWidth;
-                            carousel.style.maxWidth = `${maxVisibleCards * (cardWidth + gap) - gap}px`;
-                        }
+                        if (!firstCard) return;
+                        const availableWidth = carousel.parentElement?.offsetWidth ?? window.innerWidth - 32;
+                        const cardMinWidth = 320;
+                        maxVisibleCards = Math.max(1, Math.min(3, Math.floor((availableWidth + gap) / (cardMinWidth + gap))));
+                        const cardWidth = firstCard.offsetWidth;
+                        carousel.style.maxWidth = `${maxVisibleCards * (cardWidth + gap) - gap}px`;
+                        currentIndex = Math.min(currentIndex, Math.max(0, totalCards - maxVisibleCards));
                     }
                     
                     function updateCarousel() {
@@ -234,25 +237,55 @@
                         track.style.transform = `translateX(${translateX}px)`;
                     }
                     
-                    prevBtn.addEventListener('click', () => {
-                        // Loop: if at start, go to end
+                    function goPrev() {
                         if (currentIndex <= 0) {
                             currentIndex = totalCards - maxVisibleCards;
                         } else {
                             currentIndex = Math.max(0, currentIndex - 1);
                         }
                         updateCarousel();
-                    });
+                    }
                     
-                    nextBtn.addEventListener('click', () => {
-                        // Loop: if at end, go to start
+                    function goNext() {
                         if (currentIndex >= totalCards - maxVisibleCards) {
                             currentIndex = 0;
                         } else {
                             currentIndex = Math.min(totalCards - maxVisibleCards, currentIndex + 1);
                         }
                         updateCarousel();
-                    });
+                    }
+                    
+                    prevBtn.addEventListener('click', goPrev);
+                    nextBtn.addEventListener('click', goNext);
+                    
+                    // Touch/swipe support for mobile
+                    let touchStartX = 0;
+                    let touchStartY = 0;
+                    let touchEndX = 0;
+                    const swipeThreshold = 50;
+                    
+                    carousel.addEventListener('touchstart', (e) => {
+                        touchStartX = e.touches[0].screenX;
+                        touchStartY = e.touches[0].screenY;
+                    }, { passive: true });
+                    
+                    carousel.addEventListener('touchend', (e) => {
+                        touchEndX = e.changedTouches[0].screenX;
+                        const diff = touchStartX - touchEndX;
+                        if (Math.abs(diff) > swipeThreshold) {
+                            if (diff > 0) goNext();
+                            else goPrev();
+                        }
+                    }, { passive: true });
+                    
+                    // Prevent vertical scroll when swiping horizontally
+                    carousel.addEventListener('touchmove', (e) => {
+                        const deltaX = Math.abs(e.touches[0].screenX - touchStartX);
+                        const deltaY = Math.abs(e.touches[0].screenY - touchStartY);
+                        if (deltaX > deltaY && deltaX > 10) {
+                            e.preventDefault();
+                        }
+                    }, { passive: false });
                     
                     // Initial setup
                     setContainerWidth();
