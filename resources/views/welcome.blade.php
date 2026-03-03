@@ -179,7 +179,7 @@
                                              class="w-64 h-64 rounded-none object-cover">
                                     </div>
                                     <div class="flex justify-center mb-5 px-4">
-                                        <div class="bg-[#f8c34f] px-3 py-2 rounded-full min-w-[99%] text-center">
+                                        <div class="bg-[#f8c34f] px-3 py-2 rounded-tl-2xl rounded-br-2xl min-w-[90%] text-center">
                                             <h3 class="text-[#2a2320] font-bold text-normal whitespace-nowrap text-center">{{ $professor['name'] ?? 'Professor' }}</h3>
                                         </div>
                                     </div>
