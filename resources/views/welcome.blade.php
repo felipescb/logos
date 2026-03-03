@@ -296,14 +296,56 @@
                 </div>
             </section>  
 
-            <section id="yelllow" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat min-h-[450px]"
+            <section id="vantagens" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat min-h-[450px]"
             style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
             >
-                <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#2a2320]/70"></p>
-                    <h2 class="mt-4 text-2xl font-bold md:text-3xl"></h2>
-                    <p class="mt-4 text-sm leading-relaxed text-[#2a2320]/80">
-                    </p>
+                <div class="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
+                    <h2 class="text-center text-2xl font-bold uppercase md:text-3xl text-[#2a2320] mb-12">Vantagens</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-10 justify-items-center">
+                        {{-- GRATIS 100% --}}
+                        <div class="flex flex-col items-center text-center w-full max-w-[180px]">
+                            <div class="w-28 h-28 md:w-32 md:h-32 mb-3 flex items-center justify-center rounded-full bg-[#2a2320] text-white text-sm font-bold uppercase leading-tight px-2 shrink-0">
+                                Gratis 100%
+                            </div>
+                            <span class="text-sm font-medium text-[#2a2320]">Gratis 100%</span>
+                        </div>
+                        {{-- 100% online --}}
+                        <div class="flex flex-col items-center text-center w-full max-w-[180px]">
+                            <div class="w-28 h-28 md:w-32 md:h-32 mb-3 flex items-center justify-center text-[#2a2320] shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-full h-full">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-[#2a2320]">100% online</span>
+                        </div>
+                        {{-- Corpo docente qualificado --}}
+                        <div class="flex flex-col items-center text-center w-full max-w-[180px]">
+                            <div class="w-28 h-28 md:w-32 md:h-32 mb-3 flex items-center justify-center text-[#2a2320] shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-full h-full">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.905 59.905 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-[#2a2320]">Corpo docente qualificado</span>
+                        </div>
+                        {{-- Fortalecimento do currículo --}}
+                        <div class="flex flex-col items-center text-center w-full max-w-[180px]">
+                            <div class="w-28 h-28 md:w-32 md:h-32 mb-3 flex items-center justify-center text-[#2a2320] shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-full h-full">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.926.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.452 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-[#2a2320]">Fortalecimento do currículo acadêmico e profissional</span>
+                        </div>
+                        {{-- Acesso em todos os dispositivos --}}
+                        <div class="flex flex-col items-center text-center w-full max-w-[180px]">
+                            <div class="w-28 h-28 md:w-32 md:h-32 mb-3 flex items-center justify-center text-[#2a2320] shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-full h-full">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-[#2a2320]">Acesso em todos os dispositivos</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
