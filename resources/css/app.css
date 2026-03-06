@@ -16,14 +16,6 @@
   display: none !important;
 }
 
-/* Libre fonts: welcome, sobre, student new layout */
-.font-libre {
-  font-family: 'Libre Franklin', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-}
-.font-libre h1, .font-libre h2, .font-libre h3, .font-libre h4, .font-libre h5, .font-libre h6 {
-  font-family: 'Libre Baskerville', Georgia, serif;
-}
-
 /* Home page: mobile partner logos – scale SVG/img to fit box so all logos show */
 .home-partner-logos-mobile .home-partner-logo-box {
   overflow: visible;

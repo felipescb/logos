@@ -4,7 +4,7 @@
         @php $loadAppJs = false; @endphp
         @include('partials.head')
     </head>
-    <body class="font-libre bg-[#f6f6f6] text-[#2a2320] antialiased">
+    <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
         @include('partials.home-navbar')
 
         <main class="pt-[57px]">
@@ -41,5 +41,6 @@
         </main>
 
         @include('partials.home-footer')
+        @include('partials.vlibras-widget')
     </body>
 </html>

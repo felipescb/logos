@@ -4,7 +4,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="font-libre bg-[#2a2320] text-white antialiased">
+    <body class="bg-[#2a2320] text-white antialiased">
         {{-- White Header (matching home pattern) --}}
         <header class="relative z-50 bg-white/95 backdrop-blur border-b border-black/5">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 md:px-8">
@@ -88,5 +88,6 @@
             })();
         </script>
         @endif
+        @include('partials.vlibras-widget')
     </body>
 </html>
