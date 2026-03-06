@@ -474,6 +474,7 @@ return [
     'active' => 'Ativo',
     'inactive' => 'Inativo',
     'by' => 'Por',
+    'unknown_user' => 'Usuário removido',
     'expires' => 'Expira',
     'confirm_delete_announcement' => 'Tem certeza de que deseja excluir este anúncio?',
     

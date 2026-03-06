@@ -61,7 +61,7 @@
                                 </div>
                                 
                                 <div class="flex items-center text-xs text-gray-500 space-x-3">
-                                    <span>{{ __('professor.by') }} {{ $announcement->user->name }}</span>
+                                    <span>{{ __('professor.by') }} {{ $announcement->user?->name ?? __('professor.unknown_user') }}</span>
                                     <span>{{ $announcement->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
                                     @if($announcement->expires_at)
                                         <span>{{ __('professor.expires') }}: {{ $announcement->expires_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>

@@ -437,6 +437,7 @@ return [
     'active' => 'Active',
     'inactive' => 'Inactive',
     'by' => 'By',
+    'unknown_user' => 'Removed user',
     'expires' => 'Expires',
     'confirm_delete_announcement' => 'Are you sure you want to delete this announcement?',
     
