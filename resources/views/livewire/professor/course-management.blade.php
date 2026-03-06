@@ -794,7 +794,7 @@
                                                             <tr>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{{ $submission->student->name }}</td>
                                                                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
-                                                                    {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') ?: __('professor.not_submitted') }}
+                                                                    {{ $submission->submitted_at?->userFormat('d \d\e M \d\e Y H:i') ?: __('professor.not_submitted') }}
                                                                 </td>
                                                                 <td class="px-3 py-2 whitespace-nowrap">
                                                                     @if($submission->isGraded())

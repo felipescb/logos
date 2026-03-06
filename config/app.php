@@ -78,7 +78,19 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display Timezone (for user-facing dates)
+    |--------------------------------------------------------------------------
+    |
+    | Dates are stored in UTC. Set this to convert displayed times to the
+    | target audience timezone (e.g. America/Sao_Paulo for Brazil).
+    |
+    */
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Sao_Paulo'),
 
     /*
     |--------------------------------------------------------------------------

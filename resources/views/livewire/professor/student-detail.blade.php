@@ -241,7 +241,7 @@
                                     @endif
                                     
                                     <div class="mt-3 text-xs text-gray-500">
-                                        {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}
+                                        {{ __('professor.submitted_at') }}: {{ $submission->submitted_at?->userFormat('d \d\e M \d\e Y H:i') }}
                                     </div>
                                 </div>
                                 

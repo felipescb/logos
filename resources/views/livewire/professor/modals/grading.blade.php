@@ -17,7 +17,7 @@
                     <div class="text-sm text-gray-600 mb-3">
                         <p><strong>{{ __('professor.student') }}:</strong> {{ $selectedSubmission->student->name }}</p>
                         <p><strong>{{ __('professor.assignment') }}:</strong> {{ $selectedSubmission->assignment->title }}</p>
-                        <p><strong>{{ __('professor.submitted') }}:</strong> {{ $selectedSubmission->submitted_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</p>
+                        <p><strong>{{ __('professor.submitted') }}:</strong> {{ $selectedSubmission->submitted_at->userFormat('d \d\e M \d\e Y H:i') }}</p>
                         @if($selectedSubmission->grade !== null)
                             <p><strong>{{ __('professor.current_grade') ?? 'Current Grade' }}:</strong> {{ $selectedSubmission->grade }}/{{ $selectedSubmission->assignment->max_grade }} ({{ round(($selectedSubmission->grade / $selectedSubmission->assignment->max_grade) * 100, 1) }}%)</p>
                         @endif

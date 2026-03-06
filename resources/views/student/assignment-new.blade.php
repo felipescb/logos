@@ -145,7 +145,7 @@
                                                 <label class="block text-xs font-semibold text-gray-700 mb-1">Submissão</label>
                                                 <div class="text-sm text-gray-900">
                                                     @if($assignmentSubmission && $assignmentSubmission->submitted_at)
-                                                        {{ $assignmentSubmission->submitted_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}
+                                                        {{ $assignmentSubmission->submitted_at->userFormat('d/m/Y H:i') }}
                                                     @else
                                                         Não enviado
                                                     @endif

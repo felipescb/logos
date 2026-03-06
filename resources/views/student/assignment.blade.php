@@ -300,9 +300,9 @@
                                                     
                                                     {{-- Dates --}}
                                                     <div class="text-xs text-gray-500 space-y-0.5">
-                                                        <p><strong>Enviado em:</strong> {{ $submission->submitted_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}</p>
+                                                        <p><strong>Enviado em:</strong> {{ $submission->submitted_at->userFormat('d/m/Y H:i') }}</p>
                                                         @if($submission->graded_at)
-                                                            <p><strong>Avaliado em:</strong> {{ $submission->graded_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}</p>
+                                                            <p><strong>Avaliado em:</strong> {{ $submission->graded_at->userFormat('d/m/Y H:i') }}</p>
                                                         @endif
                                                     </div>
                                                 </div>

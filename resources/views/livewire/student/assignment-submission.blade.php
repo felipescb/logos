@@ -195,9 +195,9 @@
                 @endif
                 
                 <div class="text-sm text-gray-500">
-                    <p><strong>Submitted:</strong> {{ $submission?->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') ?: 'Not submitted' }}</p>
+                    <p><strong>Submitted:</strong> {{ $submission?->submitted_at?->userFormat('d \d\e M \d\e Y H:i') ?: 'Not submitted' }}</p>
                     @if($submission?->graded_at)
-                        <p><strong>Graded:</strong> {{ $submission->graded_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</p>
+                        <p><strong>Graded:</strong> {{ $submission->graded_at->userFormat('d \d\e M \d\e Y H:i') }}</p>
                     @endif
                 </div>
             </div>

@@ -61,6 +61,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Set Carbon's default locale based on app locale
         Carbon::setLocale(config('app.locale', 'pt_BR'));
+
+        // Macro to format dates in display timezone (Brazil by default; dates stored in UTC)
+        Carbon::macro('userFormat', function (string $format = 'd/m/Y H:i') {
+            return $this->copy()
+                ->setTimezone(config('app.display_timezone', 'America/Sao_Paulo'))
+                ->locale(app()->getLocale())
+                ->translatedFormat($format);
+        });
         
         Mail::extend('sendgrid', function (array $config = []) {
             $apiKey = $config['api_key'] ?? env('SENDGRID_KEY');

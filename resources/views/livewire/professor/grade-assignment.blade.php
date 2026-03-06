@@ -23,7 +23,7 @@
                             <div class="text-sm text-gray-600">
                                 <p><strong>Student:</strong> {{ $submission->student->name }}</p>
                                 <p><strong>Assignment:</strong> {{ $submission->assignment->title }}</p>
-                                <p><strong>Submitted:</strong> {{ $submission->submitted_at?->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') ?: 'Not submitted' }}</p>
+                                <p><strong>Submitted:</strong> {{ $submission->submitted_at?->userFormat('d \d\e M \d\e Y H:i') ?: 'Not submitted' }}</p>
                                 <p><strong>Max Grade:</strong> {{ $submission->assignment->max_grade }}</p>
                             </div>
                         </div>

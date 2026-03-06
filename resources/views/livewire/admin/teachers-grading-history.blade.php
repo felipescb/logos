@@ -91,7 +91,7 @@
                                 <span class="text-sm font-medium text-gray-900">{{ $row['submission']->grade }}/{{ $row['assignment']->max_grade }}</span>
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
-                                {{ $row['submission']->graded_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}
+                                {{ $row['submission']->graded_at?->userFormat('d M Y H:i') ?? '—' }}
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap text-right">
                                 <a href="{{ route('admin.course.management', $course) }}?tab=assignments&assignment_id={{ $row['assignment']->id }}" 

@@ -173,7 +173,7 @@
                                                     <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Submissão</div>
                                                     <div class="bg-white px-4 py-3 text-gray-900 text-sm">
                                                         @if($submission && $submission->submitted_at)
-                                                            {{ $submission->submitted_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}
+                                                            {{ $submission->submitted_at->userFormat('d/m/Y H:i') }}
                                                         @else
                                                             Não enviado
                                                         @endif
