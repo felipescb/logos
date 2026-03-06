@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\FileAttachment;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class FileAttachmentController extends Controller
@@ -14,28 +13,18 @@ class FileAttachmentController extends Controller
      */
     public function download(FileAttachment $fileAttachment)
     {
-        // Signed middleware validates the URL; no auth check needed
-        Log::info('Attachment download requested', ['id' => $fileAttachment->id, 'path' => $fileAttachment->file_path]);
+        // Normalize path: DB may have backslashes (App\Models\Assignment) but Linux uses forward slashes
+        $normalizedPath = $fileAttachment->normalized_file_path;
 
-        $storageExists = Storage::disk('public')->exists($fileAttachment->file_path);
-        $filePath = Storage::disk('public')->path($fileAttachment->file_path);
+        $storageExists = Storage::disk('public')->exists($normalizedPath);
+        $filePath = Storage::disk('public')->path($normalizedPath);
         $diskExists = file_exists($filePath);
-
-        if (!$storageExists || !$diskExists) {
-            Log::warning('Attachment download 404', [
-                'attachment_id' => $fileAttachment->id,
-                'file_path' => $fileAttachment->file_path,
-                'full_path' => $filePath,
-                'storage_exists' => $storageExists,
-                'disk_exists' => $diskExists,
-            ]);
-        }
 
         if (!$storageExists) {
             abort(404, 'File not found');
         }
 
-        if (!file_exists($filePath)) {
+        if (!$diskExists) {
             abort(404, 'File not found on disk');
         }
 

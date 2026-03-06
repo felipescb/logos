@@ -132,13 +132,22 @@ class FileAttachment extends Model
     }
 
     /**
+     * Get the normalized file path (forward slashes for Linux compatibility).
+     */
+    public function getNormalizedFilePathAttribute(): string
+    {
+        return str_replace('\\', '/', $this->file_path);
+    }
+
+    /**
      * Delete the file from storage when the model is deleted.
      */
     protected static function booted()
     {
         static::deleting(function ($fileAttachment) {
-            if (Storage::exists($fileAttachment->file_path)) {
-                Storage::delete($fileAttachment->file_path);
+            $path = str_replace('\\', '/', $fileAttachment->file_path);
+            if (Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
             }
         });
     }
