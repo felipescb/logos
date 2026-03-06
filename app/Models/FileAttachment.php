@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class FileAttachment extends Model
 {
@@ -55,10 +56,15 @@ class FileAttachment extends Model
 
     /**
      * Get the file URL for display/download.
+     * Uses signed URL so downloads work in new tabs without session issues.
      */
     public function getFileUrlAttribute(): string
     {
-        return route('attachments.download', $this->id);
+        return URL::temporarySignedRoute(
+            'attachments.download',
+            now()->addHours(1),
+            ['fileAttachment' => $this->id]
+        );
     }
 
     /**

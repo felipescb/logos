@@ -82,6 +82,11 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('dashboard');
     })->middleware(['auth', 'verified'])->name('dashboard');
 
+    // Attachment download - signed URL (no auth required, works in new tabs; URL generated only when user has access)
+    Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
+        ->middleware('signed')
+        ->name('attachments.download');
+
     Route::middleware(['auth'])->group(function () {
         Route::redirect('settings', '/settings/profile/old');
 
@@ -101,10 +106,6 @@ Route::middleware([SetLocale::class])->group(function () {
         Route::redirect('settings/notifications', '/settings/notifications/old')->name('settings.notifications');
         // Old notifications view
         Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
-        
-        // File attachment download route (authorization handled in controller)
-        Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
-            ->name('attachments.download');
         
         // Admin routes
         Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

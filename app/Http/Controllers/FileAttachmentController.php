@@ -8,33 +8,12 @@ use Illuminate\Support\Facades\Storage;
 class FileAttachmentController extends Controller
 {
     /**
-     * Download or display a file attachment
+     * Download or display a file attachment.
+     * Uses signed URLs - no auth required (signature proves access was granted).
      */
     public function download(FileAttachment $fileAttachment)
     {
-        // Check if user is authenticated
-        if (!auth()->check()) {
-            abort(401, 'Unauthorized');
-        }
-
-        $user = auth()->user();
-
-        // Load the attachable relationship for authorization check
-        // For Assignment: load course
-        // For Submission: load assignment and course
-        $fileAttachment->load([
-            'attachable' => function ($morphTo) {
-                $morphTo->morphWith([
-                    \App\Models\Assignment::class => ['course'],
-                    \App\Models\Submission::class => ['assignment.course'],
-                ]);
-            }
-        ]);
-
-        // Check authorization based on attachment type
-        if (!$this->isAuthorized($user, $fileAttachment)) {
-            abort(403, 'You do not have permission to access this file');
-        }
+        // Signed middleware validates the URL; no auth check needed
 
         // Check if file exists in storage
         if (!Storage::disk('public')->exists($fileAttachment->file_path)) {
