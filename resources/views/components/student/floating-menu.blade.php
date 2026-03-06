@@ -238,8 +238,8 @@
     </div>
 
     {{-- Orange Section with Buttons --}}
-    <div id="orange-section" class="bg-[#f8c34f] rounded-lg mx-4 mt-8 mb-8 relative transition-all duration-300">
-        {{-- Settings Submenu (Yellow area that expands upward, hidden by default) --}}
+    <div id="orange-section" class="bg-white rounded-lg mx-4 mt-8 mb-8 relative transition-all duration-300">
+        {{-- Settings Submenu (yellow when expanded, hidden by default) --}}
         <div id="settings-submenu" class="bg-[#f8c34f] overflow-hidden transition-all duration-300 ease-in-out rounded-t-lg" style="max-height: 0px;">
             <div id="settings-submenu-content" class="px-6 py-4 space-y-3">
                 {{-- Notifications Button --}}
@@ -253,15 +253,6 @@
                    class="block w-full bg-[#e54a2a] text-white font-bold uppercase text-sm py-3 px-4 rounded-lg hover:bg-[#d43e20] transition-colors text-center">
                     SENHAS
                 </a>
-                
-                {{-- Logout Button --}}
-                <form method="POST" action="{{ route('logout') }}" class="w-full">
-                    @csrf
-                    <button type="submit" 
-                            class="block w-full bg-[#e54a2a] text-white font-bold uppercase text-sm py-3 px-4 rounded-lg hover:bg-[#d43e20] transition-colors">
-                        SAIR
-                    </button>
-                </form>
             </div>
         </div>
         
@@ -279,6 +270,18 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
             </svg>
         </button>
+        
+        {{-- Logout Button (always visible, outside settings submenu) --}}
+        <form method="POST" action="{{ route('logout') }}" class="w-full mt-3">
+            @csrf
+            <button type="submit" 
+                    class="w-full flex items-center justify-center gap-3 px-4 py-3 bg-[#e54a2a] text-white font-bold uppercase text-sm hover:bg-[#d43e20] transition-colors rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>SAIR</span>
+            </button>
+        </form>
     </div>
 </div>
 

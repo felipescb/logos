@@ -13,11 +13,11 @@
         <div class="md:col-span-10 min-w-0">
             {{-- Mobile: same structure as welcome page partner logos --}}
             <div class="block md:hidden relative bg-white py-5 px-4 text-[#2a2320] rounded-lg border border-[#2a2320]/10 shadow-sm w-full home-partner-logos-mobile overflow-visible">
-                <div class="flex flex-col gap-8">
+                <div class="flex flex-col gap-8" >
                     <!-- REALIZAÇÃO -->
                     <div>
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
-                        <div class="flex flex-wrap items-center justify-center gap-6">
+                        <div class="flex flex-wrap items-center justify-center" >
                             <div class="home-partner-logo-box flex w-[70px] h-[90px] items-center justify-center shrink-0">
                                 <x-logos.partners.ufba />
                             </div>
@@ -51,10 +51,10 @@
             <div class="hidden md:block relative bg-white px-4 py-4 text-[#2a2320] rounded-3xl overflow-hidden">
                 <div class="flex flex-row gap-0">
                     <!-- REALIZAÇÃO -->
-                    <div class="off-flex-1 min-w-0 mr-[45px]">
+                    <div class="off-flex-1 min-w-0 mr-[70px]">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
-                        <div class="flex flex-row items-center gap-6">
-                            <div class="flex shrink-0 w-[56px] h-[86px] items-center justify-center">
+                        <div class="flex flex-row items-center" style="gap: 40px;">
+                            <div class="flex shrink-0 w-[56px] h-[86px] items-center justify-center mr-[10px]">
                                 <x-logos.partners.ufba />
                             </div>
                             <div class="flex shrink-0 w-[158px] h-[66px] items-center justify-center">
@@ -68,7 +68,7 @@
                     <!-- APOIO FINANCEIRO -->
                     <div class="off-flex-1 min-w-0">
                         <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
-                        <div class="flex flex-row items-center gap-6">
+                        <div class="flex flex-row items-center gap-6" style="margin-left: -25px;">
                             <div class="flex shrink-0 w-[134px] h-[75px] items-center justify-center">
                                 <x-logos.partners.pnab-aldir-blanc />
                             </div>
