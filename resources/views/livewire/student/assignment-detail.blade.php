@@ -86,30 +86,32 @@
                         @if($submission && $submission->fileAttachments->count() > 0)
                             <div class="space-y-2">
                                 @foreach($submission->fileAttachments as $attachment)
-                                    <div class="flex items-center justify-between bg-white/10 rounded-lg p-2 border border-white/20">
-                                        <div class="flex items-center space-x-2">
+                                    <div class="flex items-center justify-between gap-3 bg-white/10 rounded-lg px-3 py-2.5 border border-white/20">
+                                        <div class="flex items-center space-x-2 min-w-0 flex-1">
                                             @if($attachment->isImage())
-                                                <svg class="w-4 h-4 text-[#FFAF35]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-5 h-5 text-[#FFAF35] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                                 </svg>
                                             @elseif($attachment->isPdf())
-                                                <svg class="w-4 h-4 text-[#FFAF35]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-5 h-5 text-[#FFAF35] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
                                             @else
-                                                <svg class="w-4 h-4 text-[#FFAF35]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-5 h-5 text-[#FFAF35] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
                                             @endif
-                                            <span class="text-sm text-white/90">{{ $attachment->original_filename }}</span>
-                                            <span class="text-xs text-white/60">({{ $attachment->formatted_file_size }})</span>
+                                            <div class="min-w-0">
+                                                <span class="text-sm text-white/90 truncate block">{{ $attachment->original_filename }}</span>
+                                                <span class="text-xs text-white/60">{{ $attachment->formatted_file_size }}</span>
+                                            </div>
                                         </div>
-                                        <div class="flex items-center space-x-2">
-                                            <a href="{{ $attachment->file_url }}" target="_blank" class="text-[#FFAF35] hover:text-[#FFAF35]/80 text-sm">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ $attachment->file_url }}" target="_blank" download class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFAF35] hover:bg-[#FFAF35]/90 text-white text-sm font-semibold rounded-md transition-colors">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                                                 </svg>
+                                                {{ __('student.download') }}
                                             </a>
                                             @if($this->canSubmit())
                                                 <button wire:click="removeFile({{ $attachment->id }})" 

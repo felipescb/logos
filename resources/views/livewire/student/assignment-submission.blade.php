@@ -47,11 +47,11 @@
                                     @endif
                                     <span class="text-sm text-gray-700">{{ $attachment->original_filename }}</span>
                                 </div>
-                                <a href="{{ $attachment->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                                <a href="{{ $attachment->file_url }}" target="_blank" download class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFAF35] hover:bg-[#FFAF35]/90 text-white text-sm font-semibold rounded-md transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                                     </svg>
+                                    {{ __('student.download') }}
                                 </a>
                             </div>
                         @endforeach

@@ -192,6 +192,7 @@ return [
     'resource_categories' => 'Resource Categories',
     'resource_bookmarks' => 'Resource Bookmarks',
     'resource_downloads' => 'Resource Downloads',
+    'download' => 'Download',
     'resource_sharing' => 'Resource Sharing',
     'resource_ratings' => 'Resource Ratings',
     'resource_reviews' => 'Resource Reviews',

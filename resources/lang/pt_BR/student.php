@@ -193,6 +193,7 @@ return [
     'resource_categories' => 'Categorias de Recursos',
     'resource_bookmarks' => 'Favoritos de Recursos',
     'resource_downloads' => 'Downloads de Recursos',
+    'download' => 'Baixar',
     'resource_sharing' => 'Compartilhamento de Recursos',
     'resource_ratings' => 'Avaliações de Recursos',
     'resource_reviews' => 'Avaliações de Recursos',
