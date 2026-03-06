@@ -87,6 +87,23 @@ Route::middleware([SetLocale::class])->group(function () {
         ->middleware('signed')
         ->name('attachments.download');
 
+    // Debug: verify attachment from web context (remove after fixing)
+    Route::get('/attachments/{id}/debug', function (int $id) {
+        $a = \App\Models\FileAttachment::find($id);
+        if (!$a) {
+            return response()->json(['error' => 'Attachment not found in DB'], 404);
+        }
+        $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists($a->file_path);
+        $fullPath = \Illuminate\Support\Facades\Storage::disk('public')->path($a->file_path);
+        return response()->json([
+            'id' => $a->id,
+            'file_path' => $a->file_path,
+            'full_path' => $fullPath,
+            'storage_exists' => $exists,
+            'file_exists' => file_exists($fullPath),
+        ]);
+    })->name('attachments.debug');
+
     Route::middleware(['auth'])->group(function () {
         Route::redirect('settings', '/settings/profile/old');
 
