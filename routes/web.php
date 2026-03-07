@@ -33,14 +33,11 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('sobre', ['title' => __('auth.about')]);
     })->name('sobre');
 
-    // Manual do usuário (página não vinculada no menu - acessível por URL)
-    Route::get('/manual', function () {
-        $manualPath = base_path('docs/MANUAL-DO-USUARIO.md');
-        $content = file_exists($manualPath)
-            ? \Illuminate\Support\Str::markdown(\Illuminate\Support\Facades\File::get($manualPath))
-            : '<p>Manual não encontrado.</p>';
-        return view('manual', ['content' => $content, 'title' => 'Manual do Usuário']);
-    })->name('manual');
+    // Manual do usuário (páginas não vinculadas no menu - acessíveis por URL)
+    Route::get('/manual', [App\Http\Controllers\ManualController::class, 'index'])->name('manual');
+    Route::get('/manual/{slug}', [App\Http\Controllers\ManualController::class, 'page'])
+        ->where('slug', 'estudante|professor|configuracoes|faq')
+        ->name('manual.page');
 
     // Auth routes (guest)
     Route::middleware('guest')->group(function () {
