@@ -33,6 +33,15 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('sobre', ['title' => __('auth.about')]);
     })->name('sobre');
 
+    // Manual do usuário (página não vinculada no menu - acessível por URL)
+    Route::get('/manual', function () {
+        $manualPath = base_path('docs/MANUAL-DO-USUARIO.md');
+        $content = file_exists($manualPath)
+            ? \Illuminate\Support\Str::markdown(\Illuminate\Support\Facades\File::get($manualPath))
+            : '<p>Manual não encontrado.</p>';
+        return view('manual', ['content' => $content, 'title' => 'Manual do Usuário']);
+    })->name('manual');
+
     // Auth routes (guest)
     Route::middleware('guest')->group(function () {
         Volt::route('login', 'auth.login')
