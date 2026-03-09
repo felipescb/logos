@@ -5,7 +5,7 @@
                 <span class="sr-only">CursosEad</span>
                 <x-brand.logo class="h-8 w-8" />
             </span>
-            <span class="text-[38px] font-bold off-tracking-[0.2em]">CursosEad</span>
+            <span class="text-[22px] font-bold off-tracking-[0.2em] md:text-[38px]">CursosEad</span>
         </a>
 
         {{-- Desktop nav --}}
