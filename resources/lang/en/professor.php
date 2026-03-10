@@ -500,4 +500,12 @@ return [
     'view_details' => 'View Details',
     'view_course_profile' => 'View Course Profile',
     'no_students_found' => 'No students found',
+
+    // Course Materials
+    'course_materials' => 'Course Materials',
+    'course_materials_description' => 'Files available to course students.',
+    'materials' => 'Materials',
+    'manage_materials' => 'Manage Materials',
+    'no_materials_yet' => 'No materials added yet.',
+    'add_first_material' => 'Add first material',
 ];

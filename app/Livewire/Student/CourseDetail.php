@@ -38,8 +38,10 @@ class CourseDetail extends Component
                 $query->orderBy('order');
             },
             'modules.primaryProfessor',
+            'modules.materials',
             'assignments.lesson',
-            'professors'
+            'professors',
+            'materials',
         ])->findOrFail($courseId);
 
         // Check if user is enrolled in this course

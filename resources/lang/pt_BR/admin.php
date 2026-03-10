@@ -550,4 +550,13 @@ return [
     'by' => 'Por',
     'expires' => 'Expira',
     'confirm_delete_announcement' => 'Tem certeza de que deseja excluir este anúncio?',
+
+    // Course Materials
+    'course_materials' => 'Materiais do Curso',
+    'course_materials_description' => 'Ficheiros disponíveis para os alunos do curso.',
+    'materials' => 'Materiais',
+    'manage_materials' => 'Gerenciar Materiais',
+    'materials_info' => 'Estes ficheiros ficarão disponíveis para os alunos na área do curso/módulo.',
+    'no_materials_yet' => 'Nenhum material adicionado ainda.',
+    'add_first_material' => 'Adicionar primeiro material',
 ];

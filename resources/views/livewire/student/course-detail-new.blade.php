@@ -163,6 +163,24 @@
                                             @endif
                                         </a>
                                     @endforeach
+                                    @if($module->materials->count() > 0)
+                                        <div class="border-t border-white/10 mt-1 pt-1">
+                                            <div class="text-[10px] font-semibold text-white/50 uppercase tracking-wide px-3 py-1">{{ __('student.materials') ?? 'Materiais' }}</div>
+                                            @foreach($module->materials as $material)
+                                                <a href="{{ $material->file_url }}" target="_blank" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-white/10">
+                                                    <div class="flex items-center gap-2 min-w-0">
+                                                        <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                                        </svg>
+                                                        <span class="text-sm text-white truncate">{{ $material->original_filename }}</span>
+                                                    </div>
+                                                    <svg class="w-4 h-4 text-white/50 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                                    </svg>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -191,6 +209,30 @@
                         </a>
                     @endforeach
                 </div>
+
+                @if($course->materials->count() > 0)
+                    <div class="mt-6">
+                        <h2 class="text-lg font-bold text-white uppercase mb-3">{{ __('student.course_materials') ?? 'MATERIAIS DO CURSO' }}</h2>
+                        <div class="space-y-2">
+                            @foreach($course->materials as $material)
+                                <a href="{{ $material->file_url }}" target="_blank" class="flex items-center justify-between bg-[#3a3330] border border-white/10 rounded-lg p-3 hover:bg-white/5 transition-colors">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <svg class="w-5 h-5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                        </svg>
+                                        <div class="min-w-0">
+                                            <div class="text-sm font-medium text-white truncate">{{ $material->original_filename }}</div>
+                                            <div class="text-xs text-white/50">{{ $material->formatted_file_size }}</div>
+                                        </div>
+                                    </div>
+                                    <svg class="w-5 h-5 text-white/50 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
             @endif
             @elseif($activeTab === 'assignments')
@@ -400,6 +442,25 @@
                                             @empty
                                                 <div class="px-3 py-4 text-sm text-white/60 text-center">Nenhuma aula neste módulo</div>
                                             @endforelse
+                                            @if($module->materials->count() > 0)
+                                                <div class="border-t border-white/10 mt-1 pt-1">
+                                                    <div class="text-xs font-semibold text-white/70 px-2 py-1.5 uppercase tracking-wide">{{ __('student.materials') ?? 'Materiais' }}</div>
+                                                    @foreach($module->materials as $material)
+                                                        <a href="{{ $material->file_url }}" target="_blank"
+                                                           class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-white/10 transition-colors group">
+                                                            <div class="flex items-center space-x-2 flex-1 min-w-0">
+                                                                <svg class="w-5 h-5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                                                </svg>
+                                                                <span class="text-sm text-white truncate group-hover:text-white/90">{{ $material->original_filename }}</span>
+                                                            </div>
+                                                            <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                                            </svg>
+                                                        </a>
+                                                    @endforeach
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -473,6 +534,29 @@
                                 </div>
                             @endforeach
                         </div>
+
+                        @if($course->materials->count() > 0)
+                            <div class="mt-8">
+                                <h2 class="text-lg font-bold text-white mb-4">{{ __('student.course_materials') ?? 'MATERIAIS DO CURSO' }}</h2>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    @foreach($course->materials as $material)
+                                        <a href="{{ $material->file_url }}" target="_blank"
+                                           class="flex items-center gap-3 bg-[#3a3330] border border-white/10 rounded-lg p-3 hover:bg-white/5 transition-colors group">
+                                            <svg class="w-6 h-6 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                            </svg>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-sm font-medium text-white truncate group-hover:text-white/90">{{ $material->original_filename }}</div>
+                                                <div class="text-xs text-white/50">{{ $material->formatted_file_size }}</div>
+                                            </div>
+                                            <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                            </svg>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -593,6 +677,25 @@
                                                             </div>
                                                         </a>
                                                     @endforeach
+                                                    @if($module->materials->count() > 0)
+                                                        <div class="border-t border-white/20 mt-1 pt-1">
+                                                            <div class="text-[10px] font-semibold text-white/50 uppercase tracking-wide px-2 py-1">{{ __('student.materials') ?? 'Materiais' }}</div>
+                                                            @foreach($module->materials as $material)
+                                                                <a href="{{ $material->file_url }}" target="_blank"
+                                                                   class="flex items-center justify-between p-2 rounded-md hover:bg-white/10 transition-colors duration-150 group">
+                                                                    <div class="flex items-center space-x-2 flex-1 min-w-0">
+                                                                        <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                                                        </svg>
+                                                                        <span class="text-sm text-white truncate group-hover:text-white/90">{{ $material->original_filename }}</span>
+                                                                    </div>
+                                                                    <svg class="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                                                    </svg>
+                                                                </a>
+                                                            @endforeach
+                                                        </div>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div>

@@ -433,4 +433,9 @@ return [
     'high_priority' => 'Alta Prioridade',
     'by' => 'Por',
     'expires' => 'Expira',
+
+    // Course Materials
+    'materials' => 'Materiais',
+    'course_materials' => 'MATERIAIS DO CURSO',
+    'module_materials' => 'Materiais do Módulo',
 ];

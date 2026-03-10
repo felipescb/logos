@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Module extends Model
 {
@@ -71,6 +72,14 @@ class Module extends Model
     public function primaryProfessor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'primary_professor_id');
+    }
+
+    /**
+     * Get the module materials (files not tied to a lesson or assignment)
+     */
+    public function materials(): MorphMany
+    {
+        return $this->morphMany(FileAttachment::class, 'attachable')->orderBy('created_at', 'desc');
     }
 
     protected static function booted(): void

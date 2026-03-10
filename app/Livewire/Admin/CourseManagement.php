@@ -68,6 +68,11 @@ class CourseManagement extends Component
     public $showAssignmentFilesModal = false;
     public $editingAssignmentForFiles = null;
 
+    public $showMaterialsModal = false;
+    public $materialTargetType = null;
+    public $materialTargetId = null;
+    public $materialTargetTitle = '';
+
     protected $listeners = ['users-assigned' => 'refreshCourse'];
 
 
@@ -587,6 +592,29 @@ class CourseManagement extends Component
     }
 
     /**
+     * Show materials modal for a course (non-modular)
+     */
+    public function showCourseMaterials()
+    {
+        $this->materialTargetType = 'App\\Models\\Course';
+        $this->materialTargetId = $this->course->id;
+        $this->materialTargetTitle = $this->course->name;
+        $this->showMaterialsModal = true;
+    }
+
+    /**
+     * Show materials modal for a specific module (modular)
+     */
+    public function showModuleMaterials(int $moduleId)
+    {
+        $module = Module::where('course_id', $this->course->id)->findOrFail($moduleId);
+        $this->materialTargetType = 'App\\Models\\Module';
+        $this->materialTargetId = $module->id;
+        $this->materialTargetTitle = $module->title;
+        $this->showMaterialsModal = true;
+    }
+
+    /**
      * Close modals
      */
     public function closeModal()
@@ -595,12 +623,16 @@ class CourseManagement extends Component
         $this->showAssignmentModal = false;
         $this->showModuleModal = false;
         $this->showAssignmentFilesModal = false;
+        $this->showMaterialsModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->resetModuleForm();
         $this->editingLessonId = null;
         $this->editingAssignmentId = null;
         $this->editingAssignmentForFiles = null;
+        $this->materialTargetType = null;
+        $this->materialTargetId = null;
+        $this->materialTargetTitle = '';
     }
 
     /**
@@ -621,7 +653,9 @@ class CourseManagement extends Component
                 'modules.professors',
                 'modules.primaryProfessor',
                 'modules.lessons.assignments',
+                'modules.materials',
                 'lessons.assignments',
+                'materials',
             ]);
         }
         return view('livewire.admin.course-management');

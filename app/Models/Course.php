@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -120,6 +121,14 @@ class Course extends Model
     public function announcements(): HasMany
     {
         return $this->hasMany(Announcement::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Get the course materials (files not tied to a lesson or assignment)
+     */
+    public function materials(): MorphMany
+    {
+        return $this->morphMany(FileAttachment::class, 'attachable')->orderBy('created_at', 'desc');
     }
 
     /**

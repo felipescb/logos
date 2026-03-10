@@ -161,6 +161,12 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('professor.assignments') }} ({{ $assignmentsDisplay }})
                 </button>
+                @if(!$course->isModular())
+                <button wire:click="setActiveTab('materials')" 
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'materials' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    {{ __('professor.course_materials') ?? 'Materiais' }}
+                </button>
+                @endif
                 <button wire:click="setActiveTab('discussion')" 
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'discussion' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     {{ __('student.discussion') }}
@@ -603,6 +609,15 @@
                                                 </svg>
                                                 {{ __('professor.add_lesson') }}
                                             </button>
+                                            <button wire:click="showModuleMaterials({{ $module->id }})" class="px-3 py-1 text-xs bg-amber-600 hover:bg-amber-700 text-white rounded flex items-center gap-1">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                                </svg>
+                                                {{ __('professor.materials') ?? 'Materiais' }}
+                                                @if($module->materials->count() > 0)
+                                                    <span class="bg-white/20 text-white px-1 rounded text-[10px]">{{ $module->materials->count() }}</span>
+                                                @endif
+                                            </button>
                                         </div>
                                     @endif
                                 </div>
@@ -899,6 +914,65 @@
                         </div>
                     @endif
                 </div>
+            @elseif($activeTab === 'materials' && !$course->isModular())
+                <!-- Materials Tab (non-modular courses) -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900">{{ __('professor.course_materials') ?? 'Materiais do Curso' }}</h3>
+                            <p class="text-sm text-gray-600 mt-1">{{ __('professor.course_materials_description') ?? 'Ficheiros disponíveis para os alunos do curso.' }}</p>
+                        </div>
+                        <button wire:click="showCourseMaterials" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-md flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                            </svg>
+                            {{ __('professor.manage_materials') ?? 'Gerenciar Materiais' }}
+                        </button>
+                    </div>
+                    
+                    @if($course->materials->count() > 0)
+                        <div class="space-y-2">
+                            @foreach($course->materials as $material)
+                                <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex-shrink-0">
+                                            @if($material->isImage())
+                                                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                </svg>
+                                            @elseif($material->isPdf())
+                                                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                            @else
+                                                <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                            @endif
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900 truncate">{{ $material->original_filename }}</p>
+                                            <p class="text-xs text-gray-500">{{ $material->formatted_file_size }} &bull; {{ $material->created_at->locale('pt_BR')->translatedFormat('d/m/Y H:i') }}</p>
+                                        </div>
+                                    </div>
+                                    <a href="{{ $material->file_url }}" target="_blank" class="text-blue-600 hover:text-blue-800">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-8 text-gray-500">
+                            <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                            </svg>
+                            <p>{{ __('professor.no_materials_yet') ?? 'Nenhum material adicionado ainda.' }}</p>
+                            <button wire:click="showCourseMaterials" class="mt-2 text-amber-600 hover:text-amber-800">{{ __('professor.add_first_material') ?? 'Adicionar primeiro material' }}</button>
+                        </div>
+                    @endif
+                </div>
             @elseif($activeTab === 'discussion')
                 <div class="bg-white rounded-lg shadow p-6">
                     <div class="flex items-center mb-4">
@@ -1186,6 +1260,9 @@
     <!-- Assignment Files Management Modal -->
     @include('livewire.professor.modals.assignment-files')
     @include('livewire.professor.modals.lesson-files')
+
+    <!-- Materials Management Modal -->
+    @include('livewire.shared.modals.materials')
 </div>
 
 @push('scripts')

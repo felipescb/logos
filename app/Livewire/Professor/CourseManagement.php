@@ -57,6 +57,11 @@ class CourseManagement extends Component
     public $showLessonFilesModal = false;
     public $editingLessonForFiles = null;
 
+    public $showMaterialsModal = false;
+    public $materialTargetType = null;
+    public $materialTargetId = null;
+    public $materialTargetTitle = '';
+
     // Grading form properties
     public $grade = '';
 
@@ -668,6 +673,35 @@ class CourseManagement extends Component
     }
 
     /**
+     * Show materials modal for a course (non-modular)
+     */
+    public function showCourseMaterials()
+    {
+        if (!$this->isAuthorizedForCourse()) {
+            abort(403, 'Not allowed to manage course materials.');
+        }
+        $this->materialTargetType = 'App\\Models\\Course';
+        $this->materialTargetId = $this->course->id;
+        $this->materialTargetTitle = $this->course->name;
+        $this->showMaterialsModal = true;
+    }
+
+    /**
+     * Show materials modal for a specific module (modular)
+     */
+    public function showModuleMaterials(int $moduleId)
+    {
+        if (!$this->isAuthorizedForModule($moduleId)) {
+            abort(403, 'Not allowed to manage this module\'s materials.');
+        }
+        $module = $this->course->modules()->where('id', $moduleId)->firstOrFail();
+        $this->materialTargetType = 'App\\Models\\Module';
+        $this->materialTargetId = $module->id;
+        $this->materialTargetTitle = $module->title;
+        $this->showMaterialsModal = true;
+    }
+
+    /**
      * Close modals
      */
     public function closeModal()
@@ -678,6 +712,7 @@ class CourseManagement extends Component
         $this->showBulkGradingModal = false;
         $this->showAssignmentFilesModal = false;
         $this->showLessonFilesModal = false;
+        $this->showMaterialsModal = false;
         $this->resetLessonForm();
         $this->resetAssignmentForm();
         $this->editingLessonId = null;
@@ -686,6 +721,9 @@ class CourseManagement extends Component
         $this->editingLessonForFiles = null;
         $this->selectedSubmission = null;
         $this->selectedAssignment = null;
+        $this->materialTargetType = null;
+        $this->materialTargetId = null;
+        $this->materialTargetTitle = '';
         $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback', 'gradingErrorMessage']);
         
         // Reset all loading states
@@ -1214,7 +1252,9 @@ class CourseManagement extends Component
                 'lessons.progress',
                 'professors',
                 'modules.professors',
-                'modules.lessons.assignments'
+                'modules.lessons.assignments',
+                'modules.materials',
+                'materials',
             ]);
         }
         

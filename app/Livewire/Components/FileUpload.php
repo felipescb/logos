@@ -128,7 +128,7 @@ class FileUpload extends Component
             $attachment = FileAttachment::findOrFail($attachmentId);
             
             // Check if user can delete this file
-            if ($attachment->uploaded_by !== auth()->id() && !auth()->user()->isAdmin() && !auth()->user()->hasRole('professor')) {
+            if ($attachment->uploaded_by !== auth()->id() && !auth()->user()->isAdmin() && !auth()->user()->isProfessor()) {
                 abort(403, 'You can only delete your own files.');
             }
 

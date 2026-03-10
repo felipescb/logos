@@ -536,4 +536,12 @@ return [
     'at_risk' => 'Em Risco',
     'view_details' => 'Ver Detalhes',
     'no_students_found' => 'Nenhum estudante encontrado',
+
+    // Course Materials
+    'course_materials' => 'Materiais do Curso',
+    'course_materials_description' => 'Ficheiros disponíveis para os alunos do curso.',
+    'materials' => 'Materiais',
+    'manage_materials' => 'Gerenciar Materiais',
+    'no_materials_yet' => 'Nenhum material adicionado ainda.',
+    'add_first_material' => 'Adicionar primeiro material',
 ];

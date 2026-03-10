@@ -519,4 +519,13 @@ return [
     'by' => 'By',
     'expires' => 'Expires',
     'confirm_delete_announcement' => 'Are you sure you want to delete this announcement?',
+
+    // Course Materials
+    'course_materials' => 'Course Materials',
+    'course_materials_description' => 'Files available to course students.',
+    'materials' => 'Materials',
+    'manage_materials' => 'Manage Materials',
+    'materials_info' => 'These files will be available to students in the course/module area.',
+    'no_materials_yet' => 'No materials added yet.',
+    'add_first_material' => 'Add first material',
 ];
