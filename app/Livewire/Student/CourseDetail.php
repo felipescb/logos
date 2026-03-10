@@ -111,7 +111,10 @@ class CourseDetail extends Component
     public function getCourseProgress()
     {
         $totalLessons = $this->course->lessons->count();
-        if ($totalLessons === 0) return 100;
+        $totalAssignments = $this->course->assignments->count();
+        $totalItems = $totalLessons + $totalAssignments;
+
+        if ($totalItems === 0) return 100;
 
         $completedLessons = LessonProgress::where('user_id', $this->user->id)
             ->whereHas('lesson', function ($query) {
@@ -120,7 +123,20 @@ class CourseDetail extends Component
             ->where('is_completed', true)
             ->count();
 
-        return round(($completedLessons / $totalLessons) * 100, 1);
+        $completedAssignments = Submission::where('user_id', $this->user->id)
+            ->whereHas('assignment', function ($query) {
+                $query->where('course_id', $this->course->id)
+                    ->where(function ($q) {
+                        $q->whereHas('lesson', function ($lessonQuery) {
+                            $lessonQuery->where('course_id', $this->course->id);
+                        })->orWhereNull('lesson_id');
+                    });
+            })
+            ->count();
+
+        $completedItems = $completedLessons + $completedAssignments;
+
+        return round(($completedItems / $totalItems) * 100, 1);
     }
 
     public function getAssignmentCompletion()

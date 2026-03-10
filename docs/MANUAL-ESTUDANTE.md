@@ -7,7 +7,7 @@ Este guia detalha todas as funcionalidades disponíveis para **estudantes** na p
 ## Índice desta seção
 
 1. [Acesso e Login](#acesso-e-login)
-2. [Painel (Dashboard)](#painel-dashboard)
+2. [Painel (Dashboard)](#painel-dashboard) — inclui [Como o progresso é calculado](#como-o-progresso-e-calculado)
 3. [Acessando Cursos](#acessando-cursos)
 4. [Assistindo Aulas](#assistindo-aulas)
 5. [Enviando Tarefas](#enviando-tarefas)
@@ -53,6 +53,19 @@ Após o login, você é direcionado ao **Painel do Estudante**. Esta é sua pág
 | **Tarefas atrasadas** | Exercícios que passaram do prazo (em destaque) |
 | **Atividade recente** | Últimas ações: aula concluída, tarefa enviada, nota recebida |
 | **Conquistas** | Badges e marcos alcançados (se disponível) |
+
+### Como o progresso é calculado
+
+O **progresso do curso** combina aulas e tarefas em uma única métrica:
+
+- **Aulas concluídas:** aulas que você marcou como concluídas (botão "Marcar como Concluída")
+- **Tarefas concluídas:** tarefas para as quais você já enviou uma submissão (texto ou arquivo)
+
+**Fórmula:** `progresso = (aulas concluídas + tarefas entregues) ÷ (total de aulas + total de tarefas) × 100`
+
+**Exemplo:** Se o curso tem 10 aulas e 5 tarefas (15 itens no total) e você concluiu 6 aulas e entregou 2 tarefas (8 itens), seu progresso será **53,3%**.
+
+O **progresso geral** no topo do painel considera todos os cursos em que você está matriculado, somando aulas e tarefas de todos eles. O **progresso por curso** aparece em cada card de curso e na página interna do curso.
 
 ### Menu lateral
 

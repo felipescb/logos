@@ -261,15 +261,18 @@ class User extends Authenticatable
     }
 
     /**
-     * Get overall course progress
+     * Get overall course progress (lessons + assignments)
      */
     public function getCourseProgress($courseId)
     {
-        $course = Course::find($courseId);
+        $course = Course::with(['lessons', 'assignments'])->find($courseId);
         if (!$course) return 0;
 
-        $totalLessons = $course->lessons()->count();
-        if ($totalLessons === 0) return 100;
+        $totalLessons = $course->lessons->count();
+        $totalAssignments = $course->assignments->count();
+        $totalItems = $totalLessons + $totalAssignments;
+
+        if ($totalItems === 0) return 100;
 
         $completedLessons = $this->lessonProgress()
             ->whereHas('lesson', function ($query) use ($courseId) {
@@ -278,6 +281,19 @@ class User extends Authenticatable
             ->where('is_completed', true)
             ->count();
 
-        return round(($completedLessons / $totalLessons) * 100, 1);
+        $completedAssignments = Submission::where('user_id', $this->id)
+            ->whereHas('assignment', function ($query) use ($course) {
+                $query->where('course_id', $course->id)
+                    ->where(function ($q) use ($course) {
+                        $q->whereHas('lesson', function ($lessonQuery) use ($course) {
+                            $lessonQuery->where('course_id', $course->id);
+                        })->orWhereNull('lesson_id');
+                    });
+            })
+            ->count();
+
+        $completedItems = $completedLessons + $completedAssignments;
+
+        return round(($completedItems / $totalItems) * 100, 1);
     }
 }

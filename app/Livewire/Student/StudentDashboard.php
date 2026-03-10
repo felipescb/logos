@@ -132,7 +132,9 @@ class StudentDashboard extends Component
                 }
             }
 
-            $overallProgress = $totalLessons > 0 ? round(($completedLessons / $totalLessons) * 100, 1) : 0;
+            $totalItems = $totalLessons + $totalAssignments;
+            $completedItems = $completedLessons + $completedAssignments;
+            $overallProgress = $totalItems > 0 ? round(($completedItems / $totalItems) * 100, 1) : 0;
             $averageGrade = $gradedSubmissions > 0 ? round($totalGrade / $gradedSubmissions, 1) : 0;
 
             return [
@@ -262,7 +264,10 @@ class StudentDashboard extends Component
         if (!$course) return 0;
 
         $totalLessons = $course->lessons->count();
-        if ($totalLessons === 0) return 100;
+        $totalAssignments = $course->assignments->count();
+        $totalItems = $totalLessons + $totalAssignments;
+
+        if ($totalItems === 0) return 100;
 
         $completedLessons = LessonProgress::where('user_id', $this->user->id)
             ->whereHas('lesson', function ($query) use ($course) {
@@ -271,7 +276,20 @@ class StudentDashboard extends Component
             ->where('is_completed', true)
             ->count();
 
-        return round(($completedLessons / $totalLessons) * 100, 1);
+        $completedAssignments = Submission::where('user_id', $this->user->id)
+            ->whereHas('assignment', function ($query) use ($course) {
+                $query->where('course_id', $course->id)
+                    ->where(function ($q) use ($course) {
+                        $q->whereHas('lesson', function ($lessonQuery) use ($course) {
+                            $lessonQuery->where('course_id', $course->id);
+                        })->orWhereNull('lesson_id');
+                    });
+            })
+            ->count();
+
+        $completedItems = $completedLessons + $completedAssignments;
+
+        return round(($completedItems / $totalItems) * 100, 1);
     }
 
     /**
