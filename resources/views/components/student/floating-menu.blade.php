@@ -285,13 +285,15 @@
     </div>
 </div>
 
-{{-- Minimized Arrow Button --}}
-<div id="floating-menu-minimized" class="lg:block fixed left-0 top-[120px] z-[60]">
-    <button id="expand-btn" onclick="event.stopPropagation(); toggleMenu(event);" class="bg-[#e54a2a] text-white p-4 rounded-r-lg shadow-2xl hover:bg-[#d43e20] transition-colors cursor-pointer">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-    </button>
+{{-- Minimized Arrow Button (desktop only - wrapper hidden on mobile) --}}
+<div class="hidden lg:block">
+    <div id="floating-menu-minimized" class="fixed left-0 top-[120px] z-[60]">
+        <button id="expand-btn" onclick="event.stopPropagation(); toggleMenu(event);" class="bg-[#e54a2a] text-white p-4 rounded-r-lg shadow-2xl hover:bg-[#d43e20] transition-colors cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+    </div>
 </div>
 
 <script>

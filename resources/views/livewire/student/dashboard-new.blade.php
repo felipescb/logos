@@ -18,7 +18,7 @@
                     $completedModules = round(($courseProgress / 100) * $totalModules);
                 @endphp
                 
-                <div class="bg-[#f0552a] rounded-lg shadow-xl overflow-hidden border border-[#f0552a]">
+                <a href="{{ route('student.course.view', $course) }}" class="block rounded-lg shadow-xl overflow-hidden border border-[#f0552a] bg-[#f0552a] transition-opacity hover:opacity-95 active:opacity-90 md:hover:opacity-100">
                     {{-- Progress Bar Section (White Background) --}}
                     <div class="bg-white px-8 pt-6 pb-4 border-b-2 border-[#f0552a]">
                         <div class="flex justify-between items-center mb-3">
@@ -39,13 +39,12 @@
                             </h3>
                         </div>
 
-                        {{-- CTA Button --}}
-                        <a href="{{ route('student.course.view', $course) }}" 
-                           class="inline-flex items-center rounded-full bg-[#f8c34f] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[#2a2320] hover:bg-[#f8c34f]/90 transition-colors shadow-lg">
+                        {{-- CTA Button (desktop only) --}}
+                        <span class="hidden md:inline-flex items-center rounded-full bg-[#f8c34f] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[#2a2320] shadow-lg">
                             Vamos lá!
-                        </a>
+                        </span>
                     </div>
-                </div>
+                </a>
             @endforeach
 
             {{-- Pagination --}}

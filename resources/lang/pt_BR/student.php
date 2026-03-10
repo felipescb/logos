@@ -50,7 +50,7 @@ return [
     'start_learning_message' => 'Comece a aprender para ganhar sua primeira conquista!',
 
     // My Courses
-    'my_courses' => 'Meus Cursos',
+    'my_courses' => 'Meu aprendizado',
     'enrolled_courses' => 'Cursos Matriculados',
     'course_progress' => 'Progresso do Curso',
     'course_overview' => 'Visão Geral do Curso',

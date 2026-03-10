@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#2a2320]">
+<div class="min-h-screen bg-[#373737] md:bg-[#373435]">
     <div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
             {{-- Left Column (5/7 width) - Video Player Area --}}
