@@ -109,6 +109,7 @@ return [
     'search_courses' => 'Search courses...',
     'no_description_available' => 'No description available.',
     'no_courses_found' => 'No courses found',
+    'no_courses_yet' => 'No courses registered yet.',
     'delete_confirmation_course' => 'Are you sure you want to delete this course?',
     'danger_zone' => 'Danger Zone',
     'delete_course_warning' => 'Once you delete a course, there is no going back. Please be certain.',

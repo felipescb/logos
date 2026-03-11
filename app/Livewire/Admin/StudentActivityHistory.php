@@ -11,6 +11,8 @@ class StudentActivityHistory extends Component
 {
     use WithPagination;
 
+    public string $layout = 'default';
+
     /** @var int|null Selected course ID; null = all courses */
     public $courseId = null;
 
@@ -45,7 +47,11 @@ class StudentActivityHistory extends Component
             ? StudentActivity::where('course_id', $this->courseId)->count()
             : StudentActivity::count();
 
-        return view('livewire.admin.student-activity-history', [
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.student-activity-history-new'
+            : 'livewire.admin.student-activity-history';
+
+        return view($view, [
             'courses' => $courses,
             'activities' => $activities,
             'totalCount' => $totalCount,

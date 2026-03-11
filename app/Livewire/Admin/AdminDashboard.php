@@ -10,6 +10,7 @@ use Carbon\Carbon;
 
 class AdminDashboard extends Component
 {
+    public string $layout = 'default';
     public $systemStats = [];
     public $recentActivity = [];
     public $userStats = [];
@@ -153,6 +154,10 @@ class AdminDashboard extends Component
 
     public function render()
     {
-        return view('livewire.admin.admin-dashboard');
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.system-overview'
+            : 'livewire.admin.admin-dashboard';
+
+        return view($view);
     }
 }

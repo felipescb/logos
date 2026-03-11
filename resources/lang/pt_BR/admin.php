@@ -109,6 +109,7 @@ return [
     'search_courses' => 'Buscar cursos...',
     'no_description_available' => 'Nenhuma descrição disponível.',
     'no_courses_found' => 'Nenhum curso encontrado',
+    'no_courses_yet' => 'Nenhum curso cadastrado ainda.',
     'delete_confirmation_course' => 'Tem certeza de que deseja excluir este curso?',
     'danger_zone' => 'Zona de Perigo',
     'delete_course_warning' => 'Uma vez que você excluir um curso, não há como voltar atrás. Por favor, tenha certeza.',

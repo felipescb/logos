@@ -16,6 +16,7 @@ class CourseManagement extends Component
     use WithPagination, WithFileUploads;
 
     public Course $course;
+    public string $layout = 'default';
 
     public function mount(Course $course)
     {
@@ -658,7 +659,12 @@ class CourseManagement extends Component
                 'materials',
             ]);
         }
-        return view('livewire.admin.course-management');
+
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.course-management-new'
+            : 'livewire.admin.course-management';
+
+        return view($view);
     }
 
     /**

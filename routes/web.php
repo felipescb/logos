@@ -133,20 +133,40 @@ Route::middleware([SetLocale::class])->group(function () {
         // Admin routes
         Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/dashboard', function () {
-                return view('admin.dashboard');
+                return view('admin.dashboard-new');
             })->name('dashboard');
 
+            Route::get('/dashboard/old', function () {
+                return view('admin.dashboard');
+            })->name('dashboard.old');
+
+            Route::get('/system-overview', function () {
+                return view('admin.system-overview');
+            })->name('system-overview');
+
             Route::get('/teachers-grading-history', function () {
-                return view('admin.teachers-grading-history');
+                return view('admin.teachers-grading-history-new');
             })->name('teachers-grading-history');
 
+            Route::get('/teachers-grading-history/old', function () {
+                return view('admin.teachers-grading-history');
+            })->name('teachers-grading-history.old');
+
             Route::get('/student-activity-history', function () {
-                return view('admin.student-activity-history');
+                return view('admin.student-activity-history-new');
             })->name('student-activity-history');
 
+            Route::get('/student-activity-history/old', function () {
+                return view('admin.student-activity-history');
+            })->name('student-activity-history.old');
+
             Route::get('/notification-log', function () {
-                return view('admin.notification-log');
+                return view('admin.notification-log-new');
             })->name('notification-log');
+
+            Route::get('/notification-log/old', function () {
+                return view('admin.notification-log');
+            })->name('notification-log.old');
             
             // Test route for debugging
             Route::get('/test', function () {
@@ -166,28 +186,36 @@ Route::middleware([SetLocale::class])->group(function () {
                 ]);
             })->name('debug');
             
-            // Route::get('/users', function () {
-            //     return view('admin.users');
-            // })->name('users');
-            
-            Route::get('/users', App\Livewire\Admin\UserTablePage::class)->name('users');
+            Route::get('/users', function () {
+                return view('admin.users-new');
+            })->name('users');
+
+            Route::get('/users/old', App\Livewire\Admin\UserTablePage::class)->name('users.old');
             Route::get('/user/{user}/profile', function (App\Models\User $user) {
                 return view('admin.user-profile', compact('user'));
             })->name('user.profile');
             
             Route::get('/courses', function () {
-                return view('admin.courses');
+                return view('admin.courses-new');
             })->name('courses');
+
+            Route::get('/courses/old', function () {
+                return view('admin.courses');
+            })->name('courses.old');
             
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 \Log::info('Admin course route accessed with course: ' . $course->id . ' - ' . $course->name);
                 try {
-                    return view('admin.course-management', compact('course'));
+                    return view('admin.course-management-new', compact('course'));
                 } catch (\Exception $e) {
                     \Log::error('Error rendering admin course view: ' . $e->getMessage());
                     throw $e;
                 }
             })->name('course.management');
+
+            Route::get('/course/{course:slug}/old', function (App\Models\Course $course) {
+                return view('admin.course-management', compact('course'));
+            })->name('course.management.old');
             
             Route::get('/course/{course:slug}/student/{student}', function (App\Models\Course $course, App\Models\User $student) {
                 abort_unless(

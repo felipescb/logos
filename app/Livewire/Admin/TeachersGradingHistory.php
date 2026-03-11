@@ -8,14 +8,17 @@ use App\Models\Course;
 
 class TeachersGradingHistory extends Component
 {
-    /**
-     * All graded submissions grouped by course, with teacher (responsible for assignment), student, grade, date.
-     */
+    public string $layout = 'default';
+
     public function render()
     {
         $historyByCourse = $this->getGradingHistoryByCourse();
 
-        return view('livewire.admin.teachers-grading-history', [
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.teachers-grading-history-new'
+            : 'livewire.admin.teachers-grading-history';
+
+        return view($view, [
             'historyByCourse' => $historyByCourse,
         ]);
     }

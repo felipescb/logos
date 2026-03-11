@@ -10,6 +10,7 @@ class CoursesList extends Component
 {
     use WithPagination;
 
+    public string $layout = 'default';
     public $search = '';
 
     protected $listeners = [
@@ -61,7 +62,11 @@ class CoursesList extends Component
             ->orderBy('name')
             ->paginate(10);
 
-        return view('livewire.admin.courses-list', [
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.courses-list-new'
+            : 'livewire.admin.courses-list';
+
+        return view($view, [
             'courses' => $courses,
         ]);
     }

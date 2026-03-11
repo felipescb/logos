@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Hash;
 
 class UserTablePage extends Component
 {
+    public string $layout = 'default';
+
     // Role filtering
     public $roleFilter = null;
 
@@ -356,7 +358,11 @@ class UserTablePage extends Component
         
         $courses = $coursesQuery->orderBy('name')->get(['id', 'name']);
 
-        return view('livewire.admin.user-table-page', [
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.user-table-page-new'
+            : 'livewire.admin.user-table-page';
+
+        return view($view, [
             'courses' => $courses,
             'roleFilter' => $this->roleFilter,
             'assignToCourse' => $this->assignToCourse ?? false,

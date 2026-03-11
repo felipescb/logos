@@ -10,6 +10,8 @@ class NotificationLog extends Component
 {
     use WithPagination;
 
+    public string $layout = 'default';
+
     /** @var string|null Filter by type (class name fragment) */
     public $typeFilter = '';
 
@@ -73,7 +75,11 @@ class NotificationLog extends Component
 
         $notifications = $query->paginate(50);
 
-        return view('livewire.admin.notification-log', [
+        $view = $this->layout === 'new'
+            ? 'livewire.admin.notification-log-new'
+            : 'livewire.admin.notification-log';
+
+        return view($view, [
             'notifications' => $notifications,
         ]);
     }
