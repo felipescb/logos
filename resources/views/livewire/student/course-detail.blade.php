@@ -473,45 +473,6 @@
                             {{ __('student.select_assignment_to_view_submit') }}
                         </p>
                     </div>
-                @elseif($activeTab === 'discussion')
-                    <div class="bg-white rounded-lg shadow-sm p-6">
-                        <div class="flex items-center mb-4">
-                            <svg class="w-6 h-6 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v7a2 2 0 01-2 2H7l-4 4V10a2 2 0 012-2h2"></path>
-                            </svg>
-                            <h3 class="text-lg font-semibold text-gray-900">{{ __('student.discussion') }}</h3>
-                        </div>
-
-                        <div id="fb-root"></div>
-                        <script>
-                            window.fbAsyncInit = function() {
-                                var appId = "{{ config('services.facebook.app_id') }}";
-                                FB.init({
-                                    appId: appId || undefined,
-                                    xfbml: true,
-                                    version: 'v24.0'
-                                });
-                                if (window.FB && document.querySelector('.fb-comments')) {
-                                    FB.XFBML.parse();
-                                }
-                            };
-                            (function(d, s, id) {
-                                var js, fjs = d.getElementsByTagName(s)[0];
-                                if (d.getElementById(id)) { if (window.FB) { FB.XFBML.parse(); } return; }
-                                js = d.createElement(s); js.id = id; js.crossOrigin = 'anonymous';
-                                var locale = "{{ app()->getLocale() === 'pt_BR' ? 'pt_BR' : 'en_US' }}";
-                                var appId = "{{ config('services.facebook.app_id') }}";
-                                js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v24.0' + (appId ? '&appId=' + appId : '');
-                                fjs.parentNode.insertBefore(js, fjs);
-                            }(document, 'script', 'facebook-jssdk'));
-                        </script>
-
-                        <div class="fb-comments"
-                             data-href="{{ route('student.course.view', $course) }}?tab=discussion"
-                             data-width="100%"
-                             data-numposts="10"
-                             data-order-by="reverse_time"></div>
-                    </div>
                 @else
                     <!-- No Selection State -->
                     <div class="bg-white rounded-lg shadow-sm p-12 text-center">
@@ -578,10 +539,6 @@
                            class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 text-gray-600 hover:text-gray-900 text-center">
                             {{ __('student.assignments') }}
                         </a>
-                        <button wire:click="setActiveTab('discussion')"
-                                class="flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors duration-150 {{ $activeTab === 'discussion' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
-                            {{ __('student.discussion') }}
-                        </button>
                     </div>
 
                                             @if($activeTab === 'lessons')

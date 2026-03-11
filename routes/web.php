@@ -111,23 +111,23 @@ Route::middleware([SetLocale::class])->group(function () {
     })->name('attachments.debug');
 
     Route::middleware(['auth'])->group(function () {
-        Route::redirect('settings', '/settings/profile/old');
+        Route::redirect('settings', '/settings/profile');
 
-        // Redirect to old versions (use absolute paths to avoid settings/settings/...)
-        Route::redirect('settings/profile', '/settings/profile/old')->name('settings.profile');
-        // Old profile view
+        Route::get('settings/profile', function () {
+            return view('settings.profile-new');
+        })->name('settings.profile');
         Volt::route('settings/profile/old', 'settings.profile')->name('settings.profile.old');
-        
-        // Redirect to old versions
-        Route::redirect('settings/password', '/settings/password/old')->name('settings.password');
-        // Old password view
+
+        Route::get('settings/password', function () {
+            return view('settings.password-new');
+        })->name('settings.password');
         Volt::route('settings/password/old', 'settings.password-old')->name('settings.password.old');
-        
+
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
-        
-        // Redirect to old versions
-        Route::redirect('settings/notifications', '/settings/notifications/old')->name('settings.notifications');
-        // Old notifications view
+
+        Route::get('settings/notifications', function () {
+            return view('settings.notifications-new');
+        })->name('settings.notifications');
         Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
         
         // Admin routes

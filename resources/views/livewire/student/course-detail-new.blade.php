@@ -108,10 +108,6 @@
                     class="flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all {{ $activeTab === 'assignments' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white' }}">
                     Tarefas
                 </button>
-                <button wire:click="setActiveTab('discussion')" 
-                    class="flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all {{ $activeTab === 'discussion' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white' }}">
-                    Discussão
-                </button>
             </div>
 
             {{-- Tab Content --}}
@@ -257,14 +253,6 @@
                         <p class="text-sm text-white/70">Nenhuma tarefa disponível.</p>
                     </div>
                 @endforelse
-            </div>
-            @elseif($activeTab === 'discussion')
-            <div class="bg-[#3a3330] border border-white/10 rounded-lg p-4">
-                <div id="fb-root"></div>
-                <script>
-                    (function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(d.getElementById(id))return;js=d.createElement(s);js.id=id;js.src='https://connect.facebook.net/pt_BR/sdk.js#xfbml=1&version=v24.0';fjs.parentNode.insertBefore(js,fjs);})(document,'script','facebook-jssdk');
-                </script>
-                <div class="fb-comments" data-href="{{ route('student.course.view', $course) }}?tab=discussion" data-width="100%" data-numposts="10" data-order-by="reverse_time"></div>
             </div>
             @endif
 
@@ -758,39 +746,6 @@
                                         <p class="text-sm text-white/70">Nenhuma tarefa disponível no momento.</p>
                                     </div>
                                 @endforelse
-                            </div>
-                        @elseif($activeTab === 'discussion')
-                            {{-- Discussion Tab --}}
-                            <div class="bg-[#3a3330] border border-white/10 rounded-lg p-4">
-                                <div id="fb-root"></div>
-                                <script>
-                                    window.fbAsyncInit = function() {
-                                        var appId = "{{ config('services.facebook.app_id') }}";
-                                        FB.init({
-                                            appId: appId || undefined,
-                                            xfbml: true,
-                                            version: 'v24.0'
-                                        });
-                                        if (window.FB && document.querySelector('.fb-comments')) {
-                                            FB.XFBML.parse();
-                                        }
-                                    };
-                                    (function(d, s, id) {
-                                        var js, fjs = d.getElementsByTagName(s)[0];
-                                        if (d.getElementById(id)) { if (window.FB) { FB.XFBML.parse(); } return; }
-                                        js = d.createElement(s); js.id = id; js.crossOrigin = 'anonymous';
-                                        var locale = "{{ app()->getLocale() === 'pt_BR' ? 'pt_BR' : 'en_US' }}";
-                                        var appId = "{{ config('services.facebook.app_id') }}";
-                                        js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v24.0' + (appId ? '&appId=' + appId : '');
-                                        fjs.parentNode.insertBefore(js, fjs);
-                                    }(document, 'script', 'facebook-jssdk'));
-                                </script>
-
-                                <div class="fb-comments"
-                                     data-href="{{ route('student.course.view', $course) }}?tab=discussion"
-                                     data-width="100%"
-                                     data-numposts="10"
-                                     data-order-by="reverse_time"></div>
                             </div>
                         @endif
                     </div>

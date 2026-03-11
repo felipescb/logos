@@ -220,10 +220,6 @@
                            class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#FFAF35] text-white">
                             Tarefas
                         </a>
-                        <a href="{{ route('student.course.view', $course) }}?tab=discussion" 
-                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white">
-                            Discussão
-                        </a>
                     </div>
                     
                     {{-- Student Status: Modules List --}}

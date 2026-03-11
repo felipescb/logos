@@ -78,9 +78,6 @@
                 {{ __('admin.course_materials') ?? 'Materiais' }}
             </button>
             @endif
-            <button wire:click="setActiveTab('discussion')" class="rounded-lg px-4 py-2.5 text-sm font-bold uppercase transition-all {{ $activeTab === 'discussion' ? 'bg-[#f8c34f] text-[#2a2320] shadow' : 'bg-white text-[#2a2320] hover:bg-[#f8c34f] hover:scale-[1.02]' }}">
-                {{ __('student.discussion') }}
-            </button>
             <button wire:click="setActiveTab('users')" class="rounded-lg px-4 py-2.5 text-sm font-bold uppercase transition-all {{ $activeTab === 'users' ? 'bg-[#f8c34f] text-[#2a2320] shadow' : 'bg-white text-[#2a2320] hover:bg-[#f8c34f] hover:scale-[1.02]' }}">
                 {{ __('admin.users') }}
             </button>
@@ -595,44 +592,6 @@
                     </div>
                 </div>
 
-            @elseif($activeTab === 'discussion')
-                {{-- Discussion Tab --}}
-                <div>
-                    <div class="flex items-center mb-4">
-                        <svg class="w-6 h-6 text-[#f0552a] mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v7a2 2 0 01-2 2H7l-4 4V10a2 2 0 012-2h2"></path>
-                        </svg>
-                        <h3 class="text-lg font-bold text-[#2a2320]">{{ __('student.discussion') }}</h3>
-                    </div>
-                    <div id="fb-root"></div>
-                    <script>
-                        window.fbAsyncInit = function() {
-                            var appId = "{{ config('services.facebook.app_id') }}";
-                            FB.init({
-                                appId: appId || undefined,
-                                xfbml: true,
-                                version: 'v24.0'
-                            });
-                            if (window.FB && document.querySelector('.fb-comments')) {
-                                FB.XFBML.parse();
-                            }
-                        };
-                        (function(d, s, id) {
-                            var js, fjs = d.getElementsByTagName(s)[0];
-                            if (d.getElementById(id)) { if (window.FB) { FB.XFBML.parse(); } return; }
-                            js = d.createElement(s); js.id = id; js.crossOrigin = 'anonymous';
-                            var locale = "{{ app()->getLocale() === 'pt_BR' ? 'pt_BR' : 'en_US' }}";
-                            var appId = "{{ config('services.facebook.app_id') }}";
-                            js.src = 'https://connect.facebook.net/' + locale + '/sdk.js#xfbml=1&version=v24.0' + (appId ? '&appId=' + appId : '');
-                            fjs.parentNode.insertBefore(js, fjs);
-                        }(document, 'script', 'facebook-jssdk'));
-                    </script>
-                    <div class="fb-comments"
-                         data-href="{{ route('student.course.view', $course) }}?tab=discussion"
-                         data-width="100%"
-                         data-numposts="10"
-                         data-order-by="reverse_time"></div>
-                </div>
             @endif
 
             @if($activeTab === 'announcements')
