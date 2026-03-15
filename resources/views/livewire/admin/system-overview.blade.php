@@ -1,4 +1,10 @@
 <div class="space-y-8">
+    <style>
+        .system-overview-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .system-overview-scrollbar::-webkit-scrollbar-track { background: #1f2937; border-radius: 3px; }
+        .system-overview-scrollbar::-webkit-scrollbar-thumb { background: #fff; border-radius: 3px; }
+        .system-overview-scrollbar::-webkit-scrollbar-thumb:hover { background: #f3f4f6; }
+    </style>
     {{-- Title --}}
     <div>
         <h1 class="text-3xl md:text-4xl font-bold uppercase text-white">{{ __('admin.system_overview') }}</h1>
@@ -62,73 +68,78 @@
             </div>
         @endif
 
-        {{-- Recent Activity (white card) --}}
-        <div class="rounded-xl bg-white p-5 md:p-6 shadow">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-[#2a2320]">{{ __('admin.recent_activity') }}</h3>
-            </div>
-
-            {{-- Recent Enrollments --}}
-            <div class="mb-6">
-                <div class="flex justify-between items-center mb-3">
-                    <h4 class="text-sm font-semibold text-gray-700">{{ __('admin.recent_enrollments') }}</h4>
-                    <span class="text-xs text-gray-400">{{ count($recentActivity['recent_enrollments'] ?? []) }} {{ __('admin.entries') }}</span>
+        {{-- Recent Activity & Submissions: full width, one below other, transparent + white border --}}
+        <div class="space-y-6 w-full">
+            {{-- Table 1: Recent Enrollments --}}
+            <div class="w-full rounded-xl border-2 border-white overflow-hidden" style="background: transparent !important;">
+                <div class="flex justify-between items-center gap-3 p-4 border-b border-white/30">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">{{ __('admin.recent_activity') }}</h3>
+                        <p class="text-sm text-white/80 mt-1">{{ __('admin.recent_enrollments') }}</p>
+                    </div>
+                    <a href="{{ route('admin.courses') }}" class="rounded-full bg-[#ffcc00] px-4 py-2 text-sm font-bold uppercase text-gray-900 hover:bg-[#e6b800] transition-colors whitespace-nowrap">
+                        {{ __('admin.view_all') }}
+                    </a>
                 </div>
                 @if(count($recentActivity['recent_enrollments'] ?? []) > 0)
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                    <div class="overflow-x-auto overflow-y-auto max-h-64 system-overview-scrollbar">
+                        <table class="w-full min-w-full">
+                            <thead>
                                 <tr>
-                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.student') }}</th>
-                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.course') }}</th>
-                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.date') }}</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-white uppercase">{{ __('admin.student') }}</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-white uppercase">{{ __('admin.course') }}</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-white uppercase">{{ __('admin.date') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody>
                                 @foreach($recentActivity['recent_enrollments'] ?? [] as $enrollment)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-3 py-2 text-sm font-medium text-gray-900">{{ $enrollment->user_name }}</td>
-                                        <td class="px-3 py-2 text-sm text-gray-600">{{ $enrollment->course_name }}</td>
-                                        <td class="px-3 py-2 text-sm text-gray-500">{{ \Carbon\Carbon::parse($enrollment->created_at)->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</td>
+                                    <tr class="hover:bg-white/10">
+                                        <td class="px-4 py-3 text-sm text-gray-900 font-medium">{{ $enrollment->user_name }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $enrollment->course_name }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">{{ \Carbon\Carbon::parse($enrollment->created_at)->locale('pt_BR')->translatedFormat('d/m/Y') }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                 @else
-                    <p class="text-gray-400 text-sm text-center py-4">{{ __('admin.no_recent_enrollments') }}</p>
+                    <p class="text-white/80 text-sm text-center py-8">{{ __('admin.no_recent_enrollments') }}</p>
                 @endif
             </div>
 
-            {{-- Recent Submissions --}}
-            <div>
-                <div class="flex justify-between items-center mb-3">
-                    <h4 class="text-sm font-semibold text-gray-700">{{ __('admin.recent_submissions') }}</h4>
-                    <span class="text-xs text-gray-400">{{ count($recentActivity['recent_submissions'] ?? []) }} {{ __('admin.entries') }}</span>
+            {{-- Table 2: Recent Submissions --}}
+            <div class="w-full rounded-xl border-2 border-white overflow-hidden" style="background: transparent !important;">
+                <div class="flex justify-between items-center gap-3 p-4 border-b border-white/30">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">{{ __('admin.recent_submissions') }}</h3>
+                    </div>
+                    <a href="{{ route('admin.teachers-grading-history') }}" class="rounded-full bg-[#ffcc00] px-4 py-2 text-sm font-bold uppercase text-gray-900 hover:bg-[#e6b800] transition-colors whitespace-nowrap">
+                        {{ __('admin.view_all') }}
+                    </a>
                 </div>
                 @if(count($recentActivity['recent_submissions'] ?? []) > 0)
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                    <div class="overflow-x-auto overflow-y-auto max-h-64 system-overview-scrollbar">
+                        <table class="w-full min-w-full">
+                            <thead>
                                 <tr>
-                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.student') }}</th>
-                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.assignment') }}</th>
-                                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('admin.date') }}</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-white uppercase">{{ __('admin.student') }}</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-white uppercase">{{ __('admin.assignment') }}</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-white uppercase">{{ __('admin.date') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody>
                                 @foreach($recentActivity['recent_submissions'] ?? [] as $submission)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-3 py-2 text-sm font-medium text-gray-900">{{ $submission->student->name ?? 'Unknown' }}</td>
-                                        <td class="px-3 py-2 text-sm text-gray-600">{{ $submission->assignment->title ?? 'Unknown' }}</td>
-                                        <td class="px-3 py-2 text-sm text-gray-500">{{ $submission->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</td>
+                                    <tr class="hover:bg-white/10">
+                                        <td class="px-4 py-3 text-sm text-gray-900 font-medium">{{ $submission->student->name ?? 'Unknown' }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $submission->assignment->title ?? 'Unknown' }}</td>
+                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $submission->created_at->locale('pt_BR')->translatedFormat('d/m/Y') }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                 @else
-                    <p class="text-gray-400 text-sm text-center py-4">{{ __('admin.no_recent_submissions') }}</p>
+                    <p class="text-white/80 text-sm text-center py-8">{{ __('admin.no_recent_submissions') }}</p>
                 @endif
             </div>
         </div>

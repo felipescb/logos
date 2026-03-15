@@ -3,7 +3,7 @@
     @if($submission)
         <!-- Update Submission Form -->
         @if($this->canSubmit())
-            <div class="px-4 pb-4">
+            <div class="px-4 pb-4 min-w-0 w-full max-w-full overflow-hidden">
                 <h3 class="text-lg font-semibold text-white mb-4">{{ __('student.update_submission') }}</h3>
                 
                 {{-- Error Messages --}}
@@ -29,7 +29,7 @@
                     <div>
                         <label for="content" class="block text-sm font-medium text-white/90 mb-2">{{ __('student.your_answer') }} <span class="text-white/60 text-xs">({{ __('student.optional') }})</span></label>
                         <textarea wire:model="content" rows="6" placeholder="{{ __('student.update_answer_placeholder') }}" 
-                                  class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FFAF35] focus:border-[#FFAF35] text-white placeholder-white/50"></textarea>
+                                  class="w-full min-w-0 max-w-full box-border px-3 py-2 bg-white/10 border border-white/20 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FFAF35] focus:border-[#FFAF35] text-white placeholder-white/50"></textarea>
                         @error('content') <span class="text-white text-sm mt-1 block font-medium">{{ $message }}</span> @enderror
                     </div>
                     

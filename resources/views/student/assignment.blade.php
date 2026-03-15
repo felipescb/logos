@@ -3,8 +3,8 @@
         $course = $assignment->course;
         $user = auth()->user();
         
-        // Load course relationships
-        $course->load(['assignments', 'professors', 'modules.lessons']);
+        // Load course relationships (lesson.module for sidebar task titles)
+        $course->load(['assignments.lesson.module', 'professors', 'modules.lessons']);
         
         // Load assignment file attachments
         $assignment->load('fileAttachments');
@@ -63,44 +63,44 @@
 
     <div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
-            {{-- Left Column (5/7 width) - Course Info, Progress, Announcements, Assignment Details --}}
+            {{-- Left Column (5/7 width) - Course title outside box, Progress transparent, Announcements, Assignment Details --}}
             <div class="lg:col-span-5 space-y-6">
-                {{-- Course Info and Progress Section --}}
-                <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6">
-                    <h1 class="text-xl font-bold text-white mb-3">{{ $course->name }}</h1>
+                {{-- Course Title: outside any box (new format) --}}
+                <header class="mb-6">
+                    <h1 class="text-xl font-bold text-white uppercase leading-tight">{{ $course->name }}</h1>
                     @if($course->description)
-                        <p class="text-sm text-white/70 mb-4">{{ Str::limit($course->description, 150) }}</p>
+                        <p class="text-sm text-white/70 mt-2">{{ Str::limit($course->description, 200) }}</p>
                     @endif
+                </header>
+
+                {{-- Progress Section: transparent with white border --}}
+                <section class="pt-4 px-4 pb-4 border-2 border-white rounded-lg" style="background: transparent !important;">
+                    <h3 class="text-sm font-semibold text-white mb-3">Seu progresso</h3>
                     
-                    {{-- Progress Section --}}
-                    <div class="mt-4">
-                        <h3 class="text-sm font-semibold text-white mb-3">Seu progresso</h3>
-                        
-                        {{-- Modules Progress --}}
-                        <div class="mb-4">
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs text-white/70">Módulos</span>
-                                <span class="text-xs text-white/70">{{ $completedModules }}/{{ $totalModules }}</span>
-                            </div>
-                            <div class="w-full bg-white/10 rounded-full h-2">
-                                <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
-                                     style="width: {{ $totalModules > 0 ? round(($completedModules / $totalModules) * 100) : 0 }}%"></div>
-                            </div>
+                    {{-- Modules Progress --}}
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-white/70">Módulos</span>
+                            <span class="text-xs text-white/70">{{ $completedModules }}/{{ $totalModules }}</span>
                         </div>
-                        
-                        {{-- Tasks Progress --}}
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs text-white/70">Tarefas</span>
-                                <span class="text-xs text-white/70">{{ $completedAssignments }}/{{ $totalAssignments }}</span>
-                            </div>
-                            <div class="w-full bg-white/10 rounded-full h-2">
-                                <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
-                                     style="width: {{ $totalAssignments > 0 ? round(($completedAssignments / $totalAssignments) * 100) : 0 }}%"></div>
-                            </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
+                                 style="width: {{ $totalModules > 0 ? round(($completedModules / $totalModules) * 100) : 0 }}%"></div>
                         </div>
                     </div>
-                </div>
+                    
+                    {{-- Tasks Progress --}}
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-white/70">Tarefas</span>
+                            <span class="text-xs text-white/70">{{ $completedAssignments }}/{{ $totalAssignments }}</span>
+                        </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
+                                 style="width: {{ $totalAssignments > 0 ? round(($completedAssignments / $totalAssignments) * 100) : 0 }}%"></div>
+                        </div>
+                    </div>
+                </section>
                 
                 {{-- Announcements Section --}}
                 <div class="bg-[#FD4047] rounded-lg p-6">
@@ -130,25 +130,25 @@
                     {{-- Content area with red background --}}
                     <div class="bg-[#FD4047]">
                         <div class="p-4">
-                            <div class="grid grid-cols-[1fr_auto] gap-4 items-end">
-                                {{-- Left side: Table structure --}}
-                                <div class="space-y-0">
-                                    {{-- Table rows --}}
-                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                            <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 items-end">
+                                {{-- Left side: Table structure - stacked on mobile, side-by-side on desktop --}}
+                                <div class="space-y-0 min-w-0">
+                                    {{-- Table rows: stack label above value on mobile --}}
+                                    <div class="flex flex-col md:grid md:grid-cols-[120px_1fr] border-b border-white/20">
                                         <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Tarefa</div>
-                                        <div class="bg-white px-4 py-3 text-gray-900 text-sm">{{ $assignment->title }}</div>
+                                        <div class="bg-white px-4 py-3 text-gray-900 text-sm break-words">{{ $assignment->title }}</div>
                                     </div>
                                     @if($assignment->description && trim($assignment->description) !== '')
-                                        <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                        <div class="flex flex-col md:grid md:grid-cols-[120px_1fr] border-b border-white/20">
                                             <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Descrição</div>
                                             <div class="bg-white px-4 py-3">
-                                                <div class="text-gray-900 text-sm leading-relaxed">
+                                                <div class="text-gray-900 text-sm leading-relaxed break-words">
                                                     {!! nl2br(e($assignment->description)) !!}
                                                 </div>
                                             </div>
                                         </div>
                                     @endif
-                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                    <div class="flex flex-col md:grid md:grid-cols-[120px_1fr] border-b border-white/20">
                                         <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Entrega</div>
                                         <div class="bg-white px-4 py-3 text-gray-900 text-sm">
                                             @if($assignment->due_date)
@@ -158,9 +158,9 @@
                                             @endif
                                         </div>
                                     </div>
-                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                    <div class="flex flex-col md:grid md:grid-cols-[120px_1fr] border-b border-white/20">
                                         <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Material</div>
-                                        <div class="bg-white px-4 py-3">
+                                        <div class="bg-white px-4 py-3 min-w-0">
                                             @if($assignment->fileAttachments && $assignment->fileAttachments->count() > 0)
                                                 <div class="space-y-2">
                                                     @foreach($assignment->fileAttachments as $attachment)
@@ -202,9 +202,9 @@
                                             @endif
                                         </div>
                                     </div>
-                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                    <div class="flex flex-col md:grid md:grid-cols-[120px_1fr] border-b border-white/20">
                                         <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Submissão</div>
-                                        <div class="bg-white px-4 py-3">
+                                        <div class="bg-white px-4 py-3 min-w-0">
                                             @if($submission && $submission->submitted_at)
                                                 <div class="space-y-3">
                                                     {{-- Status badges --}}
@@ -228,10 +228,10 @@
                                                     </div>
                                                     
                                                     {{-- Submission content --}}
-                                                    <div>
+                                                    <div class="min-w-0">
                                                         <h5 class="text-xs font-semibold text-gray-700 mb-1">Sua resposta:</h5>
-                                                        <div class="bg-gray-50 rounded px-3 py-2 border border-gray-200">
-                                                            <div class="text-xs text-gray-700 whitespace-pre-wrap">
+                                                        <div class="bg-gray-50 rounded px-3 py-2 border border-gray-200 min-w-0 overflow-hidden">
+                                                            <div class="text-xs text-gray-700 whitespace-pre-wrap break-words">
                                                                 {!! nl2br(e($submission->content)) !!}
                                                             </div>
                                                         </div>
@@ -311,7 +311,7 @@
                                             @endif
                                         </div>
                                     </div>
-                                    <div class="grid grid-cols-[120px_1fr] border-b border-white/20">
+                                    <div class="flex flex-col md:grid md:grid-cols-[120px_1fr] border-b border-white/20">
                                         <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Nota</div>
                                         <div class="bg-white px-4 py-3 text-gray-900 text-sm">
                                             @if($submission && $submission->grade !== null)
@@ -321,14 +321,14 @@
                                             @endif
                                         </div>
                                     </div>
-                                    <div class="grid grid-cols-[120px_1fr]">
+                                    <div class="flex flex-col md:grid md:grid-cols-[120px_1fr]">
                                         <div class="bg-[#FFAF35] px-4 py-3 text-white text-xs font-semibold">Ações</div>
                                         <div class="bg-white px-4 py-3"></div>
                                     </div>
                                 </div>
                                 
-                                {{-- Right side: Action buttons stacked vertically --}}
-                                <div class="flex flex-col gap-2">
+                                {{-- Right side: Action buttons - below table on mobile --}}
+                                <div class="flex flex-col gap-2 flex-shrink-0">
                                     <a href="#submission" 
                                        class="inline-flex items-center justify-center px-4 py-2 bg-[#FFAF35] text-white text-xs font-semibold rounded hover:bg-[#FFAF35]/90 transition-colors whitespace-nowrap">
                                         Adicionar Envio
@@ -337,17 +337,17 @@
                             </div>
                         </div>
                         
-                        {{-- Submission Section --}}
-                        <div id="submission" class="mt-4 pt-4 border-t border-white/20">
+                        {{-- Submission Section - min-w-0 so form/textarea don't overflow on mobile --}}
+                        <div id="submission" class="mt-4 pt-4 border-t border-white/20 min-w-0">
                             @livewire('student.assignment-detail', ['assignment' => $assignment], key('assignment-detail-' . $assignment->id))
                         </div>
                     </div>
                 </div>
             </div>
             
-            {{-- Right Column (2/7 width) - Course Content Sidebar --}}
+            {{-- Right Column (2/7 width) - Same sidebar as course front page, transparent --}}
             <div class="lg:col-span-2">
-                <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6">
+                <div class="rounded-lg p-6 border-2 border-white" style="background: transparent !important;">
                     <h2 class="text-lg font-bold text-white mb-4">CONTEÚDO DO CURSO</h2>
                     
                     {{-- Instructor Information --}}
@@ -363,53 +363,63 @@
                         @endif
                     </div>
                     
-                    {{-- Navigation Tabs --}}
+                    {{-- Navigation Tabs (same as course page) --}}
                     <div class="flex gap-2 mb-4">
                         <a href="{{ route('student.course.view', $course) }}?tab=lessons" 
-                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white">
+                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white text-center">
                             Aulas
                         </a>
-                        <a href="{{ route('student.course.assignments.list', $course) }}" 
-                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#FFAF35] text-white">
+                        <a href="{{ route('student.course.view', $course) }}?tab=assignments" 
+                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#FFAF35] text-white text-center">
                             Tarefas
                         </a>
                     </div>
                     
-                    {{-- Assignments List --}}
-                    <div class="space-y-3">
-                        @forelse($course->assignments->sortBy('order') as $courseAssignment)
+                    {{-- Task list: same accordion style as course front page --}}
+                    <div class="space-y-4" x-data="{ openId: null }">
+                        @forelse($course->assignments->sortBy('order') as $index => $courseAssignment)
                             @php
                                 $assignmentSubmission = \App\Models\Submission::where([
                                     'user_id' => $user->id,
                                     'assignment_id' => $courseAssignment->id
                                 ])->first();
-                                
-                                $status = $assignmentSubmission ? ($assignmentSubmission->grade !== null ? 'graded' : 'submitted') : 'not_started';
+                                $taskNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
+                                $moduleOrder = $courseAssignment->lesson?->module ? $courseAssignment->lesson->module->order : null;
+                                $headerTitle = $moduleOrder !== null
+                                    ? 'Conteúdo do Módulo ' . ($moduleOrder + 1) . ' - Tarefa ' . $taskNumber
+                                    : 'Tarefa ' . $taskNumber;
                             @endphp
-                            
-                            <a href="{{ route('student.assignment.view', $courseAssignment->id) }}" 
-                               class="block bg-[#3a3330] border border-white/10 rounded-lg p-3 hover:bg-[#3a3330]/80 transition-colors {{ $courseAssignment->id === $assignment->id ? 'ring-2 ring-[#FFAF35]' : '' }}">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex-1 min-w-0">
-                                        <div class="text-sm font-semibold text-white truncate">{{ $courseAssignment->title }}</div>
-                                        @if($courseAssignment->due_date)
-                                            <div class="text-xs text-white/70">Prazo: {{ $courseAssignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</div>
-                                        @endif
+                            <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                                <div class="bg-[#FFAF35] cursor-pointer p-3 flex items-center justify-between gap-2 transition-all"
+                                     :class="openId === {{ $courseAssignment->id }} ? 'rounded-t-lg' : 'rounded-lg'"
+                                     @click="openId = openId === {{ $courseAssignment->id }} ? null : {{ $courseAssignment->id }}">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#FD4047] text-xs font-bold text-[#373435] ring-2 ring-white">{{ $index + 1 }}</span>
+                                        <span class="text-xs font-bold text-gray-900 truncate">{{ $headerTitle }}</span>
                                     </div>
-                                    @if($status === 'graded')
-                                        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
-                                            Avaliado
-                                        </span>
-                                    @elseif($status === 'submitted')
-                                        <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
-                                            Enviado
-                                        </span>
-                                    @endif
+                                    <svg class="w-4 h-4 text-gray-900 flex-shrink-0 transition-transform"
+                                         :class="openId === {{ $courseAssignment->id }} ? 'rotate-180' : ''"
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
                                 </div>
-                            </a>
+                                <div x-show="openId === {{ $courseAssignment->id }}" x-collapse
+                                     class="bg-white border-t border-gray-100">
+                                    <div class="p-3 space-y-2 text-sm">
+                                        <div class="flex justify-between"><span class="font-medium text-gray-700">Tarefa</span><span class="text-gray-900 truncate ml-2">{{ $courseAssignment->title }}</span></div>
+                                        <div class="flex justify-between"><span class="font-medium text-gray-700">Entrega</span><span class="text-gray-900">{{ $courseAssignment->due_date ? $courseAssignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') : '—' }}</span></div>
+                                        <div class="flex justify-between"><span class="font-medium text-gray-700">Submissão</span><span class="text-gray-900">{{ $assignmentSubmission ? ($assignmentSubmission->submitted_at?->locale('pt_BR')->translatedFormat('d/m/Y H:i') ?? 'Enviado') : 'Não enviado' }}</span></div>
+                                        <div class="flex justify-between"><span class="font-medium text-gray-700">Nota</span><span class="text-gray-900">{{ $assignmentSubmission && $assignmentSubmission->grade !== null ? $assignmentSubmission->grade : '—' }}</span></div>
+                                        <div class="flex flex-wrap gap-2 pt-2">
+                                            <a href="{{ route('student.assignment.view', $courseAssignment->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-[#FFAF35] text-gray-900 border border-gray-900/20">Material</a>
+                                            <a href="{{ route('student.assignment.view', $courseAssignment->id) }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-gray-900 border-2 border-[#FFAF35] hover:bg-[#FFAF35]/10">Adicionar envio</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         @empty
-                            <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6 text-center">
-                                <p class="text-sm text-white/70">Nenhuma tarefa disponível no momento.</p>
+                            <div class="bg-[#3a3330] border border-white/10 rounded-lg p-4 text-center">
+                                <p class="text-sm text-white/70">Nenhuma tarefa disponível.</p>
                             </div>
                         @endforelse
                     </div>

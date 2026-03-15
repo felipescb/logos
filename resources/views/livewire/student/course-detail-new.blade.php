@@ -42,18 +42,20 @@
     {{-- ========== MOBILE LAYOUT ========== --}}
     <div class="lg:hidden">
         <div class="px-4 py-6 space-y-6">
-            {{-- Course Title --}}
-            <h1 class="text-xl font-bold text-white uppercase leading-tight">{{ $course->name }}</h1>
+            {{-- Course Title: outside any box --}}
+            <header class="mb-4">
+                <h1 class="text-xl font-bold text-white uppercase leading-tight">{{ $course->name }}</h1>
+            </header>
 
-            {{-- Progress Tracker --}}
-            <div class="bg-[#2a2a2a] border border-white rounded-lg p-4">
+            {{-- Progress Tracker: transparent with white border --}}
+            <section class="py-4 px-4 border-2 border-white rounded-lg" style="background: transparent !important;">
                 <h3 class="text-sm font-bold text-white mb-4">Seu progresso</h3>
                 <div class="space-y-5">
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
                             <span class="text-xs text-white">Módulos {{ $completedModules }}/{{ $totalModules }}</span>
                         </div>
-                        <div class="w-full h-2.5 bg-[#E0E0E0] border border-[#2a2a2a] rounded-full overflow-hidden">
+                        <div class="w-full h-2.5 bg-[#E0E0E0] rounded-full overflow-hidden">
                             <div class="bg-[#FD4047] h-full rounded-full transition-all duration-300" style="width: {{ $moduleProgress }}%"></div>
                         </div>
                     </div>
@@ -61,12 +63,12 @@
                         <div class="flex justify-between items-center mb-1.5">
                             <span class="text-xs text-white">Tarefas {{ $completedAssignments }}/{{ $totalAssignments }}</span>
                         </div>
-                        <div class="w-full h-2.5 bg-[#E0E0E0] border border-[#2a2a2a] rounded-full overflow-hidden">
+                        <div class="w-full h-2.5 bg-[#E0E0E0] rounded-full overflow-hidden">
                             <div class="bg-[#FD4047] h-full rounded-full transition-all duration-300" style="width: {{ $assignmentProgress }}%"></div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             {{-- Announcements --}}
             <div class="bg-[#FD4047] rounded-lg p-4">
@@ -81,7 +83,7 @@
 
             @if($course->isModular())
             {{-- Course Overview (clickable) --}}
-            <button wire:click="setActiveTab('lessons')" class="w-full text-left block bg-[#3a3330] border border-white/10 rounded-lg p-4 {{ $activeTab === 'lessons' ? 'ring-2 ring-[#FFAF35]' : '' }}">
+            <button wire:click="setActiveTab('lessons')" class="w-full text-left block bg-transparent border border-white/10 rounded-lg p-4 {{ $activeTab === 'lessons' ? 'ring-2 ring-white' : '' }}">
                 <div class="flex items-center gap-3">
                     <div class="flex-shrink-0">
                         <svg width="9" height="9" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
@@ -101,11 +103,11 @@
             {{-- Tabs: Conteúdo, Tarefas, Discussão --}}
             <div class="flex gap-2">
                 <button wire:click="setActiveTab('lessons')" 
-                    class="flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all {{ $activeTab === 'lessons' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white' }}">
+                    class="flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all {{ $activeTab === 'lessons' ? 'bg-[#FFAF35] text-white' : 'bg-transparent border border-white/10 text-white' }}">
                     Conteúdo
                 </button>
                 <button wire:click="setActiveTab('assignments')" 
-                    class="flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all {{ $activeTab === 'assignments' ? 'bg-[#FFAF35] text-white' : 'bg-[#3a3330] border border-white/10 text-white' }}">
+                    class="flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all {{ $activeTab === 'assignments' ? 'bg-[#FFAF35] text-white' : 'bg-transparent border border-white/10 text-white' }}">
                     Tarefas
                 </button>
             </div>
@@ -117,62 +119,68 @@
             <div>
                 <h2 class="text-lg font-bold text-white uppercase mb-1">MÓDULOS DO CURSO</h2>
                 <p class="text-sm text-white/70 mb-4">Selecione um módulo para ver suas aulas e começar a aprender.</p>
-                <div class="space-y-6">
+                <div class="space-y-4">
                     @foreach($course->modules->sortBy('order') as $index => $module)
                         @php
-                            $colorIndex = $index % count($moduleColors);
-                            $moduleColor = $moduleColors[$colorIndex];
-                            $moduleNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
+                            $moduleNumber = $index + 1;
+                            $moduleNumberPad = str_pad($moduleNumber, 2, '0', STR_PAD_LEFT);
+                            $totalLessons = $module->lessons->count();
+                            $completedLessons = $totalLessons > 0 ? $module->lessons->filter(function($l) {
+                                $p = \App\Models\LessonProgress::where(['user_id' => auth()->id(), 'lesson_id' => $l->id])->first();
+                                return $p && $p->is_completed;
+                            })->count() : 0;
+                            $pct = $totalLessons > 0 ? round(($completedLessons / $totalLessons) * 100) : 0;
+                            $instructor = $module->primaryProfessor ?? $course->professors->first();
                             $moduleImage = $module->image_url ?? null;
-                            $hasImage = !empty($moduleImage);
+                            $hasModuleImage = !empty($moduleImage);
                         @endphp
-                        <div class="flex flex-col" x-data="{ open: false }">
-                            <div class="relative rounded-lg overflow-hidden cursor-pointer" @click="open = !open">
-                                @if($hasImage)
-                                    <div class="w-full h-24 bg-cover bg-center" style="background-image: url('{{ $moduleImage }}');">
-                                        <div class="absolute inset-0 bg-gradient-to-b from-black/30 to-black/70"></div>
-                                        <div class="absolute inset-0 flex items-center justify-center p-4">
-                                            <h3 class="text-sm font-bold text-white text-center line-clamp-2">{{ $module->title }}</h3>
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="relative h-24 flex items-center justify-center p-4" style="background-color: {{ $moduleColor['bg'] }};">
-                                        <div class="absolute inset-0 opacity-40" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 8px, {{ $moduleColor['pattern'] }} 8px, {{ $moduleColor['pattern'] }} 16px);"></div>
-                                        <h3 class="text-sm font-bold text-white text-center relative z-10 line-clamp-2">{{ $module->title }}</h3>
-                                    </div>
-                                @endif
+                        <div class="flex flex-col bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden" x-data="{ open: false }">
+                            @if($hasModuleImage)
+                                <div class="w-full h-28 flex-shrink-0 overflow-hidden bg-gray-200">
+                                    <img src="{{ $moduleImage }}" alt="" class="h-full w-full object-cover object-top" />
+                                </div>
+                            @endif
+                            {{-- Header: orange-yellow with badge, title, progress, Ver Aulas >, Instrutor --}}
+                            <div class="bg-[#FFAF35] cursor-pointer p-4 {{ !$hasModuleImage ? 'rounded-t-lg' : '' }}" @click="open = !open">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#FD4047] text-sm font-bold text-white">{{ $moduleNumber }}</span>
+                                    <h3 class="text-sm font-bold text-gray-900 truncate">Módulo {{ $moduleNumber }} - {{ $module->title }}</h3>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-medium text-gray-900">{{ $completedLessons }}/{{ $totalLessons }} Concluído</span>
+                                    <span class="text-xs font-medium text-gray-900">{{ $pct }}%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-[#FFAF35] rounded-full overflow-hidden mb-3">
+                                    <div class="h-full rounded-full bg-[#FD4047] transition-all duration-300" style="width: {{ $pct }}%"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-gray-900">Ver Aulas &gt;</span>
+                                    <span class="text-xs font-medium text-gray-900 truncate">{{ $instructor ? $instructor->name : 'Instrutor' }}</span>
+                                </div>
                             </div>
-                            <button @click="open = !open" class="mt-2 w-full flex items-center justify-center gap-2 rounded-lg border-2 border-white/80 bg-transparent px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white">
-                                MÓDULO {{ $moduleNumber }}
-                                <svg class="w-4 h-4 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div x-show="open" x-collapse class="mt-2 bg-[#3a3330] border border-white/10 rounded-lg overflow-hidden">
-                                <div class="p-2 max-h-48 overflow-y-auto space-y-1">
-                                    @foreach($module->lessons->sortBy('order') as $lesson)
-                                        <a href="{{ route('student.lesson.view', $lesson->id) }}" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-white/10">
-                                            <div class="flex items-center gap-2 min-w-0">
-                                                <span class="w-6 h-6 bg-[#FD4047] rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0">{{ $lesson->order }}</span>
-                                                <span class="text-sm text-white truncate">{{ $lesson->title }}</span>
-                                            </div>
+                            {{-- Lesson list: white bg, orange-yellow lesson blocks --}}
+                            <div x-show="open" x-collapse class="bg-white border-t border-gray-100">
+                                <div class="p-3 space-y-2 max-h-64 overflow-y-auto">
+                                    @foreach($module->lessons->sortBy('order') as $lessonIndex => $lesson)
+                                        @php $lessonNum = str_pad($lessonIndex + 1, 2, '0', STR_PAD_LEFT); @endphp
+                                        <a href="{{ route('student.lesson.view', $lesson->id) }}" class="flex items-center gap-2 rounded-lg bg-[#FFAF35] px-3 py-2.5 hover:opacity-90 transition-opacity">
+                                            <span class="text-sm font-bold text-gray-900">Aula {{ $lessonNum }} -</span>
+                                            <span class="text-sm font-medium text-gray-900 truncate">{{ $lesson->title }}</span>
                                             @if($this->getLessonProgress($lesson->id))
-                                                <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                <svg class="w-4 h-4 text-gray-900 ml-auto flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                             @endif
                                         </a>
                                     @endforeach
                                     @if($module->materials->count() > 0)
-                                        <div class="border-t border-white/10 mt-1 pt-1">
-                                            <div class="text-[10px] font-semibold text-white/50 uppercase tracking-wide px-3 py-1">{{ __('student.materials') ?? 'Materiais' }}</div>
+                                        <div class="pt-2 mt-2 border-t border-gray-100">
+                                            <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide px-1 py-1">{{ __('student.materials') ?? 'Materiais' }}</div>
                                             @foreach($module->materials as $material)
-                                                <a href="{{ $material->file_url }}" target="_blank" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-white/10">
+                                                <a href="{{ $material->file_url }}" target="_blank" class="flex items-center justify-between rounded-lg bg-gray-100 px-3 py-2 hover:bg-gray-200 transition-colors">
                                                     <div class="flex items-center gap-2 min-w-0">
-                                                        <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
-                                                        </svg>
-                                                        <span class="text-sm text-white truncate">{{ $material->original_filename }}</span>
+                                                        <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path></svg>
+                                                        <span class="text-sm text-gray-900 truncate">{{ $material->original_filename }}</span>
                                                     </div>
-                                                    <svg class="w-4 h-4 text-white/50 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                                    </svg>
+                                                    <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                                 </a>
                                             @endforeach
                                         </div>
@@ -232,22 +240,54 @@
             </div>
             @endif
             @elseif($activeTab === 'assignments')
-            <div class="space-y-3">
-                @forelse($course->assignments as $assignment)
-                    @php $status = $this->getAssignmentStatus($assignment->id); @endphp
-                    <a href="{{ route('student.assignment.view', $assignment->id) }}" class="block bg-[#3a3330] border border-white/10 rounded-lg p-3">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-semibold text-white truncate">{{ $assignment->title }}</div>
-                                @if($assignment->due_date)
-                                    <div class="text-xs text-white/70">Prazo: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') }}</div>
-                                @endif
+            <div class="space-y-4" x-data="{ openId: null }">
+                <div class="mb-4">
+                    <h2 class="text-lg font-bold text-white">Tarefas</h2>
+                    <p class="text-sm text-[#FFAF35] mt-1">Tabela com todas as suas submissões, notas e status.</p>
+                </div>
+                @forelse($course->assignments as $index => $assignment)
+                    @php
+                        $status = $this->getAssignmentStatus($assignment->id);
+                        $submission = \App\Models\Submission::where(['user_id' => auth()->id(), 'assignment_id' => $assignment->id])->first();
+                        $taskNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
+                        $moduleOrder = $assignment->lesson?->module ? $assignment->lesson->module->order : null;
+                        $headerTitle = $moduleOrder !== null
+                            ? 'Conteúdo do Módulo ' . ($moduleOrder + 1) . ' - Tarefa ' . $taskNumber
+                            : 'Tarefa ' . $taskNumber;
+                    @endphp
+                    <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="bg-[#FFAF35] cursor-pointer p-4 flex items-center justify-between gap-2 transition-all"
+                             :class="openId === {{ $assignment->id }} ? 'rounded-t-lg' : 'rounded-lg'"
+                             @click="openId = openId === {{ $assignment->id }} ? null : {{ $assignment->id }}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#FD4047] text-sm font-bold text-[#373435] ring-2 ring-white">{{ $index + 1 }}</span>
+                                <span class="text-sm font-bold text-gray-900 truncate">{{ $headerTitle }}</span>
                             </div>
-                            @if($status === 'graded')<span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-500/20 text-green-400">Avaliado</span>
-                            @elseif($status === 'submitted')<span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-500/20 text-yellow-400">Enviado</span>
-                            @endif
+                            <svg class="w-5 h-5 text-gray-900 flex-shrink-0 transition-transform"
+                                 :class="openId === {{ $assignment->id }} ? 'rotate-180' : ''"
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
                         </div>
-                    </a>
+                        <div x-show="openId === {{ $assignment->id }}" x-collapse
+                             class="bg-white border-t border-gray-100">
+                            <div class="p-4 space-y-3">
+                                <div class="grid gap-2 text-sm">
+                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Tarefa</span><span class="text-gray-900 truncate ml-2">{{ $assignment->title }}</span></div>
+                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Entrega</span><span class="text-gray-900">{{ $assignment->due_date ? $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') : '—' }}</span></div>
+                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Submissão</span><span class="text-gray-900">{{ $submission ? $submission->submitted_at?->locale('pt_BR')->translatedFormat('d/m/Y H:i') ?? 'Enviado' : 'Não enviado' }}</span></div>
+                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Nota</span><span class="text-gray-900">{{ $submission && $submission->grade !== null ? $submission->grade : '—' }}</span></div>
+                                    <div class="flex justify-between items-center"><span class="font-medium text-gray-700">Ações</span>
+                                        <a href="{{ route('student.assignment.view', $assignment->id) }}" class="text-[#FFAF35] font-medium hover:underline">Ver tarefa</a>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-2">
+                                    <a href="{{ route('student.assignment.view', $assignment->id) }}" class="inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-[#FFAF35] text-gray-900 border border-gray-900/20 shadow-sm">Material</a>
+                                    <a href="{{ route('student.assignment.view', $assignment->id) }}" class="inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-gray-900 border-2 border-[#FFAF35] hover:bg-[#FFAF35]/10">Adicionar envio</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 @empty
                     <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6 text-center">
                         <p class="text-sm text-white/70">Nenhuma tarefa disponível.</p>
@@ -268,44 +308,44 @@
     {{-- ========== DESKTOP LAYOUT ========== --}}
     <div class="hidden lg:block mx-auto max-w-7xl py-8 px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
-            {{-- Left Column (5/7 width) - Course Info, Progress, Announcements, Modules --}}
+            {{-- Left Column (5/7 width) - Course title outside box, then Progress, Announcements, Modules --}}
             <div class="lg:col-span-5 space-y-6">
-                {{-- Course Info and Progress Section --}}
-                <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6">
-                    <h1 class="text-xl font-bold text-white mb-3">{{ $course->name }}</h1>
+                {{-- Course Title: outside any box, clearly separate --}}
+                <header class="mb-6">
+                    <h1 class="text-xl font-bold text-white uppercase leading-tight">{{ $course->name }}</h1>
                     @if($course->description)
-                        <p class="text-sm text-white/70 mb-4">{{ $course->description }}</p>
+                        <p class="text-sm text-white/70 mt-2">{{ Str::limit($course->description, 200) }}</p>
                     @endif
+                </header>
+
+                {{-- Progress Section: transparent with white border --}}
+                <section class="pt-4 px-4 pb-4 border-2 border-white rounded-lg" style="background: transparent !important;">
+                    <h3 class="text-sm font-semibold text-white mb-3">Seu progresso</h3>
                     
-                    {{-- Progress Section --}}
-                    <div class="mt-4">
-                        <h3 class="text-sm font-semibold text-white mb-3">Seu progresso</h3>
-                        
-                        {{-- Modules Progress --}}
-                        <div class="mb-4">
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs text-white/70">Módulos</span>
-                                <span class="text-xs text-white/70">{{ $completedModules }}/{{ $totalModules }}</span>
-                            </div>
-                            <div class="w-full bg-white/10 rounded-full h-2">
-                                <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
-                                     style="width: {{ $moduleProgress }}%"></div>
-                            </div>
+                    {{-- Modules Progress --}}
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-white/70">Módulos</span>
+                            <span class="text-xs text-white/70">{{ $completedModules }}/{{ $totalModules }}</span>
                         </div>
-                        
-                        {{-- Tasks Progress --}}
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs text-white/70">Tarefas</span>
-                                <span class="text-xs text-white/70">{{ $completedAssignments }}/{{ $totalAssignments }}</span>
-                            </div>
-                            <div class="w-full bg-white/10 rounded-full h-2">
-                                <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
-                                     style="width: {{ $assignmentProgress }}%"></div>
-                            </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
+                                 style="width: {{ $moduleProgress }}%"></div>
                         </div>
                     </div>
-                </div>
+                    
+                    {{-- Tasks Progress --}}
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-white/70">Tarefas</span>
+                            <span class="text-xs text-white/70">{{ $completedAssignments }}/{{ $totalAssignments }}</span>
+                        </div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-[#FD4047] h-2 rounded-full transition-all duration-300" 
+                                 style="width: {{ $assignmentProgress }}%"></div>
+                        </div>
+                    </div>
+                </section>
                 
                 {{-- Announcements Section --}}
                 <div class="bg-[#FD4047] rounded-lg p-6">
@@ -343,108 +383,65 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             @foreach($course->modules->sortBy('order') as $index => $module)
                                 @php
-                                    // Define colors for modules
-                                    $colors = [
-                                        ['bg' => '#3b82f6', 'pattern' => '#2563eb'], // Blue
-                                        ['bg' => '#4ade80', 'pattern' => '#22c55e'], // Light Green
-                                        ['bg' => '#16a34a', 'pattern' => '#15803d'], // Green
-                                        ['bg' => '#facc15', 'pattern' => '#eab308'], // Yellow
-                                        ['bg' => '#f97316', 'pattern' => '#ea580c'], // Orange
-                                        ['bg' => '#ef4444', 'pattern' => '#dc2626'], // Red
-                                        ['bg' => '#f472b6', 'pattern' => '#ec4899'], // Pink
-                                        ['bg' => '#c084fc', 'pattern' => '#a855f7'], // Light Purple
-                                        ['bg' => '#a855f7', 'pattern' => '#9333ea'], // Purple
-                                        ['bg' => '#1e40af', 'pattern' => '#1e3a8a'], // Dark Blue
-                                    ];
-                                    $colorIndex = $index % count($colors);
-                                    $moduleColor = $colors[$colorIndex];
-                                    $moduleImage = $module->image_url;
-                                    $hasImage = !empty($moduleImage);
-                                    $moduleNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
+                                    $moduleNumber = $index + 1;
+                                    $moduleNumberPad = str_pad($moduleNumber, 2, '0', STR_PAD_LEFT);
+                                    $totalLessons = $module->lessons->count();
+                                    $completedLessons = $totalLessons > 0 ? $module->lessons->filter(function($l) {
+                                        $p = \App\Models\LessonProgress::where(['user_id' => auth()->id(), 'lesson_id' => $l->id])->first();
+                                        return $p && $p->is_completed;
+                                    })->count() : 0;
+                                    $pct = $totalLessons > 0 ? round(($completedLessons / $totalLessons) * 100) : 0;
+                                    $instructor = $module->primaryProfessor ?? $course->professors->first();
+                                    $moduleImage = $module->image_url ?? null;
+                                    $hasModuleImage = !empty($moduleImage);
                                 @endphp
-                                
-                                <div class="flex flex-col" x-data="{ open: false }">
-                                    {{-- Module Card with Image --}}
-                                    <div class="relative rounded-lg overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group transform hover:scale-[1.02] mb-3"
-                                         @click="open = !open">
-                                        @if($hasImage)
-                                            <div class="relative w-full h-32 bg-cover bg-center"
-                                                 style="background-image: url('{{ $moduleImage }}');">
-                                                <div class="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60"></div>
-                                                <div class="absolute inset-0 flex items-center justify-center p-4">
-                                                    <h3 class="text-sm font-bold text-white text-center line-clamp-2">
-                                                        {{ $module->title }}
-                                                    </h3>
-                                                </div>
-                                            </div>
-                                        @else
-                                            <div class="relative p-4 h-32 flex flex-col justify-center"
-                                                 style="background-color: {{ $moduleColor['bg'] }};">
-                                                <div class="absolute inset-0 opacity-40" 
-                                                     style="background-image: repeating-linear-gradient(45deg, transparent, transparent 8px, {{ $moduleColor['pattern'] }} 8px, {{ $moduleColor['pattern'] }} 16px);">
-                                                </div>
-                                                <h3 class="text-sm font-bold text-white text-center relative z-10 line-clamp-2">
-                                                    {{ $module->title }}
-                                                </h3>
-                                            </div>
-                                        @endif
+                                <div class="flex flex-col bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden" x-data="{ open: false }">
+                                    @if($hasModuleImage)
+                                        <div class="w-full h-28 flex-shrink-0 overflow-hidden bg-gray-200">
+                                            <img src="{{ $moduleImage }}" alt="" class="h-full w-full object-cover object-top" />
+                                        </div>
+                                    @endif
+                                    {{-- Header: orange-yellow with badge, title, progress, Ver Aulas >, Instrutor --}}
+                                    <div class="bg-[#FFAF35] cursor-pointer p-4 {{ !$hasModuleImage ? 'rounded-t-lg' : '' }}" @click="open = !open">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#FD4047] text-sm font-bold text-white">{{ $moduleNumber }}</span>
+                                            <h3 class="text-sm font-bold text-gray-900 truncate">Módulo {{ $moduleNumber }} - {{ $module->title }}</h3>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 mb-2">
+                                            <span class="text-xs font-medium text-gray-900">{{ $completedLessons }}/{{ $totalLessons }} Concluído</span>
+                                            <span class="text-xs font-medium text-gray-900">{{ $pct }}%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-[#FFAF35] rounded-full overflow-hidden mb-3">
+                                            <div class="h-full rounded-full bg-[#FD4047] transition-all duration-300" style="width: {{ $pct }}%"></div>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-medium text-gray-900">Ver Aulas &gt;</span>
+                                            <span class="text-xs font-medium text-gray-900 truncate">{{ $instructor ? $instructor->name : 'Instrutor' }}</span>
+                                        </div>
                                     </div>
-                                    
-                                    {{-- Module Button (Below the card) --}}
-                                    <div class="flex justify-center">
-                                        <button @click="open = !open"
-                                                class="inline-flex items-center justify-center rounded-lg border-2 border-white bg-transparent px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-lg hover:bg-white hover:text-[#2a2320] transition-all duration-300">
-                                            MÓDULO {{ $moduleNumber }}
-                                            <svg class="w-3 h-3 ml-1 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    
-                                    {{-- Drawer: Classes of the module (pushes content below) --}}
-                                    <div x-show="open"
-                                         x-collapse
-                                         class="mt-2 bg-[#3a3330] border border-white/10 rounded-lg shadow-lg overflow-hidden">
-                                        <div class="p-2 max-h-64 overflow-y-auto">
-                                            <div class="text-xs font-semibold text-white/70 px-2 py-1.5 uppercase tracking-wide">Aulas do módulo</div>
-                                            @forelse($module->lessons->sortBy('order') as $lesson)
-                                                <a href="{{ route('student.lesson.view', $lesson->id) }}"
-                                                   class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-white/10 transition-colors group">
-                                                    <div class="flex items-center space-x-2 flex-1 min-w-0">
-                                                        <div class="w-6 h-6 bg-[#FD4047] rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
-                                                            {{ $lesson->order }}
-                                                        </div>
-                                                        <span class="text-sm text-white truncate group-hover:text-white/90">{{ $lesson->title }}</span>
-                                                    </div>
-                                                    <div class="flex items-center space-x-1 flex-shrink-0">
-                                                        @if($lesson->duration_minutes)
-                                                            <span class="text-xs text-white/60">{{ $lesson->duration_minutes }}min</span>
-                                                        @endif
-                                                        @if($this->getLessonProgress($lesson->id))
-                                                            <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                                            </svg>
-                                                        @endif
-                                                    </div>
+                                    {{-- Lesson list: white bg, orange-yellow lesson blocks --}}
+                                    <div x-show="open" x-collapse class="bg-white border-t border-gray-100">
+                                        <div class="p-3 space-y-2 max-h-64 overflow-y-auto">
+                                            @foreach($module->lessons->sortBy('order') as $lessonIndex => $lesson)
+                                                @php $lessonNum = str_pad($lessonIndex + 1, 2, '0', STR_PAD_LEFT); @endphp
+                                                <a href="{{ route('student.lesson.view', $lesson->id) }}" class="flex items-center gap-2 rounded-lg bg-[#FFAF35] px-3 py-2.5 hover:opacity-90 transition-opacity">
+                                                    <span class="text-sm font-bold text-gray-900">Aula {{ $lessonNum }} -</span>
+                                                    <span class="text-sm font-medium text-gray-900 truncate flex-1 min-w-0">{{ $lesson->title }}</span>
+                                                    @if($this->getLessonProgress($lesson->id))
+                                                        <svg class="w-4 h-4 text-gray-900 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                    @endif
                                                 </a>
-                                            @empty
-                                                <div class="px-3 py-4 text-sm text-white/60 text-center">Nenhuma aula neste módulo</div>
-                                            @endforelse
+                                            @endforeach
                                             @if($module->materials->count() > 0)
-                                                <div class="border-t border-white/10 mt-1 pt-1">
-                                                    <div class="text-xs font-semibold text-white/70 px-2 py-1.5 uppercase tracking-wide">{{ __('student.materials') ?? 'Materiais' }}</div>
+                                                <div class="pt-2 mt-2 border-t border-gray-100">
+                                                    <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide px-1 py-1">{{ __('student.materials') ?? 'Materiais' }}</div>
                                                     @foreach($module->materials as $material)
-                                                        <a href="{{ $material->file_url }}" target="_blank"
-                                                           class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-white/10 transition-colors group">
-                                                            <div class="flex items-center space-x-2 flex-1 min-w-0">
-                                                                <svg class="w-5 h-5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
-                                                                </svg>
-                                                                <span class="text-sm text-white truncate group-hover:text-white/90">{{ $material->original_filename }}</span>
+                                                        <a href="{{ $material->file_url }}" target="_blank" class="flex items-center justify-between rounded-lg bg-gray-100 px-3 py-2 hover:bg-gray-200 transition-colors">
+                                                            <div class="flex items-center gap-2 min-w-0">
+                                                                <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path></svg>
+                                                                <span class="text-sm text-gray-900 truncate">{{ $material->original_filename }}</span>
                                                             </div>
-                                                            <svg class="w-4 h-4 text-white/40 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                                            </svg>
+                                                            <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                                         </a>
                                                     @endforeach
                                                 </div>
@@ -549,9 +546,9 @@
                 </div>
             </div>
             
-            {{-- Right Column (2/7 width) - Course Content, Tabs, Lessons List --}}
+            {{-- Right Column (2/7 width) - Course Content, Tabs, Lessons List (transparent) --}}
             <div class="lg:col-span-2">
-                <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6">
+                <div class="rounded-lg p-6 border-2 border-white" style="background: transparent !important;">
                     <h2 class="text-lg font-bold text-white mb-4">CONTEÚDO DO CURSO</h2>
                     
                     {{-- Instructor Information --}}
@@ -714,33 +711,55 @@
                                     </div>
                                 @endif
                         @elseif($activeTab === 'assignments')
-                            {{-- Assignments Tab --}}
-                            <div class="space-y-3">
-                                @forelse($course->assignments as $assignment)
+                            {{-- Assignments Tab: accordion layout --}}
+                            <div class="space-y-4" x-data="{ openId: null }">
+                                <div class="mb-4">
+                                    <h2 class="text-lg font-bold text-white">Tarefas</h2>
+                                    <p class="text-sm text-[#FFAF35] mt-1">Tabela com todas as suas submissões, notas e status.</p>
+                                </div>
+                                @forelse($course->assignments as $index => $assignment)
                                     @php
                                         $status = $this->getAssignmentStatus($assignment->id);
+                                        $submission = \App\Models\Submission::where(['user_id' => auth()->id(), 'assignment_id' => $assignment->id])->first();
+                                        $taskNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
+                                        $moduleOrder = $assignment->lesson?->module ? $assignment->lesson->module->order : null;
+                                        $headerTitle = $moduleOrder !== null
+                                            ? 'Conteúdo do Módulo ' . ($moduleOrder + 1) . ' - Tarefa ' . $taskNumber
+                                            : 'Tarefa ' . $taskNumber;
                                     @endphp
-                                    
-                                    <a href="{{ route('student.assignment.view', $assignment->id) }}" 
-                                       class="block bg-[#3a3330] border border-white/10 rounded-lg p-3 hover:bg-[#3a3330]/80 transition-colors">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex-1 min-w-0">
-                                                <div class="text-sm font-semibold text-white truncate">{{ $assignment->title }}</div>
-                                                @if($assignment->due_date)
-                                                    <div class="text-xs text-white/70">Prazo: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}</div>
-                                                @endif
+                                    <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                                        <div class="bg-[#FFAF35] cursor-pointer p-4 flex items-center justify-between gap-2 transition-all"
+                                             :class="openId === {{ $assignment->id }} ? 'rounded-t-lg' : 'rounded-lg'"
+                                             @click="openId = openId === {{ $assignment->id }} ? null : {{ $assignment->id }}">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#FD4047] text-sm font-bold text-[#373435] ring-2 ring-white">{{ $index + 1 }}</span>
+                                                <span class="text-sm font-bold text-gray-900 truncate">{{ $headerTitle }}</span>
                                             </div>
-                                            @if($status === 'graded')
-                                                <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
-                                                    Avaliado
-                                                </span>
-                                            @elseif($status === 'submitted')
-                                                <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
-                                                    Enviado
-                                                </span>
-                                            @endif
+                                            <svg class="w-5 h-5 text-gray-900 flex-shrink-0 transition-transform"
+                                                 :class="openId === {{ $assignment->id }} ? 'rotate-180' : ''"
+                                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                            </svg>
                                         </div>
-                                    </a>
+                                        <div x-show="openId === {{ $assignment->id }}" x-collapse
+                                             class="bg-white border-t border-gray-100">
+                                            <div class="p-4 space-y-3">
+                                                <div class="grid gap-2 text-sm">
+                                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Tarefa</span><span class="text-gray-900 truncate ml-2">{{ $assignment->title }}</span></div>
+                                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Entrega</span><span class="text-gray-900">{{ $assignment->due_date ? $assignment->due_date->locale('pt_BR')->translatedFormat('d/m/Y') : '—' }}</span></div>
+                                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Submissão</span><span class="text-gray-900">{{ $submission ? ($submission->submitted_at?->locale('pt_BR')->translatedFormat('d/m/Y H:i') ?? 'Enviado') : 'Não enviado' }}</span></div>
+                                                    <div class="flex justify-between"><span class="font-medium text-gray-700">Nota</span><span class="text-gray-900">{{ $submission && $submission->grade !== null ? $submission->grade : '—' }}</span></div>
+                                                    <div class="flex justify-between items-center"><span class="font-medium text-gray-700">Ações</span>
+                                                        <a href="{{ route('student.assignment.view', $assignment->id) }}" class="text-[#FFAF35] font-medium hover:underline">Ver tarefa</a>
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-wrap gap-2 pt-2">
+                                                    <a href="{{ route('student.assignment.view', $assignment->id) }}" class="inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-[#FFAF35] text-gray-900 border border-gray-900/20 shadow-sm">Material</a>
+                                                    <a href="{{ route('student.assignment.view', $assignment->id) }}" class="inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-gray-900 border-2 border-[#FFAF35] hover:bg-[#FFAF35]/10">Adicionar envio</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 @empty
                                     <div class="bg-[#3a3330] border border-white/10 rounded-lg p-6 text-center">
                                         <p class="text-sm text-white/70">Nenhuma tarefa disponível no momento.</p>

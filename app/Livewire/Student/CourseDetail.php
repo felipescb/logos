@@ -39,7 +39,7 @@ class CourseDetail extends Component
             },
             'modules.primaryProfessor',
             'modules.materials',
-            'assignments.lesson',
+            'assignments.lesson.module',
             'professors',
             'materials',
         ])->findOrFail($courseId);

@@ -128,9 +128,8 @@
         </script>
 
         {{-- Dark Gray Main Content with Orange Overlay Background --}}
-        <main id="main-content" class="bg-[#373737] md:bg-[#373435] min-h-screen relative bg-no-repeat transition-all duration-300"
-              style="off-background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right; background-size: contain;">
-            <div class="relative z-10">
+        <main id="main-content" class="bg-[#373737] md:bg-[#373435] min-h-screen relative transition-all duration-300">
+            <div class="relative z-10 pb-24 px-4 md:pb-0 md:px-0">
                 {{ $slot }}
             </div>
         </main>
