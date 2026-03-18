@@ -1,0 +1,59 @@
+---
+description: Blade and Livewire view conventions for Rede Logos LMS
+globs: resources/views/**/*.blade.php
+alwaysApply: false
+---
+
+# Blade View Conventions
+
+## Flux UI Components
+Always use Flux components — never write raw `<input>`, `<button>`, `<select>`, `<table>`, or `<modal>` HTML:
+```blade
+<flux:input wire:model="title" :label="__('domain.title')" />
+<flux:button type="submit" variant="primary">{{ __('domain.save') }}</flux:button>
+<flux:modal wire:model="showModal" name="modal-name">...</flux:modal>
+<flux:select wire:model="role" :label="__('domain.role')">...</flux:select>
+```
+
+## Translations
+Every user-facing string must use `__()` or `@lang()`. Never hardcode Portuguese or English text in Blade:
+```blade
+{{-- Correct --}}
+{{ __('student.my_courses') }}
+
+{{-- Wrong --}}
+Meus Cursos
+```
+
+## Course Structure
+Always check modular vs single before rendering lessons:
+```blade
+@if($course->isModular())
+    {{-- Render modules → lessons --}}
+@else
+    {{-- Render lessons directly --}}
+@endif
+```
+
+## Livewire Directives
+- `wire:model` for deferred binding, `wire:model.live` for real-time.
+- `wire:click` for actions, `wire:loading` for loading states.
+- `wire:confirm` for destructive actions (delete).
+
+## Layouts
+- Admin views: `<x-layouts.admin-dashboard>`
+- Student views: `<x-layouts.student-dashboard>`
+- Auth pages: `<x-layouts.auth.simple>` (Volt with `#[Layout]`)
+- Settings: `<x-settings.layout>`
+
+## Avatars
+Always use the `<x-avatar :user="$user" size="md" />` component. Available sizes: `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`.
+
+## Loading States
+Use `wire:loading` and the component's boolean loading properties:
+```blade
+<flux:button wire:click="save" wire:loading.attr="disabled">
+    <span wire:loading.remove wire:target="save">{{ __('ui.save') }}</span>
+    <span wire:loading wire:target="save">{{ __('ui.saving') }}</span>
+</flux:button>
+```

@@ -1,0 +1,55 @@
+---
+description: Pest testing conventions for Rede Logos LMS
+globs: tests/**/*.php
+alwaysApply: false
+---
+
+# Pest Test Conventions
+
+## Framework
+Pest 3 with `pestphp/pest-plugin-laravel`. Feature tests use `RefreshDatabase` (configured in `tests/Pest.php`).
+
+## Test Style
+```php
+test('description of what is being tested', function () {
+    $user = User::factory()->create(['role' => 'student']);
+
+    $this->actingAs($user)
+        ->get('/student/dashboard')
+        ->assertStatus(200);
+});
+```
+
+## Volt / Livewire Testing
+```php
+use Livewire\Volt\Volt as LivewireVolt;
+
+test('component works correctly', function () {
+    $user = User::factory()->create();
+
+    LivewireVolt::test('auth.login')
+        ->set('email', $user->email)
+        ->set('password', 'password')
+        ->call('login')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('dashboard', absolute: false));
+});
+```
+
+## Role-Based Testing
+Always test all relevant roles. Create users with explicit roles:
+```php
+$admin = User::factory()->create(['role' => 'admin']);
+$professor = User::factory()->create(['role' => 'professor']);
+$student = User::factory()->create(['role' => 'student']);
+```
+
+## Assertions
+- `assertStatus(200)` for successful page loads.
+- `assertRedirect(route('...'))` for redirects.
+- `assertHasNoErrors()` for valid form submissions.
+- `assertHasErrors('field')` for validation failures.
+- `$this->assertAuthenticated()` / `$this->assertGuest()` for auth state.
+
+## Database
+Tests use SQLite in-memory (`phpunit.xml`). Use factories and seeders, not raw inserts.

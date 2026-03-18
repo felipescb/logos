@@ -1,0 +1,37 @@
+---
+description: Database migration conventions for Rede Logos LMS
+globs: database/migrations/**/*.php
+alwaysApply: false
+---
+
+# Migration Conventions
+
+## Class Style
+Use anonymous migration classes (Laravel default):
+```php
+return new class extends Migration {
+    public function up(): void { ... }
+    public function down(): void { ... }
+};
+```
+
+## Column Naming
+- `snake_case` for all columns.
+- Foreign keys: `{model}_id` (e.g., `course_id`, `user_id`, `module_id`).
+- Booleans: prefix with `is_` or `has_` (e.g., `is_completed`, `has_disability`).
+- Timestamps: use descriptive names like `submitted_at`, `graded_at`, `completed_at`.
+
+## Relationships
+- Always add `constrained()->cascadeOnDelete()` on foreign keys when the child should be deleted with the parent.
+- Use `->nullable()` for optional foreign keys (e.g., `lesson_id` on assignments, `module_id` on lessons).
+- Pivot tables: alphabetical singular names (`course_user`, `module_user`), include `timestamps()`.
+
+## Indexes
+- Add indexes on columns used in `where`, `orderBy`, and `join` clauses.
+- Foreign keys automatically create indexes in MySQL.
+
+## Existing Schema Patterns
+- `users`: includes `role` (string), `locale`, `avatar`, extended metadata (CPF, address, university, socioeconomic), `softDeletes()`.
+- `courses`: includes `slug` (unique), `structure` (enum: single/modular), `image`.
+- `submissions`: `grade` as `decimal(5,1)`, nullable `graded_at`.
+- `file_attachments`: polymorphic via `attachable_type` + `attachable_id`.

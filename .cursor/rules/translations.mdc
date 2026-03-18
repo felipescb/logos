@@ -1,0 +1,39 @@
+---
+description: Translation and localization rules for Rede Logos LMS
+globs: resources/lang/**/*.php,resources/lang/**/*.json
+alwaysApply: false
+---
+
+# Translation Conventions
+
+## File Structure
+```
+resources/lang/
+├── en/{domain}.php        # English
+├── pt_BR/{domain}.php     # Brazilian Portuguese
+└── pt_BR.json             # JSON translations for Blade directives
+```
+
+## Domains
+Separate files per concern: `auth.php`, `student.php`, `professor.php`, `admin.php`, `settings.php`, `notifications.php`, `file_upload.php`, `ui.php`, `validation.php`, `welcome.php`.
+
+## Rules
+1. **Both locales**: Every key added to `en/` MUST also be added to `pt_BR/` and vice versa. Keep them in sync.
+2. **Key format**: Flat associative arrays with descriptive keys: `'section_action' => 'Translation'`.
+3. **Placeholders**: Use `:name` for dynamic values: `'welcome' => 'Welcome, :name!'`.
+4. **No hardcoded text**: Never put user-facing text directly in Blade or PHP. Always use `__('domain.key')`.
+
+## Adding New Translations
+```php
+// 1. Add to resources/lang/en/student.php
+'new_feature_title' => 'New Feature',
+
+// 2. Add to resources/lang/pt_BR/student.php
+'new_feature_title' => 'Nova Funcionalidade',
+
+// 3. Use in Blade
+{{ __('student.new_feature_title') }}
+```
+
+## Notification Translations
+Notification classes set `$this->locale = config('app.locale', 'pt_BR')` in the constructor and use `__()` for all mail content.

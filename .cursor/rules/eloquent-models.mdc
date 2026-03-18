@@ -1,0 +1,59 @@
+---
+description: Eloquent model patterns for Rede Logos LMS
+globs: app/Models/**/*.php
+alwaysApply: false
+---
+
+# Eloquent Model Conventions
+
+## Required Structure
+```php
+class ModelName extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [...];   // Always use $fillable, never $guarded
+    protected $casts = [...];      // Cast dates, booleans, decimals
+
+    // Relationships with return types
+    public function parent(): BelongsTo { ... }
+    public function children(): HasMany { ... }
+}
+```
+
+## Relationships
+- Always declare return types (`BelongsTo`, `HasMany`, `BelongsToMany`, `MorphMany`).
+- Pivot tables use `withTimestamps()` and `withPivot('role')` where applicable.
+- Course ↔ User pivot filters by role: `->wherePivot('role', 'professor')`.
+- File attachments use polymorphic `morphMany(FileAttachment::class, 'attachable')`.
+
+## Slugs
+Course uses `slug` as route key. Auto-generate in `booted()`:
+```php
+protected static function booted(): void
+{
+    static::creating(fn(Course $c) => $c->slug = $c->slug ?: static::generateUniqueSlug($c->name));
+}
+public function getRouteKeyName(): string { return 'slug'; }
+```
+
+## Accessors
+Use `getXxxAttribute()` format for computed properties (e.g., `image_url`, `formatted_duration`, `stats`).
+
+## Scopes
+Use `scopeXxx($query)` for reusable query filters (e.g., `scopeGraded`, `scopeActive`, `scopeForCourse`).
+
+## Authorization Helpers
+Add boolean helper methods on the model itself:
+- `Course`: `isModular()`, `isEnrolled($user)`, `isTeaching($user)`, `hasAccess($user)`, `hasAdminAccess($user)`
+- `Assignment`: `isAuthorizedToGrade($user)`, `isOverdue()`
+- `User`: `isAdmin()`, `isProfessor()`, `isStudent()`
+
+## Eager Loading
+Always eager-load relationships when querying from Livewire components to prevent N+1:
+```php
+Course::with(['lessons', 'modules.lessons', 'professors'])->findOrFail($id);
+```
+
+## SoftDeletes
+Only `User` model uses `SoftDeletes`. Other models use hard deletes with cascade.

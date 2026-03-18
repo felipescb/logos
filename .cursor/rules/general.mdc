@@ -1,0 +1,40 @@
+---
+description: Core project conventions for Rede Logos LMS
+alwaysApply: true
+---
+
+# Rede Logos LMS — Core Conventions
+
+## Stack
+Laravel 12, Livewire 3, Volt, Flux UI 2, Tailwind CSS 4, PowerGrid 6, Pest 3, MySQL.
+
+## Roles
+Three roles: `admin`, `professor`, `student`. Each has its own route prefix, middleware, Livewire namespace (`App\Livewire\{Role}\`), and view directory (`resources/views/livewire/{role}/`).
+
+## Locale
+- Default and fallback locale is `pt_BR`. All user-facing strings MUST use `__()` with keys in both `resources/lang/en/` and `resources/lang/pt_BR/`.
+- Display timezone: `America/Sao_Paulo`. Store UTC, display using `config('app.display_timezone')`.
+
+## UI Components
+- Always use Flux UI (`<flux:button>`, `<flux:input>`, `<flux:modal>`, `<flux:table>`, etc.). Never write raw HTML when a Flux component exists.
+- Use PowerGrid (not Flux tables) for admin data tables that need search/filter/sort/export.
+- Use `<x-avatar>` for user avatars — never implement avatar display manually.
+
+## Course Structure
+Courses are either `single` or `modular`. Always check `$course->isModular()` before rendering lessons. Use `$course->orderedLessons()` to get lessons in correct order for both structures.
+
+## Authorization
+No policies or Spatie. Use:
+- Middleware: `admin`, `professor`, `student` (registered aliases)
+- Model helpers: `$user->isAdmin()`, `$course->hasAccess($user)`, `$assignment->isAuthorizedToGrade($user)`
+- Livewire: check access in `mount()` with `abort(403)` / `abort(401)`
+
+## Code Style
+- Laravel Pint (PSR-12). Run `./vendor/bin/pint` before committing.
+- Type hints on method parameters and return types.
+- Use `$fillable` (not `$guarded`) on all models.
+
+## Error Handling
+- Wrap multi-step DB writes in `DB::transaction()`.
+- Log errors with context: `\Log::error('message', ['user_id' => ..., 'error' => $e->getMessage()])`.
+- Re-throw `ValidationException` in try/catch blocks so field errors render properly.

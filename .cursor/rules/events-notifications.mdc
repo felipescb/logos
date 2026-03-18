@@ -1,0 +1,52 @@
+---
+description: Event, Listener, and Notification patterns for Rede Logos LMS
+globs: app/Events/**/*.php,app/Listeners/**/*.php,app/Notifications/**/*.php
+alwaysApply: false
+---
+
+# Events, Listeners & Notifications
+
+## Event Pattern
+Events carry a single model via constructor promotion:
+```php
+class AssignmentCreated
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(public Assignment $assignment) {}
+}
+```
+
+## Listener Pattern
+Listeners inject `NotificationService` and check preferences before sending:
+```php
+class SendAssignmentCreatedNotifications
+{
+    public function __construct(public NotificationService $notificationService) {}
+
+    public function handle(AssignmentCreated $event): void
+    {
+        foreach ($event->assignment->course->students as $student) {
+            if ($this->notificationService->shouldSendNotification($student, 'assignment_created', 'email')) {
+                $student->notify(new AssignmentCreatedNotification($event->assignment));
+            }
+        }
+    }
+}
+```
+
+## Notification Pattern
+- Implement `ShouldQueue` for async delivery.
+- Set locale in constructor: `$this->locale = config('app.locale', 'pt_BR')`.
+- Channels: `['mail', 'database']`.
+- Use `__()` for all mail text. Format dates as `d/m/Y` for Brazilian users.
+- `toArray()` returns typed payload for database channel with `type`, entity IDs, and names.
+
+## Dispatching Events
+Fire from Livewire components after successful writes:
+```php
+event(new AssignmentCreated($assignment));
+```
+
+## Existing Event Types
+`AssignmentCreated`, `SubmissionSubmitted`, `SubmissionGraded`, `AnnouncementCreated`, `CourseEnrollment` — each has a matching Listener and Notification.

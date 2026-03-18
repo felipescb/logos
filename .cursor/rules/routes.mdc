@@ -1,0 +1,43 @@
+---
+description: Route conventions for Rede Logos LMS
+globs: routes/**/*.php
+alwaysApply: false
+---
+
+# Route Conventions
+
+## Structure
+All routes are in `routes/web.php` (no API routes). Wrapped in `SetLocale` middleware.
+
+## Role Prefixes
+```php
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fn() => ...);
+Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(fn() => ...);
+Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(fn() => ...);
+```
+
+## Naming
+- Route names match prefix: `admin.dashboard`, `student.course.view`, `professor.course.management`.
+- URLs use kebab-case: `/student/course/{course:slug}/assignments`.
+
+## Course Routes
+Always use `{course:slug}` (not `{course}`) for human-readable URLs. The `Course` model resolves via `getRouteKeyName() => 'slug'`.
+
+## Volt Routes
+Auth and settings pages use Volt single-file components:
+```php
+Volt::route('login', 'auth.login')->name('login');
+Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
+```
+
+## View Routes
+Most routes return a view that contains a Livewire component (no controllers):
+```php
+Route::get('/admin/users', fn() => view('admin.users-new'))->name('admin.users');
+```
+
+## Legacy Routes
+Some routes have `/old` variants during redesigns. New features should target the default route (without `/old`).
+
+## Feature Flags
+Registration is gated behind `config('app.registration_enabled')`. Check before adding registration-dependent routes.
