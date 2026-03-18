@@ -309,10 +309,19 @@ Route::middleware([SetLocale::class])->group(function () {
             })->name('submission-history');
 
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
-                return view('professor.course-management', compact('course'));
+                return view('professor.course-management-new', compact('course'));
             })->name('course.management');
 
+            // Legacy course management (preserved at /old)
+            Route::get('/course/{course:slug}/old', function (App\Models\Course $course) {
+                return view('professor.course-management', compact('course'));
+            })->name('course.management.old');
+
             // Course-specific student tracking list
+            Route::get('/course/{course:slug}/students/old', function (App\Models\Course $course) {
+                return view('professor.course-students-old', compact('course'));
+            })->name('course.students.old');
+
             Route::get('/course/{course:slug}/students', function (App\Models\Course $course) {
                 return view('professor.course-students', compact('course'));
             })->name('course.students');
@@ -336,5 +345,19 @@ Route::middleware([SetLocale::class])->group(function () {
 
             return view('professor.student-detail', compact('course', 'student'));
         })->name('professor.course.student.detail');
+
+        // Legacy student detail (preserved at /old)
+        Route::middleware(['auth'])->get('/professor/course/{course:slug}/student/{student}/old', function (App\Models\Course $course, App\Models\User $student) {
+            $user = auth()->user();
+            if (! $user->isAdmin() && ! $user->isProfessor()) {
+                abort(403);
+            }
+
+            if (! $course->students()->where('users.id', $student->id)->exists()) {
+                abort(404);
+            }
+
+            return view('professor.student-detail-old', compact('course', 'student'));
+        })->name('professor.course.student.detail.old');
     });
 });

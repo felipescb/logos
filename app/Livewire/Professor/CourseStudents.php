@@ -4,15 +4,16 @@ namespace App\Livewire\Professor;
 
 use App\Models\Course;
 use App\Models\User;
+use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Rule;
 
 class CourseStudents extends Component
 {
     use WithPagination;
 
     public Course $course;
+
     public $search = '';
 
     #[Rule('required|numeric|min:0|max:10')]
@@ -22,14 +23,24 @@ class CourseStudents extends Component
     public $feedback = '';
 
     public $isGrading = false;
+
     public $isSearching = false;
 
     /**
      * Mount the component
      */
-    public function mount(Course $course)
+    public function mount(Course $course): void
     {
+        abort_unless(
+            $course->isTeaching(auth()->user()) || $course->hasAdminAccess(auth()->user()),
+            403
+        );
         $this->course = $course;
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
     }
 
     /**
@@ -50,8 +61,8 @@ class CourseStudents extends Component
 
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('email', 'like', '%' . $this->search . '%');
+                $q->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('email', 'like', '%'.$this->search.'%');
             });
         }
 
@@ -64,10 +75,14 @@ class CourseStudents extends Component
     public function getStudentCourseProgress($studentId)
     {
         $student = User::find($studentId);
-        if (!$student) return 0;
+        if (! $student) {
+            return 0;
+        }
 
         $totalLessons = $this->course->lessons()->count();
-        if ($totalLessons === 0) return 0;
+        if ($totalLessons === 0) {
+            return 0;
+        }
 
         $completedLessons = $student->lessonProgress()
             ->whereHas('lesson', function ($query) {
@@ -85,10 +100,14 @@ class CourseStudents extends Component
     public function getStudentAssignmentCompletion($studentId)
     {
         $student = User::find($studentId);
-        if (!$student) return 0;
+        if (! $student) {
+            return 0;
+        }
 
         $totalAssignments = $this->course->assignments()->count();
-        if ($totalAssignments === 0) return 0;
+        if ($totalAssignments === 0) {
+            return 0;
+        }
 
         $submittedAssignments = $student->submissions()
             ->whereHas('assignment', function ($query) {
@@ -105,7 +124,9 @@ class CourseStudents extends Component
     public function getStudentAverageGrade($studentId)
     {
         $student = User::find($studentId);
-        if (!$student) return null;
+        if (! $student) {
+            return null;
+        }
 
         $grades = $student->submissions()
             ->whereHas('assignment', function ($query) {
@@ -115,7 +136,9 @@ class CourseStudents extends Component
             ->pluck('grade')
             ->toArray();
 
-        if (empty($grades)) return null;
+        if (empty($grades)) {
+            return null;
+        }
 
         return round(array_sum($grades) / count($grades), 1);
     }
@@ -127,7 +150,7 @@ class CourseStudents extends Component
     {
         return redirect()->route('professor.course.student.detail', [
             'course' => $this->course, // Course model will use slug via route key binding
-            'student' => $studentId
+            'student' => $studentId,
         ]);
     }
 
@@ -144,6 +167,18 @@ class CourseStudents extends Component
      */
     public function render()
     {
-        return view('livewire.professor.course-students');
+        $view = request()->routeIs('professor.course.students.old')
+            ? 'livewire.professor.course-students-old'
+            : 'livewire.professor.course-students';
+
+        $courseStats = [
+            'students' => $this->course->students()->count(),
+            'lessons' => $this->course->orderedLessons()->count(),
+            'assignments' => $this->course->assignments()->count(),
+        ];
+
+        return view($view, [
+            'courseStats' => $courseStats,
+        ]);
     }
 }

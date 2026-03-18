@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Course extends Model
 {
@@ -35,7 +34,7 @@ class Course extends Model
     protected static function booted(): void
     {
         static::creating(function (Course $course) {
-            if (empty($course->slug) && !empty($course->name)) {
+            if (empty($course->slug) && ! empty($course->name)) {
                 $course->slug = static::generateUniqueSlug($course->name);
             }
         });
@@ -53,11 +52,12 @@ class Course extends Model
         $slug = $base;
         $i = 2;
         while (static::query()
-            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
             ->where('slug', $slug)->exists()) {
             $slug = $base.'-'.$i;
             $i++;
         }
+
         return $slug;
     }
 
@@ -67,8 +67,8 @@ class Course extends Model
     public function professors(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'course_user')
-                    ->wherePivot('role', 'professor')
-                    ->withTimestamps();
+            ->wherePivot('role', 'professor')
+            ->withTimestamps();
     }
 
     /**
@@ -77,8 +77,8 @@ class Course extends Model
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'course_user')
-                    ->wherePivot('role', 'student')
-                    ->withTimestamps();
+            ->wherePivot('role', 'student')
+            ->withTimestamps();
     }
 
     /**
@@ -87,8 +87,8 @@ class Course extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'course_user')
-                    ->withPivot('role')
-                    ->withTimestamps();
+            ->withPivot('role')
+            ->withTimestamps();
     }
 
     /**
@@ -144,12 +144,13 @@ class Course extends Model
      */
     public function orderedLessons()
     {
-        if (!$this->isModular()) {
+        if (! $this->isModular()) {
             return $this->lessons()->orderBy('order');
         }
 
         // For modular courses, order by module order then lesson order
-        return Lesson::where('course_id', $this->id)
+        // lessons.course_id — required: modules also has course_id (ambiguous in JOIN)
+        return Lesson::where('lessons.course_id', $this->id)
             ->leftJoin('modules', 'lessons.module_id', '=', 'modules.id')
             ->orderBy('modules.order')
             ->orderBy('lessons.order')
@@ -202,7 +203,9 @@ class Course extends Model
     public function getFormattedTotalDurationAttribute()
     {
         $totalMinutes = $this->total_duration;
-        if ($totalMinutes === 0) return 'No duration set';
+        if ($totalMinutes === 0) {
+            return 'No duration set';
+        }
 
         $hours = intval($totalMinutes / 60);
         $minutes = $totalMinutes % 60;
@@ -241,7 +244,7 @@ class Course extends Model
             ->orderBy('completed_at', 'desc')
             ->first();
 
-        if (!$lastCompletedLesson) {
+        if (! $lastCompletedLesson) {
             return $this->lessons()->first();
         }
 
@@ -265,9 +268,9 @@ class Course extends Model
     public function getImageUrlAttribute()
     {
         if ($this->image) {
-            return asset('storage/' . $this->image);
+            return asset('storage/'.$this->image);
         }
-        
+
         // Return a default placeholder image
         return asset('images/course-placeholder.svg');
     }

@@ -61,6 +61,10 @@ Do not use a dark or inverted navbar on these shells unless redesigning all thre
 
 **Professor dashboard course cards:** use **yellow-gold** `#f8c34f` for stat pills and the action-strip background (dark text `#2a2320` on pills). Use **red-orange** `#e54a2a` (hover `#d43e20`) for the two CTAs only — do not use pure orange `#f0552a` for those surfaces; it clashes with the reference layout.
 
+**Professor course students** (`/professor/course/{slug}/students`): same shell as dashboard (`professor-dashboard`). Header row: gold back control `#f8c34f`, white title + description; three gold stat bars with **white** labels (`Estudantes: n`, etc.); pill search (grey field + white border); white student cards; full-width gold CTA **Ver detalhes**. Legacy UI: `/students/old`.
+
+**Professor course student detail** (`/professor/course/{slug}/student/{student}`): same shell as dashboard (`professor-dashboard`). Header: gold back control + white title/email; three gold progress blocks (black text). Lesson progress uses a dark bordered panel; assignment submissions stay as white cards. Legacy UI: `/student/{student}/old`.
+
 ## Avatars
 Always use the `<x-avatar :user="$user" size="md" />` component. Available sizes: `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`.
 
