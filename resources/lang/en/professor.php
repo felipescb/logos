@@ -13,6 +13,17 @@ return [
     'courses_teaching' => 'Here are the courses you\'re teaching',
     'track_students' => 'Track Students',
     'search_courses' => 'Search courses...',
+    'nav_submissions' => 'Submissions',
+    'nav_history' => 'History',
+    'my_profile' => 'My profile',
+    'stats_lessons' => ':count lessons',
+    'stats_assignments' => ':count tasks',
+    'stats_students' => ':count students',
+    'track_students_cta' => 'Track students',
+    'manage_courses_cta' => 'Manage courses',
+    'dashboard_card_pending_hint' => 'Awaiting your grading',
+    'dashboard_card_deadlines_hint' => 'Due in the next 7 days',
+    'dashboard_card_submissions_hint' => 'In the last 7 days',
     'no_description' => 'No description',
     'students' => 'Students',
     'click_to_manage_course' => 'Click to manage course',
@@ -272,7 +283,7 @@ return [
     'grade_and_feedback_saved_successfully' => 'Grade and feedback saved successfully!',
     'error_saving_grade' => 'Error saving grade',
     'error_saving_grade_please_try_again' => 'An error occurred while saving the grade. Please try again.',
-    
+
     // File Attachments
     'assignments_for_lesson' => 'Assignments for this Lesson',
     'submissions' => 'Submissions',
@@ -401,7 +412,7 @@ return [
     'video_thumbnail' => 'Video Thumbnail',
     'lesson_media' => 'Lesson Media',
     'lesson' => 'Lesson',
-    
+
     // Announcements
     'announcements' => 'Announcements',
     'announcement_management' => 'Announcement Management',
@@ -440,7 +451,7 @@ return [
     'unknown_user' => 'Removed user',
     'expires' => 'Expires',
     'confirm_delete_announcement' => 'Are you sure you want to delete this announcement?',
-    
+
     // Dashboard widgets
     'total_students' => 'Total Students',
     'total_assignments' => 'Total Assignments',

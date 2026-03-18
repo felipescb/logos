@@ -13,6 +13,17 @@ return [
     'courses_teaching' => 'Aqui estão os cursos que você está ensinando',
     'track_students' => 'Acompanhar Estudantes',
     'search_courses' => 'Buscar cursos...',
+    'nav_submissions' => 'Submissões',
+    'nav_history' => 'Histórico',
+    'my_profile' => 'Meu perfil',
+    'stats_lessons' => ':count aulas',
+    'stats_assignments' => ':count tarefas',
+    'stats_students' => ':count estudantes',
+    'track_students_cta' => 'Acompanhar estudantes',
+    'manage_courses_cta' => 'Gerenciar cursos',
+    'dashboard_card_pending_hint' => 'Aguardando sua correção',
+    'dashboard_card_deadlines_hint' => 'Nos próximos 7 dias',
+    'dashboard_card_submissions_hint' => 'Nos últimos 7 dias',
     'no_description' => 'Sem descrição',
     'lessons' => 'Aulas',
     'assignments' => 'Tarefas',
@@ -272,11 +283,11 @@ return [
     'grade_and_feedback_saved_successfully' => 'Nota e comentários salvos com sucesso!',
     'error_saving_grade' => 'Erro ao salvar nota',
     'error_saving_grade_please_try_again' => 'Ocorreu um erro ao salvar a nota. Tente novamente.',
-    
+
     // File Attachments
     'attached_files' => 'Arquivos Anexados',
     'view_file' => 'Ver Arquivo',
-    
+
     'assignments_for_lesson' => 'Tarefas para esta Aula',
     'submissions' => 'Submissões',
     'bulk_grade_assignment' => 'Avaliar Tarefa em Lote',
@@ -298,7 +309,7 @@ return [
     'feedback_placeholder' => 'Forneça feedback construtivo para ajudar o estudante a melhorar...',
     'saving' => 'Salvando...',
     'save_grade' => 'Salvar Nota',
-    
+
     'no_assignments_available' => 'Nenhuma tarefa disponível para este curso ainda.',
     'back_to_courses' => 'Voltar aos Cursos',
     'back_to_course' => 'Voltar ao Curso',
@@ -371,10 +382,10 @@ return [
     'no_files_uploaded' => 'Nenhum arquivo enviado ainda',
     'manage_assignment_files' => 'Gerenciar Arquivos da Tarefa',
     'no_lesson_assigned' => 'Nenhuma aula atribuída',
-   
+
     // File Management
     'files_uploaded' => '{0} Nenhum arquivo enviado|{1} 1 arquivo enviado|[2,*] :count arquivos enviados',
-    
+
     // Bulk Grading
     'grade_to_apply' => 'Nota a Aplicar (Máx: :max)',
     'feedback_to_apply_optional' => 'Feedback a Aplicar (Opcional)',
@@ -383,7 +394,7 @@ return [
     'students_need_submit_before_bulk' => 'Os estudantes precisam enviar suas tarefas antes de você poder usar a avaliação em lote.',
     'close' => 'Fechar',
     'apply_bulk_grade' => 'Aplicar Nota em Lote',
-    
+
     // Course Management Additional
     'add_content_videos' => 'Adicionar conteúdo e vídeos',
     'lesson_image' => 'Imagem da Aula:',
@@ -416,7 +427,7 @@ return [
     'video_thumbnail' => 'Miniatura do Vídeo',
     'lesson_media' => 'Mídia da Aula',
     'lesson' => 'Aula',
-    
+
     // Announcements
     'announcements' => 'Anúncios',
     'announcement_management' => 'Gerenciamento de Anúncios',
@@ -477,7 +488,7 @@ return [
     'unknown_user' => 'Usuário removido',
     'expires' => 'Expira',
     'confirm_delete_announcement' => 'Tem certeza de que deseja excluir este anúncio?',
-    
+
     // Dashboard widgets
     'total_students' => 'Total de Estudantes',
     'total_assignments' => 'Total de Tarefas',

@@ -1,17 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Livewire\Volt\Volt;
-use App\Http\Controllers\LanguageController;
-use App\Http\Middleware\SetLocale;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\FileAttachmentController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
 
 // Apply SetLocale middleware to all web routes (Livewire routes are excluded in SetLocale middleware)
 Route::middleware([SetLocale::class])->group(function () {
     // Language switching route
     Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
-    
+
     // Debug route to check current locale
     Route::get('debug/locale', function () {
         return response()->json([
@@ -75,7 +75,7 @@ Route::middleware([SetLocale::class])->group(function () {
 
     Route::get('dashboard', function () {
         $user = auth()->user();
-        
+
         if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard');
         } elseif ($user->isProfessor()) {
@@ -83,7 +83,7 @@ Route::middleware([SetLocale::class])->group(function () {
         } elseif ($user->isStudent()) {
             return redirect()->route('student.dashboard');
         }
-        
+
         // Fallback to generic dashboard if role is not recognized
         return view('dashboard');
     })->middleware(['auth', 'verified'])->name('dashboard');
@@ -96,11 +96,12 @@ Route::middleware([SetLocale::class])->group(function () {
     // Debug: verify attachment from web context (remove after fixing)
     Route::get('/attachments/{id}/debug', function (int $id) {
         $a = \App\Models\FileAttachment::find($id);
-        if (!$a) {
+        if (! $a) {
             return response()->json(['error' => 'Attachment not found in DB'], 404);
         }
         $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists($a->file_path);
         $fullPath = \Illuminate\Support\Facades\Storage::disk('public')->path($a->file_path);
+
         return response()->json([
             'id' => $a->id,
             'file_path' => $a->file_path,
@@ -129,7 +130,7 @@ Route::middleware([SetLocale::class])->group(function () {
             return view('settings.notifications-new');
         })->name('settings.notifications');
         Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
-        
+
         // Admin routes
         Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/dashboard', function () {
@@ -167,25 +168,26 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/notification-log/old', function () {
                 return view('admin.notification-log');
             })->name('notification-log.old');
-            
+
             // Test route for debugging
             Route::get('/test', function () {
                 return 'Admin test route working!';
             })->name('test');
-            
+
             // Debug route to check user info
             Route::get('/debug', function () {
                 $user = auth()->user();
+
                 return response()->json([
                     'user_id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
                     'is_admin' => $user->isAdmin(),
-                    'locale' => $user->locale ?? 'not set'
+                    'locale' => $user->locale ?? 'not set',
                 ]);
             })->name('debug');
-            
+
             Route::get('/users', function () {
                 return view('admin.users-new');
             })->name('users');
@@ -194,7 +196,7 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/user/{user}/profile', function (App\Models\User $user) {
                 return view('admin.user-profile', compact('user'));
             })->name('user.profile');
-            
+
             Route::get('/courses', function () {
                 return view('admin.courses-new');
             })->name('courses');
@@ -202,13 +204,13 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/courses/old', function () {
                 return view('admin.courses');
             })->name('courses.old');
-            
+
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
-                \Log::info('Admin course route accessed with course: ' . $course->id . ' - ' . $course->name);
+                \Log::info('Admin course route accessed with course: '.$course->id.' - '.$course->name);
                 try {
                     return view('admin.course-management-new', compact('course'));
                 } catch (\Exception $e) {
-                    \Log::error('Error rendering admin course view: ' . $e->getMessage());
+                    \Log::error('Error rendering admin course view: '.$e->getMessage());
                     throw $e;
                 }
             })->name('course.management');
@@ -216,78 +218,84 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/course/{course:slug}/old', function (App\Models\Course $course) {
                 return view('admin.course-management', compact('course'));
             })->name('course.management.old');
-            
+
             Route::get('/course/{course:slug}/student/{student}', function (App\Models\Course $course, App\Models\User $student) {
                 abort_unless(
                     $course->students()->where('users.id', $student->id)->exists(),
                     404
                 );
+
                 return view('admin.course-student-detail', compact('course', 'student'));
             })->name('course.student.detail');
-            
+
             // Debug route to check courses
             Route::get('/debug/courses', function () {
                 $courses = \App\Models\Course::all(['id', 'name']);
+
                 return response()->json($courses);
             })->name('admin.debug.courses');
-            
+
             // Announcements management (removed - now course-specific)
         });
-        
+
         // Student routes
         Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
             // New dashboard design (default)
             Route::get('/dashboard', function () {
                 return view('student.dashboard-new');
             })->name('dashboard');
-            
+
             // Old dashboard design (preserved at /dashboard/old)
             Route::get('/dashboard/old', function () {
                 return view('student.dashboard');
             })->name('dashboard.old');
-            
+
             // New course view (default)
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('student.course-new', ['course' => $course]);
             })->name('course.view');
-            
+
             // Old course view (preserved at /course/{course}/old)
             Route::get('/course/{course:slug}/old', function (App\Models\Course $course) {
                 return view('student.course', ['courseId' => $course->id]);
             })->name('course.view.old');
-            
+
             Route::get('/course/{course:slug}/exercises', function (App\Models\Course $course) {
                 return view('student.course-assignments', compact('course'));
             })->name('course.assignments');
-            
+
             // Course assignments list page
             Route::get('/course/{course:slug}/assignments', function (App\Models\Course $course) {
                 return view('student.assignments', compact('course'));
             })->name('course.assignments.list');
-            
+
             // Single assignment detail view (default)
             Route::get('/assignment/{assignment}', function (App\Models\Assignment $assignment) {
                 return view('student.assignment', compact('assignment'));
             })->name('assignment.view');
-            
+
             // Old assignment view (preserved at /assignment/{assignment}/old)
             Route::get('/assignment/{assignment}/old', function (App\Models\Assignment $assignment) {
                 return view('student.assignment', compact('assignment'));
             })->name('assignment.view.old');
-            
+
             // New lesson view (default)
             Route::get('/lesson/{lesson}', function (App\Models\Lesson $lesson) {
                 return view('student.lesson-new', compact('lesson'));
             })->name('lesson.view');
-            
+
             // Old lesson view (preserved at /lesson/{lesson}/old)
             Route::get('/lesson/{lesson}/old', function (App\Models\Lesson $lesson) {
                 return view('student.lesson', compact('lesson'));
             })->name('lesson.view.old');
         });
-        
+
         // Professor routes (professor-only)
         Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(function () {
+            Route::get('/dashboard/old', function () {
+                return view('professor.dashboard-old');
+            })->name('dashboard.old');
+
             Route::get('/dashboard', function () {
                 return view('professor.dashboard');
             })->name('dashboard');
@@ -299,33 +307,33 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/submission-history', function () {
                 return view('professor.submission-history');
             })->name('submission-history');
-            
+
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('professor.course-management', compact('course'));
             })->name('course.management');
-            
+
             // Course-specific student tracking list
             Route::get('/course/{course:slug}/students', function (App\Models\Course $course) {
                 return view('professor.course-students', compact('course'));
             })->name('course.students');
-            
+
             // Legacy route for backward compatibility (redirects to course selection)
             Route::get('/student-tracking', function () {
                 return redirect()->route('professor.dashboard');
             })->name('student-tracking');
         });
-        
+
         // Shared course-specific student profile (admins & professors)
         Route::middleware(['auth'])->get('/professor/course/{course:slug}/student/{student}', function (App\Models\Course $course, App\Models\User $student) {
             $user = auth()->user();
             if (! $user->isAdmin() && ! $user->isProfessor()) {
                 abort(403);
             }
-            
+
             if (! $course->students()->where('users.id', $student->id)->exists()) {
                 abort(404);
             }
-            
+
             return view('professor.student-detail', compact('course', 'student'));
         })->name('professor.course.student.detail');
     });

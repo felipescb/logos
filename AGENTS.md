@@ -101,6 +101,7 @@ php artisan migrate:fresh --seed   # Reset DB with seed data
 - **Timezone**: store UTC, display `America/Sao_Paulo`.
 - **Flux UI is paid** — CI needs `FLUX_USERNAME` + `FLUX_LICENSE_KEY` secrets.
 - **PowerGrid theme**: custom `App\PowerGrid\Themes\TailwindApp`.
+- **Admin / student / professor dashboard layouts** share the same **white top navbar** (brand + dark text links + rounded gradient “Meu perfil”). See `blade-views.mdc` → “Role dashboard shells”.
 - **`/old` routes** exist during UI redesigns — target the default (non-`/old`) views.
 - **Debug routes** (`/debug/*`, `/attachments/*/debug`) should be removed before production.
 

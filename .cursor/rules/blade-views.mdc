@@ -43,8 +43,23 @@ Always check modular vs single before rendering lessons:
 ## Layouts
 - Admin views: `<x-layouts.admin-dashboard>`
 - Student views: `<x-layouts.student-dashboard>`
+- Professor shell (new UI): `<x-layouts.professor-dashboard>`
 - Auth pages: `<x-layouts.auth.simple>` (Volt with `#[Layout]`)
 - Settings: `<x-settings.layout>`
+
+### Role dashboard shells (admin / student / professor)
+New role layouts share the same **top navbar** so the product feels consistent:
+- **Header**: `bg-white/95 backdrop-blur border-b border-black/5`
+- **Brand**: logo + **CursosEad** in `text-black`, responsive sizes matching student (`text-[22px] md:text-[38px]`)
+- **Text nav links**: `text-[#2a2320]`, hover / active accent `text-[#f0552a]`
+- **Profile CTA**: `rounded-full`, gradient `linear-gradient(to right, #FD4047, #FFAF35)`, white uppercase label via `__()`
+- **Logout** (where shown): icon button `text-[#2a2320]` hover `bg-black/5` + `text-[#f0552a]`
+- **Mobile menu**: panel `bg-white/98`, links same colors as desktop
+- **Page body**: dark grey `bg-[#373737] md:bg-[#373435]`; optional bottom filler image like student/admin
+
+Do not use a dark or inverted navbar on these shells unless redesigning all three together.
+
+**Professor dashboard course cards:** use **yellow-gold** `#f8c34f` for stat pills and the action-strip background (dark text `#2a2320` on pills). Use **red-orange** `#e54a2a` (hover `#d43e20`) for the two CTAs only — do not use pure orange `#f0552a` for those surfaces; it clashes with the reference layout.
 
 ## Avatars
 Always use the `<x-avatar :user="$user" size="md" />` component. Available sizes: `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`.

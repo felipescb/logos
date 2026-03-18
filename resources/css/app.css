@@ -464,6 +464,29 @@ flux-callout[variant="info"] {
     font-weight: 600 !important;
 }
 
+/* Professor dashboard: pill search — white shell, borderless inner Flux control */
+.professor-course-search .professor-course-search-input {
+    margin-block: 0 !important;
+}
+.professor-course-search .professor-course-search-input input,
+.professor-course-search .professor-course-search-input [data-flux-control] {
+    min-height: 2.875rem !important;
+    border-width: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    color: #2a2320 !important;
+}
+.professor-course-search .professor-course-search-input input::placeholder {
+    color: #9ca3af !important;
+}
+.professor-course-search .professor-course-search-input [data-flux-control]::placeholder {
+    color: #9ca3af !important;
+}
+.professor-course-search .professor-course-search-input [data-flux-icon] {
+    color: #6b7280 !important;
+}
+
 /* CRITICAL: Force text colors in data-slot elements - MAXIMUM CONTRAST */
 /* These target the actual rendered HTML structure from Flux with darkest colors */
 [data-flux-callout-variant="success"] [data-slot="heading"],

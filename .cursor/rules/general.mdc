@@ -19,6 +19,7 @@ Three roles: `admin`, `professor`, `student`. Each has its own route prefix, mid
 - Always use Flux UI (`<flux:button>`, `<flux:input>`, `<flux:modal>`, `<flux:table>`, etc.). Never write raw HTML when a Flux component exists.
 - Use PowerGrid (not Flux tables) for admin data tables that need search/filter/sort/export.
 - Use `<x-avatar>` for user avatars — never implement avatar display manually.
+- **Role shells** (`x-layouts.admin-dashboard`, `student-dashboard`, `professor-dashboard`): use the shared **white top navbar** (not a dark header). Details in `blade-views.mdc`.
 
 ## Course Structure
 Courses are either `single` or `modular`. Always check `$course->isModular()` before rendering lessons. Use `$course->orderedLessons()` to get lessons in correct order for both structures.

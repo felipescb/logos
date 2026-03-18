@@ -2,11 +2,11 @@
 
 namespace App\Livewire\Professor;
 
-use Livewire\Component;
-use Livewire\WithPagination;
 use App\Models\Assignment;
 use App\Models\Submission;
 use Carbon\Carbon;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class Dashboard extends Component
 {
@@ -14,18 +14,23 @@ class Dashboard extends Component
 
     public $search = '';
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
     /**
      * Render the component
      */
     public function render()
     {
         $user = auth()->user();
-        
+
         // Get teaching courses
         $courses = $user->teachingCourses()
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                      ->orWhere('description', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%');
             })
             ->withCount(['lessons', 'assignments', 'students'])
             ->with('professors')
@@ -35,7 +40,11 @@ class Dashboard extends Component
         // Dashboard widgets data (without statistics)
         $widgets = $this->getDashboardWidgets($user);
 
-        return view('livewire.professor.dashboard', [
+        $view = request()->routeIs('professor.dashboard.old')
+            ? 'livewire.professor.dashboard-old'
+            : 'livewire.professor.dashboard';
+
+        return view($view, [
             'user' => $user,
             'courses' => $courses,
             'widgets' => $widgets,
@@ -77,10 +86,10 @@ class Dashboard extends Component
 
         // Recent submissions (last 7 days) - Only show submissions for assignments the professor can grade
         $recentSubmissions = Submission::whereIn('assignment_id', function ($query) use ($teachingCourseIds) {
-                $query->select('id')
-                      ->from('assignments')
-                      ->whereIn('course_id', $teachingCourseIds);
-            })
+            $query->select('id')
+                ->from('assignments')
+                ->whereIn('course_id', $teachingCourseIds);
+        })
             ->where('created_at', '>=', Carbon::now()->subDays(7))
             ->with(['assignment.course', 'assignment.responsibleTeacher', 'student'])
             ->get()
