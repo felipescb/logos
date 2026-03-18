@@ -1,4 +1,9 @@
 <div class="space-y-6">
+    @php
+        $isCourseManagementOld = request()->routeIs('professor.course.management.old');
+        $tabActiveClass = $isCourseManagementOld ? 'border-blue-500 text-blue-600' : 'border-[#f8c34f] text-white';
+        $tabInactiveClass = $isCourseManagementOld ? 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' : 'border-transparent text-white/70 hover:text-white hover:border-white/20';
+    @endphp
     @push('head')
         <link rel="canonical" href="{{ route('student.course.view', $course) }}" />
         <meta property="og:url" content="{{ route('student.course.view', $course) }}" />
@@ -12,28 +17,77 @@
         @endif
         <meta property="og:locale" content="{{ app()->getLocale() }}" />
     @endpush
-    <x-page-header
-        variant="compact"
-        :title="$course->name"
-        :subtitle="$course->description ?: __('professor.no_description')"
-        :image="$course->image_url"
-        :image-alt="$course->name"
-        :stats="[
-            __('professor.students') . ': ' . $stats['students_count'],
-            __('professor.lessons') . ': ' . $stats['lessons_count'],
-            __('professor.assignments') . ': ' . $stats['assignments_count'],
-            $stats['total_duration'] > 0 ? __('professor.duration') . ': ' . $stats['formatted_total_duration'] : null
-        ]"
-    >
-        <x-slot name="actions">
-            <a href="{{ route('professor.dashboard') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                {{ __('professor.back_to_courses') }}
-            </a>
-        </x-slot>
-    </x-page-header>
+    @if($isCourseManagementOld)
+        <x-page-header
+            variant="compact"
+            :title="$course->name"
+            :subtitle="$course->description ?: __('professor.no_description')"
+            :image="$course->image_url"
+            :image-alt="$course->name"
+            :stats="[
+                __('professor.students') . ': ' . $stats['students_count'],
+                __('professor.lessons') . ': ' . $stats['lessons_count'],
+                __('professor.assignments') . ': ' . $stats['assignments_count'],
+                $stats['total_duration'] > 0 ? __('professor.duration') . ': ' . $stats['formatted_total_duration'] : null
+            ]"
+        >
+            <x-slot name="actions">
+                <a href="{{ route('professor.dashboard') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    {{ __('professor.back_to_courses') }}
+                </a>
+            </x-slot>
+        </x-page-header>
+    @else
+        <div class="flex flex-col gap-4 pt-2">
+            <div class="flex items-start gap-4">
+                <a href="{{ route('professor.dashboard') }}" wire:navigate
+                   class="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f8c34f] text-[#2a2320] shadow transition hover:bg-[#f0b82e]"
+                   aria-label="{{ __('professor.back_to_courses') }}"
+                >
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-2xl font-bold leading-tight text-white md:text-3xl">
+                        {{ $course->name }}
+                    </h1>
+                    <p class="mt-2 max-w-4xl text-sm leading-relaxed text-white/70">
+                        {{ $course->description ?: __('professor.no_description') }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <x-loading-button
+                    wire:click="showCreateAssignment"
+                    :loading="$isSavingAssignment"
+                    loading-text="{{ __('professor.creating') }}..."
+                    variant="warning"
+                    class="!rounded-xl"
+                >
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    {{ __('professor.add_assignment') }}
+                </x-loading-button>
+
+                <a
+                    href="{{ route('professor.course.students', $course) }}"
+                    class="inline-flex items-center justify-center rounded-xl bg-[#e54a2a] px-5 py-3 text-sm font-bold uppercase tracking-wide text-white shadow transition hover:bg-[#d43e20]"
+                >
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    {{ __('professor.track_students') }}
+                </a>
+            </div>
+        </div>
+    @endif
 
     <!-- Success Message -->
     @if($successMessage)
@@ -59,8 +113,9 @@
         </div>
     @endif
 
-    <!-- Management Actions -->
-    <div class="flex space-x-4">
+    @if($isCourseManagementOld)
+        <!-- Management Actions -->
+        <div class="flex space-x-4">
         @if(!$course->isModular() || !empty($accessibleModuleIds))
         <x-loading-button 
             wire:click="showCreateLesson"
@@ -93,7 +148,8 @@
             </svg>
             {{ __('professor.track_students') }}
         </a>
-    </div>
+        </div>
+    @endif
 
     <!-- Success Message -->
     @if(session()->has('message'))
@@ -112,11 +168,11 @@
     @endif
 
     <!-- Navigation Tabs -->
-    <div class="bg-white rounded-lg shadow">
-        <div class="border-b border-gray-200">
+    <div class="{{ $isCourseManagementOld ? 'bg-white rounded-lg shadow' : 'bg-transparent shadow-none' }}">
+        <div class="{{ $isCourseManagementOld ? 'border-b border-gray-200' : 'border-b border-white/20' }}">
             <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
-                <button wire:click="setActiveTab('overview')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'overview' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('overview')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'overview' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.overview') }}
                 </button>
                 @php
@@ -148,31 +204,31 @@
                     $assignmentsDisplay = $accessibleAssignmentsCount . '/' . $totalAssignmentsCount;
                 @endphp
                 @if($course->isModular())
-                <button wire:click="setActiveTab('modules')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'modules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('modules')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'modules' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.modules') ?? 'Modules' }}
                 </button>
                 @endif
-                <button wire:click="setActiveTab('lessons')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('lessons')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.lessons') }} ({{ $lessonsDisplay }})
                 </button>
-                <button wire:click="setActiveTab('assignments')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('assignments')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.assignments') }} ({{ $assignmentsDisplay }})
                 </button>
                 @if(!$course->isModular())
-                <button wire:click="setActiveTab('materials')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'materials' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('materials')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'materials' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.course_materials') ?? 'Materiais' }}
                 </button>
                 @endif
-                <button wire:click="setActiveTab('announcements')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'announcements' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('announcements')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'announcements' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.announcements') }}
                 </button>
-                <button wire:click="setActiveTab('reports')" 
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'reports' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                <button wire:click="setActiveTab('reports')"
+                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'reports' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.reports') ?? __('admin.reports') ?? 'Reports' }}
                 </button>
             </nav>
@@ -555,8 +611,8 @@
                     <!-- Header with stats and actions -->
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                         <div>
-                            <h3 class="text-lg font-medium text-gray-900">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
-                            <div class="flex items-center gap-4 mt-2 text-sm text-gray-600">
+                            <h3 class="text-lg font-medium {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
+                            <div class="flex items-center gap-4 mt-2 text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">
                                 <span>{{ $course->modules->count() }} {{ __('admin.modules') ?? 'Modules' }}</span>
                                 <span>{{ $course->lessons->count() }} {{ __('admin.lessons') }}</span>
                                 <span>{{ $course->assignments->count() }} {{ __('admin.assignments') }}</span>

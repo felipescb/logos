@@ -3,16 +3,17 @@
 namespace App\Livewire\Professor;
 
 use App\Models\Course;
-use App\Models\User;
 use App\Models\Submission;
-use Livewire\Component;
+use App\Models\User;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
 
 class StudentDetail extends Component
 {
     public Course $course;
+
     public User $student;
-    
+
     #[Rule('required|numeric|min:0|max:10')]
     public $grade = '';
 
@@ -20,7 +21,9 @@ class StudentDetail extends Component
     public $feedback = '';
 
     public $showGradingModal = false;
+
     public $selectedSubmission = null;
+
     public $isGrading = false;
 
     // Professor's accessible module IDs for this course
@@ -33,7 +36,7 @@ class StudentDetail extends Component
     {
         $this->course = $course;
         $this->student = $student;
-        
+
         // Set accessible module IDs based on course structure and professor assignment
         if ($this->course->isModular()) {
             if (auth()->user()->isAdmin()) {
@@ -56,7 +59,9 @@ class StudentDetail extends Component
     public function getStudentCourseProgress()
     {
         $totalLessons = $this->course->lessons()->count();
-        if ($totalLessons === 0) return 0;
+        if ($totalLessons === 0) {
+            return 0;
+        }
 
         $completedLessons = $this->student->lessonProgress()
             ->whereHas('lesson', function ($query) {
@@ -75,14 +80,16 @@ class StudentDetail extends Component
     {
         // Filter assignments based on professor's access
         $assignmentsQuery = $this->course->assignments();
-        if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
+        if ($this->course->isModular() && ! empty($this->accessibleModuleIds)) {
             $assignmentsQuery->whereHas('lesson', function ($query) {
                 $query->whereIn('module_id', $this->accessibleModuleIds);
             });
         }
-        
+
         $totalAssignments = $assignmentsQuery->count();
-        if ($totalAssignments === 0) return 0;
+        if ($totalAssignments === 0) {
+            return 0;
+        }
 
         $submittedAssignments = $this->student->submissions()
             ->whereHas('assignment', function ($query) {
@@ -93,7 +100,7 @@ class StudentDetail extends Component
                             // Or include lesson-based assignments with module access
                             ->orWhereHas('lesson', function ($lessonQuery) {
                                 $lessonQuery->where('course_id', $this->course->id);
-                                if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
+                                if ($this->course->isModular() && ! empty($this->accessibleModuleIds)) {
                                     $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
                                 }
                             });
@@ -118,7 +125,7 @@ class StudentDetail extends Component
                             // Or include lesson-based assignments with module access
                             ->orWhereHas('lesson', function ($lessonQuery) {
                                 $lessonQuery->where('course_id', $this->course->id);
-                                if ($this->course->isModular() && !empty($this->accessibleModuleIds)) {
+                                if ($this->course->isModular() && ! empty($this->accessibleModuleIds)) {
                                     $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
                                 }
                             });
@@ -128,14 +135,18 @@ class StudentDetail extends Component
 
         $submissions = $submissionsQuery->get();
 
-        if ($submissions->isEmpty()) return null;
+        if ($submissions->isEmpty()) {
+            return null;
+        }
 
         $totalGrade = $submissions->sum('grade');
         $totalMaxGrade = $submissions->sum(function ($submission) {
             return $submission->assignment->max_grade;
         });
 
-        if ($totalMaxGrade === 0) return null;
+        if ($totalMaxGrade === 0) {
+            return null;
+        }
 
         // Return average grade on a 0-10 scale (not percentage)
         return round(($totalGrade / $totalMaxGrade) * 10, 1);
@@ -152,7 +163,7 @@ class StudentDetail extends Component
         }
 
         // For single structure courses, professor has access to all assignments
-        if (!$this->course->isModular()) {
+        if (! $this->course->isModular()) {
             return true;
         }
 
@@ -170,12 +181,12 @@ class StudentDetail extends Component
     public function showGrading($submissionId)
     {
         $this->selectedSubmission = Submission::with(['assignment.lesson', 'student'])->findOrFail($submissionId);
-        
+
         // Check if professor is authorized to grade this assignment
-        if (!$this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
+        if (! $this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
             abort(403, 'You do not have access to grade this submission.');
         }
-        
+
         $this->grade = $this->selectedSubmission->grade ?? '';
         $this->feedback = $this->selectedSubmission->feedback ?? '';
         $this->showGradingModal = true;
@@ -199,12 +210,12 @@ class StudentDetail extends Component
     {
         $this->validate();
 
-        if (!$this->selectedSubmission) {
+        if (! $this->selectedSubmission) {
             return;
         }
 
         // Double-check authorization before saving
-        if (!$this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
+        if (! $this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
             abort(403, 'You do not have access to grade this submission.');
         }
 
@@ -220,7 +231,7 @@ class StudentDetail extends Component
             session()->flash('message', __('professor.grade_saved_successfully'));
             $this->closeGradingModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('professor.error_saving_grade') . ': ' . $e->getMessage());
+            session()->flash('error', __('professor.error_saving_grade').': '.$e->getMessage());
         } finally {
             $this->isGrading = false;
         }
@@ -239,7 +250,11 @@ class StudentDetail extends Component
      */
     public function render()
     {
-        return view('livewire.professor.student-detail', [
+        $view = request()->routeIs('professor.course.student.detail.old')
+            ? 'livewire.professor.student-detail'
+            : 'livewire.professor.student-detail-new';
+
+        return view($view, [
             'accessibleModuleIds' => $this->accessibleModuleIds,
         ]);
     }

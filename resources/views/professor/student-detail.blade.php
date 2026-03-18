@@ -1,9 +1,5 @@
-<x-layouts.app :title="__('professor.student_tracking') . ' - ' . $course->name . ' - ' . $student->name">
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        <div class="bg-white shadow-sm sm:rounded-lg">
-            <div class="p-6 text-gray-900">
-                @livewire('professor.student-detail', ['course' => $course, 'student' => $student])
-            </div>
-        </div>
+<x-layouts.professor-dashboard :title="__('professor.student_tracking') . ' - ' . $course->name . ' - ' . $student->name">
+    <div class="mx-auto max-w-7xl px-4 py-8 md:px-8">
+        @livewire('professor.student-detail', ['course' => $course, 'student' => $student])
     </div>
-</x-layouts.app>
+</x-layouts.professor-dashboard>
