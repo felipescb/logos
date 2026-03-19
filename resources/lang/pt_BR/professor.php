@@ -72,7 +72,7 @@ return [
     'total_assignments' => 'Total de Tarefas',
     'creating' => 'Criando',
     'add_lesson' => 'Adicionar Aula',
-    'add_assignment' => 'Adicionar Tarefa',
+    'add_assignment' => 'Adicionar Tarefas',
     'create_new_lesson' => 'Criar Nova Aula',
     'create_new_assignment' => 'Criar Nova Tarefa',
     'edit_lesson' => 'Editar Aula',
@@ -431,6 +431,8 @@ return [
     'video_thumbnail' => 'Miniatura do Vídeo',
     'lesson_media' => 'Mídia da Aula',
     'lesson' => 'Aula',
+    'image' => 'Imagem',
+    'video' => 'Vídeo',
 
     // Announcements
     'announcements' => 'Anúncios',

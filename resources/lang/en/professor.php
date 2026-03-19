@@ -70,7 +70,7 @@ return [
     'total_assignments' => 'Total Assignments',
     'creating' => 'Creating',
     'add_lesson' => 'Add Lesson',
-    'add_assignment' => 'Add Assignment',
+    'add_assignment' => 'Add Tasks',
     'create_new_lesson' => 'Create New Lesson',
     'create_new_assignment' => 'Create New Assignment',
     'edit_lesson' => 'Edit Lesson',
@@ -416,6 +416,8 @@ return [
     'video_thumbnail' => 'Video Thumbnail',
     'lesson_media' => 'Lesson Media',
     'lesson' => 'Lesson',
+    'image' => 'Image',
+    'video' => 'Video',
 
     // Announcements
     'announcements' => 'Announcements',

@@ -1,5 +1,5 @@
-<div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999]" style="background-color: rgba(0, 0, 0, 0.5);" wire:click="closeModal">
-    <div class="relative top-20 mx-auto p-6 border w-[1200px] max-w-[90vw] shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop>
+<div class="fixed inset-0 z-[9999] h-full w-full overflow-y-auto bg-black/50 backdrop-blur-sm" wire:click="closeModal">
+    <div class="relative top-10 mx-auto w-full max-w-3xl rounded-lg bg-white shadow-2xl" wire:click.stop>
         <!-- Loading Overlay -->
         @if($isSavingLesson)
             <div class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10 rounded-md">
@@ -10,8 +10,8 @@
             </div>
         @endif
 
-        <div class="mt-3">
-            <div class="flex items-center justify-between mb-4">
+        <div class="max-h-[85vh] overflow-y-auto p-5 sm:p-6">
+            <div class="mb-4 flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-900" style="color: #3B82F6 !important;">{{ $editingLessonId ? __('professor.edit_lesson') : __('professor.create_new_lesson') }}</h3>
                 <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -37,14 +37,14 @@
                 </div>
             @endif
 
-            <div class="space-y-6">
+            <div class="space-y-4">
                 <div>
-                    <label for="lesson_title" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.lesson_title') ?? 'Lesson Title' }}</label>
+                    <label for="lesson_title" class="mb-2 block text-sm font-medium text-gray-700">{{ __('professor.lesson_title') ?? 'Lesson Title' }}</label>
                     <input 
                         wire:model="lessonTitle" 
                         id="lesson_title" 
                         type="text" 
-                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                        class="w-full rounded-md border border-gray-300 px-3 py-2.5 text-gray-900 shadow-sm transition-colors duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         @if($isSavingLesson) disabled @endif
                     />
                     @error('lessonTitle') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -52,11 +52,11 @@
 
                 <div>
                     @if($course->isModular())
-                    <label for="lesson_module" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.module') ?? __('professor.module') ?? 'Module' }}</label>
+                    <label for="lesson_module" class="mb-2 block text-sm font-medium text-gray-700">{{ __('admin.module') ?? __('professor.module') ?? 'Module' }}</label>
                     <select 
                         wire:model="lessonModuleId" 
                         id="lesson_module"
-                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                        class="w-full rounded-md border border-gray-300 px-3 py-2.5 text-gray-900 shadow-sm transition-colors duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         @if($isSavingLesson) disabled @endif
                     >
                         <option value="">— {{ __('professor.select_module') ?? 'Select a module' }} —</option>
@@ -69,34 +69,35 @@
                 </div>
 
                 <div>
-                    <label for="lesson_video_url" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.video_url_optional') ?? 'Video URL (YouTube or Google Meet) (Optional)' }}</label>
+                    <label for="lesson_video_url" class="mb-2 block text-sm font-medium text-gray-700">{{ __('professor.video_url_optional') ?? 'Video URL (YouTube or Google Meet) (Optional)' }}</label>
                     <input 
                         wire:model="lessonVideoUrl" 
                         id="lesson_video_url" 
                         type="url" 
                         placeholder="https://www.youtube.com/watch?v=... | https://meet.google.com/abc-defg-hij"
-                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                        class="w-full rounded-md border border-gray-300 px-3 py-2.5 text-gray-900 shadow-sm transition-colors duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         @if($isSavingLesson) disabled @endif
                     />
                     <p class="text-xs text-gray-500 mt-1">{{ __('professor.supports_youtube_meet') ?? 'Supports YouTube, youtu.be, embed URLs, and Google Meet links' }}</p>
                     @error('lessonVideoUrl') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <div>
-                    <label for="lesson_order" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.order') ?? 'Order' }}</label>
-                    <input 
-                        wire:model="lessonOrder" 
-                        type="number" 
-                        id="lesson_order" 
-                        min="1" 
-                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
-                        @if($isSavingLesson) disabled @endif
-                    />
-                    @error('lessonOrder') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
-                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="lesson_order" class="mb-2 block text-sm font-medium text-gray-700">{{ __('professor.order') ?? 'Order' }}</label>
+                        <input 
+                            wire:model="lessonOrder" 
+                            type="number" 
+                            id="lesson_order" 
+                            min="1" 
+                            class="w-full rounded-md border border-gray-300 px-3 py-2.5 text-gray-900 shadow-sm transition-colors duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            @if($isSavingLesson) disabled @endif
+                        />
+                        @error('lessonOrder') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    </div>
 
-                <div>
-                    <label for="lesson_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.lesson_image') ?? 'Lesson Image (Optional)' }}</label>
+                    <div>
+                        <label for="lesson_image" class="mb-2 block text-sm font-medium text-gray-700">{{ __('professor.lesson_image') ?? 'Lesson Image (Optional)' }}</label>
                     
                     <!-- Image Upload Input -->
                     <div class="relative">
@@ -105,7 +106,7 @@
                             id="lesson_image" 
                             type="file" 
                             accept="image/*" 
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900"
+                            class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm transition-colors duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             @if($isSavingLesson) disabled @endif
                         />
                         
@@ -145,15 +146,16 @@
                     
                     <p class="text-xs text-gray-500 mt-1">{{ __('professor.image_upload_info') ?? 'Supports JPG, PNG, GIF. Max size: 2MB' }}</p>
                     @error('lessonImage') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                    </div>
                 </div>
 
                 <div>
-                    <label for="lesson_content" class="block text-sm font-medium text-gray-700 mb-2">{{ __('professor.content') ?? 'Content' }}</label>
+                    <label for="lesson_content" class="mb-2 block text-sm font-medium text-gray-700">{{ __('professor.content') ?? 'Content' }}</label>
                     <textarea 
                         wire:model="lessonContent" 
                         id="lesson_content" 
-                        rows="6" 
-                        class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900 resize-none"
+                        rows="4" 
+                        class="w-full resize-none rounded-md border border-gray-300 px-3 py-2.5 text-gray-900 shadow-sm transition-colors duration-150 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         @if($isSavingLesson) disabled @endif
                     ></textarea>
                     @error('lessonContent') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -161,10 +163,10 @@
 
             </div>
 
-            <div class="flex justify-end space-x-4 mt-8">
+            <div class="mt-6 flex justify-end gap-3">
                 <button 
                     wire:click="closeModal" 
-                    class="px-6 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+                    class="rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors duration-150 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     @if($isSavingLesson) disabled @endif
                 >
                     {{ __('professor.cancel') }}
@@ -173,7 +175,7 @@
                 <button 
                     wire:click="saveLesson"
                     @if($isSavingLesson) disabled @endif
-                    class="px-6 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 flex items-center"
+                    class="flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
                     @if($isSavingLesson)
                         <svg wire:loading wire:target="saveLesson" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
