@@ -3,23 +3,30 @@
 namespace App\Livewire\Professor;
 
 use App\Models\Course;
-use App\Models\User;
-use App\Models\Submission;
 use App\Models\LessonProgress;
+use App\Models\Submission;
+use App\Models\User;
+use Illuminate\Support\Collection;
+use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Rule;
 
 class StudentTracking extends Component
 {
     use WithPagination;
 
     public $search = '';
+
     public $selectedCourse = null;
+
     public $selectedStudent = null;
+
     public $showStudentDetail = false;
+
     public $showGradingModal = false;
+
     public $selectedSubmission = null;
+
     public $viewMode = 'cards'; // 'cards', 'table', 'summary'
 
     // Grading properties
@@ -31,8 +38,11 @@ class StudentTracking extends Component
 
     // Loading states
     public $isGrading = false;
+
     public $isLoadingStudent = false;
+
     public $isLoadingCourse = false;
+
     public $isSearching = false;
 
     // Professor's accessible module IDs for this course
@@ -56,10 +66,10 @@ class StudentTracking extends Component
     public function selectCourse($courseId)
     {
         $this->isLoadingCourse = true;
-        
+
         try {
             $this->selectedCourse = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
-            
+
             // Set accessible module IDs based on course structure and professor assignment
             if ($this->selectedCourse->isModular()) {
                 $this->accessibleModuleIds = $this->selectedCourse->modules()
@@ -70,7 +80,7 @@ class StudentTracking extends Component
                 // For single structure courses, professor has access to all content
                 $this->accessibleModuleIds = [];
             }
-            
+
             $this->selectedStudent = null;
             $this->showStudentDetail = false;
             $this->resetPage();
@@ -87,7 +97,7 @@ class StudentTracking extends Component
     public function selectStudent($studentId)
     {
         $this->isLoadingStudent = true;
-        
+
         try {
             $this->selectedStudent = User::with([
                 'submissions' => function ($query) {
@@ -105,9 +115,9 @@ class StudentTracking extends Component
                     $query->whereHas('lesson', function ($q) {
                         $q->where('course_id', $this->selectedCourse->id);
                     });
-                }
+                },
             ])->findOrFail($studentId);
-            
+
             $this->showStudentDetail = true;
         } catch (\Exception $e) {
             session()->flash('error', 'Student not found or access denied.');
@@ -146,7 +156,7 @@ class StudentTracking extends Component
         }
 
         // For single structure courses, professor has access to all assignments
-        if (!$this->selectedCourse->isModular()) {
+        if (! $this->selectedCourse->isModular()) {
             return true;
         }
 
@@ -164,16 +174,16 @@ class StudentTracking extends Component
     public function showGrading($submissionId)
     {
         $this->selectedSubmission = Submission::with(['assignment.lesson', 'student'])->findOrFail($submissionId);
-        
+
         // Check if professor is authorized to grade this assignment
-        if (!$this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
+        if (! $this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
             abort(403, 'You do not have access to grade this submission.');
         }
 
         // Set current grade and feedback if already graded
         $this->grade = $this->selectedSubmission->grade ?? '';
         $this->feedback = $this->selectedSubmission->feedback ?? '';
-        
+
         $this->showGradingModal = true;
     }
 
@@ -183,18 +193,19 @@ class StudentTracking extends Component
     public function saveGrade()
     {
         $this->isGrading = true;
-        
+
         try {
             $this->validate();
 
             // Double-check authorization before saving
-            if (!$this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
+            if (! $this->isAuthorizedForAssignment($this->selectedSubmission->assignment)) {
                 abort(403, 'You do not have access to grade this submission.');
             }
 
             // Verify grade doesn't exceed max grade
             if ($this->grade > $this->selectedSubmission->assignment->max_grade) {
-                $this->addError('grade', 'Grade cannot exceed maximum grade of ' . $this->selectedSubmission->assignment->max_grade);
+                $this->addError('grade', 'Grade cannot exceed maximum grade of '.$this->selectedSubmission->assignment->max_grade);
+
                 return;
             }
 
@@ -208,7 +219,7 @@ class StudentTracking extends Component
             $this->showGradingModal = false;
             $this->selectedSubmission = null;
             $this->dispatch('submission-graded');
-            
+
         } catch (\Exception $e) {
             session()->flash('error', 'An error occurred while saving the grade. Please try again.');
         } finally {
@@ -233,10 +244,14 @@ class StudentTracking extends Component
      */
     public function getStudentCourseProgress($studentId)
     {
-        if (!$this->selectedCourse) return 0;
+        if (! $this->selectedCourse) {
+            return 0;
+        }
 
         $totalLessons = $this->selectedCourse->lessons()->count();
-        if ($totalLessons === 0) return 100;
+        if ($totalLessons === 0) {
+            return 100;
+        }
 
         $completedLessons = LessonProgress::where('user_id', $studentId)
             ->whereHas('lesson', function ($query) {
@@ -249,38 +264,35 @@ class StudentTracking extends Component
     }
 
     /**
+     * Assignment IDs for stats (all tasks in the course, same scope as course assignment lists).
+     */
+    protected function selectedCourseAssignmentIdsForStats(): Collection
+    {
+        if (! $this->selectedCourse) {
+            return collect();
+        }
+
+        return $this->selectedCourse->assignments()->pluck('id');
+    }
+
+    /**
      * Get student's assignment completion rate
      */
     public function getStudentAssignmentCompletion($studentId)
     {
-        if (!$this->selectedCourse) return 0;
-
-        // Filter assignments based on professor's access
-        $assignmentsQuery = $this->selectedCourse->assignments();
-        if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
-            $assignmentsQuery->whereHas('lesson', function ($query) {
-                $query->whereIn('module_id', $this->accessibleModuleIds);
-            });
+        if (! $this->selectedCourse) {
+            return 0;
         }
-        
-        $totalAssignments = $assignmentsQuery->count();
-        if ($totalAssignments === 0) return 100;
+
+        $assignmentIds = $this->selectedCourseAssignmentIdsForStats();
+        $totalAssignments = $assignmentIds->count();
+
+        if ($totalAssignments === 0) {
+            return 0;
+        }
 
         $completedAssignments = Submission::where('user_id', $studentId)
-            ->whereHas('assignment', function ($query) {
-                $query->where('course_id', $this->selectedCourse->id)
-                    ->where(function ($q) {
-                        // Include course-wide assignments (null lesson_id)
-                        $q->whereNull('lesson_id')
-                            // Or include lesson-based assignments with module access
-                            ->orWhereHas('lesson', function ($lessonQuery) {
-                                $lessonQuery->where('course_id', $this->selectedCourse->id);
-                                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
-                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
-                                }
-                            });
-                    });
-            })
+            ->whereIn('assignment_id', $assignmentIds)
             ->count();
 
         return round(($completedAssignments / $totalAssignments) * 100, 1);
@@ -291,35 +303,34 @@ class StudentTracking extends Component
      */
     public function getStudentAverageGrade($studentId)
     {
-        if (!$this->selectedCourse) return null;
+        if (! $this->selectedCourse) {
+            return null;
+        }
+
+        $assignmentIds = $this->selectedCourseAssignmentIdsForStats();
+
+        if ($assignmentIds->isEmpty()) {
+            return null;
+        }
 
         $submissionsQuery = Submission::where('user_id', $studentId)
-            ->whereHas('assignment', function ($query) {
-                $query->where('course_id', $this->selectedCourse->id)
-                    ->where(function ($q) {
-                        // Include course-wide assignments (null lesson_id)
-                        $q->whereNull('lesson_id')
-                            // Or include lesson-based assignments with module access
-                            ->orWhereHas('lesson', function ($lessonQuery) {
-                                $lessonQuery->where('course_id', $this->selectedCourse->id);
-                                if ($this->selectedCourse->isModular() && !empty($this->accessibleModuleIds)) {
-                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
-                                }
-                            });
-                    });
-            })
+            ->whereIn('assignment_id', $assignmentIds)
             ->whereNotNull('grade');
 
         $submissions = $submissionsQuery->get();
 
-        if ($submissions->isEmpty()) return null;
+        if ($submissions->isEmpty()) {
+            return null;
+        }
 
         $totalGrade = $submissions->sum('grade');
         $totalMaxGrade = $submissions->sum(function ($submission) {
             return $submission->assignment->max_grade;
         });
 
-        if ($totalMaxGrade === 0) return null;
+        if ($totalMaxGrade === 0) {
+            return null;
+        }
 
         return round(($totalGrade / $totalMaxGrade) * 100, 1);
     }
@@ -329,12 +340,16 @@ class StudentTracking extends Component
      */
     public function getCourseStatistics()
     {
-        if (!$this->selectedCourse) return [];
+        if (! $this->selectedCourse) {
+            return [];
+        }
 
         $students = $this->selectedCourse->students;
         $totalStudents = $students->count();
-        
-        if ($totalStudents === 0) return [];
+
+        if ($totalStudents === 0) {
+            return [];
+        }
 
         $stats = [
             'total_students' => $totalStudents,
@@ -352,7 +367,7 @@ class StudentTracking extends Component
         foreach ($students as $student) {
             $progress = $this->getStudentCourseProgress($student->id);
             $totalProgress += $progress;
-            
+
             if ($progress > 0) {
                 $stats['active_students']++;
             }
@@ -380,11 +395,13 @@ class StudentTracking extends Component
      */
     public function getCourseSummaryStats()
     {
-        if (!$this->selectedCourse) return [];
+        if (! $this->selectedCourse) {
+            return [];
+        }
 
         $students = $this->selectedCourse->students;
         $totalStudents = $students->count();
-        
+
         if ($totalStudents === 0) {
             return [
                 'total_students' => 0,
@@ -405,23 +422,27 @@ class StudentTracking extends Component
         foreach ($students as $student) {
             $progress = $this->getStudentCourseProgress($student->id);
             $assignmentCompletion = $this->getStudentAssignmentCompletion($student->id);
-            
+
             $progressSum += $progress;
             $assignmentSum += $assignmentCompletion;
-            
-            if ($progress < 30) $atRiskCount++;
-            if ($progress >= 80) $topPerformerCount++;
+
+            if ($progress < 30) {
+                $atRiskCount++;
+            }
+            if ($progress >= 80) {
+                $topPerformerCount++;
+            }
         }
 
         $pendingGrades = Submission::whereHas('assignment', function ($query) {
-                $query->where('course_id', $this->selectedCourse->id);
-            })
+            $query->where('course_id', $this->selectedCourse->id);
+        })
             ->whereNull('grade')
             ->count();
 
         $totalSubmissions = Submission::whereHas('assignment', function ($query) {
-                $query->where('course_id', $this->selectedCourse->id);
-            })
+            $query->where('course_id', $this->selectedCourse->id);
+        })
             ->count();
 
         return [
@@ -450,24 +471,24 @@ class StudentTracking extends Component
     public function render()
     {
         $user = auth()->user();
-        
+
         if ($this->showStudentDetail && $this->selectedStudent && $this->selectedCourse) {
             // Student detail view
-        return view('livewire.professor.student-tracking', [
-            'user' => $user,
-            'selectedCourse' => $this->selectedCourse,
-            'selectedStudent' => $this->selectedStudent,
-            'showStudentDetail' => true,
-            'accessibleModuleIds' => $this->accessibleModuleIds,
-        ]);
+            return view('livewire.professor.student-tracking', [
+                'user' => $user,
+                'selectedCourse' => $this->selectedCourse,
+                'selectedStudent' => $this->selectedStudent,
+                'showStudentDetail' => true,
+                'accessibleModuleIds' => $this->accessibleModuleIds,
+            ]);
         }
 
         if ($this->selectedCourse) {
             // Course students view
             $students = $this->selectedCourse->students()
                 ->when($this->search, function ($query) {
-                    $query->where('name', 'like', '%' . $this->search . '%')
-                          ->orWhere('email', 'like', '%' . $this->search . '%');
+                    $query->where('name', 'like', '%'.$this->search.'%')
+                        ->orWhere('email', 'like', '%'.$this->search.'%');
                 })
                 ->withCount(['submissions' => function ($query) {
                     $query->whereHas('assignment', function ($q) {
@@ -498,8 +519,8 @@ class StudentTracking extends Component
         // Course selection view
         $courses = $user->teachingCourses()
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                      ->orWhere('description', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%');
             })
             ->withCount(['lessons', 'assignments', 'students'])
             ->orderBy('name')

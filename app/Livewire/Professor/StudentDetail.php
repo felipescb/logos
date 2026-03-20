@@ -5,6 +5,7 @@ namespace App\Livewire\Professor;
 use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 
@@ -74,41 +75,31 @@ class StudentDetail extends Component
     }
 
     /**
+     * Assignment IDs used for completion/average stats on this page.
+     * Matches the list built from $course->assignments in the Blade view (all course tasks).
+     */
+    protected function courseAssignmentIdsForStats(): Collection
+    {
+        return $this->course->assignments()->pluck('id');
+    }
+
+    /**
      * Get student assignment completion percentage
      */
-    public function getStudentAssignmentCompletion()
+    public function getStudentAssignmentCompletion(): int
     {
-        // Filter assignments based on professor's access
-        $assignmentsQuery = $this->course->assignments();
-        if ($this->course->isModular() && ! empty($this->accessibleModuleIds)) {
-            $assignmentsQuery->whereHas('lesson', function ($query) {
-                $query->whereIn('module_id', $this->accessibleModuleIds);
-            });
-        }
+        $assignmentIds = $this->courseAssignmentIdsForStats();
+        $totalAssignments = $assignmentIds->count();
 
-        $totalAssignments = $assignmentsQuery->count();
         if ($totalAssignments === 0) {
             return 0;
         }
 
         $submittedAssignments = $this->student->submissions()
-            ->whereHas('assignment', function ($query) {
-                $query->where('course_id', $this->course->id)
-                    ->where(function ($q) {
-                        // Include course-wide assignments (null lesson_id)
-                        $q->whereNull('lesson_id')
-                            // Or include lesson-based assignments with module access
-                            ->orWhereHas('lesson', function ($lessonQuery) {
-                                $lessonQuery->where('course_id', $this->course->id);
-                                if ($this->course->isModular() && ! empty($this->accessibleModuleIds)) {
-                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
-                                }
-                            });
-                    });
-            })
+            ->whereIn('assignment_id', $assignmentIds)
             ->count();
 
-        return round(($submittedAssignments / $totalAssignments) * 100);
+        return (int) round(($submittedAssignments / $totalAssignments) * 100);
     }
 
     /**
@@ -116,21 +107,14 @@ class StudentDetail extends Component
      */
     public function getStudentAverageGrade()
     {
+        $assignmentIds = $this->courseAssignmentIdsForStats();
+
+        if ($assignmentIds->isEmpty()) {
+            return null;
+        }
+
         $submissionsQuery = $this->student->submissions()
-            ->whereHas('assignment', function ($query) {
-                $query->where('course_id', $this->course->id)
-                    ->where(function ($q) {
-                        // Include course-wide assignments (null lesson_id)
-                        $q->whereNull('lesson_id')
-                            // Or include lesson-based assignments with module access
-                            ->orWhereHas('lesson', function ($lessonQuery) {
-                                $lessonQuery->where('course_id', $this->course->id);
-                                if ($this->course->isModular() && ! empty($this->accessibleModuleIds)) {
-                                    $lessonQuery->whereIn('module_id', $this->accessibleModuleIds);
-                                }
-                            });
-                    });
-            })
+            ->whereIn('assignment_id', $assignmentIds)
             ->whereNotNull('grade');
 
         $submissions = $submissionsQuery->get();
