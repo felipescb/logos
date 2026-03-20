@@ -18,6 +18,28 @@
                     <div class="text-2xl font-bold text-white mb-2">VÍDEO {{ str_pad($lesson->order, 2, '0', STR_PAD_LEFT) }}</div>
                     <div class="text-lg text-white/90">{{ $lesson->title }}</div>
                 </div>
+
+                <div class="mb-6">
+                    @if($isCompleted)
+                        <flux:button
+                            type="button"
+                            wire:click="markLessonIncomplete"
+                            variant="ghost"
+                            class="!border !border-white/25 !text-white hover:!bg-white/10"
+                        >
+                            {{ __('student.mark_incomplete') }}
+                        </flux:button>
+                    @else
+                        <flux:button
+                            type="button"
+                            wire:click="markLessonComplete"
+                            variant="primary"
+                            class="!bg-[#FD4047] hover:!bg-[#f42b34] !text-white"
+                        >
+                            {{ __('student.mark_complete') }}
+                        </flux:button>
+                    @endif
+                </div>
                 
                 {{-- Video Player Area --}}
                 <div class="mb-6">

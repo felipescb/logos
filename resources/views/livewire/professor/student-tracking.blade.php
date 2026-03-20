@@ -162,7 +162,7 @@
                                         @if($assignment->due_date)
                                             <p class="text-sm text-gray-500 mt-1">
                                                 {{ __('professor.due') }}: {{ $assignment->due_date->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y') }}
-                                                @if($assignment->isOverdue())
+                                                @if($assignment->isOverdueInStudentContext($submission))
                                                     <span class="text-red-600 font-medium">({{ __('professor.overdue') }})</span>
                                                 @endif
                                             </p>

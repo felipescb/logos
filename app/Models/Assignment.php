@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
 
 class Assignment extends Model
 {
@@ -100,7 +101,7 @@ class Assignment extends Model
         $responsibleTeacher = $this->responsible_teacher;
 
         // If no responsible teacher found, deny access
-        if (!$responsibleTeacher) {
+        if (! $responsibleTeacher) {
             return false;
         }
 
@@ -116,17 +117,60 @@ class Assignment extends Model
         return $this->hasMany(Submission::class);
     }
 
+    /**
+     * End of the due calendar day in the display timezone (deadline is inclusive until this instant).
+     */
+    public function dueEndOfDay(): Carbon
+    {
+        $tz = config('app.display_timezone', config('app.timezone'));
+
+        return $this->due_date->copy()->timezone($tz)->endOfDay();
+    }
 
     /**
-     * Check if the assignment is overdue
+     * True when the student submitted strictly after the due day (late delivery).
+     */
+    public function wasSubmittedLate(?Submission $submission): bool
+    {
+        if (! $this->due_date || ! $submission?->submitted_at) {
+            return false;
+        }
+
+        $tz = config('app.display_timezone', config('app.timezone'));
+        $deadline = $this->dueEndOfDay();
+        $submitted = $submission->submitted_at->copy()->timezone($tz);
+
+        return $submitted->isAfter($deadline);
+    }
+
+    /**
+     * For professor/student assignment UI: show "overdue/late" beside the due date.
+     * - With a submission: only if it was handed in after the deadline.
+     * - Without a submission: if the deadline (end of due day) has passed.
+     */
+    public function isOverdueInStudentContext(?Submission $submission): bool
+    {
+        if (! $this->due_date) {
+            return false;
+        }
+
+        if ($submission?->submitted_at) {
+            return $this->wasSubmittedLate($submission);
+        }
+
+        return now()->isAfter($this->dueEndOfDay());
+    }
+
+    /**
+     * Check if the assignment is overdue (current time is past the end of the due day).
      */
     public function isOverdue(): bool
     {
-        if (!$this->due_date) {
+        if (! $this->due_date) {
             return false;
         }
-        
-        return now()->isAfter($this->due_date);
+
+        return now()->isAfter($this->dueEndOfDay());
     }
 
     /**
@@ -143,6 +187,7 @@ class Assignment extends Model
     public function getEnrolledCountAttribute(): int
     {
         $course = $this->course;
+
         return $course ? $course->students()->count() : 0;
     }
 
