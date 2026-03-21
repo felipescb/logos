@@ -46,8 +46,28 @@
                         'expertise_line1' => 'Comunicação, Cultura e Conflitos Socioambientais | Chapada Diamantina',
                         'expertise_line2' => '',
                     ],
+                    [
+                        'name' => 'Prof. Marcos Bau Carvalho',
+                        'image' => '/images/prof/marcos.png',
+                        'expertise_line1' => 'Comunicação, Cultura e Conflitos Socioambientais | Chapada Diamantina',
+                        'expertise_line2' => '',
+                    ],
+                    [
+                        'name' => 'Prof. Joelma Stella',
+                        'image' => '/images/prof/joelma.png',
+                        'expertise_line1' => 'Comunicação, Cultura e Conflitos Socioambientais | Chapada Diamantina',
+                        'expertise_line2' => '',
+                    ],
+                    [
+                        'name' => 'Prof. Larissa Novais Borba',
+                        'image' => '/images/prof/larissa.png',
+                        'expertise_line1' => 'Financiamento Coletivo e Gestão de Comunidades | Mestra em Cultura e Sociedade pela UFBA | Diretora de Comunidades na Benfeitoria',
+                        'expertise_line2' => '',
+                    ]
                 ];
             @endphp
+
+            
             <section
                 class="home-hero-section bg-[#e54a2a] text-white bg-no-repeat bg-cover md:bg-auto min-h-0 md:min-h-[450px]"
                 style="background-image: url('/images/home/overlay_orange_bg.png'); background-position: center right;"
@@ -64,74 +84,47 @@
                             conectados aos territórios
                             da Bahia. 
                         </p>
-                        {{-- Desktop: constrained width + negative margin + yellow wedge --}}
-                        <div class="relative hidden md:block ml-[-450px] bg-white px-4 md:px-8 py-4 text-[#2a2320] max-w-[1431px]">
-                            <div class="absolute right-[-13px] top-0 h-full w-6 bg-[#f8c34f]" style="clip-path: polygon(0 0, 60% 0, 100% 100%, 40% 100%);"></div>
-                            <div class="flex flex-col-reverse md:flex-row-reverse">
-                                
-                                <!-- APOIO FINANCEIRO -->
-                                <div class="off-flex-1">
-                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
-                                    <div class="flex flex-wrap items-center gap-6">
-                                        <div class="flex w-[153px] h-[50px] items-center justify-center">
-                                            <x-logos.partners.governo-bahia  svg/>
-                                        </div>
-                                        <div class="flex w-[134px] h-[75px]  items-center justify-center">
-                                            <x-logos.partners.pnab-aldir-blanc svg />
-                                        </div>
-                                        <div class="flex w-[163px] h-[86px]  items-center justify-center">
-                                            <x-logos.partners.ministerio-cultura-brasil svg />
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- REALIZAÇÃO -->
-                                <div class="off-flex-1 mr-[45px]">
-                                    <h3 class="text-sm font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
-                                    <div class="flex flex-wrap items-center gap-6">
-                                        <div class="flex w-[56px] h-[86px] items-center justify-center">
+                        {{-- Partners box: no negative offsets, stable for upcoming logo swaps --}}
+                        <div class="w-full max-w-[1280px] rounded-xl border border-[#2a2320]/10 bg-white px-4 py-5 text-[#2a2320] shadow-sm home-partner-logos-mobile">
+                            <div class="grid grid-cols-1 gap-6 md:flex md:items-start md:justify-between md:gap-6 lg:gap-8">
+                                <!-- APOIO -->
+                                <div class="md:min-w-0">
+                                    <h3 class="mb-3 text-[10px] font-bold uppercase tracking-wide text-[#2a2320] md:mb-4 md:text-xs md:whitespace-nowrap lg:text-sm">Apoio</h3>
+                                    <div class="flex flex-wrap items-center gap-4 md:min-h-[72px] md:flex-nowrap md:items-center md:justify-start md:gap-4 lg:min-h-[90px] lg:gap-6">
+                                        <div class="home-partner-logo-box flex h-[31px] w-[20px] items-center justify-center shrink-0 md:h-[56px] md:w-[36px] lg:h-[77px] lg:w-[50px]">
                                             <x-logos.partners.ufba svg />
                                         </div>
-                                        <div class="flex w-[158px] h-[66px]  items-center justify-center">
+                                        <div class="home-partner-logo-box flex h-[25px] w-[59px] items-center justify-center shrink-0 md:h-[46px] md:w-[110px] lg:h-[60px] lg:w-[145px]">
                                             <x-logos.partners.facom svg />
                                         </div>
-                                        <div class="flex w-[146px] h-[49px]  items-center justify-center">
+                                        <div class="home-partner-logo-box flex h-[23px] w-[68px] items-center justify-center shrink-0 md:h-[34px] md:w-[102px] lg:h-[45px] lg:w-[134px]">
                                             <x-logos.partners.logos-cultura svg />
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
 
-                        {{-- Mobile: full-width box, all logos scale to fit their boxes --}}
-                        <div class="block md:hidden relative bg-white py-5 px-4 text-[#2a2320] rounded-lg border border-[#2a2320]/10 shadow-sm w-full home-partner-logos-mobile overflow-visible">
-                            <div class="flex flex-col flex-start gap-4 md:gap-8">
-                                <!-- REALIZAÇÃO -->
-                                <div>
-                                    <h3 class="text-[7px] font-bold uppercase mb-4 text-[#2a2320]">Realização</h3>
-                                    <div class="flex flex-wrap items-start justify-start gap-6">
-                                        <div class="home-partner-logo-box flex w-[20px] h-[31px] items-center justify-start shrink-0">
-                                            <x-logos.partners.ufba />
-                                        </div>
-                                        <div class="home-partner-logo-box flex w-[59px] h-[25px] items-center justify-start shrink-0">
-                                            <x-logos.partners.facom />
-                                        </div>
-                                        <div class="home-partner-logo-box flex w-[68px] h-[23px] items-center justify-start shrink-0">
-                                            <x-logos.partners.logos-cultura />
+                                <!-- APOIO FINANCEIRO -->
+                                <div class="md:min-w-0">
+                                    <h3 class="mb-3 text-[10px] font-bold uppercase tracking-wide text-[#2a2320] md:mb-4 md:text-xs md:whitespace-nowrap lg:text-sm">Apoio Financeiro</h3>
+                                    <div class="flex items-center gap-4 md:min-h-[72px] md:flex-nowrap md:items-center md:justify-start md:gap-4 lg:min-h-[90px] lg:gap-6">
+                                        <div class="home-partner-logo-box flex h-[26px] w-[72px] items-center justify-center shrink-0 md:h-[40px] md:w-[120px] lg:h-[50px] lg:w-[153px]">
+                                            <x-logos.partners.governo-bahia svg />
                                         </div>
                                     </div>
                                 </div>
-                                <!-- APOIO FINANCEIRO -->
-                                <div>
-                                    <h3 class="text-[7px] font-bold uppercase mb-4 text-[#2a2320]">Apoio Financeiro</h3>
-                                    <div class="flex flex-wrap items-start justify-start gap-4 md:gap-6">
-                                        <div class="home-partner-logo-box flex w-[72px] h-[26px] justify-start shrink-0 ">
-                                            <x-logos.partners.governo-bahia />
+
+                                <!-- REALIZAÇÃO -->
+                                <div class="md:min-w-0">
+                                    <h3 class="mb-3 text-[10px] font-bold uppercase tracking-wide text-[#2a2320] md:mb-4 md:text-xs md:whitespace-nowrap lg:text-sm">Realização</h3>
+                                    <div class="flex flex-wrap items-center gap-4 md:min-h-[72px] md:flex-nowrap md:items-center md:justify-start md:gap-4 lg:min-h-[90px] lg:gap-6">
+                                        <div class="home-partner-logo-box flex h-[42px] w-[50px] items-center justify-center shrink-0 md:h-[68px] md:w-[80px] lg:h-[90px] lg:w-[106px]">
+                                            <x-logos.partners.snc svg />
                                         </div>
-                                        <div class="home-partner-logo-box flex w-[57px] h-[45px] justify-start shrink-0 mt-[-11px]">
-                                            <x-logos.partners.pnab-aldir-blanc />
+                                        <div class="home-partner-logo-box flex h-[27px] w-[96px] items-center justify-center shrink-0 md:h-[42px] md:w-[150px] lg:h-[54px] lg:w-[193px]">
+                                            <x-logos.partners.aldir-blanc svg />
                                         </div>
-                                        <div class="home-partner-logo-box flex w-[96px] h-[31px] justify-start shrink-0">
-                                            <x-logos.partners.ministerio-cultura-brasil />
+                                        <div class="home-partner-logo-box flex h-[31px] w-[96px] items-center justify-center shrink-0 md:h-[66px] md:w-[126px] lg:h-[86px] lg:w-[163px]">
+                                            <x-logos.partners.ministerio-cultura-brasil svg />
                                         </div>
                                     </div>
                                 </div>
