@@ -48,7 +48,7 @@
                     ],
                     [
                         'name' => 'Prof. Marcos Bau Carvalho',
-                        'image' => '/images/prof/marcos.png',
+                        'image' => '/images/prof/marcos.jpeg',
                         'expertise_line1' => 'Comunicação, Cultura e Conflitos Socioambientais | Chapada Diamantina',
                         'expertise_line2' => '',
                     ],
@@ -176,9 +176,9 @@
                                 @foreach($professors ?? [] as $professor)
                                 <div class="bg-white rounded-2xl shadow-lg flex flex-col flex-shrink-0" style="width: calc(((100% - 96px) / 5) * 0.7); min-width: 320px;">
                                     <div class="flex justify-center pt-10 pb-5">
-                                        <img src="{{ $professor['image'] ?? 'https://via.placeholder.com/150x150?text=' . urlencode($professor['name'] ?? 'Professor') }}" 
-                                             alt="{{ $professor['name'] ?? 'Professor' }}" 
-                                             class="w-64 h-64 rounded-none object-cover">
+                                        <img src="{{ $professor['image'] ?? 'https://via.placeholder.com/150x150?text=' . urlencode($professor['name'] ?? 'Professor') }}"
+                                             alt="{{ $professor['name'] ?? 'Professor' }}"
+                                             class="w-64 h-64 rounded-4xl object-cover object-[center_20%]">
                                     </div>
                                     <div class="flex justify-center mb-5 px-4">
                                         <div class="bg-[#f8c34f] px-3 py-2 rounded-tl-2xl rounded-br-2xl min-w-[90%] text-center">
