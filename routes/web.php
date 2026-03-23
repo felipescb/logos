@@ -304,9 +304,17 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('professor.submissions-to-correct');
             })->name('submissions-to-correct');
 
+            Route::get('/submissions-to-correct/old', function () {
+                return view('professor.submissions-to-correct-old');
+            })->name('submissions-to-correct.old');
+
             Route::get('/submission-history', function () {
                 return view('professor.submission-history');
             })->name('submission-history');
+
+            Route::get('/submission-history/old', function () {
+                return view('professor.submission-history-old');
+            })->name('submission-history.old');
 
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
                 return view('professor.course-management-new', compact('course'));

@@ -5,7 +5,7 @@
 >
     <div class="mx-auto max-w-7xl px-4 py-12">
         {{-- Mobile: same partner pattern as home hero --}}
-        <div class="w-full text-[#2a2320] md:hidden">
+        <div class="w-full text-[#2a2320] lg:hidden">
             <div>
                 <div class="mb-2 grid grid-cols-2 gap-4 px-1">
                     <h3 class="text-sm font-bold uppercase tracking-wide text-[#2a2320]">Apoio</h3>
@@ -52,7 +52,7 @@
         </div>
 
         {{-- Desktop footer --}}
-        <div class="hidden md:flex md:flex-col md:gap-6 xl:flex-row xl:items-center xl:gap-14">
+        <div class="hidden lg:flex lg:flex-col lg:gap-6 xl:flex-row xl:items-center xl:gap-14">
             <div class="md:w-[220px] md:shrink-0">
                 <h3 class="text-sm font-semibold uppercase tracking-[0.25em] text-white/90">Contato</h3>
                 <p class="mt-4 text-xl font-bold leading-tight">logos.ufba@gmail.com</p>

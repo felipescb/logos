@@ -1,9 +1,5 @@
-<x-layouts.app :title="__('professor.submissions_to_correct')">
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        <div class="bg-white overflow-hidden sm:rounded-lg">
-            <div class="p-6 text-gray-900">
-                @livewire('professor.submissions-to-correct')
-            </div>
-        </div>
+<x-layouts.professor-dashboard :title="__('professor.submissions_to_correct')">
+    <div class="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
+        @livewire('professor.submissions-to-correct', ['variant' => 'new'])
     </div>
-</x-layouts.app>
+</x-layouts.professor-dashboard>

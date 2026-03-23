@@ -85,7 +85,7 @@
                             da Bahia. 
                         </p>
                         {{-- Mobile partner layout --}}
-                        <div class="w-full text-[#2a2320] md:hidden">
+                        <div class="w-full text-[#2a2320] lg:hidden">
                             <div>
                                 <div class="mb-2 grid grid-cols-2 gap-4 px-1">
                                     <h3 class="text-sm font-bold uppercase tracking-wide text-[#2a2320]">Apoio</h3>
@@ -132,7 +132,7 @@
                         </div>
 
                         {{-- Desktop partner layout --}}
-                        <div class="hidden w-full max-w-[1280px] rounded-xl border border-[#2a2320]/10 bg-white px-4 py-5 text-[#2a2320] shadow-sm home-partner-logos-mobile md:block">
+                        <div class="hidden w-full max-w-[1280px] rounded-xl border border-[#2a2320]/10 bg-white px-4 py-5 text-[#2a2320] shadow-sm home-partner-logos-mobile lg:block">
                             <div class="grid grid-cols-1 gap-6 md:flex md:items-start md:justify-between md:gap-6 lg:gap-8">
                                 <!-- APOIO -->
                                 <div class="md:min-w-0">
@@ -181,7 +181,7 @@
                 </div>
             </section>
 
-            <section id="sobre" class="hidden bg-[#f8c34f] text-[#2a2320] bg-no-repeat sobre-section md:block"
+            <section id="sobre" class="hidden bg-[#f8c34f] text-[#2a2320] bg-no-repeat sobre-section lg:block"
             style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
             >
                 <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
@@ -208,7 +208,7 @@
 
             <!-- Enrollment Form Section (Mobile) -->
             <section
-                class="bg-[#f8c34f] text-[#2a2320] relative overflow-hidden md:hidden"
+                class="bg-[#f8c34f] text-[#2a2320] relative overflow-hidden lg:hidden"
                 style="background-image: url('/images/home/rainbow_down.png');
                 background-position: right bottom; background-repeat: no-repeat; background-size: 220px auto; min-height: 50px;"
             >
@@ -377,7 +377,7 @@
 
             <!-- Enrollment Form Section -->
             <section
-                class="hidden bg-[#e54a2a] text-white relative overflow-hidden md:block"
+                class="hidden bg-[#e54a2a] text-white relative overflow-hidden lg:block"
                 style="background-image: url('/images/home/overlay_side.png'), url('/images/home/overlay_orange_bg.png'); 
                 background-position: left center, right center; background-repeat: no-repeat, no-repeat; background-size: 70%, auto; min-height: 50px;"
             >

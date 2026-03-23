@@ -871,7 +871,7 @@
                     @if(($authorizedAssignments->count() ?? 0) > 0)
                         <!-- Authorized Assignments (Full View) -->
                         <div class="mb-8">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.your_assignments') ?? 'Your Assignments' }} ({{ $authorizedAssignments->count() }})</h3>
+                            <h3 class="text-lg font-semibold mb-4 {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.your_assignments') ?? 'Your Assignments' }} ({{ $authorizedAssignments->count() }})</h3>
                             <div class="space-y-6">
                                 @foreach($authorizedAssignments as $assignment)
                             <div id="assignment-{{ $assignment->id }}" class="bg-white border border-gray-200 rounded-lg transition-all duration-300 {{ $selectedAssignment && $selectedAssignment->id === $assignment->id ? 'ring-2 ring-blue-500 shadow-lg' : '' }}">
@@ -999,8 +999,8 @@
                     @if(($otherAssignments->count() ?? 0) > 0)
                         <!-- Other Assignments (Compact View) -->
                         <div class="mb-8">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.other_assignments') ?? 'Other Assignments' }} ({{ $otherAssignments->count() }})</h3>
-                            <p class="text-sm text-gray-600 mb-4">{{ __('professor.other_assignments_description') ?? 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.' }}</p>
+                            <h3 class="text-lg font-semibold mb-4 {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.other_assignments') ?? 'Other Assignments' }} ({{ $otherAssignments->count() }})</h3>
+                            <p class="text-sm mb-4 {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.other_assignments_description') ?? 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.' }}</p>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach($otherAssignments as $assignment)
                                     <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
@@ -1069,8 +1069,8 @@
                 <div class="space-y-4">
                     <div class="flex justify-between items-center">
                         <div>
-                            <h3 class="text-lg font-medium text-gray-900">{{ __('professor.course_materials') ?? 'Materiais do Curso' }}</h3>
-                            <p class="text-sm text-gray-600 mt-1">{{ __('professor.course_materials_description') ?? 'Ficheiros disponíveis para os alunos do curso.' }}</p>
+                            <h3 class="text-lg font-medium {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.course_materials') ?? 'Materiais do Curso' }}</h3>
+                            <p class="mt-1 text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.course_materials_description') ?? 'Ficheiros disponíveis para os alunos do curso.' }}</p>
                         </div>
                         <button wire:click="showCourseMaterials" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-md flex items-center">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1129,8 +1129,8 @@
                 <div class="space-y-6">
                     <div class="flex justify-between items-center">
                         <div>
-                            <h3 class="text-lg font-medium text-gray-900">{{ __('professor.course_reports') ?? __('admin.course_reports') ?? 'Course Reports' }}</h3>
-                            <p class="text-sm text-gray-600">{{ __('professor.reports_description') ?? __('admin.reports_description') ?? 'Track student performance and export course data.' }}</p>
+                            <h3 class="text-lg font-medium {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.course_reports') ?? __('admin.course_reports') ?? 'Course Reports' }}</h3>
+                            <p class="text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.reports_description') ?? __('admin.reports_description') ?? 'Track student performance and export course data.' }}</p>
                         </div>
                         <div class="flex space-x-3">
                             <button 
