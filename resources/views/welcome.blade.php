@@ -5,7 +5,7 @@
         @include('partials.head')
         <style>
             @media (max-width: 767px) {
-                .home-hero-section { background-image: url('/images/home/overlay_orange_mobile.png') !important; background-color: "transparent" !important; }
+                .home-hero-section { background-image: none !important; background-color: #e54a2a !important; }
                 .home-hero-section br { display: none; }
             }
         </style>
@@ -84,8 +84,55 @@
                             conectados aos territórios
                             da Bahia. 
                         </p>
-                        {{-- Partners box: no negative offsets, stable for upcoming logo swaps --}}
-                        <div class="w-full max-w-[1280px] rounded-xl border border-[#2a2320]/10 bg-white px-4 py-5 text-[#2a2320] shadow-sm home-partner-logos-mobile">
+                        {{-- Mobile partner layout --}}
+                        <div class="w-full text-[#2a2320] md:hidden">
+                            <div>
+                                <div class="mb-2 grid grid-cols-2 gap-4 px-1">
+                                    <h3 class="text-sm font-bold uppercase tracking-wide text-[#2a2320]">Apoio</h3>
+                                    <h3 class="text-sm font-bold uppercase tracking-wide text-[#2a2320]">Apoio Financeiro</h3>
+                                </div>
+                                <div class="rounded-xl bg-white px-4 py-4">
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div class="flex items-center gap-4">
+                                            <div class="home-partner-logo-box flex h-[44px] w-[30px] items-center justify-center shrink-0">
+                                                <x-logos.partners.ufba svg />
+                                            </div>
+                                            <div class="home-partner-logo-box flex h-[34px] w-[84px] items-center justify-center shrink-0">
+                                                <x-logos.partners.facom svg />
+                                            </div>
+                                            <div class="home-partner-logo-box flex h-[30px] w-[92px] items-center justify-center shrink-0">
+                                                <x-logos.partners.logos-cultura svg />
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-end">
+                                            <div class="home-partner-logo-box flex h-[34px] w-[98px] items-center justify-center shrink-0">
+                                                <x-logos.partners.governo-bahia svg />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <h3 class="mb-2 px-1 text-sm font-bold uppercase tracking-wide text-[#2a2320]">Realização</h3>
+                                <div class="rounded-xl bg-white px-4 py-4">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="home-partner-logo-box flex h-[54px] w-[64px] items-center justify-center shrink-0">
+                                            <x-logos.partners.snc svg />
+                                        </div>
+                                        <div class="home-partner-logo-box flex h-[34px] w-[118px] items-center justify-center shrink-0">
+                                            <x-logos.partners.aldir-blanc svg />
+                                        </div>
+                                        <div class="home-partner-logo-box flex h-[48px] w-[106px] items-center justify-center shrink-0">
+                                            <x-logos.partners.ministerio-cultura-brasil svg />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Desktop partner layout --}}
+                        <div class="hidden w-full max-w-[1280px] rounded-xl border border-[#2a2320]/10 bg-white px-4 py-5 text-[#2a2320] shadow-sm home-partner-logos-mobile md:block">
                             <div class="grid grid-cols-1 gap-6 md:flex md:items-start md:justify-between md:gap-6 lg:gap-8">
                                 <!-- APOIO -->
                                 <div class="md:min-w-0">
@@ -134,7 +181,7 @@
                 </div>
             </section>
 
-            <section id="sobre" class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat sobre-section"
+            <section id="sobre" class="hidden bg-[#f8c34f] text-[#2a2320] bg-no-repeat sobre-section md:block"
             style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
             >
                 <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
@@ -156,6 +203,29 @@
                     <p class="block md:hidden mt-4 text- leading-relaxed text-[#2a2320]/80 text-center px-10">
                         O curso de Formação em Economia Criativa e Gestão de Projetos Culturais é uma iniciativa EAD com carga horária de 200 horas, voltada à capacitação de agentes culturais universitários de quatro territórios da Bahia. A formação articula teoria e prática, promovendo a elaboração, captação e execução de projetos culturais em diálogo com os territórios de origem dos estudantes, com o objetivo de fortalecer uma rede de agentes culturais das instituições públicas de ensino superior do estado.
                     </p>
+                </div>
+            </section>
+
+            <!-- Enrollment Form Section (Mobile) -->
+            <section
+                class="bg-[#f8c34f] text-[#2a2320] relative overflow-hidden md:hidden"
+                style="background-image: url('/images/home/rainbow_down.png');
+                background-position: right bottom; background-repeat: no-repeat; background-size: 220px auto; min-height: 50px;"
+            >
+                <div class="mx-auto max-w-7xl px-4 py-8 min-h-[360px] flex items-center justify-center">
+                    <div class="relative w-full max-w-xl bg-white rounded-tl-2xl rounded-br-2xl p-8 shadow-xl overflow-hidden"
+                         style="border-top-right-radius: 0; border-bottom-left-radius: 0;"
+                    >
+                        <div class="absolute top-0 right-0 w-[60px] h-full bg-no-repeat bg-right-top opacity-100"
+                             style="background-image: url('/images/home/rainbow_top.png'); background-size: 60px auto; transform: scaleX(-1); z-index: 1;"
+                        ></div>
+                        <h3 class="text-[#2a2320] text-2xl font-bold uppercase text-left mb-8 leading-tight relative z-10">
+                            Formação em Economia Criativa e<br />Gestão de Projetos Culturais
+                        </h3>
+                        <button class="w-auto bg-gradient-to-r from-[#e54a2a] to-[#f8c34f] text-white font-bold py-3 px-3 rounded-xl hover:opacity-90 transition-opacity uppercase text-sm relative z-10">
+                            Inscrições
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -307,7 +377,7 @@
 
             <!-- Enrollment Form Section -->
             <section
-                class="bg-[#e54a2a] text-white relative overflow-hidden"
+                class="hidden bg-[#e54a2a] text-white relative overflow-hidden md:block"
                 style="background-image: url('/images/home/overlay_side.png'), url('/images/home/overlay_orange_bg.png'); 
                 background-position: left center, right center; background-repeat: no-repeat, no-repeat; background-size: 70%, auto; min-height: 50px;"
             >
@@ -443,7 +513,9 @@
             
         </main>
 
-        @include('partials.home-footer')
+        <div class="hidden md:block">
+            @include('partials.home-footer')
+        </div>
         @include('partials.vlibras-widget')
     </body>
 </html>
