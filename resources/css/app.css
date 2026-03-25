@@ -121,13 +121,13 @@
 .fixed.inset-0.backdrop-blur-sm > .relative.top-20,
 .fixed.inset-0.backdrop-blur-sm > .relative.top-10 {
   top: 0 !important;
-  margin-top: 6rem !important;
+  margin-top: 5.1rem !important;
 }
 
 @media (min-width: 640px) {
   .fixed.inset-0.backdrop-blur-sm > .relative.top-20,
   .fixed.inset-0.backdrop-blur-sm > .relative.top-10 {
-    margin-top: 10rem !important;
+    margin-top: 8.5rem !important;
   }
 }
 
