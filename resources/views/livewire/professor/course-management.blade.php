@@ -387,6 +387,7 @@
                 <div class="space-y-8">
                     @php
                         $user = auth()->user();
+                        $canViewPeerContent = $user->isAdmin();
                         $allLessons = $course->lessons;
                         
                         // Separate lessons into manageable and other lessons
@@ -408,6 +409,11 @@
                             } else {
                                 $otherLessons->push($lesson);
                             }
+                        }
+
+                        // Professors should only see their own lesson context.
+                        if (! $canViewPeerContent) {
+                            $otherLessons = collect();
                         }
                     @endphp
                     
@@ -536,7 +542,7 @@
                     @endif
                     
                     <!-- Other Lessons Section (Read-Only) -->
-                    @if($otherLessons->count() > 0)
+                    @if($canViewPeerContent && $otherLessons->count() > 0)
                         <div>
                             <div class="mb-4">
                                 <h3 class="text-lg font-semibold {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">
@@ -820,6 +826,39 @@
                                             </div>
                                         @endif
 
+                                        <div class="mt-4">
+                                            @if(in_array($module->id, $accessibleModuleIds, true))
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <button
+                                                        wire:click="showCreateLessonForModule({{ $module->id }})"
+                                                        class="inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 cursor-pointer"
+                                                    >
+                                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                                        </svg>
+                                                        {{ __('professor.add_lesson') }}
+                                                    </button>
+
+                                                    <button
+                                                        wire:click="showModuleMaterials({{ $module->id }})"
+                                                        class="inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-700 cursor-pointer"
+                                                    >
+                                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                                        </svg>
+                                                        {{ __('professor.materials') ?? 'Materiais' }}
+                                                        @if($module->materials->count() > 0)
+                                                            <span class="rounded bg-white/20 px-1 text-[10px]">{{ $module->materials->count() }}</span>
+                                                        @endif
+                                                    </button>
+                                                </div>
+                                            @else
+                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+                                                    {{ __('professor.read_only') }}
+                                                </span>
+                                            @endif
+                                        </div>
+
                                         <div class="mt-5 flex items-center gap-2 text-base font-semibold text-gray-900">
                                             <svg class="h-5 w-5 text-gray-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
@@ -851,6 +890,7 @@
                 <!-- Assignments Tab -->
                 <div class="space-y-6">
                     @php
+                        $canViewPeerAssignments = auth()->user()->isAdmin();
                         $visibleAssignments = $course->isModular()
                             ? $course->assignments->filter(function($a) use ($accessibleModuleIds) {
                                 // Include course-wide assignments (null lesson_id) and assignments from accessible modules
@@ -866,6 +906,11 @@
                         $otherAssignments = $visibleAssignments->filter(function($assignment) {
                             return !$assignment->isAuthorizedToGrade(auth()->user());
                         });
+
+                        if (! $canViewPeerAssignments) {
+                            $otherAssignments = collect();
+                            $visibleAssignments = $authorizedAssignments;
+                        }
                     @endphp
                     
                     @if(($authorizedAssignments->count() ?? 0) > 0)
@@ -996,7 +1041,7 @@
                         </div>
                     @endif
                     
-                    @if(($otherAssignments->count() ?? 0) > 0)
+                    @if($canViewPeerAssignments && ($otherAssignments->count() ?? 0) > 0)
                         <!-- Other Assignments (Compact View) -->
                         <div class="mb-8">
                             <h3 class="text-lg font-semibold mb-4 {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.other_assignments') ?? 'Other Assignments' }} ({{ $otherAssignments->count() }})</h3>

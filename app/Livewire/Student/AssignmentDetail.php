@@ -100,7 +100,7 @@ class AssignmentDetail extends Component
         session()->flash('message', __('student.assignment_submitted_successfully'));
         
         // Reload the page to show updated submission
-        return $this->redirect(route('assignment.view', $this->assignment->id), navigate: true);
+        return $this->redirect(route('student.assignment.view', $this->assignment->id), navigate: true);
     }
 
     public function uploadFiles()

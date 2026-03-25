@@ -194,6 +194,43 @@ new class extends Component {
 
 <div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
         <form wire:submit="updateProfileInformation" class="space-y-8">
+            {{-- Foto de Perfil --}}
+            <div>
+                <h2 class="text-xl font-bold text-white mb-4">Foto de Perfil</h2>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-5">
+                    <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                        <div class="flex items-center gap-4">
+                            <x-avatar :user="auth()->user()" size="3xl" class="ring-2 ring-[#FFAF35]/60" />
+
+                            <div class="text-sm text-white/85">
+                                <p class="font-semibold">Imagem atual</p>
+                                <p class="text-white/65">PNG, JPG ou WEBP at&eacute; 2MB.</p>
+                            </div>
+                        </div>
+
+                        <div class="w-full md:max-w-md space-y-2">
+                            <label for="avatar" class="block text-sm font-semibold text-white">Alterar foto</label>
+                            <input
+                                id="avatar"
+                                type="file"
+                                wire:model="avatar"
+                                accept="image/*"
+                                class="block w-full text-sm text-white/80 file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#FFAF35] file:px-4 file:py-2 file:font-semibold file:text-[#2A2320] hover:file:bg-[#ffbf5f]"
+                            />
+                            <div wire:loading wire:target="avatar" class="text-xs text-[#FFAF35]">Carregando imagem...</div>
+                            @error('avatar') <span class="text-red-400 text-sm">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    @if($avatar && method_exists($avatar, 'temporaryUrl'))
+                        <div class="mt-4 rounded-lg border border-white/15 bg-black/15 p-4">
+                            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-white/70">Pr&eacute;-visualiza&ccedil;&atilde;o</p>
+                            <img src="{{ $avatar->temporaryUrl() }}" alt="Pr&eacute;-visualiza&ccedil;&atilde;o da nova foto de perfil" class="h-24 w-24 rounded-full object-cover ring-2 ring-[#FFAF35]/70">
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             {{-- Informações Básicas --}}
             <div>
                 <h2 class="text-xl font-bold text-white mb-4">Informações Básicas</h2>

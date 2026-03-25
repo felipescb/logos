@@ -112,6 +112,27 @@
   color: #111827 !important;
 }
 
+/* Global form readability guard:
+   prevent white-on-white input text across pages/modals. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+textarea,
+select {
+  color: #111827;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"])::placeholder,
+textarea::placeholder {
+  color: #6b7280;
+}
+
+[data-flux-control] {
+  color: #111827 !important;
+}
+
+[data-flux-control]::placeholder {
+  color: #6b7280 !important;
+}
+
 /* Readable dropdown options (native select) */
 select,
 select option {

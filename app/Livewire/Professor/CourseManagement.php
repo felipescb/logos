@@ -7,6 +7,7 @@ use App\Models\Lesson;
 use App\Models\Assignment;
 use App\Models\Module;
 use App\Models\Submission;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
 use Livewire\WithPagination;
@@ -782,6 +783,48 @@ class CourseManagement extends Component
     }
 
     /**
+     * Live grade validation to provide immediate feedback in the modal.
+     */
+    public function updatedGrade($value): void
+    {
+        if (! $this->showGradingModal || ! $this->selectedSubmission) {
+            return;
+        }
+
+        $this->resetErrorBag('grade');
+
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        if (is_string($value)) {
+            $normalized = str_replace(',', '.', trim($value));
+            if ($normalized !== $value) {
+                $this->grade = $normalized;
+            }
+            $value = $normalized;
+        }
+
+        if (! is_numeric($value)) {
+            $this->addError('grade', __('professor.grade_must_be_number'));
+            return;
+        }
+
+        $numericGrade = (float) $value;
+        $maxGrade = $this->currentSubmissionMaxGrade();
+        $maxGradeDisplay = $this->formatGradeValue($maxGrade);
+
+        if ($numericGrade < 0) {
+            $this->addError('grade', __('professor.grade_min_validation'));
+            return;
+        }
+
+        if ($numericGrade > $maxGrade) {
+            $this->addError('grade', __('professor.grade_max_validation', ['max' => $maxGradeDisplay]));
+        }
+    }
+
+    /**
      * Show assignment files management modal
      */
     public function showAssignmentFiles($assignmentId)
@@ -820,7 +863,11 @@ class CourseManagement extends Component
         $this->gradingSubmissionId = $this->selectedSubmission->id;
         
         try {
-            $maxGrade = $this->selectedSubmission->assignment->max_grade ?? 10;
+            if (is_string($this->grade)) {
+                $this->grade = str_replace(',', '.', trim($this->grade));
+            }
+
+            $maxGrade = $this->currentSubmissionMaxGrade();
             $this->validate([
                 'grade' => 'required|numeric|min:0|max:' . $maxGrade,
                 'feedback' => 'nullable|string|max:1000'
@@ -852,6 +899,8 @@ class CourseManagement extends Component
             // Refresh the course data
             $this->course->refresh();
             
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             \Log::error('Error saving grade', [
                 'error' => $e->getMessage(),
@@ -875,6 +924,16 @@ class CourseManagement extends Component
         $this->showGradingModal = false;
         $this->selectedSubmission = null;
         $this->reset(['grade', 'feedback', 'gradingErrorMessage']);
+    }
+
+    protected function currentSubmissionMaxGrade(): float
+    {
+        return (float) ($this->selectedSubmission->assignment->max_grade ?? 10);
+    }
+
+    protected function formatGradeValue(float $value): string
+    {
+        return rtrim(rtrim(number_format($value, 1, '.', ''), '0'), '.');
     }
 
     /**

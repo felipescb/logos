@@ -1,6 +1,6 @@
 @if($showGradingModal && $selectedSubmission)
-    <div class="fixed inset-0 bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="gradingModal" wire:ignore>
-        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+    <div class="fixed inset-0 bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" id="gradingModal">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white modal-scope">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('professor.grade_assignment') }}</h3>
@@ -122,13 +122,13 @@
                 @endif
                 
                 <!-- Grading Form -->
-                <div class="space-y-4">
-                    <div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                    <div class="md:col-span-1">
                         <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">
                             {{ __('professor.grade') }} ({{ __('professor.max') }}: {{ $selectedSubmission->assignment->max_grade }})
                         </label>
                         <input 
-                            wire:model="grade" 
+                            wire:model.live.debounce.250ms="grade" 
                             type="number" 
                             id="grade" 
                             min="0" 
@@ -137,15 +137,16 @@
                             class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                             @if($isGrading) disabled @endif
                         />
+                        <p class="mt-1 text-xs text-gray-500">{{ __('professor.grade_input_hint', ['max' => $selectedSubmission->assignment->max_grade]) }}</p>
                         @error('grade') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     
-                    <div>
+                    <div class="md:col-span-2">
                         <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">{{ __('professor.feedback') }} ({{ __('professor.optional') }})</label>
                         <textarea 
                             wire:model="feedback" 
                             id="feedback" 
-                            rows="4" 
+                            rows="5" 
                             placeholder="{{ __('professor.feedback_placeholder') ?? 'Provide constructive feedback to help the student improve...' }}" 
                             class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                             @if($isGrading) disabled @endif

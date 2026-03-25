@@ -1,6 +1,7 @@
 @if($showMaterialsModal && $materialTargetType && $materialTargetId)
-    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[10001]" style="background-color: rgba(0, 0, 0, 0.5);" id="materialsModal" wire:ignore>
-        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[2147483647]" style="background-color: rgba(0, 0, 0, 0.5); z-index: 2147483647 !important;" id="materialsModal" wire:ignore>
+        <div class="min-h-full w-full flex items-start justify-center px-3 pt-24 pb-6 sm:px-4 sm:pt-40">
+        <div class="relative p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white" style="z-index: 2147483647 !important;">
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -32,6 +33,7 @@
                     :attachable-id="$materialTargetId"
                     :uploaded-by="auth()->id()" />
             </div>
+        </div>
         </div>
     </div>
 @endif

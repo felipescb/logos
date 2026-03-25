@@ -108,10 +108,20 @@
 
     <!-- Upload Modal -->
     @if($showUploadModal)
-        <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[9999]" style="background-color: rgba(0, 0, 0, 0.5);" wire:key="upload-modal-{{ $showUploadModal }}">
-            <div class="relative top-20 mx-auto p-6 border w-[1200px] max-w-[90vw] shadow-2xl rounded-lg bg-white z-[10000]" style="background-color: white;" wire:click.stop>
+        <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-[2147483647]" style="background-color: rgba(0, 0, 0, 0.5); z-index: 2147483647 !important;" wire:key="upload-modal-{{ $showUploadModal }}">
+            <div class="min-h-full w-full flex items-start justify-center px-3 pt-24 pb-6 sm:px-4 sm:pt-40">
+            <div
+                class="relative w-full max-w-3xl border p-4 md:p-5 shadow-2xl rounded-lg bg-white z-[2147483647]"
+                style="background-color: white; z-index: 2147483647 !important;"
+                wire:click.stop
+                x-data="{ isUploadingClient: false, progress: 0 }"
+                x-on:livewire-upload-start="isUploadingClient = true"
+                x-on:livewire-upload-finish="isUploadingClient = false; progress = 0"
+                x-on:livewire-upload-error="isUploadingClient = false; progress = 0"
+                x-on:livewire-upload-progress="progress = $event.detail.progress"
+            >
                 <div class="mt-3">
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center justify-between mb-3">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('file_upload.upload_files') ?? 'Upload Files' }}</h3>
                         <button 
                             wire:click="closeUpload" 
@@ -124,13 +134,13 @@
                         </button>
                     </div>
                     
-                    <div class="space-y-4">
+                    <div class="space-y-3">
                         <!-- File Upload Area -->
-                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                            <svg class="mx-auto h-10 w-10 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                                 <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <div class="mt-4">
+                            <div class="mt-2">
                                 <label for="file-upload" class="cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
                                     <span>{{ __('file_upload.upload_files') ?? 'Upload files' }}</span>
                                     <input 
@@ -150,9 +160,20 @@
                             </div>
                         </div>
 
+                        <!-- Browser-to-server upload progress -->
+                        <div x-show="isUploadingClient" x-cloak class="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                            <div class="mb-1 flex items-center justify-between text-xs font-medium text-blue-800">
+                                <span>{{ __('file_upload.uploading_files') ?? 'Uploading files...' }}</span>
+                                <span x-text="progress + '%'"></span>
+                            </div>
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+                                <div class="h-2 rounded-full bg-blue-600 transition-all duration-200" :style="'width: ' + progress + '%'"></div>
+                            </div>
+                        </div>
+
                         <!-- Validation Loading Indicator -->
                         @if($isValidating)
-                            <div class="flex items-center justify-center p-4 bg-blue-50 rounded-lg">
+                            <div class="flex items-center justify-center p-3 bg-blue-50 rounded-lg">
                                 <x-loading-spinner size="sm" color="blue" :text="__('file_upload.validating_files') ?? 'Validating files...'" />
                             </div>
                         @endif
@@ -170,20 +191,22 @@
                         @if(count($files) > 0)
                             <div class="space-y-2">
                                 <h4 class="text-sm font-medium text-gray-900">{{ __('file_upload.selected_files') ?? 'Selected Files:' }}</h4>
-                                @foreach($files as $index => $file)
-                                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-2">
-                                        <span class="text-sm text-gray-700">{{ $file->getClientOriginalName() }}</span>
-                                        <span class="text-xs text-gray-500">{{ number_format($file->getSize() / 1024, 1) }} KB</span>
-                                    </div>
-                                @endforeach
+                                <div class="max-h-36 overflow-y-auto space-y-2 pr-1">
+                                    @foreach($files as $index => $file)
+                                        <div class="flex items-center justify-between bg-gray-50 rounded-lg p-2">
+                                            <span class="text-sm text-gray-700 truncate pr-3">{{ $file->getClientOriginalName() }}</span>
+                                            <span class="text-xs text-gray-500 whitespace-nowrap">{{ number_format($file->getSize() / 1024, 1) }} KB</span>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         @endif
 
                         <!-- File Upload Rules -->
-                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-2.5">
                             <h4 class="text-sm font-medium text-blue-900 mb-2">{{ __('file_upload.upload_guidelines') ?? 'Upload Guidelines:' }}</h4>
-                            <ul class="text-xs text-blue-700 space-y-1">
-                                <li>• {{ __('file_upload.max_files_per_upload') ?? 'Maximum :count files per upload' }}: {{ $maxFiles }}</li>
+                            <ul class="text-xs text-blue-700 space-y-0.5">
+                                <li>• {{ __('file_upload.max_files_per_upload', ['count' => $maxFiles]) }}</li>
                                 <li>• {{ __('file_upload.max_file_size') ?? 'Maximum file size' }}: {{ number_format($maxFileSize / 1024, 1) }} MB</li>
                                 <li>• {{ __('file_upload.allowed_formats') ?? 'Allowed formats' }}: {{ __('file_upload.format_list') ?? 'PDF, Word documents, Excel files, text files, and images' }}</li>
                                 <li>• {{ __('file_upload.storage_info') ?? 'Files will be stored securely and can be downloaded by course participants' }}</li>
@@ -191,11 +214,13 @@
                         </div>
                     </div>
                     
-                    <div class="flex justify-end space-x-3 mt-6">
+                    <div class="flex justify-end space-x-3 mt-4">
                         <button 
                             wire:click="closeUpload" 
                             class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                             @if($isUploading) disabled @endif
+                            wire:loading.attr="disabled"
+                            wire:target="files,uploadFiles"
                         >
                             {{ __('file_upload.cancel') ?? 'Cancel' }}
                         </button>
@@ -205,11 +230,14 @@
                             :loading-text="__('file_upload.uploading') ?? 'Uploading...'"
                             :disabled="count($files) === 0"
                             variant="primary"
+                            wire:loading.attr="disabled"
+                            wire:target="files,uploadFiles"
                         >
                             {{ __('file_upload.upload_files') ?? 'Upload Files' }}
                         </x-loading-button>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     @endif

@@ -1,6 +1,6 @@
 @if($showGradingModal && $selectedSubmission)
     <div class="fixed inset-0 bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full" style="z-index: 999999 !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important;" wire:click="closeGradingModal">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-2xl rounded-md bg-white" style="z-index: 1000000 !important; background-color: white !important; position: relative !important;" wire:click.stop>
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-2xl rounded-md bg-white modal-scope" style="z-index: 1000000 !important; background-color: white !important; position: relative !important;" wire:click.stop>
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('professor.grade_assignment') }}</h3>
