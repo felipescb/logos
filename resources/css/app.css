@@ -112,6 +112,29 @@
   color: #111827 !important;
 }
 
+/* Global modal offset + stacking safety
+   Applies to full-screen modal backdrops used across the app. */
+.fixed.inset-0.backdrop-blur-sm {
+  z-index: 2147483647 !important;
+}
+
+.fixed.inset-0.backdrop-blur-sm > .relative.top-20,
+.fixed.inset-0.backdrop-blur-sm > .relative.top-10 {
+  top: 0 !important;
+  margin-top: 6rem !important;
+}
+
+@media (min-width: 640px) {
+  .fixed.inset-0.backdrop-blur-sm > .relative.top-20,
+  .fixed.inset-0.backdrop-blur-sm > .relative.top-10 {
+    margin-top: 10rem !important;
+  }
+}
+
+.fixed.inset-0.backdrop-blur-sm > .relative {
+  z-index: 2147483647 !important;
+}
+
 /* Global form readability guard:
    prevent white-on-white input text across pages/modals. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
