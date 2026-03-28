@@ -158,7 +158,7 @@ return [
     'reports_description' => 'Acompanhe a conclusão das aulas, o envio de tarefas e as notas dos seus estudantes.',
     'student_grades_overview' => 'Visão Geral das Notas dos Estudantes',
     'student_grades_description' => 'Monitore a conclusão das aulas, o envio de tarefas e as médias de notas.',
-    'course_analytics' => 'Análises do Curso',
+    'course_analytics' => 'Visão geral do progresso do curso',
     'student_analytics' => 'Análises do Estudante',
     'performance_reports' => 'Relatórios de Desempenho',
     'attendance_reports' => 'Relatórios de Frequência',
@@ -380,7 +380,7 @@ return [
     'bulk_grade_applied_successfully' => 'Avaliação em lote aplicada a :count submissões com sucesso!',
 
     // Course Management Additional Keys
-    'student_progress_overview' => 'Visão Geral do Progresso dos Estudantes',
+    'student_progress_overview' => 'Visão Gerão do Curso',
     'total_students' => 'Total de Estudantes',
     'set_tasks_due_dates' => 'Defina tarefas, datas de vencimento e critérios de avaliação',
     'get_started_create_lesson' => 'Comece criando sua primeira aula.',

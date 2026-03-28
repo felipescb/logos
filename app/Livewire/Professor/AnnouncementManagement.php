@@ -48,6 +48,10 @@ class AnnouncementManagement extends Component
 
     public function openEditModal(Announcement $announcement)
     {
+        if (! $this->canManageAnnouncement($announcement)) {
+            abort(403, 'You are not authorized to edit this announcement.');
+        }
+
         $this->editingAnnouncement = $announcement;
         $this->title = $announcement->title;
         $this->content = $announcement->content;
@@ -92,6 +96,10 @@ class AnnouncementManagement extends Component
     {
         $this->validate();
 
+        if (! $this->editingAnnouncement || ! $this->canManageAnnouncement($this->editingAnnouncement)) {
+            abort(403, 'You are not authorized to update this announcement.');
+        }
+
         $this->editingAnnouncement->update([
             'title' => $this->title,
             'content' => $this->content,
@@ -107,14 +115,33 @@ class AnnouncementManagement extends Component
 
     public function deleteAnnouncement(Announcement $announcement)
     {
+        if (! $this->canManageAnnouncement($announcement)) {
+            abort(403, 'You are not authorized to delete this announcement.');
+        }
+
         $announcement->delete();
         session()->flash('message', __('professor.announcement_deleted_successfully'));
     }
 
     public function toggleActive(Announcement $announcement)
     {
+        if (! $this->canManageAnnouncement($announcement)) {
+            abort(403, 'You are not authorized to update this announcement.');
+        }
+
         $announcement->update(['is_active' => !$announcement->is_active]);
         session()->flash('message', __('professor.announcement_status_updated'));
+    }
+
+    protected function canManageAnnouncement(Announcement $announcement): bool
+    {
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return (int) $announcement->user_id === (int) $user->id;
     }
 
     private function resetForm()
@@ -129,10 +156,15 @@ class AnnouncementManagement extends Component
 
     public function render()
     {
-        $announcements = $this->course->announcements()
+        $announcementsQuery = $this->course->announcements()
             ->with('user')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->orderBy('created_at', 'desc');
+
+        if (! auth()->user()->isAdmin()) {
+            $announcementsQuery->where('user_id', auth()->id());
+        }
+
+        $announcements = $announcementsQuery->paginate(10);
 
         return view('livewire.professor.announcement-management', [
             'announcements' => $announcements,

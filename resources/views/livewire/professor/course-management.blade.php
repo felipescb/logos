@@ -181,9 +181,11 @@
                     {{ __('professor.overview') }}
                 </button>
                 @php
+                    $isAdmin = auth()->user()->isAdmin();
                     // Calculate total counts
                     $totalLessonsCount = $course->lessons()->count();
                     $totalAssignmentsCount = $course->assignments()->count();
+                    $totalAnnouncementsCount = $course->announcements()->count();
                     
                     // Calculate accessible counts
                     if ($course->isModular()) {
@@ -191,22 +193,32 @@
                         $accessibleLessonsCount = $course->lessons()
                             ->whereIn('module_id', $accessibleModuleIds ?? [])
                             ->count();
-                        // Count assignments using same logic as assignments tab (collection-based filtering)
+                        // Count assignments professor is actually authorized to manage/grade
                         $accessibleAssignmentsCount = $course->assignments
                             ->filter(function($a) use ($accessibleModuleIds) {
                                 // Include course-wide assignments (null lesson_id) and assignments from accessible modules
-                                return $a->lesson_id === null || in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                                $isInVisibleScope = $a->lesson_id === null || in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
+                                return $isInVisibleScope && $a->isAuthorizedToGrade(auth()->user());
                             })
                             ->count();
                     } else {
-                        // For non-modular courses, teacher has access to all
+                        // For non-modular courses, keep current lesson behavior and
+                        // restrict assignments to those this professor can manage.
                         $accessibleLessonsCount = $totalLessonsCount;
-                        $accessibleAssignmentsCount = $totalAssignmentsCount;
+                        $accessibleAssignmentsCount = $course->assignments
+                            ->filter(fn($a) => $a->isAuthorizedToGrade(auth()->user()))
+                            ->count();
                     }
+
+                    // Announcements: professor sees only own announcements.
+                    $accessibleAnnouncementsCount = $isAdmin
+                        ? $totalAnnouncementsCount
+                        : $course->announcements()->where('user_id', auth()->id())->count();
                     
-                    // Format: "X/Y" (accessible/total)
-                    $lessonsDisplay = $accessibleLessonsCount . '/' . $totalLessonsCount;
-                    $assignmentsDisplay = $accessibleAssignmentsCount . '/' . $totalAssignmentsCount;
+                    // Show only professor-scoped counts in tab labels.
+                    $lessonsDisplay = $accessibleLessonsCount;
+                    $assignmentsDisplay = $accessibleAssignmentsCount;
+                    $announcementsDisplay = $accessibleAnnouncementsCount;
                 @endphp
                 @if($course->isModular())
                 <button wire:click="setActiveTab('modules')"
@@ -230,7 +242,7 @@
                 @endif
                 <button wire:click="setActiveTab('announcements')"
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'announcements' ? $tabActiveClass : $tabInactiveClass }}">
-                    {{ __('professor.announcements') }}
+                    {{ __('professor.announcements') }} ({{ $announcementsDisplay }})
                 </button>
                 <button wire:click="setActiveTab('reports')"
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'reports' ? $tabActiveClass : $tabInactiveClass }}">
@@ -242,6 +254,45 @@
         <!-- Tab Content -->
         <div class="p-6">
             @if($activeTab === 'overview')
+                @php
+                    // Course health KPIs for a quick general overview.
+                    $overviewAssignments = $course->assignments;
+                    $overviewSubmissions = $overviewAssignments->flatMap->submissions;
+                    $studentsCount = (int) ($stats['students_count'] ?? 0);
+                    $assignmentsCount = $overviewAssignments->count();
+                    $expectedSubmissions = $studentsCount * $assignmentsCount;
+                    $submittedCount = $overviewSubmissions->count();
+                    $gradedCount = $overviewSubmissions->whereNotNull('grade')->count();
+                    $pendingGradingCount = $overviewSubmissions->whereNull('grade')->count();
+                    $submissionRate = $expectedSubmissions > 0 ? round(($submittedCount / $expectedSubmissions) * 100, 1) : 0;
+                    $gradingRate = $submittedCount > 0 ? round(($gradedCount / $submittedCount) * 100, 1) : 0;
+                    $averageGrade = $overviewSubmissions->whereNotNull('grade')->avg('grade');
+
+                    // 7-day trend (current window vs previous window).
+                    $currentWindowStart = now()->subDays(7);
+                    $previousWindowStart = now()->subDays(14);
+
+                    $recentSubmissionsCount = $overviewSubmissions->filter(function ($submission) use ($currentWindowStart) {
+                        return $submission->submitted_at && $submission->submitted_at->gte($currentWindowStart);
+                    })->count();
+                    $previousSubmissionsCount = $overviewSubmissions->filter(function ($submission) use ($previousWindowStart, $currentWindowStart) {
+                        return $submission->submitted_at
+                            && $submission->submitted_at->gte($previousWindowStart)
+                            && $submission->submitted_at->lt($currentWindowStart);
+                    })->count();
+
+                    $recentGradedCount = $overviewSubmissions->filter(function ($submission) use ($currentWindowStart) {
+                        return $submission->graded_at && $submission->graded_at->gte($currentWindowStart);
+                    })->count();
+                    $previousGradedCount = $overviewSubmissions->filter(function ($submission) use ($previousWindowStart, $currentWindowStart) {
+                        return $submission->graded_at
+                            && $submission->graded_at->gte($previousWindowStart)
+                            && $submission->graded_at->lt($currentWindowStart);
+                    })->count();
+
+                    $submissionsTrendDelta = $recentSubmissionsCount - $previousSubmissionsCount;
+                    $gradingTrendDelta = $recentGradedCount - $previousGradedCount;
+                @endphp
                 <!-- Overview Tab -->
                 @if($isCourseManagementOld)
                 <div class="space-y-6">
@@ -291,6 +342,57 @@
                             @endif
                         </div>
                     @endif
+
+                    <!-- Course Health Snapshot -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.course_analytics') ?? 'Visão geral do progresso do curso' }}</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                            <div class="rounded-lg bg-blue-50 border border-blue-100 p-4">
+                                <div class="text-xs uppercase tracking-wide text-blue-700 font-semibold">Taxa de envios</div>
+                                <div class="mt-1 text-2xl font-bold text-blue-900">{{ $submissionRate }}%</div>
+                                <div class="mt-1 text-xs text-blue-700">{{ $submittedCount }}/{{ $expectedSubmissions }} envios esperados</div>
+                            </div>
+                            <div class="rounded-lg bg-green-50 border border-green-100 p-4">
+                                <div class="text-xs uppercase tracking-wide text-green-700 font-semibold">Taxa de correção</div>
+                                <div class="mt-1 text-2xl font-bold text-green-900">{{ $gradingRate }}%</div>
+                                <div class="mt-1 text-xs text-green-700">{{ $gradedCount }}/{{ $submittedCount }} envios corrigidos</div>
+                            </div>
+                            <div class="rounded-lg bg-amber-50 border border-amber-100 p-4">
+                                <div class="text-xs uppercase tracking-wide text-amber-700 font-semibold">Pendentes de correção</div>
+                                <div class="mt-1 text-2xl font-bold text-amber-900">{{ $pendingGradingCount }}</div>
+                                <div class="mt-1 text-xs text-amber-700">Submissões aguardando nota</div>
+                            </div>
+                            <div class="rounded-lg bg-purple-50 border border-purple-100 p-4">
+                                <div class="text-xs uppercase tracking-wide text-purple-700 font-semibold">Média geral</div>
+                                <div class="mt-1 text-2xl font-bold text-purple-900">{{ $averageGrade !== null ? number_format($averageGrade, 1) : '--' }}</div>
+                                <div class="mt-1 text-xs text-purple-700">Notas já atribuídas</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="rounded-lg bg-white border border-gray-200 p-4">
+                                <div class="text-xs uppercase tracking-wide text-gray-600 font-semibold">Envios nos &uacute;ltimos 7 dias</div>
+                                <div class="mt-1 flex items-end gap-3">
+                                    <div class="text-2xl font-bold text-gray-900">{{ $recentSubmissionsCount }}</div>
+                                    <div class="text-sm font-semibold {{ $submissionsTrendDelta >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                        {{ $submissionsTrendDelta >= 0 ? '+' : '' }}{{ $submissionsTrendDelta }}
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">Comparado aos 7 dias anteriores ({{ $previousSubmissionsCount }})</div>
+                            </div>
+
+                            <div class="rounded-lg bg-white border border-gray-200 p-4">
+                                <div class="text-xs uppercase tracking-wide text-gray-600 font-semibold">Corre&ccedil;&otilde;es nos &uacute;ltimos 7 dias</div>
+                                <div class="mt-1 flex items-end gap-3">
+                                    <div class="text-2xl font-bold text-gray-900">{{ $recentGradedCount }}</div>
+                                    <div class="text-sm font-semibold {{ $gradingTrendDelta >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                        {{ $gradingTrendDelta >= 0 ? '+' : '' }}{{ $gradingTrendDelta }}
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">Comparado aos 7 dias anteriores ({{ $previousGradedCount }})</div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Professor Information -->
                     <div class="bg-white border border-gray-200 rounded-lg p-6">
@@ -353,6 +455,59 @@
                                     <div class="text-4xl font-bold text-white tabular-nums">{{ $stats['assignments_count'] }}</div>
                                     <div class="mt-2 text-base font-medium text-white/90">{{ __('professor.assignments') }}</div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course health snapshot -->
+                    <div class="mt-10 rounded-lg bg-[#f8c34f] px-8 py-10">
+                        <h3 class="text-base font-semibold text-[#2a2320] md:text-lg">
+                            Visão geral do progresso do curso
+                        </h3>
+                        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                            <div class="rounded-lg border border-blue-100 bg-blue-50 p-4">
+                                <div class="text-xs uppercase tracking-wide text-blue-700 font-semibold">Taxa de envios</div>
+                                <div class="mt-1 text-2xl font-bold text-blue-900">{{ $submissionRate }}%</div>
+                                <div class="mt-1 text-xs text-blue-700">{{ $submittedCount }}/{{ $expectedSubmissions }} envios esperados</div>
+                            </div>
+                            <div class="rounded-lg border border-green-100 bg-green-50 p-4">
+                                <div class="text-xs uppercase tracking-wide text-green-700 font-semibold">Taxa de correção</div>
+                                <div class="mt-1 text-2xl font-bold text-green-900">{{ $gradingRate }}%</div>
+                                <div class="mt-1 text-xs text-green-700">{{ $gradedCount }}/{{ $submittedCount }} envios corrigidos</div>
+                            </div>
+                            <div class="rounded-lg border border-amber-100 bg-amber-50 p-4">
+                                <div class="text-xs uppercase tracking-wide text-amber-700 font-semibold">Pendentes de correção</div>
+                                <div class="mt-1 text-2xl font-bold text-amber-900">{{ $pendingGradingCount }}</div>
+                                <div class="mt-1 text-xs text-amber-700">Submissões aguardando nota</div>
+                            </div>
+                            <div class="rounded-lg border border-purple-100 bg-purple-50 p-4">
+                                <div class="text-xs uppercase tracking-wide text-purple-700 font-semibold">Média geral</div>
+                                <div class="mt-1 text-2xl font-bold text-purple-900">{{ $averageGrade !== null ? number_format($averageGrade, 1) : '--' }}</div>
+                                <div class="mt-1 text-xs text-purple-700">Notas já atribuídas</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="rounded-lg border border-gray-200 bg-white p-4">
+                                <div class="text-xs uppercase tracking-wide text-gray-600 font-semibold">Envios nos &uacute;ltimos 7 dias</div>
+                                <div class="mt-1 flex items-end gap-3">
+                                    <div class="text-2xl font-bold text-gray-900">{{ $recentSubmissionsCount }}</div>
+                                    <div class="text-sm font-semibold {{ $submissionsTrendDelta >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                        {{ $submissionsTrendDelta >= 0 ? '+' : '' }}{{ $submissionsTrendDelta }}
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">Comparado aos 7 dias anteriores ({{ $previousSubmissionsCount }})</div>
+                            </div>
+
+                            <div class="rounded-lg border border-gray-200 bg-white p-4">
+                                <div class="text-xs uppercase tracking-wide text-gray-600 font-semibold">Corre&ccedil;&otilde;es nos &uacute;ltimos 7 dias</div>
+                                <div class="mt-1 flex items-end gap-3">
+                                    <div class="text-2xl font-bold text-gray-900">{{ $recentGradedCount }}</div>
+                                    <div class="text-sm font-semibold {{ $gradingTrendDelta >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                        {{ $gradingTrendDelta >= 0 ? '+' : '' }}{{ $gradingTrendDelta }}
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500">Comparado aos 7 dias anteriores ({{ $previousGradedCount }})</div>
                             </div>
                         </div>
                     </div>
