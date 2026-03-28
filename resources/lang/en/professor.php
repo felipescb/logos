@@ -463,6 +463,8 @@ return [
     'enter_announcement_content' => 'Enter announcement content',
     'active' => 'Active',
     'inactive' => 'Inactive',
+    'activate' => 'Activate',
+    'deactivate' => 'Deactivate',
     'by' => 'By',
     'unknown_user' => 'Removed user',
     'expires' => 'Expires',

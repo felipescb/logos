@@ -500,6 +500,8 @@ return [
     'enter_announcement_content' => 'Digite o conteúdo do anúncio',
     'active' => 'Ativo',
     'inactive' => 'Inativo',
+    'activate' => 'Ativar',
+    'deactivate' => 'Desativar',
     'by' => 'Por',
     'unknown_user' => 'Usuário removido',
     'expires' => 'Expira',

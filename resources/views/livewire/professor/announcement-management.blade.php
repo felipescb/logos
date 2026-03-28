@@ -35,83 +35,110 @@
     @endif
 
     <!-- Announcements List -->
-    <div class="bg-white rounded-lg shadow">
+    <div>
         @if($announcements->count() > 0)
-            <div class="divide-y divide-gray-200">
-                @foreach($announcements as $announcement)
-                    <div class="p-4">
-                        <div class="flex items-start justify-between">
-                            <div class="flex-1">
-                                <div class="flex items-center space-x-2 mb-1">
-                                    <flux:icon name="{{ $announcement->type_icon }}" class="w-4 h-4 {{ $announcement->type === 'info' ? 'text-blue-600' : ($announcement->type === 'warning' ? 'text-yellow-600' : ($announcement->type === 'success' ? 'text-green-600' : ($announcement->type === 'urgent' ? 'text-red-600' : 'text-gray-600'))) }}" />
-                                    <h3 class="text-base font-semibold text-gray-900">{{ $announcement->title }}</h3>
-                                    <span class="px-2 py-0.5 text-xs font-medium rounded-full {{ $announcement->priority_class }}">
-                                        {{ __('professor.announcement_priorities.' . $announcement->priority) }}
-                                    </span>
-                                    @if($announcement->is_active)
-                                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-800">
-                                            {{ __('professor.active') }}
+            <div class="p-4 md:p-5">
+                <div class="space-y-4">
+                    @foreach($announcements as $announcement)
+                        @php
+                            $typeAccent = match ($announcement->type) {
+                                'warning' => 'border-l-amber-500',
+                                'success' => 'border-l-emerald-500',
+                                'urgent' => 'border-l-red-600',
+                                default => 'border-l-blue-500',
+                            };
+
+                            $typeBadge = match ($announcement->type) {
+                                'warning' => 'bg-amber-100 text-amber-900 ring-amber-200',
+                                'success' => 'bg-emerald-100 text-emerald-900 ring-emerald-200',
+                                'urgent' => 'bg-red-100 text-red-900 ring-red-200',
+                                default => 'bg-blue-100 text-blue-900 ring-blue-200',
+                            };
+                        @endphp
+
+                        <article class="rounded-xl border border-gray-200 border-l-4 {{ $typeAccent }} bg-white p-4 md:p-5 shadow-sm">
+                            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $typeBadge }}">
+                                            <flux:icon name="{{ $announcement->type_icon }}" class="h-3.5 w-3.5" />
+                                            {{ __('professor.announcement_types.' . $announcement->type) }}
                                         </span>
-                                    @else
-                                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
-                                            {{ __('professor.inactive') }}
+
+                                        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $announcement->priority_class }}">
+                                            {{ __('professor.announcement_priorities.' . $announcement->priority) }}
                                         </span>
-                                    @endif
-                                </div>
-                                
-                                <div class="mb-2">
-                                    <p class="text-sm text-gray-700 whitespace-pre-wrap">{{ $announcement->content }}</p>
-                                </div>
-                                
-                                <div class="flex items-center text-xs text-gray-500 space-x-3">
-                                    <span>{{ __('professor.by') }} {{ $announcement->user?->name ?? __('professor.unknown_user') }}</span>
-                                    <span>{{ $announcement->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
-                                    @if($announcement->expires_at)
-                                        <span>{{ __('professor.expires') }}: {{ $announcement->expires_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                            
-                            <div class="flex items-center space-x-1 ml-3">
-                                <!-- Edit Button -->
-                                <button 
-                                    wire:click="openEditModal({{ $announcement->id }})" 
-                                    class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors duration-150"
-                                    title="{{ __('professor.edit') }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #2563eb !important;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                    </svg>
-                                </button>
-                                
-                                <!-- Toggle Active Button -->
-                                <button 
-                                    wire:click="toggleActive({{ $announcement->id }})" 
-                                    class="p-2 {{ $announcement->is_active ? 'text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50' : 'text-green-600 hover:text-green-800 hover:bg-green-50' }} rounded-md transition-colors duration-150"
-                                    title="{{ $announcement->is_active ? __('professor.deactivate') : __('professor.activate') }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="{{ $announcement->is_active ? 'color: #d97706 !important;' : 'color: #16a34a !important;' }}">
+
                                         @if($announcement->is_active)
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L8.464 8.464M14.12 14.12l1.415 1.415M14.12 14.12L9.878 9.878m4.242 4.242L9.878 9.878"></path>
+                                            <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-900 ring-1 ring-inset ring-emerald-200">
+                                                {{ __('professor.active') }}
+                                            </span>
                                         @else
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-800 ring-1 ring-inset ring-gray-200">
+                                                {{ __('professor.inactive') }}
+                                            </span>
                                         @endif
-                                    </svg>
-                                </button>
-                                
-                                <!-- Delete Button -->
-                                <button 
-                                    wire:click="deleteAnnouncement({{ $announcement->id }})" 
-                                    wire:confirm="{{ __('professor.confirm_delete_announcement') }}"
-                                    class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors duration-150"
-                                    title="{{ __('professor.delete') }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #dc2626 !important;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                    </svg>
-                                </button>
+                                    </div>
+
+                                    <h3 class="mt-3 text-base md:text-lg font-semibold text-gray-900">{{ $announcement->title }}</h3>
+
+                                    <div class="mt-3 rounded-lg bg-gray-50 px-3 py-2.5 border border-gray-100">
+                                        <p class="text-sm leading-6 text-gray-800 whitespace-pre-wrap">{{ $announcement->content }}</p>
+                                    </div>
+
+                                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
+                                        <span class="font-medium">{{ __('professor.by') }} {{ $announcement->user?->name ?? __('professor.unknown_user') }}</span>
+                                        <span>{{ $announcement->created_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
+                                        @if($announcement->expires_at)
+                                            <span class="font-medium text-amber-800">{{ __('professor.expires') }}: {{ $announcement->expires_at->locale('pt_BR')->translatedFormat('d \d\e M \d\e Y H:i') }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 lg:ml-4 lg:justify-end">
+                                    <button
+                                        wire:click="openEditModal({{ $announcement->id }})"
+                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-700 transition-colors duration-150 hover:bg-blue-100 hover:text-blue-900"
+                                        title="{{ __('professor.edit') }}"
+                                        aria-label="{{ __('professor.edit') }}"
+                                    >
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </button>
+
+                                    <button
+                                        wire:click="toggleActive({{ $announcement->id }})"
+                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors duration-150 {{ $announcement->is_active ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-900' }}"
+                                        title="{{ $announcement->is_active ? __('professor.deactivate') : __('professor.activate') }}"
+                                        aria-label="{{ $announcement->is_active ? __('professor.deactivate') : __('professor.activate') }}"
+                                    >
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            @if($announcement->is_active)
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L8.464 8.464M14.12 14.12l1.415 1.415M14.12 14.12L9.878 9.878m4.242 4.242L9.878 9.878"></path>
+                                            @else
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            @endif
+                                        </svg>
+                                    </button>
+
+                                    <button
+                                        wire:click="deleteAnnouncement({{ $announcement->id }})"
+                                        wire:confirm="{{ __('professor.confirm_delete_announcement') }}"
+                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 transition-colors duration-150 hover:bg-red-100 hover:text-red-900"
+                                        title="{{ __('professor.delete') }}"
+                                        aria-label="{{ __('professor.delete') }}"
+                                    >
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                @endforeach
+                        </article>
+                    @endforeach
+                </div>
             </div>
             
             <!-- Pagination -->
