@@ -74,15 +74,13 @@
             >
                 <div class="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
                     <div class="space-y-6 mt-8">
-                        <h1 class="text-2xl md:text-4xl font-bold uppercase md:leading-10">
-                            Formação em Economia Criativa <br /> e Gestão de Projetos Culturais
+                        <h1 class="text-2xl md:text-5xl font-bold uppercase md:leading-14">
+                            Formação em Economia Criativa e <br /> Gestão de Projetos Culturais
                         </h1>
                         <p class="text-lg leading-relaxed text-white/90">
-                            Um curso EAD voltado para a capacitação de agentes culturais <br /> universitários, que une teoria e 
-                            prática no desenvolvimento de <br />
-                            projetos culturais reais, 
-                            conectados aos territórios
-                            da Bahia. 
+                            Formação teórico-prática voltada a estudantes universitários baianos, com foco  <br />
+                            no desenvolvimento de projetos culturais reais conectados aos territórios de  <br />
+                            identidade da Bahia.
                         </p>
                         {{-- Mobile partner layout --}}
                         <div class="w-full text-[#2a2320] lg:hidden">
@@ -185,23 +183,28 @@
             style="background-image: url('/images/home/rainbow_top.png'), url('/images/home/rainbow_down.png'); background-position: left top, right bottom;"
             >
                 <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#2a2320]/70">Nosso curso</p>
+                    {{-- <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#2a2320]/70">Nosso curso</p> --}}
                     {{-- Subtitle: hidden on mobile --}}
-                    <h2 class="hidden md:block mt-4 text-2xl font-bold md:text-3xl">Economia Criativa e Elaboração/Gestão de Projetos Culturais</h2>
+                    <h2 class="hidden md:block mt-4 text-2xl font-bold md:text-3xl">Economia Criativa e Gestão de Projetos Culturais</h2>
                     {{-- Desktop text --}}
                     <p class="hidden md:block mt-4 text-sm leading-relaxed text-[#2a2320]/80">
-                        O Curso de Formação em Economia Criativa e Elaboração/Gestão de Projetos  Culturais é uma ação na modalidade EAD, 
-                        voltada à capacitação de agentes  culturais universitários residentes em quatro territórios de identidade da Bahia:
-                        Metropolitano de Salvador, Recôncavo, Chapada Diamantina e Litoral Sul. Com duração de seis meses e carga horária 
-                        total de 200 horas, o curso articula  conteúdos teóricos e atividades práticas, permitindo que os participantes 
-                        desenvolvam projetos culturais em diferentes linguagens artísticas. Os projetos  são concebidos, planejados, 
-                        captados e executados por meio da Plataforma de  Financiamento Colaborativo Rede Logos, em diálogo com os
-                        territórios de origem  dos estudantes. Trata-se de uma iniciativa que visa formar uma rede de agentes 
-                        culturais a partir da formação e elaboração de projetos por discentes de IES públicas do Estado da Bahia.
+                        O curso de Economia Criativa e Gestão de Projetos Culturais é realizado 
+                        na modalidade a distância, com  duração de seis meses (200h). O ciclo
+                        de formação une teoria e prática para que os alunos desenvolvam projetos
+                        reais em diversas linguagens artísticas. Por meio da Plataforma Rede Logos, 
+                        os participantes planejam e executam ações culturais conectadas aos seus 
+                        territórios de origem, fortalecendo uma rede de agentes culturais no territórios
+                        Metropolitano de Salvador, Recôncavo, Chapada Diamantina e Litoral Sul.
                     </p>
                     {{-- Mobile text: shorter, no title --}}
                     <p class="block md:hidden mt-4 text- leading-relaxed text-[#2a2320]/80 text-center px-10">
-                        O curso de Formação em Economia Criativa e Gestão de Projetos Culturais é uma iniciativa EAD com carga horária de 200 horas, voltada à capacitação de agentes culturais universitários de quatro territórios da Bahia. A formação articula teoria e prática, promovendo a elaboração, captação e execução de projetos culturais em diálogo com os territórios de origem dos estudantes, com o objetivo de fortalecer uma rede de agentes culturais das instituições públicas de ensino superior do estado.
+                        O curso de Economia Criativa e Gestão de Projetos Culturais é realizado 
+                        na modalidade a distância, com  duração de seis meses (200h). O ciclo
+                        de formação une teoria e prática para que os alunos desenvolvam projetos
+                        reais em diversas linguagens artísticas. Por meio da Plataforma Rede Logos, 
+                        os participantes planejam e executam ações culturais conectadas aos seus 
+                        territórios de origem, fortalecendo uma rede de agentes culturais no territórios
+                        Metropolitano de Salvador, Recôncavo, Chapada Diamantina e Litoral Sul.
                     </p>
                 </div>
             </section>

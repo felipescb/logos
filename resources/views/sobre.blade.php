@@ -13,28 +13,28 @@
                 style="background-image: url('/images/home/rainbow_down.png'); background-position: right bottom;"
             >
                 <div class="mx-auto max-w-4xl px-4 py-16 text-center md:px-8 md:py-20">
-                    <h1 class="text-3xl font-bold uppercase tracking-wide md:text-4xl">Propósito</h1>
-
+                    {{-- <h1 class="text-3xl font-bold uppercase tracking-wide md:text-4xl">Propósito</h1> --}}
+                    <x-brand.logo class="mx-auto h-32 w-32" />
                     <p class="mt-6 text-base leading-relaxed md:text-lg">
-                        O site tem como foco a oferta de cursos na modalidade EAD, voltados às áreas de comunicação e cultura,
-                        articulados à Plataforma de Financiamento Colaborativo Rede Logos. A proposta nasce do interesse em
-                        democratizar o acesso à formação qualificada, integrando diferentes públicos e promovendo parcerias
-                        com universidades, coletivos, instituições de ensino e organizações que atuam no campo cultural.
+                        A Plataforma Rede Logos contempla a oferta de cursos gratuitos 
+                        na modalidade Educação a Distância (EAD), voltados às áreas de 
+                        comunicação e cultura. Trata-se de um ambiente de formação
+                        que reúne diferentes públicos e estabelece articulações com
+                        universidades, coletivos, instituições de ensino e organizações
+                        atuantes no campo cultural, compondo um espaço diverso de
+                        circulação de saberes e práticas.
+
                     </p>
 
                     <p class="mt-6 text-base leading-relaxed md:text-lg">
-                        Os cursos são pensados a partir de uma abordagem formativa que valoriza a experiência prática como eixo
-                        central do processo de aprendizagem. Por meio da metodologia do aprender fazendo, os estudantes são
-                        estimulados a desenvolver projetos reais, desde a concepção da ideia até o planejamento, captação e
-                        execução, sempre em diálogo com seus territórios de atuação e contextos socioculturais.
-                    </p>
-
-                    <p class="mt-6 text-base leading-relaxed md:text-lg">
-                        Dessa forma, a plataforma busca articular teoria e prática de maneira consistente, incentivando uma
-                        formação crítica e aplicada, que considera não apenas os aspectos conceituais, mas também a viabilidade
-                        técnica, operacional e financeira das propostas. O site se consolida, assim, como um espaço de formação,
-                        experimentação e fortalecimento de iniciativas no campo da comunicação e da cultura, contribuindo para
-                        o desenvolvimento de projetos sustentáveis e socialmente engajados.
+                        Os cursos são estruturados a partir de uma abordagem formativa
+                        que toma a prática como eixo central do processo de aprendizagem.
+                        Por meio de métodos e técnicas orientadas pelo "aprender fazendo",
+                        os participantes desenvolvem projetos ao longo do percurso formativo, 
+                        passando por etapas como concepção, planejamento e execução. 
+                        Esse desenho pedagógico articula dimensões conceituais e 
+                        operacionais, situando o aprendizado em experiências concretas 
+                        vinculadas aos contextos de atuação dos participantes.
                     </p>
                 </div>
             </section>
