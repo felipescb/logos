@@ -73,7 +73,18 @@ class FileUpload extends Component
             abort(403);
         }
 
-        abort_unless($course->hasAccess($user), 403);
+        // Submissions: the submitting student or any professor teaching the course may manage files
+        if ($attachable instanceof \App\Models\Submission) {
+            $isOwner = $attachable->user_id === $user->id;
+            $isTeacher = $user->isProfessor() && $course->isTeaching($user);
+            abort_unless($isOwner || $isTeacher, 403);
+
+            return;
+        }
+
+        // All other attachable types (Assignment, Course, Module, Lesson):
+        // only professors teaching the course may manage files
+        abort_unless($user->isProfessor() && $course->isTeaching($user), 403);
     }
 
     protected function resolveCourse($attachable): ?\App\Models\Course
