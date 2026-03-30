@@ -16,7 +16,7 @@ class FileAttachmentController extends Controller
         $user = auth()->user();
 
         if (! $this->isAuthorized($user, $fileAttachment)) {
-            abort(403, __('auth.unauthorized'));
+            abort(403);
         }
 
         $normalizedPath = $fileAttachment->normalized_file_path;
