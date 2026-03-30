@@ -160,7 +160,7 @@ class CourseUserAssignment extends Component
                 'course_id' => $this->course->id,
                 'error' => $e->getMessage(),
             ]);
-            session()->flash('error', __('admin.error_assigning_users'));
+            session()->flash('error', __('messages.error_occurred'));
         }
     }
 
