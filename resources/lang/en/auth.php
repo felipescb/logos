@@ -29,22 +29,25 @@ return [
     'home' => 'Home',
     'dashboard' => 'Dashboard',
     'about' => 'About',
+    'registrations' => 'Registrations',
+    'registrations_intro' => 'Use the form below to register your interest in the Creative Economy and Cultural Project Management training course.',
+    'registrations_form_a11y_title' => 'Registrations — Creative Economy and Cultural Project Management training course',
     'verify_email' => 'Verify email',
-    
+
     // Forgot Password Page
     'forgot_password_description' => 'Enter your email to receive a password reset link',
     'email_password_reset_link' => 'Email password reset link',
     'or_return_to' => 'Or, return to',
     'reset_link_sent' => 'A reset link will be sent if the account exists.',
-    
+
     // Register Page
     'create_account_description' => 'Enter your details below to create your account',
     'full_name' => 'Full name',
     'already_have_account' => 'Already have an account?',
-    
+
     // Reset Password Page
     'reset_password_description' => 'Please enter your new password below',
-    
+
     // Registration
     'registration_disabled' => 'Registration is currently disabled.',
 ];

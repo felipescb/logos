@@ -33,6 +33,11 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('sobre', ['title' => __('auth.about')]);
     })->name('sobre');
 
+    // Public registrations (Tally embed)
+    Route::get('/inscricoes', function () {
+        return view('inscricoes', ['title' => __('auth.registrations')]);
+    })->name('inscricoes');
+
     // Manual do usuário (páginas não vinculadas no menu - acessíveis por URL)
     Route::get('/manual', [App\Http\Controllers\ManualController::class, 'index'])->name('manual');
     Route::get('/manual/{slug}', [App\Http\Controllers\ManualController::class, 'page'])
