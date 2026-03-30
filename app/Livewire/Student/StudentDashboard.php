@@ -20,18 +20,10 @@ class StudentDashboard extends Component
 
     public function mount()
     {
-        try {
-            $this->user = auth()->user();
-            
-            if (!$this->user) {
-                \Log::error('StudentDashboard: No authenticated user');
-                abort(401, __('student.user_not_authenticated'));
-            }
-            
-            \Log::info('StudentDashboard mounted', ['user_id' => $this->user->id]);
-        } catch (\Exception $e) {
-            \Log::error('StudentDashboard mount error: ' . $e->getMessage());
-            throw $e;
+        $this->user = auth()->user();
+
+        if (!$this->user) {
+            abort(401, __('student.user_not_authenticated'));
         }
     }
 
@@ -48,7 +40,6 @@ class StudentDashboard extends Component
         try {
             // Safety check for user
             if (!$this->user || !$this->user->id) {
-                \Log::warning('getOverallProgress: No user available');
                 return [
                     'total_courses' => 0,
                     'completed_courses' => 0,
@@ -61,11 +52,7 @@ class StudentDashboard extends Component
                 ];
             }
             
-            \Log::info('getOverallProgress called', ['user_id' => $this->user->id]);
-            
             $enrolledCourses = $this->user->enrolledCourses()->with(['lessons', 'assignments'])->get();
-            
-            \Log::info('Enrolled courses count', ['count' => $enrolledCourses->count()]);
             
             if ($enrolledCourses->isEmpty()) {
                 return [
@@ -148,7 +135,6 @@ class StudentDashboard extends Component
                 'average_grade' => $averageGrade
             ];
         } catch (\Exception $e) {
-            \Log::error('getOverallProgress error: ' . $e->getMessage());
             return [
                 'total_courses' => 0,
                 'completed_courses' => 0,
@@ -319,9 +305,6 @@ class StudentDashboard extends Component
 
     public function render()
     {
-        \Log::info('StudentDashboard render started');
-        
-        // Initialize default values to prevent undefined variable errors
         $defaultData = [
             'overallProgress' => ['total_courses' => 0, 'overall_progress' => 0, 'completed_assignments' => 0, 'total_assignments' => 0, 'average_grade' => 0],
             'upcomingAssignments' => collect(),
@@ -337,18 +320,7 @@ class StudentDashboard extends Component
             $recentActivity = $this->getRecentActivity();
             $overdueAssignments = $this->getOverdueAssignments();
             $recommendations = $this->getRecommendedActions();
-
-            // Debug: Check what's happening
-            \Log::info('StudentDashboard render', [
-                'overallProgress' => $overallProgress,
-                'user_id' => $this->user->id ?? null
-            ]);
         } catch (\Exception $e) {
-            \Log::error('StudentDashboard render error: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-            
-            // Use default values on error
             $overallProgress = $defaultData['overallProgress'];
             $upcomingAssignments = $defaultData['upcomingAssignments'];
             $recentActivity = $defaultData['recentActivity'];
@@ -368,15 +340,11 @@ class StudentDashboard extends Component
                 ->orderBy('name')
                 ->paginate(12);
                 
-            \Log::info('StudentDashboard courses loaded', ['count' => $courses->count()]);
         } catch (\Exception $e) {
-            \Log::error('Error loading courses: ' . $e->getMessage());
             $courses = collect()->paginate(12);
         }
 
-        \Log::info('StudentDashboard render completed');
-        
-        // Check if we should use the old dashboard view
+
         $viewName = request()->routeIs('student.dashboard.old') 
             ? 'livewire.student.dashboard' 
             : 'livewire.student.dashboard-new';
