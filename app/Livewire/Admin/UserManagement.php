@@ -181,15 +181,8 @@ class UserManagement extends Component
             // Re-throw validation exceptions so they show field-specific errors
             throw $e;
         } catch (\Exception $e) {
-            \Log::error('User creation failed: ' . $e->getMessage(), [
-                'exception' => $e,
-                'data' => [
-                    'name' => $this->name,
-                    'email' => $this->email,
-                    'role' => $this->role,
-                ]
-            ]);
-            session()->flash('error', 'An error occurred while creating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isCreatingUser = false;
         }
@@ -238,16 +231,8 @@ class UserManagement extends Component
             // Re-throw validation exceptions so they show field-specific errors
             throw $e;
         } catch (\Exception $e) {
-            \Log::error('User update failed: ' . $e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $this->editingUserId,
-                'data' => [
-                    'name' => $this->editName,
-                    'email' => $this->editEmail,
-                    'role' => $this->editRole,
-                ]
-            ]);
-            session()->flash('error', 'An error occurred while updating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isUpdatingUser = false;
         }
@@ -280,12 +265,8 @@ class UserManagement extends Component
             $this->dispatch('user-deleted');
             
         } catch (\Exception $e) {
-            \Log::error('User deletion failed: ' . $e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $userId,
-                'auth_user_id' => auth()->id()
-            ]);
-            session()->flash('error', 'An error occurred while deleting the user. Please try again.');
+            $ref = \App\Helpers\ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isDeletingUser = false;
             $this->deletingUserId = null;

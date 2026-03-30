@@ -115,7 +115,8 @@ class UserDataTable extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while creating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isCreatingUser = false;
         }
@@ -158,7 +159,8 @@ class UserDataTable extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while updating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isUpdatingUser = false;
         }
@@ -181,7 +183,8 @@ class UserDataTable extends Component
             session()->flash('message', 'User deleted successfully!');
             
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while deleting the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isDeletingUser = false;
             $this->deletingUserId = null;

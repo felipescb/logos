@@ -224,7 +224,8 @@ class StudentDetail extends Component
             session()->flash('message', __('professor.grade_saved_successfully'));
             $this->closeGradingModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('professor.error_saving_grade').': '.$e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('Error saving grade', $e, ['submission_id' => $this->selectedSubmission->id ?? null]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isGrading = false;
         }
