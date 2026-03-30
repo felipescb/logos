@@ -77,9 +77,8 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('dashboard');
     })->middleware(['auth', 'verified'])->name('dashboard');
 
-    // Attachment download - signed URL (no auth required, works in new tabs; URL generated only when user has access)
     Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
-        ->middleware('signed')
+        ->middleware(['signed', 'auth'])
         ->name('attachments.download');
 
     Route::middleware(['auth'])->group(function () {
