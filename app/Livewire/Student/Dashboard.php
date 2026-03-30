@@ -18,8 +18,12 @@ class Dashboard extends Component
      */
     public function selectCourse($courseId)
     {
-        $this->selectedCourse = Course::with(['lessons.assignments', 'professors'])
+        $course = Course::with(['lessons.assignments', 'professors'])
             ->findOrFail($courseId);
+
+        abort_unless($course->isEnrolled(auth()->user()), 403);
+
+        $this->selectedCourse = $course;
     }
 
     /**
@@ -38,11 +42,6 @@ class Dashboard extends Component
         $user = auth()->user();
         
         if ($this->selectedCourse) {
-            // Verify user has access to this course
-            if (!$this->selectedCourse->isEnrolled($user)) {
-                abort(403, 'You do not have access to this course.');
-            }
-            
             return view('livewire.student.dashboard', [
                 'user' => $user,
                 'selectedCourse' => $this->selectedCourse,
