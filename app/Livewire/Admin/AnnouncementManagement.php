@@ -48,6 +48,8 @@ class AnnouncementManagement extends Component
 
     public function openEditModal(Announcement $announcement)
     {
+        abort_unless($announcement->course_id === $this->course->id, 403);
+
         $this->editingAnnouncement = $announcement;
         $this->title = $announcement->title;
         $this->content = $announcement->content;
@@ -96,6 +98,11 @@ class AnnouncementManagement extends Component
 
     public function updateAnnouncement()
     {
+        abort_unless(
+            $this->editingAnnouncement && $this->editingAnnouncement->course_id === $this->course->id,
+            403
+        );
+
         $this->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
@@ -119,12 +126,16 @@ class AnnouncementManagement extends Component
 
     public function deleteAnnouncement(Announcement $announcement)
     {
+        abort_unless($announcement->course_id === $this->course->id, 403);
+
         $announcement->delete();
         session()->flash('message', __('admin.announcement_deleted_successfully'));
     }
 
     public function toggleActive(Announcement $announcement)
     {
+        abort_unless($announcement->course_id === $this->course->id, 403);
+
         $announcement->update(['is_active' => !$announcement->is_active]);
         session()->flash('message', __('admin.announcement_status_updated'));
     }
