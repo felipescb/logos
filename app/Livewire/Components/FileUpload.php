@@ -93,6 +93,9 @@ class FileUpload extends Component
             return $attachable->assignment->course ?? null;
         }
 
+        if ($attachable instanceof \App\Models\Lesson) {
+            return $attachable->course ?? null;
+        }
         return null;
     }
 
