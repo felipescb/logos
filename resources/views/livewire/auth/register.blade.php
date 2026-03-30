@@ -31,7 +31,11 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Criar conta'])] clas
         $validated['password'] = Hash::make($validated['password']);
         unset($validated['first_name'], $validated['last_name']);
 
-        event(new Registered(($user = User::create($validated))));
+        $user = User::create($validated);
+        $user->role = 'student';
+        $user->save();
+
+        event(new Registered($user));
 
         Auth::login($user);
 

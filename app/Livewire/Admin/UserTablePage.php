@@ -134,9 +134,10 @@ class UserTablePage extends Component
             $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'role' => $this->role,
                 'password' => Hash::make($this->password),
             ]);
+            $user->role = $this->role;
+            $user->save();
 
             // Assign user to course if checkbox is checked and course is selected
             if ($this->assignToCourse && $this->courseId && in_array($this->role, ['student', 'professor'], true)) {
@@ -177,8 +178,9 @@ class UserTablePage extends Component
             $user->update([
                 'name' => $this->editName,
                 'email' => $this->editEmail,
-                'role' => $this->editRole,
             ]);
+            $user->role = $this->editRole;
+            $user->save();
 
             if ($this->editPassword) {
                 $this->validate([
@@ -310,12 +312,13 @@ class UserTablePage extends Component
                     continue;
                 }
                 
-                User::create([
+                $user = User::create([
                     'name' => $row['name'],
                     'email' => $row['email'],
-                    'role' => $row['role'],
                     'password' => Hash::make($row['password']),
                 ]);
+                $user->role = $row['role'];
+                $user->save();
             }
 
             session()->flash('message', 'Users created successfully!');

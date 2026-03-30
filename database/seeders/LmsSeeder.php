@@ -21,22 +21,25 @@ class LmsSeeder extends Seeder
             'name' => 'Admin User',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
-            'role' => 'admin',
         ]);
+        $admin->role = 'admin';
+        $admin->save();
 
         $professor = User::create([
             'name' => 'Dr. Sarah Johnson',
             'email' => 'professor@example.com',
             'password' => bcrypt('password'),
-            'role' => 'professor',
         ]);
+        $professor->role = 'professor';
+        $professor->save();
 
         $student = User::create([
             'name' => 'John Student',
             'email' => 'student@example.com',
             'password' => bcrypt('password'),
-            'role' => 'student',
         ]);
+        $student->role = 'student';
+        $student->save();
 
         // Create sample course
         $course = Course::create([

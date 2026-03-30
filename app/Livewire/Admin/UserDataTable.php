@@ -100,12 +100,13 @@ class UserDataTable extends Component
                 'password_confirmation' => 'required|same:password',
             ]);
 
-            User::create([
+            $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'role' => $this->userRole,
                 'password' => bcrypt($this->password),
             ]);
+            $user->role = $this->userRole;
+            $user->save();
 
             session()->flash('message', 'User created successfully!');
             $this->showCreateModal = false;
@@ -135,8 +136,9 @@ class UserDataTable extends Component
             $user->update([
                 'name' => $this->editName,
                 'email' => $this->editEmail,
-                'role' => $this->editRole,
             ]);
+            $user->role = $this->editRole;
+            $user->save();
 
             if ($this->editPassword) {
                 $this->validate([

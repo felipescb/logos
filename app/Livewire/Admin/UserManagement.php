@@ -157,9 +157,10 @@ class UserManagement extends Component
             $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'role' => $this->role,
                 'password' => Hash::make($this->password),
             ]);
+            $user->role = $this->role;
+            $user->save();
 
             if ($this->assignToCourse && $this->role !== 'admin' && $this->courseId) {
                 $course = Course::find($this->courseId);
@@ -212,8 +213,9 @@ class UserManagement extends Component
             $user->update([
                 'name' => $this->editName,
                 'email' => $this->editEmail,
-                'role' => $this->editRole,
             ]);
+            $user->role = $this->editRole;
+            $user->save();
 
             // Update password if provided
             if ($this->editPassword) {
@@ -538,26 +540,23 @@ class UserManagement extends Component
                     continue;
                 }
 
-                // Prepare user data with metadata
                 $userData = [
                     'name' => $row['name'],
                     'email' => $row['email'],
-                    'role' => $row['role'],
                     'password' => \Hash::make($row['password']),
                 ];
 
-                // Add metadata fields (filter out empty values)
                 $metadata = array_filter($row['metadata'], fn($value) => $value !== '');
-                
-                // Convert boolean values
+
                 if (isset($metadata['has_disability'])) {
                     $metadata['has_disability'] = in_array(strtolower($metadata['has_disability']), ['true', '1']);
                 }
 
-                // Merge metadata into user data
                 $userData = array_merge($userData, $metadata);
 
                 $user = User::create($userData);
+                $user->role = $row['role'];
+                $user->save();
 
                 if ($course && in_array($row['role'], ['professor','student'], true)) {
                     $course->users()->syncWithoutDetaching([
