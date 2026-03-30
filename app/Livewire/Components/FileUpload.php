@@ -17,6 +17,7 @@ class FileUpload extends Component
         'App\\Models\\Submission',
         'App\\Models\\Course',
         'App\\Models\\Module',
+        'App\\Models\\Lesson',
     ];
 
     public $files = [];
