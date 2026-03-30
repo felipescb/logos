@@ -35,10 +35,19 @@ class StudentDetail extends Component
      */
     public function mount(Course $course, User $student)
     {
+        abort_unless(
+            $course->isTeaching(auth()->user()) || auth()->user()->isAdmin(),
+            403
+        );
+
+        abort_unless(
+            $course->students()->where('users.id', $student->id)->exists(),
+            404
+        );
+
         $this->course = $course;
         $this->student = $student;
 
-        // Set accessible module IDs based on course structure and professor assignment
         if ($this->course->isModular()) {
             if (auth()->user()->isAdmin()) {
                 $this->accessibleModuleIds = $this->course->modules()->pluck('id')->all();
