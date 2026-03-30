@@ -78,7 +78,7 @@ Route::middleware([SetLocale::class])->group(function () {
     })->middleware(['auth', 'verified'])->name('dashboard');
 
     Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
-        ->middleware(['signed', 'auth'])
+        ->middleware(['auth', 'signed'])
         ->name('attachments.download');
 
     Route::middleware(['auth'])->group(function () {
