@@ -21,11 +21,11 @@ class FileAttachmentController extends Controller
 
         $normalizedPath = $fileAttachment->normalized_file_path;
 
-        if (! Storage::disk('public')->exists($normalizedPath)) {
+        if (! Storage::disk('local')->exists($normalizedPath)) {
             abort(404);
         }
 
-        $filePath = Storage::disk('public')->path($normalizedPath);
+        $filePath = Storage::disk('local')->path($normalizedPath);
 
         if (! file_exists($filePath)) {
             abort(404);

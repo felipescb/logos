@@ -146,8 +146,8 @@ class FileAttachment extends Model
     {
         static::deleting(function ($fileAttachment) {
             $path = str_replace('\\', '/', $fileAttachment->file_path);
-            if (Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
+            if (Storage::disk('local')->exists($path)) {
+                Storage::disk('local')->delete($path);
             }
         });
     }

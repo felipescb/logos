@@ -129,8 +129,8 @@ class FileUpload extends Component
             foreach ($this->files as $file) {
                 $filename = Str::random(40) . '.' . $file->getClientOriginalExtension();
                 $pathPrefix = 'attachments/' . str_replace('\\', '/', $this->attachableType);
-                $filePath = $file->storeAs($pathPrefix, $filename, 'public');
-                $filePath = str_replace('\\', '/', $filePath); // Ensure forward slashes for Linux
+                $filePath = $file->storeAs($pathPrefix, $filename, 'local');
+                $filePath = str_replace('\\', '/', $filePath);
 
                 FileAttachment::create([
                     'filename' => $filename,

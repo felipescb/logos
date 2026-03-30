@@ -34,15 +34,15 @@ class DiagnoseAttachment extends Command
             ]
         );
 
-        $exists = Storage::disk('public')->exists($attachment->file_path);
+        $exists = Storage::disk('local')->exists($attachment->file_path);
         $this->line('');
         if ($exists) {
             $this->info('✓ File exists in storage.');
-            $fullPath = Storage::disk('public')->path($attachment->file_path);
+            $fullPath = Storage::disk('local')->path($attachment->file_path);
             $this->line("  Full path: {$fullPath}");
         } else {
             $this->error('✗ File NOT found in storage.');
-            $this->line('  Expected path: storage/app/public/' . $attachment->file_path);
+            $this->line('  Expected path: storage/app/private/' . $attachment->file_path);
             $this->line('');
             $this->warn('Common causes:');
             $this->line('  - File was uploaded on a different server (e.g. local vs production)');
