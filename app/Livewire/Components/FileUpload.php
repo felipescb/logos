@@ -12,6 +12,13 @@ class FileUpload extends Component
 {
     use WithFileUploads;
 
+    private const ALLOWED_ATTACHABLE_TYPES = [
+        'App\\Models\\Assignment',
+        'App\\Models\\Submission',
+        'App\\Models\\Course',
+        'App\\Models\\Module',
+    ];
+
     public $files = [];
     public $attachments = [];
     public $attachableType;
@@ -21,8 +28,7 @@ class FileUpload extends Component
     public $maxFileSize = 10240; // 10MB in KB
     public $allowedTypes = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'gif', 'xls', 'xlsx', 'csv'];
     public $showUploadModal = false;
-    
-    // Loading states
+
     public $isUploading = false;
     public $isDeleting = false;
     public $isValidating = false;
@@ -40,12 +46,54 @@ class FileUpload extends Component
 
     public function mount($attachableType, $attachableId, $uploadedBy = null)
     {
+        abort_unless(in_array($attachableType, self::ALLOWED_ATTACHABLE_TYPES, true), 403);
+
+        $attachable = $attachableType::findOrFail($attachableId);
+        $this->authorizeAttachable($attachable);
+
         $this->attachableType = $attachableType;
         $this->attachableId = $attachableId;
         $this->uploadedBy = $uploadedBy ?? auth()->id();
-        
-        // Load existing attachments
+
         $this->loadAttachments();
+    }
+
+    protected function authorizeAttachable($attachable): void
+    {
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        $course = $this->resolveCourse($attachable);
+
+        if (! $course) {
+            abort(403);
+        }
+
+        abort_unless($course->hasAccess($user), 403);
+    }
+
+    protected function resolveCourse($attachable): ?\App\Models\Course
+    {
+        if ($attachable instanceof \App\Models\Course) {
+            return $attachable;
+        }
+
+        if ($attachable instanceof \App\Models\Module) {
+            return $attachable->course;
+        }
+
+        if ($attachable instanceof \App\Models\Assignment) {
+            return $attachable->course;
+        }
+
+        if ($attachable instanceof \App\Models\Submission) {
+            return $attachable->assignment->course ?? null;
+        }
+
+        return null;
     }
 
     /**
@@ -66,6 +114,11 @@ class FileUpload extends Component
     public function uploadFiles()
     {
         $this->validate();
+
+        abort_unless(in_array($this->attachableType, self::ALLOWED_ATTACHABLE_TYPES, true), 403);
+        $attachable = $this->attachableType::findOrFail($this->attachableId);
+        $this->authorizeAttachable($attachable);
+
         $this->isUploading = true;
         $this->uploadProgress = 0;
 
@@ -126,10 +179,15 @@ class FileUpload extends Component
         
         try {
             $attachment = FileAttachment::findOrFail($attachmentId);
-            
-            // Check if user can delete this file
-            if ($attachment->uploaded_by !== auth()->id() && !auth()->user()->isAdmin() && !auth()->user()->isProfessor()) {
-                abort(403, 'You can only delete your own files.');
+
+            abort_unless(
+                $attachment->attachable_type === $this->attachableType
+                && (int) $attachment->attachable_id === (int) $this->attachableId,
+                403
+            );
+
+            if ($attachment->uploaded_by !== auth()->id() && ! auth()->user()->isAdmin() && ! auth()->user()->isProfessor()) {
+                abort(403);
             }
 
             $attachment->delete();
