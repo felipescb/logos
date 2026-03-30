@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Course;
 use App\Models\User;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Livewire\Attributes\On;
 
 class CourseUserAssignment extends Component
 {
+    use ThrottlesActions;
+
     public Course $course;
     public $showModal = false;
     
@@ -119,6 +122,7 @@ class CourseUserAssignment extends Component
 
     public function assignUsers()
     {
+        $this->throttle(10, 60);
         try {
             $previousStudentIds = $this->course->students()->pluck('users.id')->all();
 

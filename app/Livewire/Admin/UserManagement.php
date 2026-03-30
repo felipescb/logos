@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\User;
 use App\Models\Course;
 use Livewire\Component;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UserManagement extends Component
 {
+    use ThrottlesActions;
     use WithPagination;
 
     // Component properties
@@ -137,6 +139,7 @@ class UserManagement extends Component
      */
     public function createUser()
     {
+        $this->throttle(10, 60);
         $this->isCreatingUser = true;
         
         try {
@@ -193,6 +196,7 @@ class UserManagement extends Component
      */
     public function updateUser()
     {
+        $this->throttle(10, 60);
         $this->isUpdatingUser = true;
         
         try {
@@ -243,6 +247,7 @@ class UserManagement extends Component
      */
     public function deleteUser($userId)
     {
+        $this->throttle(10, 60);
         \Log::info('deleteUser called with userId: ' . $userId);
         
         $this->isDeletingUser = true;

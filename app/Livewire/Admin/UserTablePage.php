@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\User;
 use App\Models\Course;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Hash;
 
 class UserTablePage extends Component
 {
+    use ThrottlesActions;
+
     public string $layout = 'default';
 
     // Role filtering
@@ -119,6 +122,7 @@ class UserTablePage extends Component
 
     public function createUser()
     {
+        $this->throttle(10, 60);
         $this->isCreatingUser = true;
         
         try {
@@ -166,6 +170,7 @@ class UserTablePage extends Component
 
     public function updateUser()
     {
+        $this->throttle(10, 60);
         $this->isUpdatingUser = true;
         
         try {
@@ -295,6 +300,7 @@ class UserTablePage extends Component
 
     public function createBulk()
     {
+        $this->throttle(5, 60);
         if (empty($this->bulkParsed)) {
             session()->flash('error', 'Nothing to create. Parse input first.');
             return;

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Rule;
@@ -12,6 +13,7 @@ use App\Models\User; // Added this import for User model
 
 class AvatarUpload extends Component
 {
+    use ThrottlesActions;
     use WithFileUploads;
 
     #[Rule('nullable|image|max:2048|dimensions:min_width=100,min_height=100')]
@@ -34,6 +36,7 @@ class AvatarUpload extends Component
      */
     public function uploadAvatar()
     {
+        $this->throttle(10, 60);
         // Validate the file
         $this->validate([
             'avatar' => 'required|image|max:2048|dimensions:min_width=100,min_height=100'

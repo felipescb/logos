@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -9,6 +10,7 @@ use Livewire\Attributes\Url;
 
 class UserDataTable extends Component
 {
+    use ThrottlesActions;
     use WithPagination;
 
     #[Url(as: 'q')]
@@ -89,6 +91,7 @@ class UserDataTable extends Component
 
     public function createUser()
     {
+        $this->throttle(10, 60);
         $this->isCreatingUser = true;
         
         try {
@@ -124,6 +127,7 @@ class UserDataTable extends Component
 
     public function updateUser()
     {
+        $this->throttle(10, 60);
         $this->isUpdatingUser = true;
         
         try {
@@ -168,6 +172,7 @@ class UserDataTable extends Component
 
     public function deleteUser($userId)
     {
+        $this->throttle(10, 60);
         $this->isDeletingUser = true;
         $this->deletingUserId = $userId;
         

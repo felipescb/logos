@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Student;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Assignment;
 use App\Models\Submission;
 use Livewire\Component;
@@ -10,6 +11,7 @@ use Livewire\WithFileUploads;
 
 class AssignmentDetail extends Component
 {
+    use ThrottlesActions;
     use WithFileUploads;
 
     public $assignment;
@@ -57,6 +59,7 @@ class AssignmentDetail extends Component
 
     public function submitAssignment()
     {
+        $this->throttle(5, 60);
         // Validate that either content or files are provided
         $this->validate([
             'content' => 'nullable|string',

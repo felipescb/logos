@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Announcement;
 use App\Models\Course;
 use Livewire\Component;
@@ -10,6 +11,7 @@ use Livewire\WithPagination;
 
 class AnnouncementManagement extends Component
 {
+    use ThrottlesActions;
     use WithPagination;
 
     public Course $course;
@@ -70,6 +72,7 @@ class AnnouncementManagement extends Component
 
     public function createAnnouncement()
     {
+        $this->throttle(10, 60);
         $this->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
