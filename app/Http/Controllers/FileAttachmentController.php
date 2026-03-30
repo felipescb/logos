@@ -76,6 +76,10 @@ class FileAttachmentController extends Controller
             return $this->isAuthorizedForModule($user, $attachable);
         }
 
+        if ($attachable instanceof \App\Models\Lesson) {
+            return $this->isAuthorizedForLesson($user, $attachable);
+        }
+
         return false;
     }
 
@@ -125,6 +129,18 @@ class FileAttachmentController extends Controller
     protected function isAuthorizedForModule($user, \App\Models\Module $module): bool
     {
         $course = $module->course;
+
+        if (! $course) {
+            return false;
+        }
+
+        return $course->hasAccess($user);
+    }
+
+    protected function isAuthorizedForLesson($user, \App\Models\Lesson $lesson): bool
+    {
+        // For modular courses, lesson->course_id may be null; resolve via module
+        $course = $lesson->course ?? $lesson->module?->course ?? null;
 
         if (! $course) {
             return false;
