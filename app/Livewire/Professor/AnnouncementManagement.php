@@ -37,6 +37,11 @@ class AnnouncementManagement extends Component
 
     public function mount(Course $course)
     {
+        abort_unless(
+            $course->isTeaching(auth()->user()) || $course->hasAdminAccess(auth()->user()),
+            403
+        );
+
         $this->course = $course;
     }
 
