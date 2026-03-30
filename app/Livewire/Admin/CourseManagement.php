@@ -20,7 +20,8 @@ class CourseManagement extends Component
 
     public function mount(Course $course)
     {
-        \Log::info('CourseManagement component mounted with course: ' . $course->id);
+        abort_unless(auth()->user()->isAdmin(), 403);
+
         $this->course = $course;
         $this->lessonOrder = $this->course->lessons()->count() + 1;
         // Initialize settings form fields
