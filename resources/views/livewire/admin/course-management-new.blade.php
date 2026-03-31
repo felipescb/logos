@@ -527,6 +527,26 @@
                                         <div class="flex-1">
                                             <h4 class="font-bold text-[#2a2320]">{{ $assignment->title }}</h4>
                                             <p class="text-sm text-gray-500 mt-1">{{ Str::limit($assignment->description, 100) }}</p>
+                                            @php
+                                                $assignmentCreator = $assignment->responsible_teacher ?? $assignment->responsibleTeacher;
+                                            @endphp
+                                            <div class="mt-2 inline-flex items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2">
+                                                @if($assignmentCreator)
+                                                    <x-avatar :user="$assignmentCreator" size="md" class="shrink-0 ring-2 ring-indigo-200" />
+                                                    <div class="min-w-0">
+                                                        <div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">{{ __('admin.by') }}</div>
+                                                        <div class="truncate text-sm font-semibold text-indigo-900">{{ $assignmentCreator->name }}</div>
+                                                    </div>
+                                                @else
+                                                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-200 text-indigo-700">
+                                                        <flux:icon name="user" class="h-5 w-5" />
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">{{ __('admin.by') }}</div>
+                                                        <div class="truncate text-sm font-semibold text-indigo-900">{{ __('admin.unknown_user') }}</div>
+                                                    </div>
+                                                @endif
+                                            </div>
                                             <div class="flex items-center mt-2 space-x-4 text-xs text-gray-400">
                                                 @if($assignment->due_date)
                                                     <span class="inline-flex items-center gap-1 bg-[#f8c34f]/20 text-[#2a2320] px-2 py-0.5 rounded-full font-medium">
@@ -539,13 +559,13 @@
                                         </div>
                                         <div class="flex space-x-2 ml-4">
                                             <button wire:click="showAssignmentFiles({{ $assignment->id }})" class="text-[#f8c34f] hover:text-[#e5b23e] cursor-pointer" title="{{ __('admin.manage_files') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path></svg>
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path></svg>
                                             </button>
                                             <button wire:click="showEditAssignment({{ $assignment->id }})" class="text-[#f0552a] hover:text-[#d43e20] cursor-pointer">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                             </button>
                                             <button wire:click="deleteAssignment({{ $assignment->id }})" class="text-red-500 hover:text-red-700 cursor-pointer" onclick="return confirm('{{ __('admin.delete_confirmation_assignment') }}')">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                             </button>
                                         </div>
                                     </div>
