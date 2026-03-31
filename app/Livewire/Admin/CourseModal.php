@@ -72,15 +72,6 @@ class CourseModal extends Component
         $this->resetForm();
         $this->resetEditForm(); // Clear edit form data and validation
         $this->showModal = true;
-        
-        // Debug: Log component state
-        \Log::info('CourseModal showCreate called', [
-            'modalType' => $this->modalType,
-            'showModal' => $this->showModal,
-            'name' => $this->name,
-            'description' => $this->description,
-            'image' => $this->image
-        ]);
     }
 
     /**
@@ -125,13 +116,6 @@ class CourseModal extends Component
      */
     public function createCourse()
     {
-        // Debug: Log current form values
-        \Log::info('Create form values:', [
-            'name' => $this->name,
-            'description' => $this->description,
-            'image' => $this->image ? 'File selected' : 'No file'
-        ]);
-
         $this->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -144,19 +128,14 @@ class CourseModal extends Component
         $imagePath = null;
         if ($this->image) {
             $imagePath = $this->image->store('courses', 'public');
-            \Log::info('Image uploaded to: ' . $imagePath);
         }
 
-        $courseData = [
+        $course = Course::create([
             'name' => $this->name,
             'description' => $this->description,
             'image' => $imagePath,
             'structure' => $this->structure ?? 'single',
-        ];
-
-        \Log::info('Creating course with data:', $courseData);
-
-        $course = Course::create($courseData);
+        ]);
 
         if ($this->structure === 'modular' && !empty($this->professorIds)) {
             $syncData = collect($this->professorIds)->mapWithKeys(fn ($id) => [$id => ['role' => 'professor']])->toArray();
@@ -172,8 +151,6 @@ class CourseModal extends Component
             ]);
         }
 
-        \Log::info('Course created with ID: ' . $course->id . ', Image: ' . $course->image);
-
         $this->showModal = false;
         $this->resetForm();
         
@@ -188,15 +165,6 @@ class CourseModal extends Component
      */
     public function updateCourse()
     {
-        // Debug: Log current form values
-        \Log::info('Update form values:', [
-            'editName' => $this->editName,
-            'editDescription' => $this->editDescription,
-            'editImage' => $this->editImage ? 'File selected' : 'No file',
-            'editingCourseId' => $this->editingCourseId
-        ]);
-
-        // Validate edit form fields specifically
         $this->validate([
             'editName' => 'required|string|max:255',
             'editDescription' => 'nullable|string',
@@ -209,14 +177,10 @@ class CourseModal extends Component
         $imagePath = $course->image; // Keep existing image by default
         
         if ($this->editImage) {
-            \Log::info('Updating image for course: ' . $course->id);
-            // Delete old image if it exists
             if ($course->image && \Storage::disk('public')->exists($course->image)) {
                 \Storage::disk('public')->delete($course->image);
-                \Log::info('Old image deleted: ' . $course->image);
             }
             $imagePath = $this->editImage->store('courses', 'public');
-            \Log::info('New image uploaded to: ' . $imagePath);
         }
 
         $updateData = [
@@ -226,11 +190,7 @@ class CourseModal extends Component
             'structure' => $this->editStructure ?? 'single',
         ];
 
-        \Log::info('Updating course with data:', $updateData);
-
         $course->update($updateData);
-
-        \Log::info('Course updated, new image: ' . $course->fresh()->image);
 
         $this->showModal = false;
         $this->resetEditForm();

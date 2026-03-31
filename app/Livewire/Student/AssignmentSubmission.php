@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Student;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Assignment;
 use App\Models\Submission;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Livewire\Attributes\Rule;
 
 class AssignmentSubmission extends Component
 {
+    use ThrottlesActions;
+
     // Component properties
     public $assignment;
     public $submission = null;
@@ -75,6 +78,7 @@ class AssignmentSubmission extends Component
      */
     public function submitAssignment()
     {
+        $this->throttle(5, 60);
         $this->isSubmitting = true;
         $this->isValidating = true;
 

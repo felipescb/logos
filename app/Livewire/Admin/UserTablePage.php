@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\User;
 use App\Models\Course;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Hash;
 
 class UserTablePage extends Component
 {
+    use ThrottlesActions;
+
     public string $layout = 'default';
 
     // Role filtering
@@ -119,6 +122,7 @@ class UserTablePage extends Component
 
     public function createUser()
     {
+        $this->throttle(10, 60);
         $this->isCreatingUser = true;
         
         try {
@@ -134,9 +138,10 @@ class UserTablePage extends Component
             $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'role' => $this->role,
                 'password' => Hash::make($this->password),
             ]);
+            $user->role = $this->role;
+            $user->save();
 
             // Assign user to course if checkbox is checked and course is selected
             if ($this->assignToCourse && $this->courseId && in_array($this->role, ['student', 'professor'], true)) {
@@ -156,7 +161,8 @@ class UserTablePage extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while creating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isCreatingUser = false;
         }
@@ -164,6 +170,7 @@ class UserTablePage extends Component
 
     public function updateUser()
     {
+        $this->throttle(10, 60);
         $this->isUpdatingUser = true;
         
         try {
@@ -177,8 +184,9 @@ class UserTablePage extends Component
             $user->update([
                 'name' => $this->editName,
                 'email' => $this->editEmail,
-                'role' => $this->editRole,
             ]);
+            $user->role = $this->editRole;
+            $user->save();
 
             if ($this->editPassword) {
                 $this->validate([
@@ -199,7 +207,8 @@ class UserTablePage extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while updating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isUpdatingUser = false;
         }
@@ -291,6 +300,7 @@ class UserTablePage extends Component
 
     public function createBulk()
     {
+        $this->throttle(5, 60);
         if (empty($this->bulkParsed)) {
             session()->flash('error', 'Nothing to create. Parse input first.');
             return;
@@ -310,12 +320,13 @@ class UserTablePage extends Component
                     continue;
                 }
                 
-                User::create([
+                $user = User::create([
                     'name' => $row['name'],
                     'email' => $row['email'],
-                    'role' => $row['role'],
                     'password' => Hash::make($row['password']),
                 ]);
+                $user->role = $row['role'];
+                $user->save();
             }
 
             session()->flash('message', 'Users created successfully!');

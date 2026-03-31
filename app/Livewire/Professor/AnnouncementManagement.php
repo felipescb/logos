@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Professor;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Announcement;
 use App\Models\Course;
 use Livewire\Component;
@@ -10,6 +11,7 @@ use Livewire\WithPagination;
 
 class AnnouncementManagement extends Component
 {
+    use ThrottlesActions;
     use WithPagination;
 
     public Course $course;
@@ -37,6 +39,11 @@ class AnnouncementManagement extends Component
 
     public function mount(Course $course)
     {
+        abort_unless(
+            $course->isTeaching(auth()->user()) || $course->hasAdminAccess(auth()->user()),
+            403
+        );
+
         $this->course = $course;
     }
 
@@ -72,6 +79,7 @@ class AnnouncementManagement extends Component
 
     public function createAnnouncement()
     {
+        $this->throttle(10, 60);
         $this->validate();
 
         $announcement = Announcement::create([

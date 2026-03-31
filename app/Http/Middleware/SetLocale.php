@@ -23,49 +23,18 @@ class SetLocale
             return $next($request);
         }
         
-        $originalLocale = app()->getLocale() ?? 'en';
-        
-        // Check if user has a preferred language in session
         if (Session::has('locale')) {
             App::setLocale(Session::get('locale'));
-            \Log::info('SetLocale: Set from session', ['locale' => Session::get('locale')]);
-        }
-        // Check if user has a preferred language in their profile
-        elseif (auth()->check() && auth()->user()->locale) {
+        } elseif (auth()->check() && auth()->user()->locale) {
             App::setLocale(auth()->user()->locale);
-            \Log::info('SetLocale: Set from user profile', ['locale' => auth()->user()->locale]);
-        }
-        // Check Accept-Language header - but only if it's Portuguese
-        elseif ($request->header('Accept-Language')) {
+        } elseif ($request->header('Accept-Language')) {
             $locale = $this->getLocaleFromHeader($request->header('Accept-Language'));
-            if ($locale === 'pt_BR') {
-                App::setLocale('pt_BR');
-                \Log::info('SetLocale: Set from Accept-Language header', ['locale' => 'pt_BR']);
-            } else {
-                // Default to Portuguese for all other cases
-                App::setLocale('pt_BR');
-                \Log::info('SetLocale: Defaulted to Portuguese (Accept-Language was not Portuguese)', [
-                    'accept_language' => $request->header('Accept-Language'),
-                    'parsed_locale' => $locale
-                ]);
-            }
+            App::setLocale($locale === 'pt_BR' ? 'pt_BR' : 'pt_BR');
         } else {
-            // Default to Portuguese for all users
             App::setLocale('pt_BR');
-            \Log::info('SetLocale: Defaulted to Portuguese (no Accept-Language header)');
         }
-        
-        $newLocale = app()->getLocale();
-        if ($originalLocale !== $newLocale) {
-            \Log::info('SetLocale: Locale changed', [
-                'from' => $originalLocale,
-                'to' => $newLocale,
-                'url' => $request->url()
-            ]);
-        }
-        
-        // Set Carbon's locale to match app locale
-        Carbon::setLocale($newLocale);
+
+        Carbon::setLocale(app()->getLocale());
 
         return $next($request);
     }

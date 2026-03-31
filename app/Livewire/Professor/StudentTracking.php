@@ -68,9 +68,15 @@ class StudentTracking extends Component
         $this->isLoadingCourse = true;
 
         try {
-            $this->selectedCourse = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
+            $course = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
 
-            // Set accessible module IDs based on course structure and professor assignment
+            abort_unless(
+                $course->isTeaching(auth()->user()) || auth()->user()->isAdmin(),
+                403
+            );
+
+            $this->selectedCourse = $course;
+
             if ($this->selectedCourse->isModular()) {
                 $this->accessibleModuleIds = $this->selectedCourse->modules()
                     ->where('primary_professor_id', auth()->id())
@@ -84,6 +90,8 @@ class StudentTracking extends Component
             $this->selectedStudent = null;
             $this->showStudentDetail = false;
             $this->resetPage();
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
         } catch (\Exception $e) {
             session()->flash('error', 'Course not found or access denied.');
         } finally {
@@ -99,6 +107,13 @@ class StudentTracking extends Component
         $this->isLoadingStudent = true;
 
         try {
+            abort_unless($this->selectedCourse, 403);
+
+            abort_unless(
+                $this->selectedCourse->students()->where('users.id', $studentId)->exists(),
+                404
+            );
+
             $this->selectedStudent = User::with([
                 'submissions' => function ($query) {
                     $query->whereHas('assignment', function ($q) {
@@ -119,6 +134,8 @@ class StudentTracking extends Component
             ])->findOrFail($studentId);
 
             $this->showStudentDetail = true;
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
         } catch (\Exception $e) {
             session()->flash('error', 'Student not found or access denied.');
         } finally {

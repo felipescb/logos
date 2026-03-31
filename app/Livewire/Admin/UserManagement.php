@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\User;
 use App\Models\Course;
 use Livewire\Component;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UserManagement extends Component
 {
+    use ThrottlesActions;
     use WithPagination;
 
     // Component properties
@@ -137,6 +139,7 @@ class UserManagement extends Component
      */
     public function createUser()
     {
+        $this->throttle(10, 60);
         $this->isCreatingUser = true;
         
         try {
@@ -157,9 +160,10 @@ class UserManagement extends Component
             $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'role' => $this->role,
                 'password' => Hash::make($this->password),
             ]);
+            $user->role = $this->role;
+            $user->save();
 
             if ($this->assignToCourse && $this->role !== 'admin' && $this->courseId) {
                 $course = Course::find($this->courseId);
@@ -180,15 +184,8 @@ class UserManagement extends Component
             // Re-throw validation exceptions so they show field-specific errors
             throw $e;
         } catch (\Exception $e) {
-            \Log::error('User creation failed: ' . $e->getMessage(), [
-                'exception' => $e,
-                'data' => [
-                    'name' => $this->name,
-                    'email' => $this->email,
-                    'role' => $this->role,
-                ]
-            ]);
-            session()->flash('error', 'An error occurred while creating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isCreatingUser = false;
         }
@@ -199,6 +196,7 @@ class UserManagement extends Component
      */
     public function updateUser()
     {
+        $this->throttle(10, 60);
         $this->isUpdatingUser = true;
         
         try {
@@ -212,8 +210,9 @@ class UserManagement extends Component
             $user->update([
                 'name' => $this->editName,
                 'email' => $this->editEmail,
-                'role' => $this->editRole,
             ]);
+            $user->role = $this->editRole;
+            $user->save();
 
             // Update password if provided
             if ($this->editPassword) {
@@ -236,16 +235,8 @@ class UserManagement extends Component
             // Re-throw validation exceptions so they show field-specific errors
             throw $e;
         } catch (\Exception $e) {
-            \Log::error('User update failed: ' . $e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $this->editingUserId,
-                'data' => [
-                    'name' => $this->editName,
-                    'email' => $this->editEmail,
-                    'role' => $this->editRole,
-                ]
-            ]);
-            session()->flash('error', 'An error occurred while updating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isUpdatingUser = false;
         }
@@ -256,6 +247,7 @@ class UserManagement extends Component
      */
     public function deleteUser($userId)
     {
+        $this->throttle(10, 60);
         \Log::info('deleteUser called with userId: ' . $userId);
         
         $this->isDeletingUser = true;
@@ -278,12 +270,8 @@ class UserManagement extends Component
             $this->dispatch('user-deleted');
             
         } catch (\Exception $e) {
-            \Log::error('User deletion failed: ' . $e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $userId,
-                'auth_user_id' => auth()->id()
-            ]);
-            session()->flash('error', 'An error occurred while deleting the user. Please try again.');
+            $ref = \App\Helpers\ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isDeletingUser = false;
             $this->deletingUserId = null;
@@ -538,26 +526,23 @@ class UserManagement extends Component
                     continue;
                 }
 
-                // Prepare user data with metadata
                 $userData = [
                     'name' => $row['name'],
                     'email' => $row['email'],
-                    'role' => $row['role'],
                     'password' => \Hash::make($row['password']),
                 ];
 
-                // Add metadata fields (filter out empty values)
                 $metadata = array_filter($row['metadata'], fn($value) => $value !== '');
-                
-                // Convert boolean values
+
                 if (isset($metadata['has_disability'])) {
                     $metadata['has_disability'] = in_array(strtolower($metadata['has_disability']), ['true', '1']);
                 }
 
-                // Merge metadata into user data
                 $userData = array_merge($userData, $metadata);
 
                 $user = User::create($userData);
+                $user->role = $row['role'];
+                $user->save();
 
                 if ($course && in_array($row['role'], ['professor','student'], true)) {
                     $course->users()->syncWithoutDetaching([

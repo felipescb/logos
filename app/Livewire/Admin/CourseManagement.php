@@ -20,7 +20,8 @@ class CourseManagement extends Component
 
     public function mount(Course $course)
     {
-        \Log::info('CourseManagement component mounted with course: ' . $course->id);
+        abort_unless(auth()->user()->isAdmin(), 403);
+
         $this->course = $course;
         $this->lessonOrder = $this->course->lessons()->count() + 1;
         // Initialize settings form fields
@@ -306,31 +307,14 @@ class CourseManagement extends Component
      */
     public function saveModule()
     {
-        // Debug: Log module creation attempt
-        \Log::info('Module creation attempt', [
-            'title' => $this->moduleTitle,
-            'description' => $this->moduleDescription,
-            'order' => $this->moduleOrder,
-            'professor_id' => $this->modulePrimaryProfessorId,
-            'image' => $this->moduleImage ? 'File selected' : 'No file',
-            'editing_module_id' => $this->editingModuleId
+        $this->validate([
+            'moduleTitle' => 'required|string|max:255',
+            'moduleDescription' => 'nullable|string',
+            'moduleOrder' => 'required|integer|min:1',
+            'modulePrimaryProfessorId' => 'required|exists:users,id',
+            'moduleImage' => 'nullable|image|max:4096',
         ]);
 
-        try {
-            $this->validate([
-                'moduleTitle' => 'required|string|max:255',
-                'moduleDescription' => 'nullable|string',
-                'moduleOrder' => 'required|integer|min:1',
-                'modulePrimaryProfessorId' => 'required|exists:users,id',
-                'moduleImage' => 'nullable|image|max:4096',
-            ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            // Log validation errors for debugging
-            \Log::error('Module validation failed', ['errors' => $e->errors()]);
-            throw $e;
-        }
-
-        // Ensure selected user is a professor in this course
         if ($this->modulePrimaryProfessorId && !$this->course->professors()->where('users.id', $this->modulePrimaryProfessorId)->exists()) {
             $this->addError('modulePrimaryProfessorId', __('admin.selected_user_not_course_professor') ?? 'Selected user is not a professor in this course.');
             return;
@@ -339,106 +323,52 @@ class CourseManagement extends Component
         try {
             if ($this->editingModuleId) {
                 $module = Module::where('course_id', $this->course->id)->findOrFail($this->editingModuleId);
-                $oldImagePath = $module->image;
                 $imagePath = $module->image;
-                
-                \Log::info('Module update attempt', [
-                    'module_id' => $this->editingModuleId,
-                    'old_image_path' => $oldImagePath,
-                    'new_image_provided' => $this->moduleImage ? 'Yes' : 'No'
-                ]);
-                
+
                 if ($this->moduleImage) {
-                    \Log::info('New image details', [
-                        'file_name' => $this->moduleImage->getClientOriginalName(),
-                        'file_size' => $this->moduleImage->getSize(),
-                        'mime_type' => $this->moduleImage->getMimeType()
-                    ]);
-                    
-                    // Delete old image if it exists
                     if ($module->image && \Storage::disk('public')->exists($module->image)) {
                         \Storage::disk('public')->delete($module->image);
-                        \Log::info('Old image deleted', ['path' => $module->image]);
                     }
-                    
                     $imagePath = $this->moduleImage->store('modules', 'public');
-                    \Log::info('New image uploaded', ['path' => $imagePath]);
-                } else {
-                    \Log::info('No new image provided, keeping existing', ['existing_path' => $imagePath]);
                 }
-                
-                $updateData = [
+
+                $module->update([
                     'title' => $this->moduleTitle,
                     'description' => $this->moduleDescription,
                     'order' => $this->moduleOrder,
                     'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
                     'image' => $imagePath,
-                ];
-                
-                \Log::info('Updating module with data', $updateData);
-                
-                $module->update($updateData);
-                
-                \Log::info('Module updated successfully', [
-                    'module_id' => $module->id,
-                    'new_image_path' => $module->fresh()->image,
-                    'image_url' => $module->fresh()->image_url
                 ]);
+
                 if ($this->modulePrimaryProfessorId) {
                     $module->professors()->syncWithoutDetaching([$this->modulePrimaryProfessorId => ['role' => 'professor']]);
                 }
             } else {
                 $imagePath = null;
                 if ($this->moduleImage) {
-                    \Log::info('Attempting to upload module image', [
-                        'file_name' => $this->moduleImage->getClientOriginalName(),
-                        'file_size' => $this->moduleImage->getSize(),
-                        'mime_type' => $this->moduleImage->getMimeType()
-                    ]);
                     $imagePath = $this->moduleImage->store('modules', 'public');
-                    \Log::info('Module image uploaded successfully', ['path' => $imagePath]);
-                } else {
-                    \Log::info('No module image provided for creation');
                 }
-                
-                $moduleData = [
+
+                $this->course->modules()->create([
                     'title' => $this->moduleTitle,
                     'description' => $this->moduleDescription,
                     'order' => $this->moduleOrder,
                     'primary_professor_id' => $this->modulePrimaryProfessorId ?: null,
                     'image' => $imagePath,
-                ];
-                
-                \Log::info('Creating module with data:', $moduleData);
-                
-                $module = $this->course->modules()->create($moduleData);
-                
-                \Log::info('Module created successfully', [
-                    'module_id' => $module->id,
-                    'image_path' => $module->image
                 ]);
             }
         } catch (\Exception $e) {
-            \Log::error('Module save failed', ['error' => $e->getMessage()]);
-            $this->addError('general', 'An error occurred while saving the module. Please try again.');
+            \Log::error('Module save failed', ['course_id' => $this->course->id, 'error' => $e->getMessage()]);
+            $this->addError('general', __('admin.error_saving_module') ?? 'An error occurred while saving the module. Please try again.');
             return;
         }
 
         $this->showModuleModal = false;
         $this->resetModuleForm();
-        
-        // Clear any cached data
+
         $this->course->refresh();
-        $this->course->load('modules'); // Ensure modules are reloaded
-        
-        // Clear view cache to ensure fresh data
-        \Artisan::call('view:clear');
-        
-        \Log::info('Module modal closed and form reset', [
-            'editing_module_id' => $this->editingModuleId,
-            'course_refreshed' => true,
-            'view_cache_cleared' => true
-        ]);
+        $this->course->load('modules');
+
         session()->flash('message', $this->editingModuleId ? __('admin.module_updated_successfully') : __('admin.module_created_successfully'));
     }
 
@@ -515,10 +445,8 @@ class CourseManagement extends Component
             throw $e;
         } catch (\Exception $e) {
             \Log::error('Assignment save failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'assignment_title' => $this->assignmentTitle ?? null,
                 'course_id' => $this->course->id ?? null,
+                'error' => $e->getMessage(),
             ]);
             $this->addError('general', __('admin.assignment_save_error') ?? 'An error occurred while saving the assignment. Please try again.');
         }

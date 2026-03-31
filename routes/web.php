@@ -12,17 +12,6 @@ Route::middleware([SetLocale::class])->group(function () {
     // Language switching route
     Route::get('language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 
-    // Debug route to check current locale
-    Route::get('debug/locale', function () {
-        return response()->json([
-            'current_locale' => app()->getLocale(),
-            'fallback_locale' => config('app.fallback_locale'),
-            'session_locale' => session('locale'),
-            'user_locale' => auth()->check() ? auth()->user()->locale : 'not authenticated',
-            'accept_language' => request()->header('Accept-Language'),
-        ]);
-    })->name('debug.locale');
-
     // Public home page
     Route::get('/', function () {
         return view('welcome', ['title' => __('auth.home')]);
@@ -93,28 +82,9 @@ Route::middleware([SetLocale::class])->group(function () {
         return view('dashboard');
     })->middleware(['auth', 'verified'])->name('dashboard');
 
-    // Attachment download - signed URL (no auth required, works in new tabs; URL generated only when user has access)
     Route::get('/attachments/{fileAttachment}/download', [FileAttachmentController::class, 'download'])
-        ->middleware('signed')
+        ->middleware(['auth', 'signed'])
         ->name('attachments.download');
-
-    // Debug: verify attachment from web context (remove after fixing)
-    Route::get('/attachments/{id}/debug', function (int $id) {
-        $a = \App\Models\FileAttachment::find($id);
-        if (! $a) {
-            return response()->json(['error' => 'Attachment not found in DB'], 404);
-        }
-        $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists($a->file_path);
-        $fullPath = \Illuminate\Support\Facades\Storage::disk('public')->path($a->file_path);
-
-        return response()->json([
-            'id' => $a->id,
-            'file_path' => $a->file_path,
-            'full_path' => $fullPath,
-            'storage_exists' => $exists,
-            'file_exists' => file_exists($fullPath),
-        ]);
-    })->name('attachments.debug');
 
     Route::middleware(['auth'])->group(function () {
         Route::redirect('settings', '/settings/profile');
@@ -174,25 +144,6 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('admin.notification-log');
             })->name('notification-log.old');
 
-            // Test route for debugging
-            Route::get('/test', function () {
-                return 'Admin test route working!';
-            })->name('test');
-
-            // Debug route to check user info
-            Route::get('/debug', function () {
-                $user = auth()->user();
-
-                return response()->json([
-                    'user_id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'is_admin' => $user->isAdmin(),
-                    'locale' => $user->locale ?? 'not set',
-                ]);
-            })->name('debug');
-
             Route::get('/users', function () {
                 return view('admin.users-new');
             })->name('users');
@@ -211,13 +162,7 @@ Route::middleware([SetLocale::class])->group(function () {
             })->name('courses.old');
 
             Route::get('/course/{course:slug}', function (App\Models\Course $course) {
-                \Log::info('Admin course route accessed with course: '.$course->id.' - '.$course->name);
-                try {
-                    return view('admin.course-management-new', compact('course'));
-                } catch (\Exception $e) {
-                    \Log::error('Error rendering admin course view: '.$e->getMessage());
-                    throw $e;
-                }
+                return view('admin.course-management-new', compact('course'));
             })->name('course.management');
 
             Route::get('/course/{course:slug}/old', function (App\Models\Course $course) {
@@ -232,15 +177,6 @@ Route::middleware([SetLocale::class])->group(function () {
 
                 return view('admin.course-student-detail', compact('course', 'student'));
             })->name('course.student.detail');
-
-            // Debug route to check courses
-            Route::get('/debug/courses', function () {
-                $courses = \App\Models\Course::all(['id', 'name']);
-
-                return response()->json($courses);
-            })->name('admin.debug.courses');
-
-            // Announcements management (removed - now course-specific)
         });
 
         // Student routes

@@ -35,10 +35,19 @@ class StudentDetail extends Component
      */
     public function mount(Course $course, User $student)
     {
+        abort_unless(
+            $course->isTeaching(auth()->user()) || auth()->user()->isAdmin(),
+            403
+        );
+
+        abort_unless(
+            $course->students()->where('users.id', $student->id)->exists(),
+            404
+        );
+
         $this->course = $course;
         $this->student = $student;
 
-        // Set accessible module IDs based on course structure and professor assignment
         if ($this->course->isModular()) {
             if (auth()->user()->isAdmin()) {
                 $this->accessibleModuleIds = $this->course->modules()->pluck('id')->all();
@@ -215,7 +224,8 @@ class StudentDetail extends Component
             session()->flash('message', __('professor.grade_saved_successfully'));
             $this->closeGradingModal();
         } catch (\Exception $e) {
-            session()->flash('error', __('professor.error_saving_grade').': '.$e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('Error saving grade', $e, ['submission_id' => $this->selectedSubmission->id ?? null]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isGrading = false;
         }

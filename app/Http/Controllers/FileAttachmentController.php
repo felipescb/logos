@@ -9,117 +9,144 @@ class FileAttachmentController extends Controller
 {
     /**
      * Download or display a file attachment.
-     * Uses signed URLs - no auth required (signature proves access was granted).
+     * Requires both a valid signed URL and an authenticated, authorized user.
      */
     public function download(FileAttachment $fileAttachment)
     {
-        // Normalize path: DB may have backslashes (App\Models\Assignment) but Linux uses forward slashes
+        $user = auth()->user();
+
+        if (! $this->isAuthorized($user, $fileAttachment)) {
+            abort(403);
+        }
+
         $normalizedPath = $fileAttachment->normalized_file_path;
 
-        $storageExists = Storage::disk('public')->exists($normalizedPath);
-        $filePath = Storage::disk('public')->path($normalizedPath);
-        $diskExists = file_exists($filePath);
+        $disk = Storage::disk('local')->exists($normalizedPath) ? 'local' : 'public';
 
-        if (!$storageExists) {
-            abort(404, 'File not found');
+        if (! Storage::disk($disk)->exists($normalizedPath)) {
+            abort(404);
         }
 
-        if (!$diskExists) {
-            abort(404, 'File not found on disk');
-        }
+        $filePath = Storage::disk($disk)->path($normalizedPath);
 
-        // Return file response with proper headers
-        // Using 'inline' so files open in browser, change to 'attachment' to force download
         $filename = $fileAttachment->original_filename;
-        
-        // Properly handle filename for Content-Disposition header
-        // Use both ASCII and UTF-8 encoded filename for better browser compatibility
+
         $asciiFilename = preg_replace('/[^\x20-\x7E]/', '_', $filename);
         if (empty($asciiFilename)) {
             $asciiFilename = 'file';
         }
-        
-        // Build Content-Disposition header with both ASCII and UTF-8 versions
+
         $disposition = 'inline; filename="' . addcslashes($asciiFilename, '"\\') . '"';
         if ($filename !== $asciiFilename) {
-            // Add UTF-8 encoded filename for browsers that support it
             $utf8Filename = rawurlencode($filename);
             $disposition .= '; filename*=UTF-8\'\'' . $utf8Filename;
         }
-        
+
         return response()->file($filePath, [
             'Content-Type' => $fileAttachment->mime_type,
             'Content-Disposition' => $disposition,
         ]);
     }
 
-    /**
-     * Check if user is authorized to access the file
-     */
     protected function isAuthorized($user, FileAttachment $fileAttachment): bool
     {
-        // Admins can access all files
         if ($user->isAdmin()) {
             return true;
         }
 
-        // Get the attachable model (Assignment or Submission)
         $attachable = $fileAttachment->attachable;
 
-        if (!$attachable) {
+        if (! $attachable) {
             return false;
         }
 
-        // Handle Assignment attachments
         if ($attachable instanceof \App\Models\Assignment) {
-            $assignment = $attachable;
-            $course = $assignment->course;
-
-            if (!$course) {
-                return false;
-            }
-
-            // Check if user is enrolled as a student
-            if ($user->isStudent() && $course->isEnrolled($user)) {
-                return true;
-            }
-
-            // Check if user is a professor teaching the course
-            if ($user->isProfessor() && $course->isTeaching($user)) {
-                return true;
-            }
-
-            return false;
+            return $this->isAuthorizedForAssignment($user, $attachable);
         }
 
-        // Handle Submission attachments
         if ($attachable instanceof \App\Models\Submission) {
-            $submission = $attachable;
-            $assignment = $submission->assignment;
-            $course = $assignment->course ?? null;
+            return $this->isAuthorizedForSubmission($user, $attachable);
+        }
 
-            if (!$course) {
-                return false;
-            }
+        if ($attachable instanceof \App\Models\Course) {
+            return $this->isAuthorizedForCourse($user, $attachable);
+        }
 
-            // Student can access their own submission files
-            if ($user->isStudent() && $submission->user_id === $user->id) {
-                return true;
-            }
+        if ($attachable instanceof \App\Models\Module) {
+            return $this->isAuthorizedForModule($user, $attachable);
+        }
 
-            // Student enrolled in course can access other students' submission files (for peer review, etc.)
-            // Actually, let's restrict this - students should only see their own submissions
-            // But professors need to see all submissions in their courses
-
-            // Professor teaching the course can access submission files
-            if ($user->isProfessor() && $course->isTeaching($user)) {
-                return true;
-            }
-
-            return false;
+        if ($attachable instanceof \App\Models\Lesson) {
+            return $this->isAuthorizedForLesson($user, $attachable);
         }
 
         return false;
+    }
+
+    protected function isAuthorizedForAssignment($user, \App\Models\Assignment $assignment): bool
+    {
+        $course = $assignment->course;
+
+        if (! $course) {
+            return false;
+        }
+
+        if ($user->isStudent() && $course->isEnrolled($user)) {
+            return true;
+        }
+
+        if ($user->isProfessor() && $course->isTeaching($user)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    protected function isAuthorizedForSubmission($user, \App\Models\Submission $submission): bool
+    {
+        $course = $submission->assignment->course ?? null;
+
+        if (! $course) {
+            return false;
+        }
+
+        if ($user->isStudent() && $submission->user_id === $user->id) {
+            return true;
+        }
+
+        if ($user->isProfessor() && $course->isTeaching($user)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    protected function isAuthorizedForCourse($user, \App\Models\Course $course): bool
+    {
+        return $course->hasAccess($user);
+    }
+
+    protected function isAuthorizedForModule($user, \App\Models\Module $module): bool
+    {
+        $course = $module->course;
+
+        if (! $course) {
+            return false;
+        }
+
+        return $course->hasAccess($user);
+    }
+
+    protected function isAuthorizedForLesson($user, \App\Models\Lesson $lesson): bool
+    {
+        // For modular courses, lesson->course_id may be null; resolve via module
+        $course = $lesson->course ?? $lesson->module?->course ?? null;
+
+        if (! $course) {
+            return false;
+        }
+
+        return $course->hasAccess($user);
     }
 }
 

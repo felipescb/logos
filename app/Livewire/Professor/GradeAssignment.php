@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Professor;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Submission;
 use Livewire\Component;
 use Livewire\Attributes\Rule;
 
 class GradeAssignment extends Component
 {
+    use ThrottlesActions;
+
     // Component properties
     public $submission;
     public $showModal = false;
@@ -51,6 +54,7 @@ class GradeAssignment extends Component
      */
     public function saveGrade()
     {
+        $this->throttle(30, 60);
         $this->validate();
 
         // Verify grade doesn't exceed max grade

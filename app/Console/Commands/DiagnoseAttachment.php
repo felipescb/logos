@@ -34,15 +34,20 @@ class DiagnoseAttachment extends Command
             ]
         );
 
-        $exists = Storage::disk('public')->exists($attachment->file_path);
+        $disk = Storage::disk('local')->exists($attachment->file_path) ? 'local'
+            : (Storage::disk('public')->exists($attachment->file_path) ? 'public' : null);
+
         $this->line('');
-        if ($exists) {
-            $this->info('✓ File exists in storage.');
-            $fullPath = Storage::disk('public')->path($attachment->file_path);
+        if ($disk) {
+            $this->info("✓ File exists on '{$disk}' disk.");
+            $fullPath = Storage::disk($disk)->path($attachment->file_path);
             $this->line("  Full path: {$fullPath}");
+            if ($disk === 'public') {
+                $this->warn('  File is on the public disk — run php artisan attachments:migrate-to-private');
+            }
         } else {
-            $this->error('✗ File NOT found in storage.');
-            $this->line('  Expected path: storage/app/public/' . $attachment->file_path);
+            $this->error('✗ File NOT found on local or public disk.');
+            $this->line('  Expected path: storage/app/private/' . $attachment->file_path);
             $this->line('');
             $this->warn('Common causes:');
             $this->line('  - File was uploaded on a different server (e.g. local vs production)');

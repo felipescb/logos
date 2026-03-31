@@ -29,10 +29,19 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role' => 'student',
             'locale' => 'pt_BR',
             'avatar' => null,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            if ($user->role === null) {
+                $user->role = 'student';
+                $user->save();
+            }
+        });
     }
 
     /**
@@ -43,5 +52,29 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            $user->role = 'admin';
+            $user->save();
+        });
+    }
+
+    public function professor(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            $user->role = 'professor';
+            $user->save();
+        });
+    }
+
+    public function student(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            $user->role = 'student';
+            $user->save();
+        });
     }
 }

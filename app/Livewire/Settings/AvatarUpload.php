@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Rule;
@@ -12,6 +13,7 @@ use App\Models\User; // Added this import for User model
 
 class AvatarUpload extends Component
 {
+    use ThrottlesActions;
     use WithFileUploads;
 
     #[Rule('nullable|image|max:2048|dimensions:min_width=100,min_height=100')]
@@ -34,6 +36,7 @@ class AvatarUpload extends Component
      */
     public function uploadAvatar()
     {
+        $this->throttle(10, 60);
         // Validate the file
         $this->validate([
             'avatar' => 'required|image|max:2048|dimensions:min_width=100,min_height=100'
@@ -48,37 +51,18 @@ class AvatarUpload extends Component
 
         try {
             $user = Auth::user();
-            
-            // Debug: Log the current state
-            \Log::info('Avatar upload started', [
-                'user_id' => $user->id,
-                'current_avatar' => $user->avatar,
-                'new_file' => $this->avatar->getClientOriginalName()
-            ]);
-            
-            // Delete old avatar if exists
+
             if ($user->avatar) {
                 Storage::disk('public')->delete($user->avatar);
             }
 
             // Generate unique filename
             $filename = 'avatars/' . Str::uuid() . '.' . $this->avatar->getClientOriginalExtension();
-            
-            // Store the new avatar
             $path = $this->avatar->storeAs('', $filename, 'public');
-            
-            \Log::info('New avatar stored', ['path' => $path]);
-            
-            // Update user record
+
             $user->update(['avatar' => $path]);
-            
-            // Refresh the user model to get updated data
             $user->refresh();
-            
-            // Refresh the authenticated user data
             Auth::setUser($user);
-            
-            \Log::info('User updated successfully', ['new_avatar' => $user->avatar]);
             
             $this->dispatch('avatar-updated');
             $this->dispatch('profile-updated', name: $user->name);
@@ -98,14 +82,10 @@ class AvatarUpload extends Component
             $this->currentUserAvatar = $user->avatar;
             
         } catch (\Illuminate\Validation\ValidationException $e) {
-            \Log::error('Avatar validation failed', ['errors' => $e->errors()]);
             session()->flash('error', 'Please select a valid image file (PNG, JPG, GIF) under 2MB with minimum dimensions of 100x100 pixels.');
         } catch (\Exception $e) {
-            \Log::error('Avatar upload failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            session()->flash('error', 'Failed to upload avatar: ' . $e->getMessage());
+            \Log::error('Avatar upload failed', ['error' => $e->getMessage()]);
+            session()->flash('error', __('settings.avatar_upload_failed'));
         } finally {
             $this->isUploading = false;
         }

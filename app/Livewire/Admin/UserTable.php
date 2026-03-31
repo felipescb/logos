@@ -172,12 +172,8 @@ final class UserTable extends PowerGridComponent
             $this->dispatch('pg:eventRefresh-UserTable');
             
         } catch (\Exception $e) {
-            \Log::error('User deletion failed in PowerGrid: ' . $e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $userId,
-                'auth_user_id' => auth()->id()
-            ]);
-            session()->flash('error', 'An error occurred while deleting the user. Please try again.');
+            $ref = \App\Helpers\ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         }
     }
 
@@ -203,12 +199,8 @@ final class UserTable extends PowerGridComponent
             $this->dispatch('pg:eventRefresh-UserTable');
             
         } catch (\Exception $e) {
-            \Log::error('User restoration failed in PowerGrid: ' . $e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $userId,
-                'auth_user_id' => auth()->id()
-            ]);
-            session()->flash('error', 'An error occurred while restoring the user. Please try again.');
+            $ref = \App\Helpers\ErrorReference::log('User restoration failed', $e, ['user_id' => $userId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         }
     }
 

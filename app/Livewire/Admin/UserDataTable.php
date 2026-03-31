@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -9,6 +10,7 @@ use Livewire\Attributes\Url;
 
 class UserDataTable extends Component
 {
+    use ThrottlesActions;
     use WithPagination;
 
     #[Url(as: 'q')]
@@ -89,6 +91,7 @@ class UserDataTable extends Component
 
     public function createUser()
     {
+        $this->throttle(10, 60);
         $this->isCreatingUser = true;
         
         try {
@@ -100,12 +103,13 @@ class UserDataTable extends Component
                 'password_confirmation' => 'required|same:password',
             ]);
 
-            User::create([
+            $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'role' => $this->userRole,
                 'password' => bcrypt($this->password),
             ]);
+            $user->role = $this->userRole;
+            $user->save();
 
             session()->flash('message', 'User created successfully!');
             $this->showCreateModal = false;
@@ -114,7 +118,8 @@ class UserDataTable extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while creating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isCreatingUser = false;
         }
@@ -122,6 +127,7 @@ class UserDataTable extends Component
 
     public function updateUser()
     {
+        $this->throttle(10, 60);
         $this->isUpdatingUser = true;
         
         try {
@@ -135,8 +141,9 @@ class UserDataTable extends Component
             $user->update([
                 'name' => $this->editName,
                 'email' => $this->editEmail,
-                'role' => $this->editRole,
             ]);
+            $user->role = $this->editRole;
+            $user->save();
 
             if ($this->editPassword) {
                 $this->validate([
@@ -156,7 +163,8 @@ class UserDataTable extends Component
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while updating the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isUpdatingUser = false;
         }
@@ -164,6 +172,7 @@ class UserDataTable extends Component
 
     public function deleteUser($userId)
     {
+        $this->throttle(10, 60);
         $this->isDeletingUser = true;
         $this->deletingUserId = $userId;
         
@@ -179,7 +188,8 @@ class UserDataTable extends Component
             session()->flash('message', 'User deleted successfully!');
             
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while deleting the user: ' . $e->getMessage());
+            $ref = \App\Helpers\ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
+            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isDeletingUser = false;
             $this->deletingUserId = null;

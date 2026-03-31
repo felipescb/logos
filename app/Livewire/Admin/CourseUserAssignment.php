@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Course;
 use App\Models\User;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Livewire\Attributes\On;
 
 class CourseUserAssignment extends Component
 {
+    use ThrottlesActions;
+
     public Course $course;
     public $showModal = false;
     
@@ -119,50 +122,45 @@ class CourseUserAssignment extends Component
 
     public function assignUsers()
     {
+        $this->throttle(10, 60);
         try {
-            // First, remove all existing user assignments for this course
-            $this->course->users()->detach();
-            
-            // Now add the selected professors with the 'professor' role
-            if (!empty($this->selectedProfessors)) {
-                $professorData = [];
-                foreach ($this->selectedProfessors as $professorId) {
-                    $professorData[$professorId] = ['role' => 'professor'];
-                }
-                $this->course->users()->attach($professorData);
+            $previousStudentIds = $this->course->students()->pluck('users.id')->all();
+
+            $syncData = [];
+            foreach ($this->selectedProfessors as $professorId) {
+                $syncData[$professorId] = ['role' => 'professor'];
             }
-            
-            // Add the selected students with the 'student' role
-            if (!empty($this->selectedStudents)) {
-                $studentData = [];
-                foreach ($this->selectedStudents as $studentId) {
-                    $studentData[$studentId] = ['role' => 'student'];
-                }
-                $this->course->users()->attach($studentData);
-                
-                // Fire events for course enrollment notifications
-                foreach ($this->selectedStudents as $studentId) {
-                    $student = \App\Models\User::find($studentId);
-                    if ($student) {
-                        event(new \App\Events\CourseEnrollment($this->course, $student, 'student'));
-                    }
+            foreach ($this->selectedStudents as $studentId) {
+                $syncData[$studentId] = ['role' => 'student'];
+            }
+
+            \DB::transaction(function () use ($syncData) {
+                $this->course->users()->sync($syncData);
+            });
+
+            $newStudentIds = array_map('intval', $this->selectedStudents);
+            $enrolledIds = array_diff($newStudentIds, $previousStudentIds);
+            foreach ($enrolledIds as $studentId) {
+                $student = \App\Models\User::find($studentId);
+                if ($student) {
+                    event(new \App\Events\CourseEnrollment($this->course, $student, 'student'));
                 }
             }
-            
-            // Refresh the course to get updated counts
+
             $this->course->refresh();
-            
-            // Show success message
+
             session()->flash('message', 'Users assigned successfully!');
-            
-            // Close modal
+
             $this->closeModal();
-            
-            // Emit event to refresh parent component
+
             $this->dispatch('users-assigned', courseId: $this->course->id);
-            
+
         } catch (\Exception $e) {
-            session()->flash('error', 'Error assigning users: ' . $e->getMessage());
+            \Log::error('Error assigning users to course', [
+                'course_id' => $this->course->id,
+                'error' => $e->getMessage(),
+            ]);
+            session()->flash('error', __('messages.error_occurred'));
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Student;
 
+use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Assignment;
 use App\Models\Submission;
 use Livewire\Component;
@@ -10,6 +11,7 @@ use Livewire\WithFileUploads;
 
 class AssignmentDetail extends Component
 {
+    use ThrottlesActions;
     use WithFileUploads;
 
     public $assignment;
@@ -57,6 +59,7 @@ class AssignmentDetail extends Component
 
     public function submitAssignment()
     {
+        $this->throttle(5, 60);
         // Validate that either content or files are provided
         $this->validate([
             'content' => 'nullable|string',
@@ -111,7 +114,7 @@ class AssignmentDetail extends Component
 
         foreach ($this->files as $file) {
             $filename = \Illuminate\Support\Str::random(40) . '.' . $file->getClientOriginalExtension();
-            $filePath = $file->storeAs('attachments/Submission', $filename, 'public');
+            $filePath = $file->storeAs('attachments/Submission', $filename, 'local');
 
             \App\Models\FileAttachment::create([
                 'filename' => $filename,
@@ -133,7 +136,7 @@ class AssignmentDetail extends Component
     {
         $attachment = \App\Models\FileAttachment::find($attachmentId);
         if ($attachment && $attachment->uploaded_by === $this->user->id) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($attachment->file_path);
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($attachment->file_path);
             $attachment->delete();
         }
     }
