@@ -16,4 +16,11 @@ return [
     'format_list' => 'PDF, documentos Word, arquivos Excel, arquivos de texto e imagens',
     'storage_info' => 'Os arquivos serão armazenados com segurança e podem ser baixados pelos participantes do curso',
     'cancel' => 'Cancelar',
+    'validation_max' => 'Cada arquivo deve ter menos de 10MB.',
+    'validation_mimes' => 'Somente PDF, Word, Excel, arquivos de texto e imagens são permitidos.',
+    'upload_success' => 'Arquivos enviados com sucesso!',
+    'upload_failed' => 'Ocorreu um erro ao enviar os arquivos. Tente novamente.',
+    'storage_failed' => 'Não foi possível salvar os arquivos no servidor. Verifique as permissões de armazenamento.',
+    'delete_success' => 'Arquivo excluído com sucesso!',
+    'delete_failed' => 'Ocorreu um erro ao excluir o arquivo. Tente novamente.',
 ];

@@ -16,4 +16,11 @@ return [
     'format_list' => 'PDF, Word documents, Excel files, text files, and images',
     'storage_info' => 'Files will be stored securely and can be downloaded by course participants',
     'cancel' => 'Cancel',
+    'validation_max' => 'Each file must be less than 10MB.',
+    'validation_mimes' => 'Only PDF, Word documents, Excel files, text files, and images are allowed.',
+    'upload_success' => 'Files uploaded successfully!',
+    'upload_failed' => 'An error occurred while uploading files. Please try again.',
+    'storage_failed' => 'Could not save files on the server. Check that storage is writable.',
+    'delete_success' => 'File deleted successfully!',
+    'delete_failed' => 'An error occurred while deleting the file. Please try again.',
 ];

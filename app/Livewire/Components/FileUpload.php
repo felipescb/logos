@@ -3,10 +3,13 @@
 namespace App\Livewire\Components;
 
 use App\Models\FileAttachment;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class FileUpload extends Component
 {
@@ -21,29 +24,39 @@ class FileUpload extends Component
     ];
 
     public $files = [];
+
     public $attachments = [];
+
     public $attachableType;
+
     public $attachableId;
+
     public $uploadedBy;
+
     public $maxFiles = 5;
+
     public $maxFileSize = 10240; // 10MB in KB
+
     public $allowedTypes = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'gif', 'xls', 'xlsx', 'csv'];
+
     public $showUploadModal = false;
 
     public $isUploading = false;
+
     public $isDeleting = false;
+
     public $isValidating = false;
+
     public $deletingFileId = null;
+
     public $uploadProgress = 0;
 
     protected $rules = [
         'files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
     ];
 
-    protected $messages = [
-        'files.*.max' => 'Each file must be less than 10MB.',
-        'files.*.mimes' => 'Only PDF, Word documents, Excel files, text files, and images are allowed.',
-    ];
+    /** @var array<string, string> */
+    protected array $messages = [];
 
     public function mount($attachableType, $attachableId, $uploadedBy = null)
     {
@@ -55,6 +68,11 @@ class FileUpload extends Component
         $this->attachableType = $attachableType;
         $this->attachableId = $attachableId;
         $this->uploadedBy = $uploadedBy ?? auth()->id();
+
+        $this->messages = [
+            'files.*.max' => __('file_upload.validation_max'),
+            'files.*.mimes' => __('file_upload.validation_mimes'),
+        ];
 
         $this->loadAttachments();
     }
@@ -108,6 +126,7 @@ class FileUpload extends Component
         if ($attachable instanceof \App\Models\Lesson) {
             return $attachable->course ?? null;
         }
+
         return null;
     }
 
@@ -116,7 +135,7 @@ class FileUpload extends Component
      */
     protected $listeners = [
         'files-uploaded' => 'refresh',
-        'file-deleted' => 'refresh'
+        'file-deleted' => 'refresh',
     ];
 
     public function updatedFiles()
@@ -142,9 +161,25 @@ class FileUpload extends Component
             $currentFile = 0;
 
             foreach ($this->files as $file) {
-                $filename = Str::random(40) . '.' . $file->getClientOriginalExtension();
-                $pathPrefix = 'attachments/' . str_replace('\\', '/', $this->attachableType);
+                $extension = $file->getClientOriginalExtension()
+                    ?: $file->guessExtension()
+                    ?: 'bin';
+                $filename = Str::random(40).'.'.strtolower($extension);
+                $pathPrefix = 'attachments/'.str_replace('\\', '/', $this->attachableType);
                 $filePath = $file->storeAs($pathPrefix, $filename, 'local');
+
+                if ($filePath === false || $filePath === '') {
+                    Log::error('file_upload.store_failed', [
+                        'attachable_type' => $this->attachableType,
+                        'attachable_id' => $this->attachableId,
+                        'user_id' => auth()->id(),
+                        'original_name' => $file->getClientOriginalName(),
+                    ]);
+                    session()->flash('error', __('file_upload.storage_failed'));
+
+                    return;
+                }
+
                 $filePath = str_replace('\\', '/', $filePath);
 
                 FileAttachment::create([
@@ -165,22 +200,35 @@ class FileUpload extends Component
             $this->files = [];
             $this->loadAttachments();
             $this->dispatch('files-uploaded');
-            
+
             // Show success message
-            session()->flash('message', 'Files uploaded successfully!');
-            
+            session()->flash('message', __('file_upload.upload_success'));
+
             // Close the modal after successful upload
             $this->showUploadModal = false;
             $this->files = [];
             $this->isValidating = false;
             $this->isUploading = false;
             $this->uploadProgress = 0;
-            
+
             // Force a refresh of the component
             $this->dispatch('$refresh');
-            
-        } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while uploading files. Please try again.');
+
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (ModelNotFoundException $e) {
+            throw $e;
+        } catch (HttpExceptionInterface $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('file_upload.upload_exception', [
+                'attachable_type' => $this->attachableType,
+                'attachable_id' => $this->attachableId,
+                'user_id' => auth()->id(),
+                'error' => $e->getMessage(),
+                'exception' => $e::class,
+            ]);
+            session()->flash('error', __('file_upload.upload_failed'));
         } finally {
             $this->isUploading = false;
             $this->uploadProgress = 0;
@@ -191,7 +239,7 @@ class FileUpload extends Component
     {
         $this->isDeleting = true;
         $this->deletingFileId = $attachmentId;
-        
+
         try {
             $attachment = FileAttachment::findOrFail($attachmentId);
 
@@ -208,12 +256,22 @@ class FileUpload extends Component
             $attachment->delete();
             $this->loadAttachments();
             $this->dispatch('file-deleted');
-            
+
             // Show success message
-            session()->flash('message', 'File deleted successfully!');
-            
-        } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while deleting the file. Please try again.');
+            session()->flash('message', __('file_upload.delete_success'));
+
+        } catch (ModelNotFoundException $e) {
+            throw $e;
+        } catch (HttpExceptionInterface $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('file_upload.delete_exception', [
+                'attachment_id' => $attachmentId,
+                'user_id' => auth()->id(),
+                'error' => $e->getMessage(),
+                'exception' => $e::class,
+            ]);
+            session()->flash('error', __('file_upload.delete_failed'));
         } finally {
             $this->isDeleting = false;
             $this->deletingFileId = null;

@@ -145,7 +145,7 @@
                                     <span>{{ __('file_upload.upload_files') ?? 'Upload files' }}</span>
                                     <input 
                                         wire:model="files" 
-                                        wire:key="file-input-{{ now() }}"
+                                        wire:key="course-materials-file-input"
                                         id="file-upload" 
                                         type="file" 
                                         class="sr-only" 

@@ -64,7 +64,10 @@ return [
     */
 
     'temporary_file_upload' => [
-        'disk' => null,        // Example: 'local', 's3'              | Default: 'default'
+        // Use the private local disk so temp files live on the same volume as permanent
+        // attachments (see FileUpload::uploadFiles). Avoids S3↔local move issues when
+        // FILESYSTEM_DISK is s3 or another remote disk.
+        'disk' => 'local',
         'rules' => null,       // Example: ['file', 'mimes:png,jpg']  | Default: ['required', 'file', 'max:12288'] (12MB)
         'directory' => null,   // Example: 'tmp'                      | Default: 'livewire-tmp'
         'middleware' => null,  // Example: 'throttle:5,1'             | Default: 'throttle:60,1'
