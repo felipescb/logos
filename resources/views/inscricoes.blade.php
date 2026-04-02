@@ -23,8 +23,19 @@
 
             <section class="bg-[#f6f6f6] px-4 py-10 md:px-8 md:py-14">
                 <div class="mx-auto w-full max-w-4xl">
+                    @php
+                        $tallyEmbedDefaults = [
+                            'alignLeft' => '1',
+                            'hideTitle' => '1',
+                            'transparentBackground' => '1',
+                            'dynamicHeight' => '1',
+                        ];
+                        $tallySrc = 'https://tally.so/embed/xX2b9r?' . http_build_query(
+                            array_merge(request()->query(), $tallyEmbedDefaults)
+                        );
+                    @endphp
                     <iframe
-                        data-tally-src="https://tally.so/embed/xX2b9r?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+                        data-tally-src="{{ $tallySrc }}"
                         loading="lazy"
                         width="100%"
                         height="1914"

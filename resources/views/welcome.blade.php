@@ -226,9 +226,9 @@
                         <h3 class="text-[#2a2320] text-2xl font-bold uppercase text-left mb-8 leading-tight relative z-10">
                             Formação em Economia Criativa e<br />Gestão de Projetos Culturais
                         </h3>
-                        <button class="w-auto bg-gradient-to-r from-[#e54a2a] to-[#f8c34f] text-white font-bold py-3 px-3 rounded-xl hover:opacity-90 transition-opacity uppercase text-sm relative z-10">
-                            Inscrições
-                        </button>
+                        <a href="{{ route('inscricoes') }}" class="inline-flex w-auto bg-gradient-to-r from-[#e54a2a] to-[#f8c34f] text-white font-bold py-3 px-3 rounded-xl hover:opacity-90 transition-opacity uppercase text-sm relative z-10">
+                            {{ __('auth.registrations') }}
+                        </a>
                     </div>
                 </div>
             </section>
@@ -397,9 +397,9 @@
                             <h3 class="text-[#2a2320] text-2xl font-bold uppercase text-left mb-8 leading-tight relative z-10">
                                 Formação em Economia Criativa e<br />Gestão de Projetos Culturais
                             </h3>
-                            <button class="w-auto bg-gradient-to-r from-[#e54a2a] to-[#f8c34f] text-white font-bold py-3 px-3 rounded-xl hover:opacity-90 transition-opacity uppercase text-sm relative z-10">
-                                Inscrições
-                            </button>
+                            <a href="{{ route('inscricoes') }}" class="inline-flex w-auto bg-gradient-to-r from-[#e54a2a] to-[#f8c34f] text-white font-bold py-3 px-3 rounded-xl hover:opacity-90 transition-opacity uppercase text-sm relative z-10">
+                                {{ __('auth.registrations') }}
+                            </a>
                         </div>
                     </div>
                 </div>
