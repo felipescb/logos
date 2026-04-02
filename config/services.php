@@ -39,4 +39,8 @@ return [
         'app_id' => env('FACEBOOK_APP_ID'),
     ],
 
+    'google_tag_manager' => [
+        'container_id' => env('GOOGLE_TAG_MANAGER_ID', 'GTM-NF999LSM'),
+    ],
+
 ];

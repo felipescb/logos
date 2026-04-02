@@ -5,6 +5,7 @@
         @include('partials.head')
     </head>
     <body class="bg-[#f8c34f] text-[#2a2320] antialiased flex flex-col min-h-screen">
+        @include('partials.gtm-body')
         @include('partials.home-navbar')
 
         <main class="bg-[#f8c34f] text-[#2a2320] flex-1 pt-[57px]">

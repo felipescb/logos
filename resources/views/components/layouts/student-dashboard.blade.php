@@ -5,6 +5,7 @@
         @include('partials.head')
     </head>
     <body class="bg-[#373737] md:bg-[#373435] text-white antialiased">
+        @include('partials.gtm-body')
         {{-- White Header (matching home pattern) --}}
         <header class="relative z-50 bg-white/95 backdrop-blur border-b border-black/5">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 md:px-8">

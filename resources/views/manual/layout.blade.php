@@ -26,6 +26,7 @@
         </style>
     </head>
     <body class="bg-[#f6f6f6] text-[#2a2320] antialiased">
+        @include('partials.gtm-body')
         @include('partials.home-navbar')
 
         <main class="pt-[57px]">
