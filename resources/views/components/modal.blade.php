@@ -1,8 +1,12 @@
-<div class="fixed inset-0 z-[9999]">
-    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm" @if(isset($close) && $close) wire:click="{{ $close }}" @endif style="background-color: rgba(0, 0, 0, 0.5);"></div>
+{{-- isolate + explicit z-0/z-10: backdrop-filter can composite above a same-stacking sibling; pointer-events lets backdrop receive outside clicks --}}
+<div class="fixed inset-0 z-[9999] isolate">
+    <div
+        class="absolute inset-0 z-0 bg-black/50 backdrop-blur-sm"
+        @if(isset($close) && $close) wire:click="{{ $close }}" @endif
+    ></div>
 
-    <div class="fixed inset-0 flex items-start sm:items-center justify-center p-4 sm:p-6">
-        <div class="relative w-full {{ $maxWidth ?? 'max-w-md' }} bg-white rounded-xl shadow-2xl border border-gray-100 modal-scope">
+    <div class="pointer-events-none absolute inset-0 z-10 flex items-start justify-center p-4 sm:items-center sm:p-6">
+        <div class="modal-scope pointer-events-auto relative w-full {{ $maxWidth ?? 'max-w-md' }} rounded-xl border border-gray-100 bg-white shadow-2xl">
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                 <h3 class="text-base sm:text-lg font-semibold text-gray-900">{{ $title ?? '' }}</h3>
                 <button @if(isset($close) && $close) wire:click="{{ $close }}" @endif class="text-gray-400 hover:text-gray-600 transition-colors duration-150 cursor-pointer">

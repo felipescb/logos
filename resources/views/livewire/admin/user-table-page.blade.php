@@ -28,19 +28,27 @@
         </div>
     </div>
 
-    <!-- Flash Messages -->
-    @if(session()->has('message'))
-        <flux:callout variant="success" icon="check-circle">
-            <flux:callout.heading>{{ __('admin.success') ?? __('ui.success') ?? 'Success' }}</flux:callout.heading>
-            <flux:callout.text>{{ session('message') }}</flux:callout.text>
-        </flux:callout>
-    @endif
-
-    @if(session()->has('error'))
-        <flux:callout variant="danger" icon="x-circle">
-            <flux:callout.heading>{{ __('admin.error') ?? __('ui.error') ?? 'Error' }}</flux:callout.heading>
-            <flux:callout.text>{{ session('error') }}</flux:callout.text>
-        </flux:callout>
+    <!-- Page alerts (Livewire state; survives PowerGrid refresh — dismiss manually) -->
+    @if($pageMessage)
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <flux:callout variant="success" icon="check-circle" class="min-w-0 flex-1">
+                <flux:callout.heading>{{ __('admin.success') }}</flux:callout.heading>
+                <flux:callout.text>{{ $pageMessage }}</flux:callout.text>
+            </flux:callout>
+            <flux:button type="button" wire:click="dismissPageAlert" variant="ghost" size="sm" class="shrink-0 self-start">
+                {{ __('ui.common.close') }}
+            </flux:button>
+        </div>
+    @elseif($pageError)
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <flux:callout variant="danger" icon="x-circle" class="min-w-0 flex-1">
+                <flux:callout.heading>{{ __('admin.error') }}</flux:callout.heading>
+                <flux:callout.text>{{ $pageError }}</flux:callout.text>
+            </flux:callout>
+            <flux:button type="button" wire:click="dismissPageAlert" variant="ghost" size="sm" class="shrink-0 self-start">
+                {{ __('ui.common.close') }}
+            </flux:button>
+        </div>
     @endif
 
     <!-- PowerGrid Table -->

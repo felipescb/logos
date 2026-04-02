@@ -28,12 +28,18 @@ return [
     'parsing' => 'Processando...',
     'preview' => 'Pré-visualizar',
     'valid' => 'Válido',
+    'user_created_success' => 'Usuário criado com sucesso!',
+    'user_updated_success' => 'Usuário atualizado com sucesso!',
+    'users_bulk_created_success' => 'Usuários criados com sucesso!',
+    'bulk_nothing_to_create' => 'Nada para criar. Processe a entrada primeiro.',
+    'bulk_fix_row_errors' => 'Corrija os erros de validação antes de criar os usuários.',
+    'bulk_create_failed' => 'Ocorreu um erro ao criar os usuários.',
     'roles' => [
         'admin' => 'Administrador',
         'professor' => 'Professor',
-        'student' => 'Estudante'
+        'student' => 'Estudante',
     ],
-    
+
     // User Profile
     'user_profile' => 'Perfil do Usuário',
     'view_profile' => 'Ver Perfil',
@@ -54,13 +60,13 @@ return [
     'created_at' => 'Criado em',
     'last_updated' => 'Última Atualização',
     'not_set' => 'Não Definido',
-    
+
     // User Filters
     'user_filters' => 'Filtros de Usuários',
     'administrators' => 'Administradores',
     'professors' => 'Professores',
     'students' => 'Estudantes',
-    
+
     // Personal Information Fields
     'full_name' => 'Nome Completo',
     'social_name' => 'Nome Social',
@@ -72,7 +78,7 @@ return [
     'university_function' => 'Função na Universidade',
     'education_level' => 'Nível de Escolaridade',
     'locale' => 'Idioma',
-    
+
     // Functions and Education Levels
     'functions' => [
         'servidor' => 'Servidor',
@@ -80,7 +86,7 @@ return [
         'professor' => 'Professor',
         'sociedade' => 'Sociedade',
     ],
-    
+
     'education_levels' => [
         'sem_instrucao_fundamental_incompleto' => 'Sem instrução / Fundamental incompleto',
         'fundamental_completo_medio_incompleto' => 'Fundamental completo / Médio incompleto',
@@ -465,7 +471,7 @@ return [
     'course_enrollment' => 'Matrícula no Curso',
     'course_completion_rate' => 'Taxa de Conclusão do Curso',
     'course_satisfaction' => 'Satisfação com o Curso',
-    
+
     // Course Modal Translations
     'create_course' => 'Criar Novo Curso',
     'update_course' => 'Atualizar Curso',
@@ -474,16 +480,16 @@ return [
     'course_image_upload_info' => 'Carregar uma imagem (máx 2MB, JPG, PNG, GIF)',
     'current_image' => 'Imagem atual',
     'image_replace_info' => 'Carregar uma nova imagem para substituir a atual (máx 2MB, JPG, PNG, GIF)',
-    
+
     // Course User Assignment
     'current' => 'Atual',
     'no_professors_available' => 'Nenhum professor disponível',
     'no_students_available' => 'Nenhum estudante disponível',
-    
+
     // User Management Additional
     'csv' => 'CSV',
     'course_structure' => 'Estrutura do Curso',
-    
+
     // General
     'module' => 'Módulo',
     'module_image' => 'Imagem do Módulo',
@@ -491,7 +497,7 @@ return [
     'professor' => 'Professor',
     'select_a_professor' => 'Selecione um professor',
     'saving' => 'Salvando...',
-    
+
     // Announcements
     'announcements' => 'Anúncios',
     'announcement_management' => 'Gerenciamento de Anúncios',

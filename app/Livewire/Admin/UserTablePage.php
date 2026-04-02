@@ -3,10 +3,10 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\ThrottlesActions;
-use App\Models\User;
 use App\Models\Course;
-use Livewire\Component;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Component;
 
 class UserTablePage extends Component
 {
@@ -19,38 +19,63 @@ class UserTablePage extends Component
 
     // Modal states
     public $showCreateModal = false;
+
     public $showEditModal = false;
+
     public $showBulkCreateModal = false;
+
     public $editingUserId = null;
 
     // Create form properties
     public $name = '';
+
     public $email = '';
+
     public $role = 'student';
+
     public $password = '';
+
     public $password_confirmation = '';
+
     public $assignToCourse = false;
+
     public $courseId = null;
 
     // Edit form properties
     public $editName = '';
+
     public $editEmail = '';
+
     public $editRole = '';
+
     public $editPassword = '';
+
     public $editPasswordConfirmation = '';
 
     // Bulk create properties
     public $bulkInput = '';
+
     public $bulkDefaultRole = 'student';
+
     public $bulkParsed = [];
+
     public $bulkErrors = [];
+
     public $bulkCourseId = null;
 
     // Loading states
     public $isCreatingUser = false;
+
     public $isUpdatingUser = false;
+
     public $isParsingBulk = false;
+
     public $isCreatingBulk = false;
+
+    /** Persistent page alerts (flash disappears on the next Livewire request, e.g. PowerGrid refresh). */
+    public ?string $pageMessage = null;
+
+    public ?string $pageError = null;
 
     protected $listeners = [
         'showEdit' => 'showEdit',
@@ -60,6 +85,12 @@ class UserTablePage extends Component
     public function mount()
     {
         $this->roleFilter = request()->get('role');
+    }
+
+    public function dismissPageAlert(): void
+    {
+        $this->pageMessage = null;
+        $this->pageError = null;
     }
 
     public function showCreate()
@@ -80,7 +111,7 @@ class UserTablePage extends Component
         } elseif ($this->assignToCourse && $this->courseId) {
             // When role changes, verify the selected course is still available for the new role
             $course = Course::find($this->courseId);
-            
+
             if ($value === 'professor') {
                 // For professors: course must be modular OR have no professors
                 if ($course && $course->structure !== 'modular' && $course->professors()->exists()) {
@@ -124,7 +155,7 @@ class UserTablePage extends Component
     {
         $this->throttle(10, 60);
         $this->isCreatingUser = true;
-        
+
         try {
             $this->validate([
                 'name' => 'required|string|max:255',
@@ -153,16 +184,18 @@ class UserTablePage extends Component
                 }
             }
 
-            session()->flash('message', 'User created successfully!');
+            $this->pageMessage = __('admin.user_created_success');
+            $this->pageError = null;
             $this->showCreateModal = false;
             $this->resetForm();
             $this->dispatch('pg:eventRefresh-UserTable');
-            
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
-            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
+            $this->pageError = __('errors.generic_with_ref', ['ref' => $ref]);
+            $this->pageMessage = null;
         } finally {
             $this->isCreatingUser = false;
         }
@@ -172,11 +205,11 @@ class UserTablePage extends Component
     {
         $this->throttle(10, 60);
         $this->isUpdatingUser = true;
-        
+
         try {
             $this->validate([
                 'editName' => 'required|string|max:255',
-                'editEmail' => 'required|email|unique:users,email,' . $this->editingUserId,
+                'editEmail' => 'required|email|unique:users,email,'.$this->editingUserId,
                 'editRole' => 'required|in:admin,professor,student',
             ]);
 
@@ -199,16 +232,18 @@ class UserTablePage extends Component
                 ]);
             }
 
-            session()->flash('message', 'User updated successfully!');
+            $this->pageMessage = __('admin.user_updated_success');
+            $this->pageError = null;
             $this->showEditModal = false;
             $this->resetEditForm();
             $this->dispatch('pg:eventRefresh-UserTable');
-            
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
-            session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
+            $this->pageError = __('errors.generic_with_ref', ['ref' => $ref]);
+            $this->pageMessage = null;
         } finally {
             $this->isUpdatingUser = false;
         }
@@ -243,8 +278,9 @@ class UserTablePage extends Component
 
         try {
             $lines = preg_split("/\r\n|\r|\n/", trim((string) $this->bulkInput));
-            if (!$lines || count($lines) === 0) {
+            if (! $lines || count($lines) === 0) {
                 $this->bulkErrors[] = 'No input provided.';
+
                 return;
             }
 
@@ -256,13 +292,14 @@ class UserTablePage extends Component
             $rowNumber = $hasHeader ? 2 : 1;
 
             foreach ($lines as $line) {
-                if (trim($line) === '') { 
-                    $rowNumber++; 
-                    continue; 
+                if (trim($line) === '') {
+                    $rowNumber++;
+
+                    continue;
                 }
 
                 $parts = str_getcsv($line);
-                $parts = array_map(fn($v) => trim((string) $v), $parts);
+                $parts = array_map(fn ($v) => trim((string) $v), $parts);
 
                 $name = $parts[0] ?? '';
                 $email = $parts[1] ?? '';
@@ -270,11 +307,16 @@ class UserTablePage extends Component
                 $password = $parts[3] ?? \Str::password(12);
 
                 $rowErrors = [];
-                if ($name === '') $rowErrors[] = 'Name is required';
-                if ($email === '') $rowErrors[] = 'Email is required';
-                elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $rowErrors[] = 'Invalid email';
-                
-                if (!in_array($role, ['admin','professor','student'], true)) {
+                if ($name === '') {
+                    $rowErrors[] = 'Name is required';
+                }
+                if ($email === '') {
+                    $rowErrors[] = 'Email is required';
+                } elseif (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $rowErrors[] = 'Invalid email';
+                }
+
+                if (! in_array($role, ['admin', 'professor', 'student'], true)) {
                     $rowErrors[] = 'Role must be admin, professor, or student';
                 }
 
@@ -302,13 +344,17 @@ class UserTablePage extends Component
     {
         $this->throttle(5, 60);
         if (empty($this->bulkParsed)) {
-            session()->flash('error', 'Nothing to create. Parse input first.');
+            $this->pageError = __('admin.bulk_nothing_to_create');
+            $this->pageMessage = null;
+
             return;
         }
 
-        $invalid = array_filter($this->bulkParsed, fn($r) => !empty($r['errors']));
-        if (!empty($invalid)) {
-            session()->flash('error', 'Fix validation errors before creating users.');
+        $invalid = array_filter($this->bulkParsed, fn ($r) => ! empty($r['errors']));
+        if (! empty($invalid)) {
+            $this->pageError = __('admin.bulk_fix_row_errors');
+            $this->pageMessage = null;
+
             return;
         }
 
@@ -319,7 +365,7 @@ class UserTablePage extends Component
                 if (User::where('email', $row['email'])->exists()) {
                     continue;
                 }
-                
+
                 $user = User::create([
                     'name' => $row['name'],
                     'email' => $row['email'],
@@ -329,14 +375,16 @@ class UserTablePage extends Component
                 $user->save();
             }
 
-            session()->flash('message', 'Users created successfully!');
+            $this->pageMessage = __('admin.users_bulk_created_success');
+            $this->pageError = null;
             $this->showBulkCreateModal = false;
             $this->bulkInput = '';
             $this->bulkParsed = [];
             $this->bulkErrors = [];
             $this->dispatch('pg:eventRefresh-UserTable');
         } catch (\Exception $e) {
-            session()->flash('error', 'An error occurred while creating users.');
+            $this->pageError = __('admin.bulk_create_failed');
+            $this->pageMessage = null;
         } finally {
             $this->isCreatingBulk = false;
         }
@@ -345,10 +393,11 @@ class UserTablePage extends Component
     public function getBulkHasErrorsProperty(): bool
     {
         foreach ($this->bulkParsed as $row) {
-            if (!empty($row['errors'])) {
+            if (! empty($row['errors'])) {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -356,7 +405,7 @@ class UserTablePage extends Component
     {
         // Get courses based on selected role
         $coursesQuery = Course::query();
-        
+
         // If role is professor, only show modular courses or courses without professors
         if ($this->role === 'professor') {
             $coursesQuery->where(function ($query) {
@@ -366,7 +415,7 @@ class UserTablePage extends Component
         }
         // If role is student, show all courses (no filter needed)
         // If role is admin or not set, show all courses as well
-        
+
         $courses = $coursesQuery->orderBy('name')->get(['id', 'name']);
 
         $view = $this->layout === 'new'

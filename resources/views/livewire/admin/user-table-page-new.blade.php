@@ -46,25 +46,33 @@
             </div>
         </div>
 
-        {{-- Flash Messages --}}
-        @if(session()->has('message'))
+        {{-- Page alerts (Livewire state; survives PowerGrid refresh — dismiss manually) --}}
+        @if($pageMessage)
             <div class="rounded-xl bg-[#f8c34f] p-4">
-                <div class="flex items-center gap-3 text-[#2a2320]">
-                    <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span class="font-semibold text-sm">{{ session('message') }}</span>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-3 text-[#2a2320]">
+                        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-semibold">{{ $pageMessage }}</span>
+                    </div>
+                    <flux:button type="button" wire:click="dismissPageAlert" variant="ghost" class="shrink-0 text-[#2a2320] hover:bg-black/10">
+                        {{ __('ui.common.close') }}
+                    </flux:button>
                 </div>
             </div>
-        @endif
-
-        @if(session()->has('error'))
+        @elseif($pageError)
             <div class="rounded-xl bg-red-100 p-4">
-                <div class="flex items-center gap-3 text-red-800">
-                    <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                    </svg>
-                    <span class="font-semibold text-sm">{{ session('error') }}</span>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-3 text-red-800">
+                        <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                        <span class="text-sm font-semibold">{{ $pageError }}</span>
+                    </div>
+                    <flux:button type="button" wire:click="dismissPageAlert" variant="ghost" class="shrink-0 text-red-900 hover:bg-red-200/60">
+                        {{ __('ui.common.close') }}
+                    </flux:button>
                 </div>
             </div>
         @endif

@@ -28,12 +28,18 @@ return [
     'parsing' => 'Parsing...',
     'preview' => 'Preview',
     'valid' => 'Valid',
+    'user_created_success' => 'User created successfully!',
+    'user_updated_success' => 'User updated successfully!',
+    'users_bulk_created_success' => 'Users created successfully!',
+    'bulk_nothing_to_create' => 'Nothing to create. Parse the input first.',
+    'bulk_fix_row_errors' => 'Fix validation errors before creating users.',
+    'bulk_create_failed' => 'An error occurred while creating users.',
     'roles' => [
         'admin' => 'Administrator',
         'professor' => 'Professor',
-        'student' => 'Student'
+        'student' => 'Student',
     ],
-    
+
     // User Profile
     'user_profile' => 'User Profile',
     'view_profile' => 'View Profile',
@@ -54,13 +60,13 @@ return [
     'created_at' => 'Created At',
     'last_updated' => 'Last Updated',
     'not_set' => 'Not Set',
-    
+
     // User Filters
     'user_filters' => 'User Filters',
     'administrators' => 'Administrators',
     'professors' => 'Professors',
     'students' => 'Students',
-    
+
     // Personal Information Fields
     'full_name' => 'Full Name',
     'social_name' => 'Social Name',
@@ -72,7 +78,7 @@ return [
     'university_function' => 'University Function',
     'education_level' => 'Education Level',
     'locale' => 'Locale',
-    
+
     // Functions and Education Levels
     'functions' => [
         'servidor' => 'Server',
@@ -80,7 +86,7 @@ return [
         'professor' => 'Professor',
         'sociedade' => 'Society',
     ],
-    
+
     'education_levels' => [
         'sem_instrucao_fundamental_incompleto' => 'No instruction / Incomplete elementary',
         'fundamental_completo_medio_incompleto' => 'Complete elementary / Incomplete high school',
@@ -465,16 +471,16 @@ return [
     'course_enrollment' => 'Course Enrollment',
     'course_completion_rate' => 'Course Completion Rate',
     'course_satisfaction' => 'Course Satisfaction',
-    
+
     // Course User Assignment
     'current' => 'Current',
     'no_professors_available' => 'No professors available',
     'no_students_available' => 'No students available',
-    
+
     // User Management Additional
     'csv' => 'CSV',
     'course_structure' => 'Course Structure',
-    
+
     // General
     'module' => 'Module',
     'module_image' => 'Module Image',
@@ -482,7 +488,7 @@ return [
     'professor' => 'Professor',
     'select_a_professor' => 'Select a professor',
     'saving' => 'Saving...',
-    
+
     // Announcements
     'announcements' => 'Announcements',
     'announcement_management' => 'Announcement Management',
