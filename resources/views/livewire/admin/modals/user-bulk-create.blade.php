@@ -14,28 +14,27 @@
             <!-- Instructions Column -->
             <div class="lg:col-span-2">
                 <div class="text-sm text-gray-600 mb-3">
-                    {{ __('ui.messages.paste_csv_with_headers_or_lines') }}
+                    {{ __('admin.bulk_csv_help') }}
                 </div>
                 <div class="text-xs text-gray-500 p-3 bg-gray-50 rounded border">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <strong class="text-gray-700">Dados pessoais:</strong><br>
-                            <span class="text-gray-600">full_name, social_name, cpf, birth_date, rg_number, phone</span>
+                            <strong class="text-gray-700">{{ __('admin.bulk_csv_personal_data') }}:</strong><br>
+                            <span class="text-gray-600">{{ __('admin.bulk_csv_personal_data_fields') }}</span>
                         </div>
                         <div>
-                            <strong class="text-gray-700">Endereço:</strong><br>
-                            <span class="text-gray-600">cep, state, city, neighborhood, street, street_number, complement, identity_territory</span>
+                            <strong class="text-gray-700">{{ __('admin.bulk_csv_academic_data') }}:</strong><br>
+                            <span class="text-gray-600">{{ __('admin.bulk_csv_academic_data_fields') }}</span>
                         </div>
-                        <div>
-                            <strong class="text-gray-700">Universidade:</strong><br>
-                            <span class="text-gray-600">university, course, university_function, education_level</span>
-                        </div>
-                        <div>
-                            <strong class="text-gray-700">Socioeconômicos:</strong><br>
-                            <span class="text-gray-600">gender, race_ethnicity, has_disability, disability_type, other_disability_type</span>
+                        <div class="lg:col-span-2">
+                            <strong class="text-gray-700">{{ __('admin.bulk_csv_unused_data') }}:</strong><br>
+                            <span class="text-gray-600">{{ __('admin.bulk_csv_unused_data_fields') }}</span>
                         </div>
                     </div>
                 </div>
+                <flux:callout class="mt-3" variant="info" icon="information-circle">
+                    <flux:callout.text>{{ __('admin.bulk_csv_password_notice') }}</flux:callout.text>
+                </flux:callout>
             </div>
 
             <!-- Settings Column -->
@@ -46,7 +45,7 @@
                         wire:model="bulkDefaultRole" 
                         id="bulk_role" 
                         class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
-                        :disabled="$isParsingBulk || $isCreatingBulk"
+                        @disabled($isParsingBulk || $isCreatingBulk)
                     >
                         <option value="student">{{ __('admin.roles.student') }}</option>
                         <option value="professor">{{ __('admin.roles.professor') }}</option>
@@ -60,10 +59,10 @@
                         wire:model="bulkCourseId" 
                         id="bulk_course" 
                         class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
-                        :disabled="$isParsingBulk || $isCreatingBulk"
+                        @disabled($isParsingBulk || $isCreatingBulk)
                     >
                         <option value="">{{ __('admin.none') }}</option>
-                        @foreach(\App\Models\Course::all() as $course)
+                        @foreach($courses as $course)
                             <option value="{{ $course->id }}">{{ $course->name }}</option>
                         @endforeach
                     </select>
@@ -78,9 +77,9 @@
                 wire:model="bulkInput"
                 id="bulk_input"
                 rows="8"
-                placeholder="name,email,role,password,full_name,social_name,cpf,birth_date,rg_number,phone,cep,state,city,neighborhood,street,street_number,complement,identity_territory,university,course,university_function,education_level,gender,race_ethnicity,has_disability,disability_type,other_disability_type&#10;Jane Doe,jane@example.com,student,secret123,Jane Doe,Jane,,12345678901,1990-01-01,123456789,11999999999,12345678,SP,São Paulo,Centro,Rua A,123,Apt 1,26,ufba,Engenharia,estudante,superior_completo,mulher_cisgenero,branca,false,,,,&#10;John Smith,john@example.com,professor,password123,John Smith,John,,98765432101,1985-05-15,987654321,11888888888,87654321,BA,Salvador,Barra,Rua B,456,,1,ufba,Medicina,professor,doutorado_completo,homem_cisgenero,pardo,true,visual,"
+                placeholder="Submission ID,Respondent ID,Submitted at,Nome,Telefone,E-mail,Em qual cidade reside atualmente?,Universidade,Curso de graduação,Semestre,Comprovante de matrícula,Qual sua ideia de projeto de economia criativa?,Por que você quer ser aluno(a) do curso?,utm_source,utm_medium&#10;5XXDpzo,81PYlDO,2026-04-05 19:14:20,Jamile Portugal,5571991892742,jamile@example.com,Salvador,UFBA (Salvador),Administração,6º semestre,..."
                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 font-mono text-sm"
-                :disabled="$isParsingBulk || $isCreatingBulk"
+                @disabled($isParsingBulk || $isCreatingBulk)
             ></textarea>
             @if(!empty($bulkErrors))
                 <ul class="mt-2 text-sm text-red-600 space-y-1">
@@ -90,6 +89,40 @@
                 </ul>
             @endif
         </div>
+
+        @if(!empty($bulkHeaders))
+            <div class="border rounded-lg p-4 bg-white">
+                <div class="mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('admin.bulk_mapping_title') }}</h3>
+                    <p class="text-sm text-gray-600">{{ __('admin.bulk_mapping_help') }}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach([
+                        'name' => __('admin.name') . ' *',
+                        'email' => __('admin.email') . ' *',
+                        'phone' => __('admin.phone'),
+                        'city' => __('admin.city'),
+                        'university' => __('admin.university'),
+                    ] as $field => $label)
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" for="bulk_map_{{ $field }}">{{ $label }}</label>
+                            <select
+                                wire:model="bulkColumnMap.{{ $field }}"
+                                id="bulk_map_{{ $field }}"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
+                                @disabled($isParsingBulk || $isCreatingBulk)
+                            >
+                                <option value="">{{ __('admin.bulk_do_not_import') }}</option>
+                                @foreach($bulkHeaders as $index => $header)
+                                    <option value="{{ $index }}">{{ $header }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="flex justify-end">
             <x-loading-button 
@@ -106,7 +139,7 @@
             <!-- Preview Section -->
             <div class="border-t pt-6">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Preview ({{ count($bulkParsed) }} users)</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('admin.bulk_preview_title', ['count' => count($bulkParsed)]) }}</h3>
                     <x-loading-button 
                         wire:click="createBulk"
                         :loading="$isCreatingBulk"
@@ -126,10 +159,10 @@
                                 <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.name') }}</th>
                                 <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.email') }}</th>
                                 <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.role') }}</th>
-                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">CPF</th>
-                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Univ.</th>
-                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.phone') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.city') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.university') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.bulk_status') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -146,19 +179,19 @@
                                             {{ $r['role'] }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 text-sm text-gray-500 font-mono">{{ $r['metadata']['cpf'] ?? '' }}</td>
                                     <td class="px-3 py-2 text-sm text-gray-500">{{ $r['metadata']['phone'] ?? '' }}</td>
+                                    <td class="px-3 py-2 text-sm text-gray-500">{{ $r['metadata']['city'] ?? '' }}</td>
                                     <td class="px-3 py-2 text-sm text-gray-500">{{ $r['metadata']['university'] ?? '' }}</td>
                                     <td class="px-3 py-2 text-sm">
                                         @if(!empty($r['errors']))
                                             <div class="max-w-xs">
-                                                <div class="text-red-600 text-xs font-medium">Errors:</div>
+                                                <div class="text-red-600 text-xs font-medium">{{ __('admin.bulk_errors') }}</div>
                                                 <ul class="text-red-600 text-xs space-y-1 mt-1">
                                                     @foreach(array_slice($r['errors'], 0, 3) as $e)
                                                         <li>• {{ Str::limit($e, 30) }}</li>
                                                     @endforeach
                                                     @if(count($r['errors']) > 3)
-                                                        <li class="text-gray-500">+{{ count($r['errors']) - 3 }} more</li>
+                                                        <li class="text-gray-500">{{ __('admin.bulk_more_errors', ['count' => count($r['errors']) - 3]) }}</li>
                                                     @endif
                                                 </ul>
                                             </div>
@@ -182,7 +215,7 @@
             <button 
                 wire:click="closeModal" 
                 class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150 disabled:opacity-50"
-                :disabled="$isParsingBulk || $isCreatingBulk"
+                @disabled($isParsingBulk || $isCreatingBulk)
             >
                 {{ __('ui.common.close') }}
             </button>

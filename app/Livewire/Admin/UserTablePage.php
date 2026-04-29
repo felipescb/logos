@@ -5,7 +5,10 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Course;
 use App\Models\User;
+use App\Notifications\UserCredentialsNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class UserTablePage extends Component
@@ -62,6 +65,18 @@ class UserTablePage extends Component
     public $bulkErrors = [];
 
     public $bulkCourseId = null;
+
+    public $bulkHeaders = [];
+
+    public $bulkColumnMap = [
+        'name' => '',
+        'email' => '',
+        'phone' => '',
+        'city' => '',
+        'university' => '',
+    ];
+
+    public bool $bulkColumnMapManuallyAdjusted = false;
 
     // Loading states
     public $isCreatingUser = false;
@@ -137,7 +152,25 @@ class UserTablePage extends Component
         $this->bulkParsed = [];
         $this->bulkErrors = [];
         $this->bulkCourseId = null;
+        $this->bulkHeaders = [];
+        $this->bulkColumnMap = $this->defaultBulkColumnMap();
+        $this->bulkColumnMapManuallyAdjusted = false;
         $this->showBulkCreateModal = true;
+    }
+
+    public function updatedBulkInput(): void
+    {
+        $this->bulkParsed = [];
+        $this->bulkErrors = [];
+        $this->bulkHeaders = [];
+        $this->bulkColumnMap = $this->defaultBulkColumnMap();
+        $this->bulkColumnMapManuallyAdjusted = false;
+    }
+
+    public function updatedBulkColumnMap(): void
+    {
+        $this->bulkParsed = [];
+        $this->bulkColumnMapManuallyAdjusted = true;
     }
 
     public function showEdit($userId)
@@ -256,6 +289,13 @@ class UserTablePage extends Component
         $this->showBulkCreateModal = false;
         $this->resetForm();
         $this->resetEditForm();
+        $this->bulkInput = '';
+        $this->bulkParsed = [];
+        $this->bulkErrors = [];
+        $this->bulkCourseId = null;
+        $this->bulkHeaders = [];
+        $this->bulkColumnMap = $this->defaultBulkColumnMap();
+        $this->bulkColumnMapManuallyAdjusted = false;
         $this->resetValidation();
     }
 
@@ -269,67 +309,105 @@ class UserTablePage extends Component
         $this->reset(['editName', 'editEmail', 'editRole', 'editPassword', 'editPasswordConfirmation']);
     }
 
-    // Bulk create methods (simplified version)
+    // Bulk create methods
     public function parseBulk()
     {
+        $this->throttle(10, 60);
         $this->isParsingBulk = true;
         $this->bulkErrors = [];
         $this->bulkParsed = [];
 
         try {
-            $lines = preg_split("/\r\n|\r|\n/", trim((string) $this->bulkInput));
-            if (! $lines || count($lines) === 0) {
-                $this->bulkErrors[] = 'No input provided.';
+            $rows = $this->readCsvRows((string) $this->bulkInput);
+            if (empty($rows)) {
+                $this->bulkErrors[] = __('admin.bulk_no_input');
 
                 return;
             }
 
-            $hasHeader = preg_match('/name\s*,\s*email/i', $lines[0]);
+            $hasHeader = $this->csvHasHeader($rows[0]);
+            $dataRows = $rows;
+            $rowNumber = $hasHeader ? 2 : 1;
+            $emails = [];
+
             if ($hasHeader) {
-                array_shift($lines);
+                $headers = $this->csvHeaders($rows[0]);
+
+                if ($headers !== $this->bulkHeaders) {
+                    $this->bulkColumnMap = $this->defaultBulkColumnMap();
+                    $this->bulkColumnMapManuallyAdjusted = false;
+                }
+
+                $this->bulkHeaders = $headers;
+                $this->normalizeBulkColumnMap();
+                $this->autoMapBulkColumns();
+
+                if ($this->bulkColumnMap['name'] === '' || $this->bulkColumnMap['email'] === '') {
+                    $this->bulkErrors[] = __('admin.bulk_mapping_required');
+
+                    return;
+                }
+
+                array_shift($dataRows);
+            } else {
+                $this->bulkHeaders = [];
+                $this->bulkColumnMap = $this->defaultBulkColumnMap();
             }
 
-            $rowNumber = $hasHeader ? 2 : 1;
+            foreach ($dataRows as $parts) {
+                $parts = array_map(fn ($value) => trim((string) $value), $parts);
 
-            foreach ($lines as $line) {
-                if (trim($line) === '') {
+                if ($this->csvRowIsEmpty($parts)) {
                     $rowNumber++;
 
                     continue;
                 }
 
-                $parts = str_getcsv($line);
-                $parts = array_map(fn ($v) => trim((string) $v), $parts);
+                $name = $hasHeader
+                    ? $this->mappedCsvValue($parts, 'name')
+                    : ($parts[0] ?? '');
+                $email = $hasHeader
+                    ? $this->mappedCsvValue($parts, 'email')
+                    : ($parts[1] ?? '');
+                $role = $this->normalizeBulkRole($this->bulkDefaultRole);
 
-                $name = $parts[0] ?? '';
-                $email = $parts[1] ?? '';
-                $role = $parts[2] ?? $this->bulkDefaultRole;
-                $password = $parts[3] ?? \Str::password(12);
+                $metadata = [
+                    'full_name' => $name,
+                    'phone' => $hasHeader ? $this->mappedCsvValue($parts, 'phone') : '',
+                    'city' => $hasHeader ? $this->mappedCsvValue($parts, 'city') : '',
+                    'university' => $hasHeader ? $this->mappedCsvValue($parts, 'university') : '',
+                ];
 
                 $rowErrors = [];
                 if ($name === '') {
-                    $rowErrors[] = 'Name is required';
+                    $rowErrors[] = __('admin.bulk_error_name_required');
                 }
                 if ($email === '') {
-                    $rowErrors[] = 'Email is required';
+                    $rowErrors[] = __('admin.bulk_error_email_required');
                 } elseif (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    $rowErrors[] = 'Invalid email';
+                    $rowErrors[] = __('admin.bulk_error_invalid_email');
                 }
 
                 if (! in_array($role, ['admin', 'professor', 'student'], true)) {
-                    $rowErrors[] = 'Role must be admin, professor, or student';
+                    $rowErrors[] = __('admin.bulk_error_invalid_role');
+                }
+
+                if (isset($emails[strtolower($email)])) {
+                    $rowErrors[] = __('admin.bulk_error_duplicate_email_input');
                 }
 
                 if (User::where('email', $email)->exists()) {
-                    $rowErrors[] = 'Email already exists';
+                    $rowErrors[] = __('admin.bulk_error_email_exists');
                 }
+
+                $emails[strtolower($email)] = true;
 
                 $this->bulkParsed[] = [
                     'row' => $rowNumber,
                     'name' => $name,
                     'email' => $email,
                     'role' => $role,
-                    'password' => $password,
+                    'metadata' => $metadata,
                     'errors' => $rowErrors,
                 ];
 
@@ -338,6 +416,194 @@ class UserTablePage extends Component
         } finally {
             $this->isParsingBulk = false;
         }
+    }
+
+    /**
+     * @return array<int, array<int, string|null>>
+     */
+    private function readCsvRows(string $input): array
+    {
+        $input = trim($input);
+
+        if ($input === '') {
+            return [];
+        }
+
+        $delimiter = $this->detectCsvDelimiter($input);
+        $stream = fopen('php://temp', 'r+');
+        fwrite($stream, $input);
+        rewind($stream);
+
+        $rows = [];
+        while (($row = fgetcsv($stream, null, $delimiter)) !== false) {
+            $rows[] = $row;
+        }
+
+        fclose($stream);
+
+        return $rows;
+    }
+
+    private function detectCsvDelimiter(string $input): string
+    {
+        $firstLine = strtok($input, "\r\n") ?: $input;
+        $delimiters = [',', ';', "\t"];
+        $bestDelimiter = ',';
+        $bestColumnCount = 0;
+
+        foreach ($delimiters as $delimiter) {
+            $columnCount = count(str_getcsv($firstLine, $delimiter));
+
+            if ($columnCount > $bestColumnCount) {
+                $bestColumnCount = $columnCount;
+                $bestDelimiter = $delimiter;
+            }
+        }
+
+        return $bestDelimiter;
+    }
+
+    /**
+     * @param  array<int, string|null>  $row
+     */
+    private function csvHasHeader(array $row): bool
+    {
+        $normalizedHeaders = array_map(
+            fn ($header) => $this->normalizeCsvHeader((string) $header),
+            $row
+        );
+
+        foreach ($this->bulkColumnAliases() as $aliases) {
+            if (array_intersect($aliases, $normalizedHeaders) !== []) {
+                return true;
+            }
+        }
+
+        foreach ($row as $value) {
+            if (filter_var(trim((string) $value), FILTER_VALIDATE_EMAIL)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param  array<int, string|null>  $row
+     * @return array<int, string>
+     */
+    private function csvHeaders(array $row): array
+    {
+        $headers = [];
+
+        foreach ($row as $index => $header) {
+            $label = trim((string) $header);
+            $label = $index === 0 ? preg_replace('/^\xEF\xBB\xBF/', '', $label) ?? $label : $label;
+            $headers[$index] = $label !== '' ? $label : __('admin.bulk_column_number', ['number' => $index + 1]);
+        }
+
+        return $headers;
+    }
+
+    private function normalizeBulkColumnMap(): void
+    {
+        $this->bulkColumnMap = array_merge($this->defaultBulkColumnMap(), $this->bulkColumnMap);
+        $this->bulkColumnMap = array_intersect_key($this->bulkColumnMap, $this->defaultBulkColumnMap());
+
+        foreach ($this->bulkColumnMap as $field => $index) {
+            if ($index === '' || ! array_key_exists((int) $index, $this->bulkHeaders)) {
+                $this->bulkColumnMap[$field] = '';
+            }
+        }
+    }
+
+    private function autoMapBulkColumns(): void
+    {
+        $aliases = $this->bulkColumnAliases();
+
+        foreach ($aliases as $field => $fieldAliases) {
+            if ($this->bulkColumnMapManuallyAdjusted && $this->bulkColumnMap[$field] !== '') {
+                continue;
+            }
+
+            foreach ($this->bulkHeaders as $index => $header) {
+                if (in_array($this->normalizeCsvHeader($header), $fieldAliases, true)) {
+                    $this->bulkColumnMap[$field] = (string) $index;
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function defaultBulkColumnMap(): array
+    {
+        return [
+            'name' => '',
+            'email' => '',
+            'phone' => '',
+            'city' => '',
+            'university' => '',
+        ];
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    private function bulkColumnAliases(): array
+    {
+        return [
+            'name' => ['nome', 'name', 'full name', 'nome completo'],
+            'email' => ['e-mail', 'email', 'e mail'],
+            'phone' => ['telefone', 'phone', 'celular', 'whatsapp'],
+            'city' => ['em qual cidade reside atualmente?', 'cidade', 'city', 'cidade atual'],
+            'university' => ['universidade', 'university', 'instituicao', 'instituição'],
+        ];
+    }
+
+    private function normalizeCsvHeader(string $header): string
+    {
+        return preg_replace('/\s+/', ' ', trim(strtolower(Str::ascii($header)))) ?? '';
+    }
+
+    private function normalizeBulkRole(string $role): string
+    {
+        return match ($this->normalizeCsvHeader($role)) {
+            'admin', 'administrador', 'administrator' => 'admin',
+            'professor', 'teacher' => 'professor',
+            'student', 'estudante', 'aluno', 'aluna' => 'student',
+            default => $role,
+        };
+    }
+
+    /**
+     * @param  array<int, string>  $row
+     */
+    private function mappedCsvValue(array $row, string $field): string
+    {
+        $index = $this->bulkColumnMap[$field] ?? '';
+
+        if ($index === '') {
+            return '';
+        }
+
+        return trim((string) ($row[(int) $index] ?? ''));
+    }
+
+    /**
+     * @param  array<int, string>  $row
+     */
+    private function csvRowIsEmpty(array $row): bool
+    {
+        foreach ($row as $value) {
+            if (trim((string) $value) !== '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function createBulk()
@@ -361,29 +627,80 @@ class UserTablePage extends Component
         $this->isCreatingBulk = true;
 
         try {
-            foreach ($this->bulkParsed as $row) {
-                if (User::where('email', $row['email'])->exists()) {
-                    continue;
-                }
+            $createdUsers = [];
+            $skippedCount = 0;
 
-                $user = User::create([
-                    'name' => $row['name'],
-                    'email' => $row['email'],
-                    'password' => Hash::make($row['password']),
-                ]);
-                $user->role = $row['role'];
-                $user->save();
+            DB::transaction(function () use (&$createdUsers, &$skippedCount): void {
+                $course = $this->bulkCourseId ? Course::find($this->bulkCourseId) : null;
+
+                foreach ($this->bulkParsed as $row) {
+                    if (User::where('email', $row['email'])->exists()) {
+                        $skippedCount++;
+
+                        continue;
+                    }
+
+                    $password = Str::password(12);
+                    $metadata = array_filter($row['metadata'] ?? [], fn ($value) => $value !== '');
+
+                    $user = User::create(array_merge([
+                        'name' => $row['name'],
+                        'email' => $row['email'],
+                        'password' => Hash::make($password),
+                    ], $metadata));
+
+                    $user->role = $row['role'];
+                    $user->save();
+
+                    if ($course && in_array($row['role'], ['professor', 'student'], true)) {
+                        $course->users()->syncWithoutDetaching([
+                            $user->id => ['role' => $row['role']],
+                        ]);
+                    }
+
+                    $createdUsers[] = [$user, $password];
+                }
+            });
+
+            $emailFailures = 0;
+
+            foreach ($createdUsers as [$user, $password]) {
+                try {
+                    $user->notify(new UserCredentialsNotification($password));
+                } catch (\Throwable $e) {
+                    $emailFailures++;
+                    \Log::error('Bulk user credentials email failed', [
+                        'user_id' => $user->id,
+                        'email' => $user->email,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
 
-            $this->pageMessage = __('admin.users_bulk_created_success');
-            $this->pageError = null;
+            $this->pageMessage = __('admin.users_bulk_created_success_count', [
+                'count' => count($createdUsers),
+                'skipped' => $skippedCount,
+            ]);
+
+            if ($emailFailures > 0) {
+                $this->pageError = __('admin.bulk_credentials_email_failures', [
+                    'count' => $emailFailures,
+                ]);
+            } else {
+                $this->pageError = null;
+            }
+
             $this->showBulkCreateModal = false;
             $this->bulkInput = '';
             $this->bulkParsed = [];
             $this->bulkErrors = [];
+            $this->bulkHeaders = [];
+            $this->bulkColumnMap = $this->defaultBulkColumnMap();
+            $this->bulkColumnMapManuallyAdjusted = false;
             $this->dispatch('pg:eventRefresh-UserTable');
         } catch (\Exception $e) {
-            $this->pageError = __('admin.bulk_create_failed');
+            $ref = \App\Helpers\ErrorReference::log('Bulk user creation failed', $e);
+            $this->pageError = __('errors.generic_with_ref', ['ref' => $ref]);
             $this->pageMessage = null;
         } finally {
             $this->isCreatingBulk = false;

@@ -38,5 +38,12 @@ return [
     'enrolled_as_student' => 'a student',
     'assigned_as_professor' => 'a professor',
     'view_course' => 'View Course',
-];
 
+    // User Credentials
+    'user_credentials_subject' => 'Your Logos platform access',
+    'user_credentials_intro' => 'Your account has been created on the Logos platform.',
+    'user_credentials_email' => '**Email:** :email',
+    'user_credentials_password' => '**Temporary password:** :password',
+    'user_credentials_login' => 'Access platform',
+    'user_credentials_security_notice' => 'For security, change your password on first login.',
+];
