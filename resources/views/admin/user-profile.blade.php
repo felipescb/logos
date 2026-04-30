@@ -7,7 +7,6 @@
         ['label' => __('admin.name'), 'value' => $user->name],
         ['label' => __('admin.email'), 'value' => $user->email],
         ['label' => __('admin.role'), 'value' => __('admin.roles.' . $user->role)],
-        ['label' => __('admin.locale'), 'value' => $user->locale ?: __('admin.not_set')],
         ['label' => __('admin.created_at'), 'value' => $formattedCreatedAt],
         ['label' => __('admin.last_updated'), 'value' => $formattedUpdatedAt],
     ];
@@ -53,6 +52,13 @@
         ->orderByDesc('submitted_at')
         ->orderByDesc('created_at')
         ->get();
+    $deleteImpact = [
+        ['label' => __('admin.enrolled_courses'), 'value' => $enrolledCourses->count()],
+        ['label' => __('admin.teaching_courses'), 'value' => $teachingCourses->count()],
+        ['label' => __('admin.submitted_assignments'), 'value' => $submittedTasks->count()],
+        ['label' => __('admin.completed_lessons'), 'value' => $user->lessonProgress()->where('is_completed', true)->count()],
+    ];
+    $canDeleteUser = auth()->id() !== $user->id;
 
     if ($user->isStudent()) {
         $statistics[] = ['label' => __('admin.enrolled_courses'), 'value' => $user->enrolledCourses()->count()];
@@ -85,6 +91,18 @@
                     {{ __('admin.back_to_users') }}
                 </a>
             </div>
+
+            @if(session()->has('message'))
+                <flux:callout variant="success" icon="check-circle">
+                    <flux:callout.text>{{ session('message') }}</flux:callout.text>
+                </flux:callout>
+            @endif
+
+            @if(session()->has('error'))
+                <flux:callout variant="danger" icon="x-circle">
+                    <flux:callout.text>{{ session('error') }}</flux:callout.text>
+                </flux:callout>
+            @endif
 
             <div class="rounded-2xl bg-[#f0552a] p-6 md:p-10">
                 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -290,6 +308,25 @@
                         </section>
 
                         <section class="rounded-xl bg-white p-5 shadow">
+                            <h3 class="mb-3 text-base font-bold uppercase text-red-700">{{ __('admin.danger_zone') }}</h3>
+                            <p class="mb-4 text-sm font-semibold text-[#2a2320]/70">{{ __('admin.delete_user_soft_delete_explanation') }}</p>
+
+                            <flux:button
+                                type="button"
+                                variant="danger"
+                                class="w-full justify-center"
+                                x-on:click.prevent="$dispatch('open-modal', 'confirm-admin-user-deletion')"
+                                :disabled="! $canDeleteUser"
+                            >
+                                {{ __('admin.delete_user') }}
+                            </flux:button>
+
+                            @unless($canDeleteUser)
+                                <p class="mt-3 text-xs font-semibold text-red-700">{{ __('admin.cannot_delete_own_account') }}</p>
+                            @endunless
+                        </section>
+
+                        <section class="rounded-xl bg-white p-5 shadow">
                             <h3 class="mb-4 text-base font-bold uppercase text-[#2a2320]">{{ __('admin.statistics') }}</h3>
 
                             <div class="space-y-3">
@@ -306,4 +343,41 @@
             </div>
         </div>
     </div>
+
+    <flux:modal name="confirm-admin-user-deletion" focusable class="max-w-xl">
+        <form method="POST" action="{{ route('admin.user.destroy', $user) }}" class="space-y-6">
+            @csrf
+            @method('DELETE')
+
+            <div>
+                <flux:heading size="lg">{{ __('admin.delete_user_modal_title') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('admin.delete_user_modal_warning', ['name' => $user->name]) }}</flux:text>
+            </div>
+
+            <div class="rounded-xl bg-[#f7f3ef] p-4">
+                <h4 class="mb-3 text-sm font-bold uppercase text-[#2a2320]">{{ __('admin.delete_user_modal_impact') }}</h4>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    @foreach($deleteImpact as $impact)
+                        <div class="flex items-center justify-between rounded-lg bg-white px-4 py-3">
+                            <span class="text-sm font-semibold text-[#2a2320]/70">{{ $impact['label'] }}</span>
+                            <span class="text-sm font-bold text-[#2a2320]">{{ $impact['value'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <flux:callout variant="warning" icon="exclamation-triangle">
+                <flux:callout.text>{{ __('admin.delete_user_modal_preserves_data') }}</flux:callout.text>
+            </flux:callout>
+
+            <div class="flex justify-end gap-3">
+                <flux:modal.close>
+                    <flux:button type="button" variant="filled">{{ __('ui.common.cancel') }}</flux:button>
+                </flux:modal.close>
+
+                <flux:button type="submit" variant="danger">{{ __('admin.confirm_soft_delete_user') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 </x-layouts.admin-dashboard>

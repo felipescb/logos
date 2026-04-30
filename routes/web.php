@@ -157,6 +157,46 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('admin.user-profile-old', compact('user'));
             })->name('user.profile.old');
 
+            Route::delete('/user/{user}', function (App\Models\User $user) {
+                if ($user->id === auth()->id()) {
+                    return redirect()
+                        ->route('admin.user.profile', $user)
+                        ->with('error', __('admin.cannot_delete_own_account'));
+                }
+
+                if ($user->isAdmin() && App\Models\User::where('role', 'admin')->count() <= 1) {
+                    return redirect()
+                        ->route('admin.user.profile', $user)
+                        ->with('error', __('admin.cannot_delete_last_admin'));
+                }
+
+                try {
+                    $userName = $user->name;
+                    $userId = $user->id;
+
+                    $user->delete();
+
+                    \Log::info('Admin soft deleted user from profile page', [
+                        'admin_id' => auth()->id(),
+                        'user_id' => $userId,
+                    ]);
+
+                    return redirect()
+                        ->route('admin.users')
+                        ->with('message', __('admin.user_soft_deleted_successfully', ['name' => $userName]));
+                } catch (\Throwable $e) {
+                    \Log::error('Failed to soft delete user from profile page', [
+                        'admin_id' => auth()->id(),
+                        'user_id' => $user->id,
+                        'error' => $e->getMessage(),
+                    ]);
+
+                    return redirect()
+                        ->route('admin.user.profile', $user)
+                        ->with('error', __('admin.user_soft_delete_failed'));
+                }
+            })->name('user.destroy');
+
             Route::get('/courses', function () {
                 return view('admin.courses-new');
             })->name('courses');
