@@ -67,6 +67,21 @@
                         @endforeach
                     </select>
                 </div>
+
+                <label class="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+                    <input
+                        type="checkbox"
+                        wire:model="bulkSkipCredentialEmails"
+                        class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        wire:loading.attr="disabled"
+                        wire:target="parseBulk,createBulk"
+                        @disabled($isParsingBulk || $isCreatingBulk)
+                    />
+                    <span>
+                        <span class="block font-medium text-gray-900">{{ __('admin.bulk_skip_credential_emails') }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('admin.bulk_skip_credential_emails_help') }}</span>
+                    </span>
+                </label>
             </div>
         </div>
 
@@ -79,8 +94,14 @@
                 rows="8"
                 placeholder="Submission ID,Respondent ID,Submitted at,Nome,Telefone,E-mail,Em qual cidade reside atualmente?,Universidade,Curso de graduação,Semestre,Comprovante de matrícula,Qual sua ideia de projeto de economia criativa?,Por que você quer ser aluno(a) do curso?,utm_source,utm_medium&#10;5XXDpzo,81PYlDO,2026-04-05 19:14:20,Jamile Portugal,5571991892742,jamile@example.com,Salvador,UFBA (Salvador),Administração,6º semestre,..."
                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 font-mono text-sm"
+                wire:loading.attr="disabled"
+                wire:target="parseBulk"
                 @disabled($isParsingBulk || $isCreatingBulk)
             ></textarea>
+            <div wire:loading.flex wire:target="parseBulk" class="mt-3 items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700">
+                <x-loading-spinner size="sm" color="blue" inline="true" />
+                <span>{{ __('admin.bulk_processing_csv') }}</span>
+            </div>
             @if(!empty($bulkErrors))
                 <ul class="mt-2 text-sm text-red-600 space-y-1">
                     @foreach($bulkErrors as $err)
@@ -111,6 +132,8 @@
                                 wire:model="bulkColumnMap.{{ $field }}"
                                 id="bulk_map_{{ $field }}"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150"
+                                wire:loading.attr="disabled"
+                                wire:target="parseBulk"
                                 @disabled($isParsingBulk || $isCreatingBulk)
                             >
                                 <option value="">{{ __('admin.bulk_do_not_import') }}</option>
@@ -127,14 +150,31 @@
         <div class="flex justify-end">
             <x-loading-button 
                 wire:click="parseBulk"
+                wire:loading.attr="disabled"
+                wire:target="parseBulk"
                 :loading="$isParsingBulk"
                 loading-text="{{ __('admin.parsing') }}"
                 variant="secondary"
             >
-                {{ __('admin.preview') }}
+                <span wire:loading.remove wire:target="parseBulk">{{ __('admin.preview') }}</span>
+                <span wire:loading.inline-flex wire:target="parseBulk" class="items-center gap-2">
+                    <x-loading-spinner size="sm" color="white" inline="true" />
+                    {{ __('admin.parsing') }}
+                </span>
             </x-loading-button>
         </div>
 
+        <div wire:loading.flex wire:target="parseBulk" class="items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-gray-600">
+            <div class="flex flex-col items-center gap-3 text-center">
+                <x-loading-spinner size="lg" color="blue" />
+                <div>
+                    <p class="font-semibold text-gray-800">{{ __('admin.bulk_processing_csv') }}</p>
+                    <p class="text-sm text-gray-500">{{ __('admin.bulk_processing_csv_help') }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div wire:loading.remove wire:target="parseBulk">
         @if(!empty($bulkParsed))
             <!-- Preview Section -->
             <div class="border-t pt-6">
@@ -145,7 +185,7 @@
                         :loading="$isCreatingBulk"
                         loading-text="{{ __('admin.creating') }}"
                         variant="primary"
-                        :disabled="$this->bulkHasErrors"
+                        :disabled="$this->bulkHasErrors || $isParsingBulk"
                     >
                         {{ __('admin.create_users') }}
                     </x-loading-button>
@@ -208,6 +248,7 @@
                 </div>
             </div>
         @endif
+        </div>
     </div>
 
     <x-slot:footer>

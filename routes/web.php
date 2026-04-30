@@ -153,6 +153,10 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('admin.user-profile', compact('user'));
             })->name('user.profile');
 
+            Route::get('/user/{user}/profile/old', function (App\Models\User $user) {
+                return view('admin.user-profile-old', compact('user'));
+            })->name('user.profile.old');
+
             Route::get('/courses', function () {
                 return view('admin.courses-new');
             })->name('courses');

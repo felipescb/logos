@@ -84,6 +84,8 @@ class UserManagement extends Component
 
     public $bulkCourseId = null;
 
+    public bool $bulkSkipCredentialEmails = false;
+
     public $bulkHeaders = [];
 
     public $bulkColumnMap = [
@@ -152,6 +154,7 @@ class UserManagement extends Component
         $this->bulkParsed = [];
         $this->bulkErrors = [];
         $this->bulkCourseId = null;
+        $this->bulkSkipCredentialEmails = false;
         $this->bulkHeaders = [];
         $this->bulkColumnMap = $this->defaultBulkColumnMap();
         $this->bulkColumnMapManuallyAdjusted = false;
@@ -353,6 +356,7 @@ class UserManagement extends Component
         $this->bulkParsed = [];
         $this->bulkErrors = [];
         $this->bulkCourseId = null;
+        $this->bulkSkipCredentialEmails = false;
         $this->bulkHeaders = [];
         $this->bulkColumnMap = $this->defaultBulkColumnMap();
         $this->bulkColumnMapManuallyAdjusted = false;
@@ -734,16 +738,18 @@ class UserManagement extends Component
 
             $emailFailures = 0;
 
-            foreach ($createdUsers as [$user, $password]) {
-                try {
-                    $user->notify(new UserCredentialsNotification($password));
-                } catch (\Throwable $e) {
-                    $emailFailures++;
-                    \Log::error('Bulk user credentials email failed', [
-                        'user_id' => $user->id,
-                        'email' => $user->email,
-                        'error' => $e->getMessage(),
-                    ]);
+            if (! $this->bulkSkipCredentialEmails) {
+                foreach ($createdUsers as [$user, $password]) {
+                    try {
+                        $user->notify(new UserCredentialsNotification($password));
+                    } catch (\Throwable $e) {
+                        $emailFailures++;
+                        \Log::error('Bulk user credentials email failed', [
+                            'user_id' => $user->id,
+                            'email' => $user->email,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
                 }
             }
 
@@ -762,6 +768,7 @@ class UserManagement extends Component
             $this->bulkInput = '';
             $this->bulkParsed = [];
             $this->bulkErrors = [];
+            $this->bulkSkipCredentialEmails = false;
             $this->dispatch('user-created');
         } catch (\Exception $e) {
             $ref = \App\Helpers\ErrorReference::log('Bulk user creation failed', $e);

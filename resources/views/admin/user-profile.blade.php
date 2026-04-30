@@ -1,260 +1,309 @@
-<x-layouts.app :title="__('admin.user_profile') . ' - ' . $user->name">
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        <!-- Header -->
-        <div class="bg-white overflow-hidden sm:rounded-lg">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-4">
-                        <button onclick="history.back()" 
-                                class="text-gray-400 hover:text-gray-600 transition-colors duration-150">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                            </svg>
-                        </button>
-                        
-                        <div>
-                            <h1 class="text-2xl font-bold text-gray-900">{{ __('admin.user_profile') }}</h1>
-                            <p class="text-gray-600">{{ $user->name }}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="flex items-center space-x-3">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
-                            @if($user->role === 'admin') bg-red-100 text-red-800
-                            @elseif($user->role === 'professor') bg-blue-100 text-blue-800
-                            @else bg-green-100 text-green-800
-                            @endif">
-                            {{ __('admin.roles.' . $user->role) }}
-                        </span>
-                        
-                        <a href="{{ route('admin.users') }}" 
-                           class="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                            </svg>
-                            {{ __('admin.back_to_users') }}
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+@php
+    $displayTimezone = config('app.display_timezone', 'America/Sao_Paulo');
+    $formattedCreatedAt = $user->created_at->timezone($displayTimezone)->format('d/m/Y H:i');
+    $formattedUpdatedAt = $user->updated_at->timezone($displayTimezone)->format('d/m/Y H:i');
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- User Information -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Basic Information -->
-                <div class="bg-white overflow-hidden sm:rounded-lg">
-                    <div class="p-6">
-                        <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.basic_information') }}</h2>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.name') }}</label>
-                                <p class="text-sm text-gray-900">{{ $user->name }}</p>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.email') }}</label>
-                                <p class="text-sm text-gray-900">{{ $user->email }}</p>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.role') }}</label>
-                                <p class="text-sm text-gray-900">{{ __('admin.roles.' . $user->role) }}</p>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.locale') }}</label>
-                                <p class="text-sm text-gray-900">{{ $user->locale ?? __('admin.not_set') }}</p>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.created_at') }}</label>
-                                <p class="text-sm text-gray-900">{{ $user->created_at->format('d/m/Y H:i') }}</p>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.last_updated') }}</label>
-                                <p class="text-sm text-gray-900">{{ $user->updated_at->format('d/m/Y H:i') }}</p>
-                            </div>
-                        </div>
-                    </div>
+    $basicDetails = [
+        ['label' => __('admin.name'), 'value' => $user->name],
+        ['label' => __('admin.email'), 'value' => $user->email],
+        ['label' => __('admin.role'), 'value' => __('admin.roles.' . $user->role)],
+        ['label' => __('admin.locale'), 'value' => $user->locale ?: __('admin.not_set')],
+        ['label' => __('admin.created_at'), 'value' => $formattedCreatedAt],
+        ['label' => __('admin.last_updated'), 'value' => $formattedUpdatedAt],
+    ];
+
+    $personalDetails = array_filter([
+        ['label' => __('admin.full_name'), 'value' => $user->full_name],
+        ['label' => __('admin.social_name'), 'value' => $user->social_name],
+        ['label' => __('admin.cpf'), 'value' => $user->cpf],
+        ['label' => __('admin.birth_date'), 'value' => $user->birth_date?->format('d/m/Y')],
+        ['label' => __('admin.phone'), 'value' => $user->phone],
+    ], fn (array $detail): bool => filled($detail['value']));
+
+    $universityDetails = array_filter([
+        ['label' => __('admin.university'), 'value' => $user->university],
+        ['label' => __('admin.course'), 'value' => $user->course],
+        ['label' => __('admin.university_function'), 'value' => $user->university_function ? __('admin.functions.' . $user->university_function) : null],
+        ['label' => __('admin.education_level'), 'value' => $user->education_level ? __('admin.education_levels.' . $user->education_level) : null],
+    ], fn (array $detail): bool => filled($detail['value']));
+
+    $statistics = [];
+    $enrolledCourses = $user->isStudent()
+        ? $user->enrolledCourses()->withCount(['lessons', 'assignments'])->orderBy('name')->get()
+        : collect();
+    $teachingCourses = collect();
+
+    if ($user->isProfessor()) {
+        $directTeachingCourses = $user->teachingCourses()->withCount(['lessons', 'assignments'])->orderBy('name')->get();
+        $moduleTeachingCourses = \App\Models\Course::query()
+            ->whereHas('modules.professors', fn ($query) => $query->where('users.id', $user->id))
+            ->withCount(['lessons', 'assignments'])
+            ->orderBy('name')
+            ->get();
+
+        $teachingCourses = $directTeachingCourses
+            ->merge($moduleTeachingCourses)
+            ->unique('id')
+            ->sortBy('name')
+            ->values();
+    }
+
+    $submittedTasks = $user->submissions()
+        ->with(['assignment.course'])
+        ->orderByDesc('submitted_at')
+        ->orderByDesc('created_at')
+        ->get();
+
+    if ($user->isStudent()) {
+        $statistics[] = ['label' => __('admin.enrolled_courses'), 'value' => $user->enrolledCourses()->count()];
+        $statistics[] = ['label' => __('admin.completed_lessons'), 'value' => $user->lessonProgress()->where('is_completed', true)->count()];
+        $statistics[] = ['label' => __('admin.submitted_assignments'), 'value' => $user->submissions()->count()];
+    }
+
+    if ($user->isProfessor()) {
+        $statistics[] = ['label' => __('admin.teaching_courses'), 'value' => $user->teachingCourses()->count()];
+        $statistics[] = ['label' => __('admin.teaching_modules'), 'value' => $user->teachingModules()->count()];
+    }
+
+    $statistics[] = ['label' => __('admin.account_age'), 'value' => $user->created_at->diffForHumans()];
+@endphp
+
+<x-layouts.admin-dashboard :title="__('admin.user_profile') . ' - ' . $user->name">
+    <div class="mx-auto max-w-7xl px-4 py-8 md:px-8">
+        <div class="space-y-8">
+            <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold uppercase text-white">{{ __('admin.user_profile') }}</h1>
+                    <p class="mt-2 text-sm md:text-base text-white/70">{{ $user->name }}</p>
                 </div>
 
-                <!-- Personal Information -->
-                @if($user->full_name || $user->cpf || $user->birth_date || $user->phone)
-                    <div class="bg-white overflow-hidden sm:rounded-lg">
-                        <div class="p-6">
-                            <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.personal_information') }}</h2>
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                @if($user->full_name)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.full_name') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->full_name }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->social_name)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.social_name') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->social_name }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->cpf)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.cpf') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->cpf }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->birth_date)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.birth_date') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->birth_date->format('d/m/Y') }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->phone)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.phone') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->phone }}</p>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
-
-                <!-- University Information -->
-                @if($user->university || $user->course || $user->university_function || $user->education_level)
-                    <div class="bg-white overflow-hidden sm:rounded-lg">
-                        <div class="p-6">
-                            <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.university_information') }}</h2>
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                @if($user->university)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.university') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->university }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->course)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.course') }}</label>
-                                        <p class="text-sm text-gray-900">{{ $user->course }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->university_function)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.university_function') }}</label>
-                                        <p class="text-sm text-gray-900">{{ __('admin.functions.' . $user->university_function) }}</p>
-                                    </div>
-                                @endif
-                                
-                                @if($user->education_level)
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.education_level') }}</label>
-                                        <p class="text-sm text-gray-900">{{ __('admin.education_levels.' . $user->education_level) }}</p>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
+                <a href="{{ route('admin.users') }}"
+                   class="inline-flex w-fit items-center gap-2 rounded-full bg-[#f8c34f] px-5 py-2.5 text-sm font-bold uppercase text-[#2a2320] shadow transition-all hover:scale-[1.02] hover:bg-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    {{ __('admin.back_to_users') }}
+                </a>
             </div>
 
-            <!-- Sidebar -->
-            <div class="space-y-6">
-                <!-- Avatar -->
-                <div class="bg-white overflow-hidden sm:rounded-lg">
-                    <div class="p-6 text-center">
-                        <div class="flex justify-center mb-4">
-                            @if($user->hasAvatar())
-                                <img class="w-24 h-24 rounded-full object-cover" 
-                                     src="{{ $user->avatar_url }}" 
-                                     alt="{{ $user->name }}">
+            <div class="rounded-2xl bg-[#f0552a] p-6 md:p-10">
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    <div class="space-y-6 lg:col-span-2">
+                        <section class="rounded-xl bg-white p-5 shadow md:p-6">
+                            <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                <h2 class="text-lg font-bold uppercase text-[#2a2320]">{{ __('admin.basic_information') }}</h2>
+                                <span class="inline-flex w-fit items-center rounded-full bg-[#f8c34f] px-4 py-1.5 text-xs font-bold uppercase text-[#2a2320]">
+                                    {{ __('admin.roles.' . $user->role) }}
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                @foreach($basicDetails as $detail)
+                                    <div class="rounded-lg border border-black/5 bg-[#f7f3ef] p-4">
+                                        <p class="text-xs font-bold uppercase tracking-wide text-[#2a2320]/60">{{ $detail['label'] }}</p>
+                                        <p class="mt-1 break-words text-sm font-semibold text-[#2a2320]">{{ $detail['value'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </section>
+
+                        @if($personalDetails)
+                            <section class="rounded-xl bg-white p-5 shadow md:p-6">
+                                <h2 class="mb-5 text-lg font-bold uppercase text-[#2a2320]">{{ __('admin.personal_information') }}</h2>
+
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    @foreach($personalDetails as $detail)
+                                        <div class="rounded-lg border border-black/5 bg-[#f7f3ef] p-4">
+                                            <p class="text-xs font-bold uppercase tracking-wide text-[#2a2320]/60">{{ $detail['label'] }}</p>
+                                            <p class="mt-1 break-words text-sm font-semibold text-[#2a2320]">{{ $detail['value'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </section>
+                        @endif
+
+                        @if($universityDetails)
+                            <section class="rounded-xl bg-white p-5 shadow md:p-6">
+                                <h2 class="mb-5 text-lg font-bold uppercase text-[#2a2320]">{{ __('admin.university_information') }}</h2>
+
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    @foreach($universityDetails as $detail)
+                                        <div class="rounded-lg border border-black/5 bg-[#f7f3ef] p-4">
+                                            <p class="text-xs font-bold uppercase tracking-wide text-[#2a2320]/60">{{ $detail['label'] }}</p>
+                                            <p class="mt-1 break-words text-sm font-semibold text-[#2a2320]">{{ $detail['value'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </section>
+                        @endif
+
+                        <section class="rounded-xl bg-white p-5 shadow md:p-6">
+                            <h2 class="mb-5 text-lg font-bold uppercase text-[#2a2320]">{{ __('admin.user_courses') }}</h2>
+
+                            <div class="space-y-4">
+                                @if($enrolledCourses->isNotEmpty())
+                                    <div>
+                                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-[#2a2320]/70">{{ __('admin.enrolled_courses') }}</h3>
+
+                                        <div class="space-y-3">
+                                            @foreach($enrolledCourses as $course)
+                                                <a href="{{ route('admin.course.management', $course) }}"
+                                                   class="block rounded-lg border border-black/5 bg-[#f7f3ef] p-4 transition hover:border-[#f8c34f] hover:bg-[#fff7df]">
+                                                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                                        <div>
+                                                            <p class="font-bold text-[#2a2320]">{{ $course->name }}</p>
+                                                            <p class="mt-1 text-sm text-[#2a2320]/70">{{ $course->description ?: __('admin.no_description_available') }}</p>
+                                                        </div>
+
+                                                        <span class="inline-flex w-fit rounded-full bg-[#f8c34f] px-3 py-1 text-xs font-bold uppercase text-[#2a2320]">
+                                                            {{ __('admin.roles.student') }}
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[#2a2320]/70">
+                                                        <span>{{ __('admin.lessons') }}: {{ $course->lessons_count }}</span>
+                                                        <span>{{ __('admin.assignments') }}: {{ $course->assignments_count }}</span>
+                                                    </div>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($teachingCourses->isNotEmpty())
+                                    <div>
+                                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-[#2a2320]/70">{{ __('admin.teaching_courses') }}</h3>
+
+                                        <div class="space-y-3">
+                                            @foreach($teachingCourses as $course)
+                                                <a href="{{ route('admin.course.management', $course) }}"
+                                                   class="block rounded-lg border border-black/5 bg-[#f7f3ef] p-4 transition hover:border-[#f8c34f] hover:bg-[#fff7df]">
+                                                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                                        <div>
+                                                            <p class="font-bold text-[#2a2320]">{{ $course->name }}</p>
+                                                            <p class="mt-1 text-sm text-[#2a2320]/70">{{ $course->description ?: __('admin.no_description_available') }}</p>
+                                                        </div>
+
+                                                        <span class="inline-flex w-fit rounded-full bg-[#f8c34f] px-3 py-1 text-xs font-bold uppercase text-[#2a2320]">
+                                                            {{ __('admin.roles.professor') }}
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[#2a2320]/70">
+                                                        <span>{{ __('admin.lessons') }}: {{ $course->lessons_count }}</span>
+                                                        <span>{{ __('admin.assignments') }}: {{ $course->assignments_count }}</span>
+                                                    </div>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($enrolledCourses->isEmpty() && $teachingCourses->isEmpty())
+                                    <div class="rounded-lg border border-dashed border-[#2a2320]/20 bg-[#f7f3ef] p-5 text-center text-sm font-semibold text-[#2a2320]/70">
+                                        {{ __('admin.no_courses_found') }}
+                                    </div>
+                                @endif
+                            </div>
+                        </section>
+
+                        <section class="rounded-xl bg-white p-5 shadow md:p-6">
+                            <h2 class="mb-5 text-lg font-bold uppercase text-[#2a2320]">{{ __('admin.submitted_tasks') }}</h2>
+
+                            @if($submittedTasks->isNotEmpty())
+                                <div class="space-y-3">
+                                    @foreach($submittedTasks as $submission)
+                                        <div class="rounded-lg border border-black/5 bg-[#f7f3ef] p-4">
+                                            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                                <div>
+                                                    <p class="font-bold text-[#2a2320]">{{ $submission->assignment?->title ?? __('admin.assignment') }}</p>
+                                                    <p class="mt-1 text-sm text-[#2a2320]/70">
+                                                        {{ __('admin.course') }}:
+                                                        {{ $submission->assignment?->course?->name ?? __('admin.not_set') }}
+                                                    </p>
+                                                </div>
+
+                                                <span class="inline-flex w-fit rounded-full px-3 py-1 text-xs font-bold uppercase {{ $submission->isGraded() ? 'bg-green-100 text-green-800' : 'bg-[#f8c34f] text-[#2a2320]' }}">
+                                                    {{ $submission->isGraded() ? __('admin.graded') : __('admin.pending') }}
+                                                </span>
+                                            </div>
+
+                                            <div class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                                                <div>
+                                                    <p class="text-xs font-bold uppercase tracking-wide text-[#2a2320]/60">{{ __('admin.submitted_at') }}</p>
+                                                    <p class="mt-1 font-semibold text-[#2a2320]">
+                                                        {{ $submission->submitted_at?->timezone($displayTimezone)->format('d/m/Y H:i') ?? __('admin.not_set') }}
+                                                    </p>
+                                                </div>
+
+                                                <div>
+                                                    <p class="text-xs font-bold uppercase tracking-wide text-[#2a2320]/60">{{ __('admin.grade') }}</p>
+                                                    <p class="mt-1 font-semibold text-[#2a2320]">
+                                                        @if($submission->isGraded())
+                                                            {{ $submission->grade }}/{{ $submission->assignment?->max_grade ?? '-' }}
+                                                        @else
+                                                            {{ __('admin.pending') }}
+                                                        @endif
+                                                    </p>
+                                                </div>
+
+                                                <div>
+                                                    <p class="text-xs font-bold uppercase tracking-wide text-[#2a2320]/60">{{ __('admin.due_date') }}</p>
+                                                    <p class="mt-1 font-semibold text-[#2a2320]">
+                                                        {{ $submission->assignment?->due_date?->format('d/m/Y') ?? __('admin.not_set') }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
                             @else
-                                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center">
-                                    <span class="text-2xl font-semibold text-gray-600">
-                                        {{ substr($user->name, 0, 1) }}
-                                    </span>
+                                <div class="rounded-lg border border-dashed border-[#2a2320]/20 bg-[#f7f3ef] p-5 text-center text-sm font-semibold text-[#2a2320]/70">
+                                    {{ __('admin.no_submitted_tasks') }}
                                 </div>
                             @endif
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900">{{ $user->name }}</h3>
-                        <p class="text-sm text-gray-600">{{ $user->email }}</p>
+                        </section>
                     </div>
-                </div>
 
-                <!-- Quick Actions -->
-                <div class="bg-white overflow-hidden sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.quick_actions') }}</h3>
-                        
-                        <div class="space-y-3">
-                            <a href="{{ route('admin.users', ['role' => $user->role]) }}" 
-                               class="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
-                                </svg>
-                                {{ __('admin.view_similar_users') }}
-                            </a>
-                            
-                            <button class="w-full inline-flex items-center justify-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                </svg>
-                                {{ __('admin.edit_user') }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Statistics -->
-                <div class="bg-white overflow-hidden sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('admin.statistics') }}</h3>
-                        
-                        <div class="space-y-4">
-                            @if($user->isStudent())
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-gray-600">{{ __('admin.enrolled_courses') }}</span>
-                                    <span class="text-sm font-semibold text-gray-900">{{ $user->enrolledCourses()->count() }}</span>
-                                </div>
-                                
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-gray-600">{{ __('admin.completed_lessons') }}</span>
-                                    <span class="text-sm font-semibold text-gray-900">{{ $user->lessonProgress()->where('is_completed', true)->count() }}</span>
-                                </div>
-                                
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-gray-600">{{ __('admin.submitted_assignments') }}</span>
-                                    <span class="text-sm font-semibold text-gray-900">{{ $user->submissions()->count() }}</span>
-                                </div>
-                            @elseif($user->isProfessor())
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-gray-600">{{ __('admin.teaching_courses') }}</span>
-                                    <span class="text-sm font-semibold text-gray-900">{{ $user->teachingCourses()->count() }}</span>
-                                </div>
-                                
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-gray-600">{{ __('admin.teaching_modules') }}</span>
-                                    <span class="text-sm font-semibold text-gray-900">{{ $user->teachingModules()->count() }}</span>
-                                </div>
-                            @endif
-                            
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm text-gray-600">{{ __('admin.account_age') }}</span>
-                                <span class="text-sm font-semibold text-gray-900">{{ $user->created_at->diffForHumans() }}</span>
+                    <aside class="space-y-6">
+                        <section class="rounded-xl bg-white p-6 text-center shadow">
+                            <div class="flex justify-center">
+                                <x-avatar :user="$user" size="3xl" class="ring-4 ring-[#f8c34f]" />
                             </div>
-                        </div>
-                    </div>
+
+                            <h3 class="mt-4 text-xl font-bold text-[#2a2320]">{{ $user->name }}</h3>
+                            <p class="mt-1 break-words text-sm text-[#2a2320]/70">{{ $user->email }}</p>
+                        </section>
+
+                        <section class="rounded-xl bg-[#f8c34f] p-5 shadow">
+                            <h3 class="mb-4 text-base font-bold uppercase text-[#2a2320]">{{ __('admin.quick_actions') }}</h3>
+
+                            <div class="space-y-3">
+                                <a href="{{ route('admin.users', ['role' => $user->role]) }}"
+                                   class="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-center text-sm font-bold uppercase text-[#2a2320] shadow transition-all hover:scale-[1.02] hover:bg-[#e54a2a] hover:text-white">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    {{ __('admin.view_similar_users') }}
+                                </a>
+                            </div>
+                        </section>
+
+                        <section class="rounded-xl bg-white p-5 shadow">
+                            <h3 class="mb-4 text-base font-bold uppercase text-[#2a2320]">{{ __('admin.statistics') }}</h3>
+
+                            <div class="space-y-3">
+                                @foreach($statistics as $statistic)
+                                    <div class="flex items-center justify-between gap-4 rounded-lg bg-[#f7f3ef] px-4 py-3">
+                                        <span class="text-sm font-semibold text-[#2a2320]/70">{{ $statistic['label'] }}</span>
+                                        <span class="text-sm font-bold text-[#2a2320]">{{ $statistic['value'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </section>
+                    </aside>
                 </div>
             </div>
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.admin-dashboard>
