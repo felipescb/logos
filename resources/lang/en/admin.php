@@ -23,7 +23,6 @@ return [
     'delete_user_modal_title' => 'Confirm user deletion',
     'delete_user_modal_warning' => 'You are about to soft delete :name.',
     'delete_user_modal_impact' => 'Related records that will be preserved',
-    'delete_user_modal_preserves_data' => 'This is a soft delete. The user will lose access and disappear from active lists, but enrollments, teaching assignments, submissions, and progress records remain in the database for history and reports.',
     'confirm_soft_delete_user' => 'Soft Delete User',
     'cannot_delete_own_account' => 'You cannot delete your own account.',
     'cannot_delete_last_admin' => 'You cannot delete the last admin account.',

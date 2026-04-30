@@ -23,7 +23,6 @@ return [
     'delete_user_modal_title' => 'Confirmar exclusão do usuário',
     'delete_user_modal_warning' => 'Você está prestes a excluir :name com soft delete.',
     'delete_user_modal_impact' => 'Registros relacionados que serão preservados',
-    'delete_user_modal_preserves_data' => 'Esta é uma exclusão lógica. O usuário perderá o acesso e deixará de aparecer nas listas ativas, mas matrículas, atribuições como professor, submissões e progresso permanecem no banco para histórico e relatórios.',
     'confirm_soft_delete_user' => 'Excluir Usuário',
     'cannot_delete_own_account' => 'Você não pode excluir sua própria conta.',
     'cannot_delete_last_admin' => 'Você não pode excluir a última conta de administrador.',

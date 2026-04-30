@@ -345,7 +345,7 @@
         </div>
     </div>
 
-    <flux:modal name="confirm-admin-user-deletion" focusable class="max-w-xl">
+    <flux:modal name="confirm-admin-user-deletion" focusable class="mx-auto w-[calc(100vw-2rem)] max-w-xl">
         <form method="POST" action="{{ route('admin.user.destroy', $user) }}" class="space-y-6">
             @csrf
             @method('DELETE')
@@ -367,10 +367,6 @@
                     @endforeach
                 </div>
             </div>
-
-            <flux:callout variant="warning" icon="exclamation-triangle">
-                <flux:callout.text>{{ __('admin.delete_user_modal_preserves_data') }}</flux:callout.text>
-            </flux:callout>
 
             <div class="flex justify-end gap-3">
                 <flux:modal.close>
