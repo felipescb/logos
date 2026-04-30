@@ -309,17 +309,18 @@
 
                         <section class="rounded-xl bg-white p-5 shadow">
                             <h3 class="mb-3 text-base font-bold uppercase text-red-700">{{ __('admin.danger_zone') }}</h3>
-                            <p class="mb-4 text-sm font-semibold text-[#2a2320]/70">{{ __('admin.delete_user_soft_delete_explanation') }}</p>
 
-                            <flux:button
-                                type="button"
-                                variant="danger"
-                                class="w-full justify-center"
-                                x-on:click.prevent="$dispatch('open-modal', 'confirm-admin-user-deletion')"
-                                :disabled="! $canDeleteUser"
-                            >
-                                {{ __('admin.delete_user') }}
-                            </flux:button>
+                            @if($canDeleteUser)
+                                <flux:modal.trigger name="confirm-admin-user-deletion">
+                                    <flux:button type="button" variant="danger" class="w-full justify-center">
+                                        {{ __('admin.delete_user') }}
+                                    </flux:button>
+                                </flux:modal.trigger>
+                            @else
+                                <flux:button type="button" variant="danger" class="w-full justify-center" disabled>
+                                    {{ __('admin.delete_user') }}
+                                </flux:button>
+                            @endif
 
                             @unless($canDeleteUser)
                                 <p class="mt-3 text-xs font-semibold text-red-700">{{ __('admin.cannot_delete_own_account') }}</p>
