@@ -13,11 +13,36 @@ class PublicCourseApprovedController extends Controller
         if (is_readable($path)) {
             $decoded = json_decode((string) file_get_contents($path), true);
             $approved = is_array($decoded) ? $decoded : [];
+            $approved = array_map(function (array $row): array {
+                if (isset($row['name']) && is_string($row['name'])) {
+                    $row['name'] = self::normalizeDisplayName($row['name']);
+                }
+
+                return $row;
+            }, $approved);
         }
 
         return view('public.aprovados-economia-criativa', [
             'title' => __('public_aprovados.economia_criativa_page_title'),
             'approved' => $approved,
         ]);
+    }
+
+    /**
+     * Turn shout-case names (e.g. from spreadsheets) into title case without
+     * altering names that already use mixed capitalization.
+     */
+    private static function normalizeDisplayName(string $name): string
+    {
+        $trimmed = trim($name);
+        if ($trimmed === '') {
+            return $name;
+        }
+
+        if (preg_match('/\p{Ll}/u', $trimmed) || ! preg_match('/\p{L}/u', $trimmed)) {
+            return $trimmed;
+        }
+
+        return mb_convert_case(mb_strtolower($trimmed, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
     }
 }
