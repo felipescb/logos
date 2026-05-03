@@ -14,11 +14,11 @@
                 class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
                 style="background-image: url('/images/home/rainbow_down.png'); background-position: right bottom;"
             >
-                <div class="mx-auto max-w-4xl px-4 py-8 text-center md:px-8 md:py-10">
+                <div class="mx-auto max-w-4xl px-4 pb-8 pt-4 text-center md:px-8 md:pb-10 md:pt-5">
                     <h1 class="text-2xl font-bold uppercase tracking-wide md:text-3xl">
                         {{ __('public_aprovados.economia_criativa_heading') }}
                     </h1>
-                    <p class="mx-auto mt-3 max-w-xl text-lg font-semibold md:text-xl">
+                    <p class="mt-3 text-base font-semibold sm:text-lg md:text-xl md:whitespace-nowrap">
                         {{ __('public_aprovados.economia_criativa_course_name') }}
                     </p>
                 </div>
