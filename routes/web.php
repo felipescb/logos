@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\FileAttachmentController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\PublicCourseApprovedController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -26,6 +27,9 @@ Route::middleware([SetLocale::class])->group(function () {
     Route::get('/inscricoes', function () {
         return view('inscricoes', ['title' => __('auth.registrations')]);
     })->name('inscricoes');
+
+    Route::get('/aprovados-formacao-economia-criativa-gestao-projetos', [PublicCourseApprovedController::class, 'economiaCriativaGestaoProjetos'])
+        ->name('public.aprovados.economia_criativa_gestao_projetos');
 
     // Manual do usuário (páginas não vinculadas no menu - acessíveis por URL)
     Route::get('/manual', [App\Http\Controllers\ManualController::class, 'index'])->name('manual');
