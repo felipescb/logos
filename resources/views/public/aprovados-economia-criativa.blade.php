@@ -12,7 +12,7 @@
         <main class="pt-[57px]">
             <section
                 class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
-                style="background-image: url('/images/home/rainbow_down.png'); background-position: right bottom;"
+                style="padding-top: 40px; background-image: url('/images/home/rainbow_down.png'); background-position: right bottom;"
             >
                 <div class="mx-auto max-w-4xl px-4 pb-8 pt-4 text-center md:px-8 md:pb-10 md:pt-5">
                     <h1 class="text-2xl font-bold uppercase tracking-wide md:text-3xl">
