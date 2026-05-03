@@ -21,9 +21,6 @@
                     <p class="mx-auto mt-3 max-w-xl text-lg font-semibold md:text-xl">
                         {{ __('public_aprovados.economia_criativa_course_name') }}
                     </p>
-                    <p class="mt-4 text-base leading-relaxed md:text-lg">
-                        {{ __('public_aprovados.economia_criativa_intro') }}
-                    </p>
                 </div>
             </section>
 
