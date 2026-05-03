@@ -11,10 +11,10 @@
 
         <main class="pt-[57px]">
             <section
-                class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat pb-10"
+                class="bg-[#f8c34f] text-[#2a2320] bg-no-repeat"
                 style="background-image: url('/images/home/rainbow_down.png'); background-position: right bottom;"
             >
-                <div class="mx-auto max-w-4xl px-4 py-12 text-center md:px-8 md:py-16">
+                <div class="mx-auto max-w-4xl px-4 py-8 text-center md:px-8 md:py-10">
                     <h1 class="text-2xl font-bold uppercase tracking-wide md:text-3xl">
                         {{ __('public_aprovados.economia_criativa_heading') }}
                     </h1>
