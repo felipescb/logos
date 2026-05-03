@@ -29,8 +29,8 @@ class PublicCourseApprovedController extends Controller
     }
 
     /**
-     * Turn shout-case names (e.g. from spreadsheets) into title case without
-     * altering names that already use mixed capitalization.
+     * Turn all-caps or all-lowercase names (e.g. from spreadsheets) into title
+     * case without altering names that already mix upper and lower case.
      */
     private static function normalizeDisplayName(string $name): string
     {
@@ -39,7 +39,14 @@ class PublicCourseApprovedController extends Controller
             return $name;
         }
 
-        if (preg_match('/\p{Ll}/u', $trimmed) || ! preg_match('/\p{L}/u', $trimmed)) {
+        if (! preg_match('/\p{L}/u', $trimmed)) {
+            return $trimmed;
+        }
+
+        $hasLower = (bool) preg_match('/\p{Ll}/u', $trimmed);
+        $hasUpper = (bool) preg_match('/\p{Lu}/u', $trimmed);
+
+        if ($hasLower && $hasUpper) {
             return $trimmed;
         }
 
