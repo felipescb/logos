@@ -18,17 +18,12 @@
                     <h1 class="text-2xl font-bold uppercase tracking-wide md:text-3xl">
                         {{ __('public_aprovados.economia_criativa_heading') }}
                     </h1>
-                    <p class="mt-3 text-lg font-semibold md:text-xl">
+                    <p class="mx-auto mt-3 max-w-xl text-lg font-semibold md:text-xl">
                         {{ __('public_aprovados.economia_criativa_course_name') }}
                     </p>
                     <p class="mt-4 text-base leading-relaxed md:text-lg">
                         {{ __('public_aprovados.economia_criativa_intro') }}
                     </p>
-                    @if (count($approved) > 0)
-                        <p class="mt-4 text-sm font-medium md:text-base">
-                            {{ __('public_aprovados.total_count', ['count' => count($approved)]) }}
-                        </p>
-                    @endif
                 </div>
             </section>
 
