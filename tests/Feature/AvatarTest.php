@@ -5,8 +5,6 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class AvatarTest extends TestCase
 {
@@ -31,9 +29,9 @@ class AvatarTest extends TestCase
         $user = User::factory()->create();
         
         $response = $this->blade('<x-avatar :user="$user" size="md" />', ['user' => $user]);
-        
-        $this->assertStringContainsString($user->initials(), $response->getContent());
-        $this->assertStringContainsString('rounded-full', $response->getContent());
+
+        $response->assertSee($user->initials());
+        $response->assertSee('rounded-full');
     }
 
     public function test_avatar_upload_component_exists()
@@ -43,8 +41,6 @@ class AvatarTest extends TestCase
 
     public function test_avatar_migration_works()
     {
-        $this->artisan('migrate:fresh');
-        
         $user = User::factory()->create();
         $this->assertDatabaseHas('users', [
             'id' => $user->id,

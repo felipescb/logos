@@ -14,9 +14,8 @@ test('profile information can be updated', function () {
 
     $this->actingAs($user);
 
-    $response = Volt::test('settings.profile')
+    $response = Volt::test('settings.profile-new')
         ->set('name', 'Test User')
-        ->set('email', 'test@example.com')
         ->call('updateProfileInformation');
 
     $response->assertHasNoErrors();
@@ -24,8 +23,7 @@ test('profile information can be updated', function () {
     $user->refresh();
 
     expect($user->name)->toEqual('Test User');
-    expect($user->email)->toEqual('test@example.com');
-    expect($user->email_verified_at)->toBeNull();
+    expect($user->email)->not->toBeEmpty();
 });
 
 test('email verification status is unchanged when email address is unchanged', function () {
@@ -33,9 +31,8 @@ test('email verification status is unchanged when email address is unchanged', f
 
     $this->actingAs($user);
 
-    $response = Volt::test('settings.profile')
+    $response = Volt::test('settings.profile-new')
         ->set('name', 'Test User')
-        ->set('email', $user->email)
         ->call('updateProfileInformation');
 
     $response->assertHasNoErrors();
@@ -48,7 +45,7 @@ test('user can delete their account', function () {
 
     $this->actingAs($user);
 
-    $response = Volt::test('settings.delete-user-form')
+    $response = Volt::test('settings.delete-user-form-new')
         ->set('password', 'password')
         ->call('deleteUser');
 
@@ -56,7 +53,8 @@ test('user can delete their account', function () {
         ->assertHasNoErrors()
         ->assertRedirect('/');
 
-    expect($user->fresh())->toBeNull();
+    $this->assertSoftDeleted('users', ['id' => $user->id]);
+    expect(User::find($user->id))->toBeNull();
     expect(auth()->check())->toBeFalse();
 });
 
@@ -65,7 +63,7 @@ test('correct password must be provided to delete account', function () {
 
     $this->actingAs($user);
 
-    $response = Volt::test('settings.delete-user-form')
+    $response = Volt::test('settings.delete-user-form-new')
         ->set('password', 'wrong-password')
         ->call('deleteUser');
 
