@@ -4,11 +4,11 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -98,9 +98,9 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            return asset('storage/'.$this->avatar);
         }
-        
+
         // Return a default placeholder image
         return asset('images/default-avatar.svg');
     }
@@ -110,7 +110,7 @@ class User extends Authenticatable
      */
     public function hasAvatar(): bool
     {
-        return !empty($this->avatar);
+        return ! empty($this->avatar);
     }
 
     /**
@@ -122,14 +122,14 @@ class User extends Authenticatable
             return [
                 'type' => 'image',
                 'url' => $this->avatar_url,
-                'alt' => $this->name . ' avatar'
+                'alt' => $this->name.' avatar',
             ];
         }
 
         return [
             'type' => 'initials',
             'text' => $this->initials(),
-            'background' => $this->getAvatarBackgroundColor()
+            'background' => $this->getAvatarBackgroundColor(),
         ];
     }
 
@@ -140,11 +140,12 @@ class User extends Authenticatable
     {
         $colors = [
             'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500',
-            'bg-indigo-500', 'bg-yellow-500', 'bg-red-500', 'bg-teal-500'
+            'bg-indigo-500', 'bg-yellow-500', 'bg-red-500', 'bg-teal-500',
         ];
-        
+
         // Use user ID to consistently assign the same color
         $index = $this->id % count($colors);
+
         return $colors[$index];
     }
 
@@ -178,8 +179,8 @@ class User extends Authenticatable
     public function teachingCourses()
     {
         return $this->belongsToMany(Course::class, 'course_user')
-                    ->wherePivot('role', 'professor')
-                    ->withTimestamps();
+            ->wherePivot('role', 'professor')
+            ->withTimestamps();
     }
 
     /**
@@ -198,8 +199,26 @@ class User extends Authenticatable
     public function enrolledCourses()
     {
         return $this->belongsToMany(Course::class, 'course_user')
-                    ->wherePivot('role', 'student')
-                    ->withTimestamps();
+            ->wherePivot('role', 'student')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get courses where user is a tutor
+     */
+    public function tutoringCourses()
+    {
+        return $this->belongsToMany(Course::class, 'course_user')
+            ->wherePivot('role', 'tutor')
+            ->withTimestamps();
+    }
+
+    /**
+     * Check if the user is a tutor in at least one course
+     */
+    public function isTutorInAnyCourse(): bool
+    {
+        return $this->courseRelationships()->where('role', 'tutor')->exists();
     }
 
     /**
@@ -248,13 +267,17 @@ class User extends Authenticatable
     public function getCourseProgress($courseId)
     {
         $course = Course::with(['lessons', 'assignments'])->find($courseId);
-        if (!$course) return 0;
+        if (! $course) {
+            return 0;
+        }
 
         $totalLessons = $course->lessons->count();
         $totalAssignments = $course->assignments->count();
         $totalItems = $totalLessons + $totalAssignments;
 
-        if ($totalItems === 0) return 100;
+        if ($totalItems === 0) {
+            return 100;
+        }
 
         $completedLessons = $this->lessonProgress()
             ->whereHas('lesson', function ($query) use ($courseId) {

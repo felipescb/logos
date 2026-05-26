@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'student' => \App\Http\Middleware\StudentMiddleware::class,
             'professor' => \App\Http\Middleware\ProfessorMiddleware::class,
+            'tutor' => \App\Http\Middleware\TutorMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $dashboardRoute = match (true) {
                 $user->isAdmin() => 'admin.dashboard',
                 $user->isProfessor() => 'professor.dashboard',
+                $user->isTutorInAnyCourse() => 'tutor.dashboard',
                 $user->isStudent() => 'student.dashboard',
                 default => 'dashboard',
             };

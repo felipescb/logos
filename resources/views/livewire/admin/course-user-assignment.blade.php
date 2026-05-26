@@ -27,7 +27,7 @@
                 </flux:callout>
             @endif
             
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Professors Section -->
                 <div class="bg-gray-50 p-4 rounded-lg">
                     <div class="flex items-center justify-between mb-4">
@@ -143,6 +143,63 @@
                         </div>
                     @endif
                 </div>
+
+                <!-- Tutors Section -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-medium text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            {{ __('admin.tutors') }} ({{ count($selectedTutors) }} {{ __('admin.selected') }})
+                        </h4>
+                        <div class="flex gap-1">
+                            <button wire:click="selectAllTutors" class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded hover:bg-amber-200 transition-colors">
+                                {{ __('admin.select_all') }}
+                            </button>
+                            <button wire:click="selectNoneTutors" class="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded hover:bg-gray-200 transition-colors">
+                                {{ __('admin.select_none') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <input type="text"
+                               wire:model.live="tutorSearch"
+                               placeholder="{{ __('admin.search_tutors') }}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm text-gray-900">
+                    </div>
+
+                    @if($filteredTutors->count() > 0)
+                        <div class="space-y-2 max-h-80 overflow-y-auto">
+                            @foreach($filteredTutors as $tutor)
+                                <label class="flex items-center p-3 hover:bg-gray-100 rounded cursor-pointer transition-colors duration-150 border border-gray-200">
+                                    <input type="checkbox"
+                                           wire:model="selectedTutors"
+                                           value="{{ $tutor->id }}"
+                                           class="rounded border-gray-300 text-amber-600 focus:ring-amber-500 transition-colors duration-150">
+                                    <div class="ml-3 flex-1">
+                                        <span class="text-sm font-medium text-gray-700">{{ $tutor->name }}</span>
+                                        <p class="text-xs text-gray-500">{{ $tutor->email }}</p>
+                                    </div>
+                                    @if(in_array($tutor->id, $currentTutors))
+                                        <span class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full">{{ __('admin.current') }}</span>
+                                    @endif
+                                </label>
+                            @endforeach
+                        </div>
+                        <div class="mt-2 text-xs text-gray-500 text-center">
+                            {{ $filteredTutors->count() }} {{ __('admin.of') }} {{ $availableTutors->count() }} {{ __('admin.tutors') }}
+                        </div>
+                    @else
+                        <div class="text-center py-8 text-gray-500">
+                            <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <p class="text-sm">{{ $tutorSearch ? __('admin.no_tutors_found') : __('admin.no_tutors_available') }}</p>
+                        </div>
+                    @endif
+                </div>
             </div>
             
             <!-- Summary and Actions -->
@@ -152,16 +209,14 @@
                         @php
                             $professorCount = count($selectedProfessors);
                             $studentCount = count($selectedStudents);
+                            $tutorCount = count($selectedTutors);
                         @endphp
-                        @if($professorCount > 0 && $studentCount > 0)
+                        @if($professorCount > 0 || $studentCount > 0 || $tutorCount > 0)
                             {{ __('admin.users_assignment_summary', [
                                 'professors' => $professorCount,
-                                'students' => $studentCount
+                                'students' => $studentCount,
+                                'tutors' => $tutorCount
                             ]) }}
-                        @elseif($professorCount > 0)
-                            {{ __('admin.professors_assignment_summary', ['count' => $professorCount]) }}
-                        @elseif($studentCount > 0)
-                            {{ __('admin.students_assignment_summary', ['count' => $studentCount]) }}
                         @else
                             {{ __('admin.no_users_selected') }}
                         @endif

@@ -200,7 +200,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div class="bg-gray-50 p-5 rounded-xl">
                             <h4 class="font-bold text-[#2a2320] mb-3">{{ __('admin.recent_lessons') }}</h4>
                             @if($course->lessons->count() > 0)
@@ -699,6 +699,34 @@
                                 </div>
                             @else
                                 <p class="text-sm text-gray-400">{{ __('admin.no_students_enrolled') }}</p>
+                            @endif
+                        </div>
+
+                        <div class="bg-gray-50 p-5 rounded-xl border border-gray-100">
+                            <h4 class="font-bold text-[#2a2320] mb-3">{{ __('admin.tutors') }} ({{ $course->tutors->count() }})</h4>
+                            @if($course->tutors->count() > 0)
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="px-3 py-2 text-left font-bold text-[#2a2320] text-xs uppercase">{{ __('admin.tutors') }}</th>
+                                                <th class="px-3 py-2 text-left font-bold text-[#2a2320] text-xs uppercase">{{ __('admin.email') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-100">
+                                            @foreach($course->tutors as $tutor)
+                                                <tr class="hover:bg-white transition-colors">
+                                                    <td class="px-3 py-2">
+                                                        <a href="{{ route('admin.user.profile', $tutor) }}" class="text-[#f0552a] hover:text-[#d43e20] font-medium hover:underline">{{ $tutor->name }}</a>
+                                                    </td>
+                                                    <td class="px-3 py-2 text-gray-500">{{ $tutor->email }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <p class="text-sm text-gray-400">{{ __('admin.no_tutors_assigned') }}</p>
                             @endif
                         </div>
                     </div>

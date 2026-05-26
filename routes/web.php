@@ -78,6 +78,8 @@ Route::middleware([SetLocale::class])->group(function () {
             return redirect()->route('admin.dashboard');
         } elseif ($user->isProfessor()) {
             return redirect()->route('professor.dashboard');
+        } elseif ($user->isTutorInAnyCourse()) {
+            return redirect()->route('tutor.dashboard');
         } elseif ($user->isStudent()) {
             return redirect()->route('student.dashboard');
         }
@@ -327,6 +329,17 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/student-tracking', function () {
                 return redirect()->route('professor.dashboard');
             })->name('student-tracking');
+        });
+
+        // Tutor routes (course-scoped role via course_user pivot)
+        Route::middleware(['auth', 'tutor'])->prefix('tutor')->name('tutor.')->group(function () {
+            Route::get('/dashboard', function () {
+                return view('tutor.dashboard');
+            })->name('dashboard');
+
+            Route::get('/course/{course:slug}', function (App\Models\Course $course) {
+                return view('tutor.course-management', compact('course'));
+            })->name('course.management');
         });
 
         // Shared course-specific student profile (admins & professors)

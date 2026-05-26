@@ -3,6 +3,7 @@
 namespace App\Livewire\Professor;
 
 use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\Submission;
 use Carbon\Carbon;
 use Livewire\Component;
@@ -26,16 +27,32 @@ class Dashboard extends Component
     {
         $user = auth()->user();
 
-        // Get teaching courses
-        $courses = $user->teachingCourses()
+        $manageableCourseRoles = $user->courseRelationships()
+            ->whereIn('role', ['professor', 'tutor'])
+            ->pluck('role', 'course_id');
+
+        $manageableCourseIds = $manageableCourseRoles->keys();
+
+        $courses = Course::query()
+            ->whereIn('id', $manageableCourseIds)
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%'.$this->search.'%')
-                    ->orWhere('description', 'like', '%'.$this->search.'%');
+                $query->where(function ($courseQuery) {
+                    $courseQuery
+                        ->where('name', 'like', '%'.$this->search.'%')
+                        ->orWhere('description', 'like', '%'.$this->search.'%');
+                });
             })
             ->withCount(['lessons', 'assignments', 'students'])
             ->with('professors')
             ->orderBy('name')
-            ->paginate(12);
+            ->paginate(12)
+            ->through(function (Course $course) use ($manageableCourseRoles) {
+                $courseRole = $manageableCourseRoles->get($course->id);
+                $course->dashboard_role = $courseRole;
+                $course->can_track_students = $courseRole === 'professor';
+
+                return $course;
+            });
 
         // Dashboard widgets data (without statistics)
         $widgets = $this->getDashboardWidgets($user);

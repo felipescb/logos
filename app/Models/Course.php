@@ -82,6 +82,16 @@ class Course extends Model
     }
 
     /**
+     * Get the tutors assigned to this course
+     */
+    public function tutors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'course_user')
+            ->wherePivot('role', 'tutor')
+            ->withTimestamps();
+    }
+
+    /**
      * Get all users associated with this course
      */
     public function users(): BelongsToMany
@@ -174,6 +184,14 @@ class Course extends Model
     }
 
     /**
+     * Check if a user is tutoring this course
+     */
+    public function isTutoring(User $user): bool
+    {
+        return $this->tutors()->where('user_id', $user->id)->exists();
+    }
+
+    /**
      * Check if a user has admin access to this course
      */
     public function hasAdminAccess(User $user): bool
@@ -182,11 +200,21 @@ class Course extends Model
     }
 
     /**
-     * Check if a user has access to this course (either as student or professor)
+     * Check if a user has access to this course through any membership
      */
     public function hasAccess(User $user): bool
     {
         return $this->users()->where('user_id', $user->id)->exists();
+    }
+
+    /**
+     * Check if a user can manage course content
+     */
+    public function canManageContent(User $user): bool
+    {
+        return $this->hasAdminAccess($user)
+            || $this->isTeaching($user)
+            || $this->isTutoring($user);
     }
 
     /**

@@ -1,6 +1,9 @@
 <div class="space-y-6">
     @php
         $isCourseManagementOld = request()->routeIs('professor.course.management.old');
+        $isTutorView = request()->routeIs('tutor.*');
+        $dashboardRoute = $isTutorView ? 'tutor.dashboard' : 'professor.dashboard';
+        $showStudentTracking = ! $isTutorView;
         $tabActiveClass = $isCourseManagementOld ? 'border-blue-500 text-blue-600' : 'border-[#f8c34f] text-white';
         $tabInactiveClass = $isCourseManagementOld ? 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' : 'border-transparent text-white/70 hover:text-white hover:border-white/20';
     @endphp
@@ -32,7 +35,7 @@
             ]"
         >
             <x-slot name="actions">
-                <a href="{{ route('professor.dashboard') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
+                <a href="{{ route($dashboardRoute) }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                     </svg>
@@ -43,7 +46,7 @@
     @else
         <div class="flex flex-col gap-4 pt-2">
             <div class="flex items-start gap-4">
-                <a href="{{ route('professor.dashboard') }}" wire:navigate
+                <a href="{{ route($dashboardRoute) }}" wire:navigate
                    class="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f8c34f] text-[#2a2320] shadow transition hover:bg-[#f0b82e]"
                    aria-label="{{ __('professor.back_to_courses') }}"
                 >
@@ -63,33 +66,37 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3">
-                <x-loading-button
-                    wire:click="showCreateAssignment"
-                    :loading="$isSavingAssignment"
-                    loading-text="{{ __('professor.creating') }}..."
-                    variant="ghost"
-                    class="!rounded-xl !bg-[#f8c34f] !text-[#2a2320] !border-0 hover:!bg-[#f0b82e]"
-                >
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    {{ __('professor.add_assignment') }}
-                </x-loading-button>
+                @if(! $isTutorView)
+                    <x-loading-button
+                        wire:click="showCreateAssignment"
+                        :loading="$isSavingAssignment"
+                        loading-text="{{ __('professor.creating') }}..."
+                        variant="ghost"
+                        class="!rounded-xl !bg-[#f8c34f] !text-[#2a2320] !border-0 hover:!bg-[#f0b82e]"
+                    >
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        {{ __('professor.add_assignment') }}
+                    </x-loading-button>
+                @endif
 
-                <a
-                    href="{{ route('professor.course.students', $course) }}"
-                    class="inline-flex items-center justify-center rounded-xl bg-[#f8c34f] px-5 py-3 text-sm font-bold text-[#2a2320] shadow transition hover:bg-[#f0b82e]"
-                >
-                    <svg class="mr-2 h-4 w-6 text-[#2a2320]" viewBox="0 0 95 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M29.5723 39.8494C29.5723 30.2751 37.3337 22.5137 46.908 22.5137C56.4822 22.5137 64.2437 30.2751 64.2437 39.8494V63.7141H29.5723V39.8494Z" fill="currentColor"/>
-                        <circle cx="46.9086" cy="10.1313" r="10.1313" fill="currentColor"/>
-                        <path d="M0 34.7324C0 27.7318 5.67513 22.0566 12.6757 22.0566C19.6764 22.0566 25.3515 27.7318 25.3515 34.7324V52.1821H0V34.7324Z" fill="currentColor"/>
-                        <circle cx="12.6755" cy="13.0026" r="7.40791" fill="currentColor"/>
-                        <path d="M68.7383 34.7324C68.7383 27.7318 74.4134 22.0566 81.414 22.0566C88.4147 22.0566 94.0898 27.7318 94.0898 34.7324V52.1821H68.7383V34.7324Z" fill="currentColor"/>
-                        <circle cx="81.4138" cy="13.0026" r="7.40791" fill="currentColor"/>
-                    </svg>
-                    {{ __('professor.track_students') }}
-                </a>
+                @if($showStudentTracking)
+                    <a
+                        href="{{ route('professor.course.students', $course) }}"
+                        class="inline-flex items-center justify-center rounded-xl bg-[#f8c34f] px-5 py-3 text-sm font-bold text-[#2a2320] shadow transition hover:bg-[#f0b82e]"
+                    >
+                        <svg class="mr-2 h-4 w-6 text-[#2a2320]" viewBox="0 0 95 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M29.5723 39.8494C29.5723 30.2751 37.3337 22.5137 46.908 22.5137C56.4822 22.5137 64.2437 30.2751 64.2437 39.8494V63.7141H29.5723V39.8494Z" fill="currentColor"/>
+                            <circle cx="46.9086" cy="10.1313" r="10.1313" fill="currentColor"/>
+                            <path d="M0 34.7324C0 27.7318 5.67513 22.0566 12.6757 22.0566C19.6764 22.0566 25.3515 27.7318 25.3515 34.7324V52.1821H0V34.7324Z" fill="currentColor"/>
+                            <circle cx="12.6755" cy="13.0026" r="7.40791" fill="currentColor"/>
+                            <path d="M68.7383 34.7324C68.7383 27.7318 74.4134 22.0566 81.414 22.0566C88.4147 22.0566 94.0898 27.7318 94.0898 34.7324V52.1821H68.7383V34.7324Z" fill="currentColor"/>
+                            <circle cx="81.4138" cy="13.0026" r="7.40791" fill="currentColor"/>
+                        </svg>
+                        {{ __('professor.track_students') }}
+                    </a>
+                @endif
             </div>
         </div>
     @endif
@@ -135,24 +142,26 @@
         </x-loading-button>
         @endif
         
-        <x-loading-button 
-            wire:click="showCreateAssignment"
-            :loading="$isSavingAssignment"
-            loading-text="{{ __('professor.creating') }}..."
-            variant="primary"
-        >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-            </svg>
-            {{ __('professor.add_assignment') }}
-        </x-loading-button>
-        
-        <a href="{{ route('professor.course.students', $course) }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-            </svg>
-            {{ __('professor.track_students') }}
-        </a>
+        @if(! $isTutorView)
+            <x-loading-button 
+                wire:click="showCreateAssignment"
+                :loading="$isSavingAssignment"
+                loading-text="{{ __('professor.creating') }}..."
+                variant="primary"
+            >
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                {{ __('professor.add_assignment') }}
+            </x-loading-button>
+            
+            <a href="{{ route('professor.course.students', $course) }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                {{ __('professor.track_students') }}
+            </a>
+        @endif
         </div>
     @endif
 
@@ -230,10 +239,12 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'lessons' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.lessons') }} ({{ $lessonsDisplay }})
                 </button>
-                <button wire:click="setActiveTab('assignments')"
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? $tabActiveClass : $tabInactiveClass }}">
-                    {{ __('professor.assignments') }} ({{ $assignmentsDisplay }})
-                </button>
+                @if(! $isTutorView)
+                    <button wire:click="setActiveTab('assignments')"
+                            class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'assignments' ? $tabActiveClass : $tabInactiveClass }}">
+                        {{ __('professor.assignments') }} ({{ $assignmentsDisplay }})
+                    </button>
+                @endif
                 @if(!$course->isModular())
                 <button wire:click="setActiveTab('materials')"
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'materials' ? $tabActiveClass : $tabInactiveClass }}">
@@ -244,10 +255,12 @@
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'announcements' ? $tabActiveClass : $tabInactiveClass }}">
                     {{ __('professor.announcements') }} ({{ $announcementsDisplay }})
                 </button>
-                <button wire:click="setActiveTab('reports')"
-                        class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'reports' ? $tabActiveClass : $tabInactiveClass }}">
-                    {{ __('professor.reports') ?? __('admin.reports') ?? 'Reports' }}
-                </button>
+                @if(! $isTutorView)
+                    <button wire:click="setActiveTab('reports')"
+                            class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'reports' ? $tabActiveClass : $tabInactiveClass }}">
+                        {{ __('professor.reports') ?? __('admin.reports') ?? 'Reports' }}
+                    </button>
+                @endif
             </nav>
         </div>
 
@@ -1041,7 +1054,7 @@
                         @endforelse
                     </div>
                 </div>
-            @elseif($activeTab === 'assignments')
+            @elseif($activeTab === 'assignments' && ! $isTutorView)
                 <!-- Assignments Tab -->
                 <div class="space-y-6">
                     @php
@@ -1325,7 +1338,7 @@
                 </div>
             @elseif($activeTab === 'announcements')
                 <livewire:professor.announcement-management :course="$course" />
-            @elseif($activeTab === 'reports')
+            @elseif($activeTab === 'reports' && ! $isTutorView)
                 <div class="space-y-6">
                     <div class="flex justify-between items-center">
                         <div>

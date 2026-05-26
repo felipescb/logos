@@ -5,8 +5,8 @@ namespace App\Livewire\Professor;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Announcement;
 use App\Models\Course;
-use Livewire\Component;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AnnouncementManagement extends Component
@@ -15,8 +15,11 @@ class AnnouncementManagement extends Component
     use WithPagination;
 
     public Course $course;
+
     public $showCreateModal = false;
+
     public $showEditModal = false;
+
     public $editingAnnouncement = null;
 
     // Form properties
@@ -40,7 +43,7 @@ class AnnouncementManagement extends Component
     public function mount(Course $course)
     {
         abort_unless(
-            $course->isTeaching(auth()->user()) || $course->hasAdminAccess(auth()->user()),
+            $course->canManageContent(auth()->user()),
             403
         );
 
@@ -137,7 +140,7 @@ class AnnouncementManagement extends Component
             abort(403, 'You are not authorized to update this announcement.');
         }
 
-        $announcement->update(['is_active' => !$announcement->is_active]);
+        $announcement->update(['is_active' => ! $announcement->is_active]);
         session()->flash('message', __('professor.announcement_status_updated'));
     }
 

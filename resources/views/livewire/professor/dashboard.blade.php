@@ -67,9 +67,14 @@
     {{-- Course cards --}}
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         @forelse($courses as $course)
-            <article class="overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/[0.06]">
-                <div class="px-5 py-5 md:px-6 md:py-6">
-                    <h3 class="line-clamp-3 text-base font-bold leading-snug text-[#2a2320] md:text-lg">{{ $course->name }}</h3>
+            <article class="flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/[0.06]">
+                <div class="flex-1 px-5 py-5 md:px-6 md:py-6">
+                    <div class="mb-2 flex items-center justify-between gap-3">
+                        <h3 class="line-clamp-3 text-base font-bold leading-snug text-[#2a2320] md:text-lg">{{ $course->name }}</h3>
+                        <span class="inline-flex shrink-0 items-center rounded-full bg-[#f8c34f] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#2a2320]">
+                            {{ $course->dashboard_role === 'tutor' ? __('admin.roles.tutor') : __('admin.roles.professor') }}
+                        </span>
+                    </div>
                     <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-gray-600">
                         {{ $course->description ? \Illuminate\Support\Str::limit(strip_tags($course->description), 160) : __('professor.no_description') }}
                     </p>
@@ -90,13 +95,15 @@
                     </div>
                 </div>
                 <div class="bg-[#f8c34f] px-5 py-4 md:px-6">
-                    <div class="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
-                        <a href="{{ route('professor.course.students', $course) }}" wire:navigate
-                           class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#e54a2a] px-4 py-3.5 text-center text-[11px] font-bold uppercase leading-tight tracking-wide text-white shadow-md transition hover:bg-[#d43e20] sm:text-xs">
-                            {{ __('professor.track_students_cta') }}
-                        </a>
+                    <div class="grid grid-cols-1 gap-2.5 {{ $course->can_track_students ? 'sm:grid-cols-2' : 'sm:grid-cols-1' }}">
+                        @if($course->can_track_students)
+                            <a href="{{ route('professor.course.students', $course) }}" wire:navigate
+                               class="inline-flex w-full items-center justify-center rounded-lg bg-[#e54a2a] px-4 py-3.5 text-center text-[11px] font-bold uppercase leading-tight tracking-wide text-white shadow-md transition hover:bg-[#d43e20] sm:text-xs">
+                                {{ __('professor.track_students_cta') }}
+                            </a>
+                        @endif
                         <a href="{{ route('professor.course.management', $course) }}" wire:navigate
-                           class="inline-flex flex-1 items-center justify-center rounded-lg bg-[#e54a2a] px-4 py-3.5 text-center text-[11px] font-bold uppercase leading-tight tracking-wide text-white shadow-md transition hover:bg-[#d43e20] sm:text-xs">
+                           class="inline-flex w-full items-center justify-center rounded-lg bg-[#e54a2a] px-4 py-3.5 text-center text-[11px] font-bold uppercase leading-tight tracking-wide text-white shadow-md transition hover:bg-[#d43e20] sm:text-xs">
                             {{ __('professor.manage_courses_cta') }}
                         </a>
                     </div>

@@ -77,6 +77,7 @@ return [
         'admin' => 'Administrador',
         'professor' => 'Professor',
         'student' => 'Estudante',
+        'tutor' => 'Tutor',
     ],
 
     // User Profile
@@ -110,6 +111,7 @@ return [
     'administrators' => 'Administradores',
     'professors' => 'Professores',
     'students' => 'Estudantes',
+    'tutors' => 'Tutores',
 
     // Personal Information Fields
     'full_name' => 'Nome Completo',
@@ -464,12 +466,15 @@ return [
     'select_none' => 'Desmarcar Todos',
     'search_professors' => 'Buscar professores...',
     'search_students' => 'Buscar estudantes...',
+    'search_tutors' => 'Buscar tutores...',
     'no_professors_found' => 'Nenhum professor encontrado',
     'no_students_found' => 'Nenhum estudante encontrado',
+    'no_tutors_found' => 'Nenhum tutor encontrado',
     'of' => 'de',
-    'users_assignment_summary' => ':professors professores e :students estudantes serão atribuídos a este curso.',
+    'users_assignment_summary' => ':professors professores, :students estudantes e :tutors tutores serão atribuídos a este curso.',
     'professors_assignment_summary' => ':count professores serão atribuídos a este curso.',
     'students_assignment_summary' => ':count estudantes serão atribuídos a este curso.',
+    'tutors_assignment_summary' => ':count tutores serão atribuídos a este curso.',
     'no_users_selected' => 'Nenhum usuário selecionado',
     'assign_users' => 'Atribuir Usuários',
     'cancel' => 'Cancelar',
@@ -530,6 +535,8 @@ return [
     'current' => 'Atual',
     'no_professors_available' => 'Nenhum professor disponível',
     'no_students_available' => 'Nenhum estudante disponível',
+    'no_tutors_available' => 'Nenhum tutor disponível',
+    'no_tutors_assigned' => 'Nenhum tutor atribuído',
 
     // User Management Additional
     'csv' => 'CSV',

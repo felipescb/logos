@@ -25,6 +25,11 @@
                         </div>
 
                         <div class="p-4">
+                            <div class="mb-2 flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                                    {{ $course->dashboard_role === 'tutor' ? __('admin.roles.tutor') : __('admin.roles.professor') }}
+                                </span>
+                            </div>
                             <div class="mb-2 flex -space-x-2 items-center">
                                 @foreach($course->professors->take(2) as $professor)
                                     <x-avatar :user="$professor" size="xs" class="ring-2 ring-white" />
@@ -53,13 +58,15 @@
                                 </div>
                             </div>
 
-                            <div class="flex space-x-2">
-                                <a href="{{ route('professor.course.students', $course) }}"
-                                   class="flex-1 rounded bg-purple-600 px-2 py-1 text-center text-xs text-white transition-colors hover:bg-purple-700">
-                                    {{ __('professor.track_students') }}
-                                </a>
+                            <div class="grid grid-cols-1 gap-2 {{ $course->can_track_students ? 'sm:grid-cols-2' : 'sm:grid-cols-1' }}">
+                                @if($course->can_track_students)
+                                    <a href="{{ route('professor.course.students', $course) }}"
+                                       class="w-full rounded bg-purple-600 px-2 py-1 text-center text-xs text-white transition-colors hover:bg-purple-700">
+                                        {{ __('professor.track_students') }}
+                                    </a>
+                                @endif
                                 <a href="{{ route('professor.course.management', $course) }}"
-                                   class="flex-1 rounded bg-blue-600 px-2 py-1 text-center text-xs text-white transition-colors hover:bg-blue-700">
+                                   class="w-full rounded bg-blue-600 px-2 py-1 text-center text-xs text-white transition-colors hover:bg-blue-700">
                                     {{ __('professor.manage_course') }}
                                 </a>
                             </div>

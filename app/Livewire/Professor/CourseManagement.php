@@ -2,33 +2,43 @@
 
 namespace App\Livewire\Professor;
 
+use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Lesson;
-use App\Models\Assignment;
 use App\Models\Module;
 use App\Models\Submission;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
-use Livewire\Attributes\Rule;
-use Livewire\WithPagination;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 class CourseManagement extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithFileUploads, WithPagination;
 
     // Component properties
     public Course $course;
+
     public $showLessonModal = false;
+
     public $showAssignmentModal = false;
+
     public $showGradingModal = false;
+
     public $showBulkGradingModal = false;
+
     public $editingLessonId = null;
+
     public $editingAssignmentId = null;
+
     public $activeTab = 'overview';
+
     public $selectedLesson = null;
+
     public $selectedAssignment = null;
+
     public $selectedSubmission = null;
+
     public $accessibleModuleIds = [];
 
     // Lesson form properties
@@ -43,6 +53,7 @@ class CourseManagement extends Component
     public $lessonLearningObjectives = '';
 
     public $lessonOrder = 0;
+
     public $lessonModuleId = '';
 
     // Assignment form properties
@@ -51,16 +62,25 @@ class CourseManagement extends Component
     public $assignmentDescription = '';
 
     public $assignmentDueDate = '';
+
     public $assignmentMaxGrade = 10;
+
     public $selectedLessonId = '';
+
     public $showAssignmentFilesModal = false;
+
     public $editingAssignmentForFiles = null;
+
     public $showLessonFilesModal = false;
+
     public $editingLessonForFiles = null;
 
     public $showMaterialsModal = false;
+
     public $materialTargetType = null;
+
     public $materialTargetId = null;
+
     public $materialTargetTitle = '';
 
     // Grading form properties
@@ -70,23 +90,35 @@ class CourseManagement extends Component
 
     // Bulk grading properties
     public $bulkGrade = '';
+
     public $bulkFeedback = '';
 
     // Loading states
     public $isSavingLesson = false;
+
     public $isSavingAssignment = false;
+
     public $isDeletingLesson = false;
+
     public $isDeletingAssignment = false;
+
     public $isGrading = false;
+
     public $isBulkGrading = false;
+
     public $isLoading = false;
+
     public $deletingLessonId = null;
+
     public $deletingAssignmentId = null;
+
     public $gradingSubmissionId = null;
 
     // Feedback messages
     public $successMessage = '';
+
     public $errorMessage = '';
+
     public $gradingErrorMessage = '';
 
     /**
@@ -95,9 +127,9 @@ class CourseManagement extends Component
     public function mount(Course $course)
     {
         $this->course = $course;
-        
-        // Verify user is teaching this course or is an admin
-        if (!$this->course->isTeaching(auth()->user()) && !$this->course->hasAdminAccess(auth()->user())) {
+
+        // Verify user can manage content in this course
+        if (! $this->course->canManageContent(auth()->user())) {
             abort(403, 'You do not have access to this course.');
         }
 
@@ -125,13 +157,14 @@ class CourseManagement extends Component
     }
 
     /**
-     * Refresh the list of modules this professor can manage
+     * Refresh the list of modules this user can manage.
      */
     protected function refreshAccessScope(): void
     {
         $user = auth()->user();
-        if ($this->course->hasAdminAccess($user)) {
+        if ($this->course->hasAdminAccess($user) || $this->course->isTutoring($user)) {
             $this->accessibleModuleIds = $this->course->modules()->pluck('id')->all();
+
             return;
         }
         if ($this->course->isModular()) {
@@ -139,9 +172,9 @@ class CourseManagement extends Component
             $this->accessibleModuleIds = $this->course->modules()
                 ->where(function ($query) use ($user) {
                     $query->where('primary_professor_id', $user->id)
-                          ->orWhereHas('professors', function ($q) use ($user) { 
-                              $q->where('users.id', $user->id); 
-                          });
+                        ->orWhereHas('professors', function ($q) use ($user) {
+                            $q->where('users.id', $user->id);
+                        });
                 })
                 ->pluck('id')->all();
         } else {
@@ -151,31 +184,46 @@ class CourseManagement extends Component
 
     protected function isAuthorizedForModule(?int $moduleId): bool
     {
-        if (!$this->course->isModular()) { return true; }
-        if ($moduleId === null) { return false; }
+        if (! $this->course->isModular()) {
+            return true;
+        }
+        if ($moduleId === null) {
+            return false;
+        }
         $user = auth()->user();
-        if ($this->course->hasAdminAccess($user)) { return true; }
+        if ($this->course->hasAdminAccess($user) || $this->course->isTutoring($user)) {
+            return true;
+        }
+
         return in_array($moduleId, $this->accessibleModuleIds, true);
     }
 
     protected function isAuthorizedForLesson(int $lessonId): bool
     {
-        if (!$this->course->isModular()) { return true; }
+        if (! $this->course->isModular()) {
+            return true;
+        }
         $lesson = $this->course->lessons()->where('id', $lessonId)->first();
-        if (!$lesson) { return false; }
+        if (! $lesson) {
+            return false;
+        }
+
         return $this->isAuthorizedForModule($lesson->module_id ?? null);
     }
 
     protected function isAuthorizedForCourse(): bool
     {
         $user = auth()->user();
-        if ($this->course->hasAdminAccess($user)) { return true; }
+        if ($this->course->hasAdminAccess($user)) {
+            return true;
+        }
         // For modular courses, check if professor has access to at least one module
         if ($this->course->isModular()) {
-            return !empty($this->accessibleModuleIds);
+            return ! empty($this->accessibleModuleIds);
         }
-        // For non-modular courses, check if professor is assigned to the course
-        return $this->course->professors()->where('users.id', $user->id)->exists();
+
+        // For non-modular courses, check if user can manage content
+        return $this->course->canManageContent($user);
     }
 
     /**
@@ -236,7 +284,7 @@ class CourseManagement extends Component
         if ($this->course->isModular() && empty($this->accessibleModuleIds)) {
             abort(403, 'You do not have access to any modules in this course.');
         }
-        
+
         $this->resetLessonForm();
         $this->lessonOrder = $this->course->lessons()->count() + 1;
         $this->showLessonModal = true;
@@ -286,7 +334,7 @@ class CourseManagement extends Component
         if ($this->course->isModular() && empty($this->accessibleModuleIds)) {
             abort(403, 'You do not have access to any modules in this course.');
         }
-        
+
         $this->resetAssignmentForm();
         // Ensure lesson_id is null for new assignments (course-wide only)
         $this->selectedLessonId = null;
@@ -315,7 +363,7 @@ class CourseManagement extends Component
         if ($assignment->lesson_id && ! $this->isAuthorizedForLesson($assignment->lesson_id)) {
             abort(403, 'Not allowed to manage this assignment.');
         }
-        if (!$assignment->lesson_id && !$this->isAuthorizedForCourse()) {
+        if (! $assignment->lesson_id && ! $this->isAuthorizedForCourse()) {
             abort(403, 'Not allowed to manage this assignment.');
         }
         $this->editingAssignmentId = $assignmentId;
@@ -337,7 +385,7 @@ class CourseManagement extends Component
         $this->isSavingLesson = true;
         $this->successMessage = '';
         $this->errorMessage = '';
-        
+
         try {
             $validationRules = [
                 'lessonTitle' => 'required|string|max:255',
@@ -347,7 +395,7 @@ class CourseManagement extends Component
                 'lessonLearningObjectives' => 'nullable|string',
                 'lessonOrder' => 'required|integer|min:1',
             ];
-            
+
             // For modular courses, require module selection
             if ($this->course->isModular()) {
                 $validationRules['lessonModuleId'] = [
@@ -355,17 +403,17 @@ class CourseManagement extends Component
                     'exists:modules,id',
                     function ($attribute, $value, $fail) {
                         // Ensure the module belongs to this course
-                        if (!$this->course->modules()->where('id', $value)->exists()) {
+                        if (! $this->course->modules()->where('id', $value)->exists()) {
                             $fail(__('professor.module_not_in_course') ?? 'The selected module does not belong to this course.');
                         }
                         // Ensure the professor has access to this module
-                        if (!$this->isAuthorizedForModule((int)$value)) {
+                        if (! $this->isAuthorizedForModule((int) $value)) {
                             $fail(__('professor.no_access_to_module') ?? 'You do not have access to this module.');
                         }
-                    }
+                    },
                 ];
             }
-            
+
             $this->validate($validationRules, [
                 'lessonModuleId.required' => __('professor.module_required') ?? 'Please select a module for this lesson.',
                 'lessonModuleId.exists' => __('professor.invalid_module') ?? 'The selected module is invalid.',
@@ -377,7 +425,7 @@ class CourseManagement extends Component
                 if (! $this->isAuthorizedForLesson($lesson->id)) {
                     abort(403, 'Not allowed to update this lesson.');
                 }
-                
+
                 // Handle image upload
                 $imagePath = $lesson->image; // Keep existing image by default
                 if ($this->lessonImage) {
@@ -387,7 +435,7 @@ class CourseManagement extends Component
                     }
                     $imagePath = $this->lessonImage->store('lessons', 'public');
                 }
-                
+
                 // Log the data being updated for debugging
                 \Log::info('Updating lesson', [
                     'lesson_id' => $this->editingLessonId,
@@ -398,9 +446,9 @@ class CourseManagement extends Component
                         'video_url' => $this->lessonVideoUrl,
                         'duration_minutes' => null,
                         'order' => $this->lessonOrder,
-                    ]
+                    ],
                 ]);
-                
+
                 $lesson->update([
                     'title' => $this->lessonTitle,
                     'content' => $this->lessonContent,
@@ -418,8 +466,8 @@ class CourseManagement extends Component
                 if ($this->lessonImage) {
                     $imagePath = $this->lessonImage->store('lessons', 'public');
                 }
-                
-                if ($this->course->isModular() && ! $this->isAuthorizedForModule($this->lessonModuleId ? (int)$this->lessonModuleId : null)) {
+
+                if ($this->course->isModular() && ! $this->isAuthorizedForModule($this->lessonModuleId ? (int) $this->lessonModuleId : null)) {
                     abort(403, 'Not allowed to create lesson in this module.');
                 }
                 Lesson::create([
@@ -441,7 +489,7 @@ class CourseManagement extends Component
             $this->editingLessonId = null;
             $this->course->refresh();
             $this->dispatch('lesson-saved', message: $this->successMessage);
-            
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
@@ -463,15 +511,15 @@ class CourseManagement extends Component
         $this->isSavingAssignment = true;
         $this->successMessage = '';
         $this->errorMessage = '';
-        
+
         try {
-        $this->validate([
-            'assignmentTitle' => 'required|string|max:255',
-            'assignmentDescription' => 'nullable|string',
-            'assignmentDueDate' => 'nullable|date',
-            'assignmentMaxGrade' => 'required|integer|min:1|max:10',
-            'selectedLessonId' => 'nullable|exists:lessons,id',
-        ]);
+            $this->validate([
+                'assignmentTitle' => 'required|string|max:255',
+                'assignmentDescription' => 'nullable|string',
+                'assignmentDueDate' => 'nullable|date',
+                'assignmentMaxGrade' => 'required|integer|min:1|max:10',
+                'selectedLessonId' => 'nullable|exists:lessons,id',
+            ]);
 
             if ($this->editingAssignmentId) {
                 // Update existing assignment
@@ -480,7 +528,7 @@ class CourseManagement extends Component
                 if ($assignment->lesson_id && ! $this->isAuthorizedForLesson($assignment->lesson_id)) {
                     abort(403, 'Not allowed to update this assignment.');
                 }
-                if (!$assignment->lesson_id && !$this->isAuthorizedForCourse()) {
+                if (! $assignment->lesson_id && ! $this->isAuthorizedForCourse()) {
                     abort(403, 'Not allowed to update this assignment.');
                 }
                 $assignment->update([
@@ -497,7 +545,7 @@ class CourseManagement extends Component
             } else {
                 // Create new assignment - always course-wide (lesson_id = null)
                 // Check course authorization
-                if (!$this->isAuthorizedForCourse()) {
+                if (! $this->isAuthorizedForCourse()) {
                     abort(403, 'Not allowed to create course-wide assignment.');
                 }
                 $assignment = Assignment::create([
@@ -509,10 +557,10 @@ class CourseManagement extends Component
                     'due_date' => $this->assignmentDueDate,
                     'max_grade' => $this->assignmentMaxGrade,
                 ]);
-                
+
                 // Fire event for notifications
                 event(new \App\Events\AssignmentCreated($assignment));
-                
+
                 $this->successMessage = __('professor.assignment_created') ?? 'Assignment created successfully!';
             }
 
@@ -521,7 +569,7 @@ class CourseManagement extends Component
             $this->editingAssignmentId = null;
             $this->course->refresh();
             $this->dispatch('assignment-saved', message: $this->successMessage);
-            
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
@@ -542,7 +590,7 @@ class CourseManagement extends Component
     {
         $this->isDeletingLesson = true;
         $this->deletingLessonId = $lessonId;
-        
+
         try {
             $lesson = Lesson::findOrFail($lessonId);
             if (! $this->isAuthorizedForLesson($lesson->id)) {
@@ -568,14 +616,14 @@ class CourseManagement extends Component
     {
         $this->isDeletingAssignment = true;
         $this->deletingAssignmentId = $assignmentId;
-        
+
         try {
             $assignment = Assignment::findOrFail($assignmentId);
             // Check authorization: if lesson_id exists, check lesson access; if null, check course access
             if ($assignment->lesson_id && ! $this->isAuthorizedForLesson($assignment->lesson_id)) {
                 abort(403, 'Not allowed to delete this assignment.');
             }
-            if (!$assignment->lesson_id && !$this->isAuthorizedForCourse()) {
+            if (! $assignment->lesson_id && ! $this->isAuthorizedForCourse()) {
                 abort(403, 'Not allowed to delete this assignment.');
             }
             $assignment->delete();
@@ -596,7 +644,7 @@ class CourseManagement extends Component
      */
     public function showCourseMaterials()
     {
-        if (!$this->isAuthorizedForCourse()) {
+        if (! $this->isAuthorizedForCourse()) {
             abort(403, 'Not allowed to manage course materials.');
         }
         $this->materialTargetType = 'App\\Models\\Course';
@@ -610,7 +658,7 @@ class CourseManagement extends Component
      */
     public function showModuleMaterials(int $moduleId)
     {
-        if (!$this->isAuthorizedForModule($moduleId)) {
+        if (! $this->isAuthorizedForModule($moduleId)) {
             abort(403, 'Not allowed to manage this module\'s materials.');
         }
         $module = $this->course->modules()->where('id', $moduleId)->firstOrFail();
@@ -644,7 +692,7 @@ class CourseManagement extends Component
         $this->materialTargetId = null;
         $this->materialTargetTitle = '';
         $this->reset(['grade', 'feedback', 'bulkGrade', 'bulkFeedback', 'gradingErrorMessage']);
-        
+
         // Reset all loading states
         $this->isSavingLesson = false;
         $this->isSavingAssignment = false;
@@ -679,24 +727,24 @@ class CourseManagement extends Component
     public function showGrading($submissionId)
     {
         $this->selectedSubmission = Submission::with(['student', 'assignment.responsibleTeacher'])->findOrFail($submissionId);
-        
+
         // Verify the submission belongs to this course
         if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
             abort(403, 'You do not have access to this submission.');
         }
-        
+
         // Check if user is authorized to grade this assignment
-        if (!$this->selectedSubmission->assignment->isAuthorizedToGrade(auth()->user())) {
+        if (! $this->selectedSubmission->assignment->isAuthorizedToGrade(auth()->user())) {
             abort(403, 'You are not authorized to grade this assignment.');
         }
-        
+
         // Pre-fill the form with existing grade and feedback
         $this->grade = $this->selectedSubmission->grade ?? '';
         $this->feedback = $this->selectedSubmission->feedback ?? '';
-        
+
         // Clear any previous error messages
         $this->gradingErrorMessage = '';
-        
+
         $this->showGradingModal = true;
     }
 
@@ -725,6 +773,7 @@ class CourseManagement extends Component
 
         if (! is_numeric($value)) {
             $this->addError('grade', __('professor.grade_must_be_number'));
+
             return;
         }
 
@@ -734,6 +783,7 @@ class CourseManagement extends Component
 
         if ($numericGrade < 0) {
             $this->addError('grade', __('professor.grade_min_validation'));
+
             return;
         }
 
@@ -748,12 +798,12 @@ class CourseManagement extends Component
     public function showAssignmentFiles($assignmentId)
     {
         $this->editingAssignmentForFiles = Assignment::findOrFail($assignmentId);
-        
+
         // Verify the assignment belongs to this course
         if ($this->editingAssignmentForFiles->course_id !== $this->course->id) {
             abort(403, 'You do not have access to this assignment.');
         }
-        
+
         $this->showAssignmentFilesModal = true;
     }
 
@@ -763,12 +813,12 @@ class CourseManagement extends Component
     public function showLessonFiles($lessonId)
     {
         $this->editingLessonForFiles = Lesson::findOrFail($lessonId);
-        
+
         // Verify the lesson belongs to this course
         if ($this->editingLessonForFiles->course_id !== $this->course->id) {
             abort(403, 'You do not have access to this lesson.');
         }
-        
+
         $this->showLessonFilesModal = true;
     }
 
@@ -779,7 +829,7 @@ class CourseManagement extends Component
     {
         $this->isGrading = true;
         $this->gradingSubmissionId = $this->selectedSubmission->id;
-        
+
         try {
             if (is_string($this->grade)) {
                 $this->grade = str_replace(',', '.', trim($this->grade));
@@ -787,36 +837,36 @@ class CourseManagement extends Component
 
             $maxGrade = $this->currentSubmissionMaxGrade();
             $this->validate([
-                'grade' => 'required|numeric|min:0|max:' . $maxGrade,
-                'feedback' => 'nullable|string|max:1000'
+                'grade' => 'required|numeric|min:0|max:'.$maxGrade,
+                'feedback' => 'nullable|string|max:1000',
             ]);
-            
+
             // Verify the submission belongs to this course
             if ($this->selectedSubmission->assignment->course_id !== $this->course->id) {
                 abort(403, 'You do not have access to this submission.');
             }
-            
+
             // Double-check authorization before saving
-            if (!$this->selectedSubmission->assignment->isAuthorizedToGrade(auth()->user())) {
+            if (! $this->selectedSubmission->assignment->isAuthorizedToGrade(auth()->user())) {
                 abort(403, 'You are not authorized to grade this assignment.');
             }
-            
+
             // Update the submission
             $this->selectedSubmission->update([
                 'grade' => $this->grade,
                 'feedback' => $this->feedback,
                 'graded_at' => now(),
             ]);
-            
+
             // Flash success message
             session()->flash('message', __('professor.grade_and_feedback_saved_successfully'));
-            
+
             // Close modal and reset form
             $this->closeGradingModal();
-            
+
             // Refresh the course data
             $this->course->refresh();
-            
+
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
@@ -854,7 +904,7 @@ class CourseManagement extends Component
     public function getAssignmentStats($assignmentId)
     {
         $assignment = $this->course->assignments->find($assignmentId);
-        if (!$assignment) {
+        if (! $assignment) {
             return null;
         }
 
@@ -882,16 +932,16 @@ class CourseManagement extends Component
     public function showBulkGrading($assignmentId)
     {
         $this->selectedAssignment = $this->course->assignments->find($assignmentId);
-        
-        if (!$this->selectedAssignment) {
+
+        if (! $this->selectedAssignment) {
             abort(404, 'Assignment not found.');
         }
-        
+
         // Check if user is authorized to grade this assignment
-        if (!$this->selectedAssignment->isAuthorizedToGrade(auth()->user())) {
+        if (! $this->selectedAssignment->isAuthorizedToGrade(auth()->user())) {
             abort(403, 'You are not authorized to grade this assignment.');
         }
-        
+
         $this->showBulkGradingModal = true;
     }
 
@@ -901,21 +951,21 @@ class CourseManagement extends Component
     public function applyBulkGrade()
     {
         $this->isBulkGrading = true;
-        
+
         try {
             $this->validate([
-                'bulkGrade' => 'required|numeric|min:0|max:' . $this->selectedAssignment->max_grade,
+                'bulkGrade' => 'required|numeric|min:0|max:'.$this->selectedAssignment->max_grade,
                 'bulkFeedback' => 'nullable|string|max:1000',
             ]);
-            
+
             // Double-check authorization before applying bulk grades
-            if (!$this->selectedAssignment->isAuthorizedToGrade(auth()->user())) {
+            if (! $this->selectedAssignment->isAuthorizedToGrade(auth()->user())) {
                 abort(403, 'You are not authorized to grade this assignment.');
             }
-            
+
             // Get all ungraded submissions for this assignment
             $ungradedSubmissions = $this->selectedAssignment->submissions()->whereNull('grade')->get();
-            
+
             $updatedCount = 0;
             foreach ($ungradedSubmissions as $submission) {
                 $submission->update([
@@ -925,16 +975,16 @@ class CourseManagement extends Component
                 ]);
                 $updatedCount++;
             }
-            
+
             // Flash success message
             session()->flash('message', __('professor.bulk_grade_applied_successfully', ['count' => $updatedCount]));
-            
+
             // Close modal and reset form
             $this->closeBulkGradingModal();
-            
+
             // Refresh the course data
             $this->course->refresh();
-            
+
         } catch (\Exception $e) {
             $ref = \App\Helpers\ErrorReference::log('Error applying bulk grades', $e, ['assignment_id' => $this->selectedAssignment->id ?? null]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
@@ -965,11 +1015,11 @@ class CourseManagement extends Component
         $course = $this->course;
         $students = $course->students()->with(['submissions.assignment', 'lessonProgress.lesson'])->get();
 
-        $filename = 'course_' . $course->id . '_students_' . now()->format('Y-m-d_H-i-s') . '.csv';
+        $filename = 'course_'.$course->id.'_students_'.now()->format('Y-m-d_H-i-s').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
 
         $callback = function () use ($students, $course) {
@@ -1019,7 +1069,7 @@ class CourseManagement extends Component
                     $assignmentsSubmitted,
                     $totalAssignments,
                     $averageGrade ? number_format($averageGrade, 2) : '',
-                    $progress . '%',
+                    $progress.'%',
                 ]);
             }
 
@@ -1043,9 +1093,9 @@ class CourseManagement extends Component
         $students = $course->students()->orderBy('name')->get();
         $assignments = $course->assignments()->orderBy('created_at')->get();
 
-        $filename = 'course_' . $course->id . '_complete_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+        $filename = 'course_'.$course->id.'_complete_'.now()->format('Y-m-d_H-i-s').'.xlsx';
 
-        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
         $spreadsheet->removeSheetByIndex(0); // Remove default sheet
 
         // Create a summary sheet first
@@ -1066,8 +1116,8 @@ class CourseManagement extends Component
             'font' => ['bold' => true],
             'fill' => [
                 'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                'startColor' => ['rgb' => 'E5E7EB']
-            ]
+                'startColor' => ['rgb' => 'E5E7EB'],
+            ],
         ];
         $summarySheet->getStyle('A1:I1')->applyFromArray($headerStyle);
 
@@ -1095,15 +1145,15 @@ class CourseManagement extends Component
                 ->avg('grade');
             $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
 
-            $summarySheet->setCellValue('A' . $row, $student->name);
-            $summarySheet->setCellValue('B' . $row, $student->email);
-            $summarySheet->setCellValue('C' . $row, optional($enrollment->created_at)->format('Y-m-d'));
-            $summarySheet->setCellValue('D' . $row, $lessonsCompleted);
-            $summarySheet->setCellValue('E' . $row, $totalLessons);
-            $summarySheet->setCellValue('F' . $row, $assignmentsSubmitted);
-            $summarySheet->setCellValue('G' . $row, $totalAssignments);
-            $summarySheet->setCellValue('H' . $row, $averageGrade ? number_format($averageGrade, 1) : '');
-            $summarySheet->setCellValue('I' . $row, $progress . '%');
+            $summarySheet->setCellValue('A'.$row, $student->name);
+            $summarySheet->setCellValue('B'.$row, $student->email);
+            $summarySheet->setCellValue('C'.$row, optional($enrollment->created_at)->format('Y-m-d'));
+            $summarySheet->setCellValue('D'.$row, $lessonsCompleted);
+            $summarySheet->setCellValue('E'.$row, $totalLessons);
+            $summarySheet->setCellValue('F'.$row, $assignmentsSubmitted);
+            $summarySheet->setCellValue('G'.$row, $totalAssignments);
+            $summarySheet->setCellValue('H'.$row, $averageGrade ? number_format($averageGrade, 1) : '');
+            $summarySheet->setCellValue('I'.$row, $progress.'%');
             $row++;
         }
 
@@ -1117,7 +1167,7 @@ class CourseManagement extends Component
             // Clean sheet name (Excel has a 31 character limit and doesn't allow certain characters)
             $sheetName = mb_substr(preg_replace('/[\\\\\/\?\*\[\]]/', '', $assignment->title), 0, 31);
             if (empty($sheetName)) {
-                $sheetName = 'Assignment_' . $assignment->id;
+                $sheetName = 'Assignment_'.$assignment->id;
             }
 
             $sheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, $sheetName);
@@ -1126,16 +1176,16 @@ class CourseManagement extends Component
             $currentRow = 1;
 
             // Assignment info rows
-            $sheet->setCellValue('A' . $currentRow, __('professor.assignment') ?? 'Assignment:');
-            $sheet->setCellValue('B' . $currentRow, $assignment->title);
-            $sheet->mergeCells('B' . $currentRow . ':G' . $currentRow);
-            $sheet->getStyle('A' . $currentRow . ':G' . $currentRow)->getFont()->setBold(true);
+            $sheet->setCellValue('A'.$currentRow, __('professor.assignment') ?? 'Assignment:');
+            $sheet->setCellValue('B'.$currentRow, $assignment->title);
+            $sheet->mergeCells('B'.$currentRow.':G'.$currentRow);
+            $sheet->getStyle('A'.$currentRow.':G'.$currentRow)->getFont()->setBold(true);
             $currentRow++;
 
             if ($assignment->description) {
-                $sheet->setCellValue('A' . $currentRow, __('professor.description') ?? 'Description:');
-                $sheet->setCellValue('B' . $currentRow, $assignment->description);
-                $sheet->mergeCells('B' . $currentRow . ':G' . $currentRow);
+                $sheet->setCellValue('A'.$currentRow, __('professor.description') ?? 'Description:');
+                $sheet->setCellValue('B'.$currentRow, $assignment->description);
+                $sheet->mergeCells('B'.$currentRow.':G'.$currentRow);
                 $currentRow++;
             }
 
@@ -1144,16 +1194,16 @@ class CourseManagement extends Component
 
             // Headers
             $headerRow = $currentRow;
-            $sheet->setCellValue('A' . $headerRow, __('professor.student_name') ?? 'Student Name');
-            $sheet->setCellValue('B' . $headerRow, __('professor.email') ?? 'Email');
-            $sheet->setCellValue('C' . $headerRow, __('professor.submitted') ?? 'Submitted');
-            $sheet->setCellValue('D' . $headerRow, __('professor.grade') ?? 'Grade');
-            $sheet->setCellValue('E' . $headerRow, __('professor.max_grade') ?? 'Max Grade');
-            $sheet->setCellValue('F' . $headerRow, __('professor.feedback') ?? 'Feedback');
-            $sheet->setCellValue('G' . $headerRow, __('professor.graded_at') ?? 'Graded At');
+            $sheet->setCellValue('A'.$headerRow, __('professor.student_name') ?? 'Student Name');
+            $sheet->setCellValue('B'.$headerRow, __('professor.email') ?? 'Email');
+            $sheet->setCellValue('C'.$headerRow, __('professor.submitted') ?? 'Submitted');
+            $sheet->setCellValue('D'.$headerRow, __('professor.grade') ?? 'Grade');
+            $sheet->setCellValue('E'.$headerRow, __('professor.max_grade') ?? 'Max Grade');
+            $sheet->setCellValue('F'.$headerRow, __('professor.feedback') ?? 'Feedback');
+            $sheet->setCellValue('G'.$headerRow, __('professor.graded_at') ?? 'Graded At');
 
             // Style header row
-            $sheet->getStyle('A' . $headerRow . ':G' . $headerRow)->applyFromArray($headerStyle);
+            $sheet->getStyle('A'.$headerRow.':G'.$headerRow)->applyFromArray($headerStyle);
 
             $row = $currentRow + 1;
 
@@ -1163,18 +1213,18 @@ class CourseManagement extends Component
                     ->where('assignment_id', $assignment->id)
                     ->first();
 
-                $sheet->setCellValue('A' . $row, $student->name);
-                $sheet->setCellValue('B' . $row, $student->email);
-                $sheet->setCellValue('C' . $row, $submission && $submission->submitted_at 
-                    ? $submission->submitted_at->format('Y-m-d H:i') 
+                $sheet->setCellValue('A'.$row, $student->name);
+                $sheet->setCellValue('B'.$row, $student->email);
+                $sheet->setCellValue('C'.$row, $submission && $submission->submitted_at
+                    ? $submission->submitted_at->format('Y-m-d H:i')
                     : __('professor.not_submitted') ?? 'Not Submitted');
-                $sheet->setCellValue('D' . $row, $submission && $submission->grade !== null 
-                    ? number_format($submission->grade, 1) 
+                $sheet->setCellValue('D'.$row, $submission && $submission->grade !== null
+                    ? number_format($submission->grade, 1)
                     : '');
-                $sheet->setCellValue('E' . $row, $assignment->max_grade);
-                $sheet->setCellValue('F' . $row, $submission ? ($submission->feedback ?? '') : '');
-                $sheet->setCellValue('G' . $row, $submission && $submission->graded_at 
-                    ? $submission->graded_at->format('Y-m-d H:i') 
+                $sheet->setCellValue('E'.$row, $assignment->max_grade);
+                $sheet->setCellValue('F'.$row, $submission ? ($submission->feedback ?? '') : '');
+                $sheet->setCellValue('G'.$row, $submission && $submission->graded_at
+                    ? $submission->graded_at->format('Y-m-d H:i')
                     : '');
 
                 $row++;
@@ -1187,7 +1237,7 @@ class CourseManagement extends Component
 
             // Set column F (feedback) to wrap text
             if ($row > ($currentRow + 1)) {
-                $sheet->getStyle('F' . ($currentRow + 1) . ':F' . ($row - 1))->getAlignment()->setWrapText(true);
+                $sheet->getStyle('F'.($currentRow + 1).':F'.($row - 1))->getAlignment()->setWrapText(true);
             }
         }
 
@@ -1213,7 +1263,7 @@ class CourseManagement extends Component
         // Ensure course is loaded with all necessary relationships
         if ($this->course && ! $this->course->relationLoaded('lessons')) {
             $this->course->load([
-                'lessons.assignments.submissions.student', 
+                'lessons.assignments.submissions.student',
                 'students',
                 'lessons.progress',
                 'professors',
@@ -1223,11 +1273,11 @@ class CourseManagement extends Component
                 'materials',
             ]);
         }
-        
+
         // Always ensure assignments are loaded with lesson relationship for tab counts
-        if ($this->course && (! $this->course->relationLoaded('assignments') || 
-            ($this->course->relationLoaded('assignments') && 
-             $this->course->assignments->isNotEmpty() && 
+        if ($this->course && (! $this->course->relationLoaded('assignments') ||
+            ($this->course->relationLoaded('assignments') &&
+             $this->course->assignments->isNotEmpty() &&
              ! $this->course->assignments->first()->relationLoaded('lesson')))) {
             $this->course->load('assignments.lesson');
         }

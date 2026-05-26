@@ -62,4 +62,12 @@ class CourseUser extends Pivot
     {
         return $this->role === 'student';
     }
+
+    /**
+     * Check if the user is a tutor in this course
+     */
+    public function isTutor(): bool
+    {
+        return $this->role === 'tutor';
+    }
 }
