@@ -116,9 +116,10 @@
         @endforelse
     </div>
 
-    @if($courses->hasPages())
-        <div class="flex justify-center pt-2 [&_a]:text-white/90 [&_span]:text-white/70">
-            {{ $courses->links() }}
-        </div>
-    @endif
+    @include('livewire.partials.compact-pagination', [
+        'paginator' => $courses,
+        'pageName' => $courses->getPageName(),
+        'showTopBorder' => false,
+        'metaTextClass' => 'text-white/80',
+    ])
 </div>

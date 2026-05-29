@@ -58,9 +58,8 @@
         @endforelse
     </div>
 
-    @if($this->students->hasPages())
-        <div class="flex justify-center">
-            {{ $this->students->links() }}
-        </div>
-    @endif
+    @include('livewire.partials.compact-pagination', [
+        'paginator' => $this->students,
+        'pageName' => $this->students->getPageName(),
+    ])
 </div>

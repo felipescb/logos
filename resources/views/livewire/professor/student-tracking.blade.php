@@ -494,10 +494,11 @@
         @endif
         
         <!-- Pagination (for table and cards views) -->
-        @if($viewMode !== 'summary' && $students->hasPages())
-            <div class="flex justify-center">
-                {{ $students->links() }}
-            </div>
+        @if($viewMode !== 'summary')
+            @include('livewire.partials.compact-pagination', [
+                'paginator' => $students,
+                'pageName' => $students->getPageName(),
+            ])
         @endif
     </div>
 
@@ -554,11 +555,10 @@
         </div>
         
         <!-- Pagination -->
-        @if($courses->hasPages())
-            <div class="flex justify-center">
-                {{ $courses->links() }}
-            </div>
-        @endif
+        @include('livewire.partials.compact-pagination', [
+            'paginator' => $courses,
+            'pageName' => $courses->getPageName(),
+        ])
     </div>
 @endif
 

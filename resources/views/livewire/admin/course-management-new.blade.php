@@ -669,9 +669,10 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="mt-4">
-                                    {{ $professors->links() }}
-                                </div>
+                                @include('livewire.admin.partials.course-users-pagination', [
+                                    'paginator' => $professors,
+                                    'pageName' => 'professorsPage',
+                                ])
                             @else
                                 <p class="text-sm text-gray-400">{{ __('admin.no_professors_assigned') }}</p>
                             @endif
@@ -700,9 +701,10 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="mt-4">
-                                    {{ $students->links() }}
-                                </div>
+                                @include('livewire.admin.partials.course-users-pagination', [
+                                    'paginator' => $students,
+                                    'pageName' => 'studentsPage',
+                                ])
                             @else
                                 <p class="text-sm text-gray-400">{{ __('admin.no_students_enrolled') }}</p>
                             @endif
@@ -731,9 +733,10 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="mt-4">
-                                    {{ $tutors->links() }}
-                                </div>
+                                @include('livewire.admin.partials.course-users-pagination', [
+                                    'paginator' => $tutors,
+                                    'pageName' => 'tutorsPage',
+                                ])
                             @else
                                 <p class="text-sm text-gray-400">{{ __('admin.no_tutors_assigned') }}</p>
                             @endif
