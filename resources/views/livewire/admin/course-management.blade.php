@@ -672,8 +672,8 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <!-- Professors Table -->
                         <div class="bg-gray-50 p-4 rounded-lg">
-                            <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.professors') }} ({{ $course->professors->count() }})</h4>
-                            @if($course->professors->count() > 0)
+                            <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.professors') }} ({{ $professors->total() }})</h4>
+                            @if($professors->count() > 0)
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                                         <thead class="bg-white">
@@ -683,7 +683,7 @@
                                             </tr>
                                         </thead>
                                         <tbody class="bg-white divide-y divide-gray-100">
-                                            @foreach($course->professors as $professor)
+                                            @foreach($professors as $professor)
                                                 <tr class="hover:bg-gray-50">
                                                     <td class="px-3 py-2">
                                                         <a href="{{ route('admin.user.profile', $professor) }}" class="text-blue-600 hover:text-blue-700 hover:underline">
@@ -696,6 +696,9 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                <div class="mt-4">
+                                    {{ $professors->links() }}
+                                </div>
                             @else
                                 <p class="text-sm text-gray-500">{{ __('admin.no_professors_assigned') }}</p>
                             @endif
@@ -703,8 +706,8 @@
 
                         <!-- Students Table -->
                         <div class="bg-gray-50 p-4 rounded-lg">
-                            <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.students') }} ({{ $course->students->count() }})</h4>
-                            @if($course->students->count() > 0)
+                            <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.students') }} ({{ $students->total() }})</h4>
+                            @if($students->count() > 0)
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                                         <thead class="bg-white">
@@ -714,7 +717,7 @@
                                             </tr>
                                         </thead>
                                         <tbody class="bg-white divide-y divide-gray-100">
-                                            @foreach($course->students as $student)
+                                            @foreach($students as $student)
                                                 <tr class="hover:bg-gray-50">
                                                     <td class="px-3 py-2">
                                                         <a href="{{ route('admin.user.profile', $student) }}" class="text-blue-600 hover:text-blue-700 hover:underline">
@@ -727,6 +730,9 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                <div class="mt-4">
+                                    {{ $students->links() }}
+                                </div>
                             @else
                                 <p class="text-sm text-gray-500">{{ __('admin.no_students_enrolled') }}</p>
                             @endif
@@ -734,8 +740,8 @@
 
                         <!-- Tutors Table -->
                         <div class="bg-gray-50 p-4 rounded-lg">
-                            <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.tutors') }} ({{ $course->tutors->count() }})</h4>
-                            @if($course->tutors->count() > 0)
+                            <h4 class="font-medium text-gray-900 mb-3">{{ __('admin.tutors') }} ({{ $tutors->total() }})</h4>
+                            @if($tutors->count() > 0)
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                                         <thead class="bg-white">
@@ -745,7 +751,7 @@
                                             </tr>
                                         </thead>
                                         <tbody class="bg-white divide-y divide-gray-100">
-                                            @foreach($course->tutors as $tutor)
+                                            @foreach($tutors as $tutor)
                                                 <tr class="hover:bg-gray-50">
                                                     <td class="px-3 py-2">
                                                         <a href="{{ route('admin.user.profile', $tutor) }}" class="text-blue-600 hover:text-blue-700 hover:underline">
@@ -757,6 +763,9 @@
                                             @endforeach
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="mt-4">
+                                    {{ $tutors->links() }}
                                 </div>
                             @else
                                 <p class="text-sm text-gray-500">{{ __('admin.no_tutors_assigned') }}</p>

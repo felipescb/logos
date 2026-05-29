@@ -17,6 +17,7 @@ class CourseManagement extends Component
 
     public Course $course;
     public string $layout = 'default';
+    public int $usersPerPage = 15;
 
     public function mount(Course $course)
     {
@@ -129,6 +130,14 @@ class CourseManagement extends Component
     public function setActiveTab($tab)
     {
         $this->activeTab = $tab;
+
+        if ($tab !== 'users') {
+            return;
+        }
+
+        $this->resetPage('professorsPage');
+        $this->resetPage('studentsPage');
+        $this->resetPage('tutorsPage');
     }
 
     /**
@@ -588,11 +597,30 @@ class CourseManagement extends Component
             ]);
         }
 
+        $professors = $this->course
+            ->professors()
+            ->orderBy('name')
+            ->paginate($this->usersPerPage, ['users.*'], 'professorsPage');
+
+        $students = $this->course
+            ->students()
+            ->orderBy('name')
+            ->paginate($this->usersPerPage, ['users.*'], 'studentsPage');
+
+        $tutors = $this->course
+            ->tutors()
+            ->orderBy('name')
+            ->paginate($this->usersPerPage, ['users.*'], 'tutorsPage');
+
         $view = $this->layout === 'new'
             ? 'livewire.admin.course-management-new'
             : 'livewire.admin.course-management';
 
-        return view($view);
+        return view($view, [
+            'professors' => $professors,
+            'students' => $students,
+            'tutors' => $tutors,
+        ]);
     }
 
     /**
