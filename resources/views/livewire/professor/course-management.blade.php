@@ -1178,15 +1178,9 @@
                                     <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
                                         <div class="flex justify-between items-start mb-2">
                                             <h4 class="text-sm font-semibold text-gray-900">{{ $assignment->title }}</h4>
-                                            @if($isCoreProfessor)
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                                                    {{ __('professor.manage_course') ?? 'Manage' }}
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
-                                                    {{ __('professor.view_only') ?? 'View Only' }}
-                                                </span>
-                                            @endif
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                                {{ __('professor.assignment_from_other_professor') }}
+                                            </span>
                                         </div>
                                         
                                         @if($assignment->responsible_teacher)

@@ -435,6 +435,7 @@ return [
     'your_assignments' => 'Suas Tarefas',
     'other_assignments' => 'Outras Tarefas',
     'other_assignments_description' => 'Estas são tarefas de outros professores neste curso. Você pode visualizá-las mas não pode avaliar as submissões.',
+    'assignment_from_other_professor' => 'De outro professor',
     'view_only' => 'Somente Visualização',
     'my_lessons' => 'Minhas Aulas',
     'my_lessons_description' => 'Aulas que você pode gerenciar e editar.',

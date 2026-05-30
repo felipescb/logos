@@ -420,6 +420,7 @@ return [
     'your_assignments' => 'Your Assignments',
     'other_assignments' => 'Other Assignments',
     'other_assignments_description' => 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.',
+    'assignment_from_other_professor' => 'From another professor',
     'view_only' => 'View Only',
     'my_lessons' => 'My Lessons',
     'my_lessons_description' => 'Lessons you can manage and edit.',
