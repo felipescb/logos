@@ -130,6 +130,7 @@ return [
 
     // Course Content
     'course_content' => 'Conteúdo do Curso',
+    'module' => 'Módulo',
     'modules' => 'Módulos',
     'resources' => 'Recursos',
     'documents' => 'Documentos',

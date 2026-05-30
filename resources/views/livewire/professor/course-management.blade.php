@@ -556,7 +556,7 @@
                     @php
                         $user = auth()->user();
                         $canViewPeerContent = $user->isAdmin();
-                        $allLessons = $course->lessons;
+                        $allLessons = $course->lessons()->with('module')->get();
                         
                         // Separate lessons into manageable and other lessons
                         $myLessons = collect();
@@ -605,8 +605,18 @@
                                             <div class="flex items-center gap-3 mb-2">
                                                 <h3 class="text-xl font-semibold text-gray-900">{{ $lesson->title }}</h3>
                                                 <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                    Lesson {{ $lesson->order }}
+                                                    {{ __('professor.lesson') }} {{ $lesson->order }}
                                                 </span>
+                                                @if($lesson->module)
+                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                                        {{ __('professor.module') }}: {{ $lesson->module->title }}
+                                                    </span>
+                                                @endif
+                                                @if(! $lesson->module && $course->isModular())
+                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700">
+                                                        {{ __('professor.no_module_assigned') }}
+                                                    </span>
+                                                @endif
                                                 @if($lesson->hasImage())
                                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -730,6 +740,16 @@
                                                 <span class="inline-flex items-center rounded-full bg-[#d9d9d9] px-3 py-1 text-[11px] font-semibold text-[#2a2320]">
                                                     {{ __('professor.lesson') }} {{ $lesson->order }}
                                                 </span>
+                                                @if($lesson->module)
+                                                    <span class="inline-flex items-center rounded-full bg-[#e9d5ff] px-3 py-1 text-[11px] font-semibold text-[#5b21b6]">
+                                                        {{ __('professor.module') }}: {{ $lesson->module->title }}
+                                                    </span>
+                                                @endif
+                                                @if(! $lesson->module && $course->isModular())
+                                                    <span class="inline-flex items-center rounded-full bg-[#d9d9d9] px-3 py-1 text-[11px] font-semibold text-[#2a2320]">
+                                                        {{ __('professor.no_module_assigned') }}
+                                                    </span>
+                                                @endif
 
                                                 <span class="inline-flex items-center rounded-full bg-[#7bb6ff] px-3 py-1 text-[11px] font-semibold text-[#0b1b8f]">
                                                     {{ __('professor.view_only') }}
