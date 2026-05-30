@@ -27,7 +27,11 @@
                         <div class="p-4">
                             <div class="mb-2 flex items-center justify-between gap-2">
                                 <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
-                                    {{ $course->dashboard_role === 'tutor' ? __('admin.roles.tutor') : __('admin.roles.professor') }}
+                                    @if($course->is_core_professor)
+                                        {{ __('professor.core_professor_badge') }}
+                                    @else
+                                        {{ $course->dashboard_role === 'tutor' ? __('admin.roles.tutor') : __('admin.roles.professor') }}
+                                    @endif
                                 </span>
                             </div>
                             <div class="mb-2 flex -space-x-2 items-center">

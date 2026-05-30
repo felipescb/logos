@@ -46,10 +46,12 @@ class Dashboard extends Component
             ->with('professors')
             ->orderBy('name')
             ->paginate(12)
-            ->through(function (Course $course) use ($manageableCourseRoles) {
+            ->through(function (Course $course) use ($manageableCourseRoles, $user) {
                 $courseRole = $manageableCourseRoles->get($course->id);
+                $isCoreProfessor = $course->isCoreProfessor($user);
                 $course->dashboard_role = $courseRole;
-                $course->can_track_students = $courseRole === 'professor';
+                $course->is_core_professor = $isCoreProfessor;
+                $course->can_track_students = $courseRole === 'professor' || $isCoreProfessor;
 
                 return $course;
             });

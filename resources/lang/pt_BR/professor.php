@@ -12,6 +12,7 @@ return [
     'welcome' => 'Bem-vindo',
     'courses_teaching' => 'Aqui estão os cursos que você está ensinando',
     'track_students' => 'Acompanhar Estudantes',
+    'core_professor_badge' => 'Coordenador Acadêmico',
     'search_courses' => 'Buscar cursos...',
     'nav_submissions' => 'Submissões',
     'nav_history' => 'Histórico',

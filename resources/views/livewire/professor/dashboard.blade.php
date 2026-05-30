@@ -72,7 +72,11 @@
                     <div class="mb-2 flex items-center justify-between gap-3">
                         <h3 class="line-clamp-3 text-base font-bold leading-snug text-[#2a2320] md:text-lg">{{ $course->name }}</h3>
                         <span class="inline-flex shrink-0 items-center rounded-full bg-[#f8c34f] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#2a2320]">
-                            {{ $course->dashboard_role === 'tutor' ? __('admin.roles.tutor') : __('admin.roles.professor') }}
+                            @if($course->is_core_professor)
+                                {{ __('professor.core_professor_badge') }}
+                            @else
+                                {{ $course->dashboard_role === 'tutor' ? __('admin.roles.tutor') : __('admin.roles.professor') }}
+                            @endif
                         </span>
                     </div>
                     <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-gray-600">

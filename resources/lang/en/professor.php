@@ -12,6 +12,7 @@ return [
     'welcome' => 'Welcome',
     'courses_teaching' => 'Here are the courses you\'re teaching',
     'track_students' => 'Track Students',
+    'core_professor_badge' => 'Academic Coordinator',
     'search_courses' => 'Search courses...',
     'nav_submissions' => 'Submissions',
     'nav_history' => 'History',
