@@ -1004,24 +1004,37 @@
                 <!-- Assignments Tab -->
                 <div class="space-y-6">
                     @php
-                        $canViewPeerAssignments = auth()->user()->isAdmin();
+                        $currentUser = auth()->user();
+                        $isCoreProfessor = $course->isCoreProfessor($currentUser);
+                        $canViewPeerAssignments = $currentUser->isAdmin() || $isCoreProfessor;
                         $visibleAssignments = $course->isModular()
                             ? $course->assignments->filter(function($a) use ($accessibleModuleIds) {
                                 // Include course-wide assignments (null lesson_id) and assignments from accessible modules
                                 return $a->lesson_id === null || in_array(optional($a->lesson)->module_id, $accessibleModuleIds ?? [], true);
                             })
                             : $course->assignments;
-                        
-                        // Separate authorized and non-authorized assignments
-                        $authorizedAssignments = $visibleAssignments->filter(function($assignment) {
-                            return $assignment->isAuthorizedToGrade(auth()->user());
-                        });
-                        
-                        $otherAssignments = $visibleAssignments->filter(function($assignment) {
-                            return !$assignment->isAuthorizedToGrade(auth()->user());
-                        });
 
-                        if (! $canViewPeerAssignments) {
+                        // For core professor, keep separation by assignment ownership.
+                        if ($isCoreProfessor) {
+                            $authorizedAssignments = $visibleAssignments->filter(function ($assignment) use ($currentUser) {
+                                return (int) ($assignment->responsible_teacher_id ?? 0) === (int) $currentUser->id;
+                            });
+
+                            $otherAssignments = $visibleAssignments->filter(function ($assignment) use ($currentUser) {
+                                return (int) ($assignment->responsible_teacher_id ?? 0) !== (int) $currentUser->id;
+                            });
+                        } else {
+                            // Default split: assignments the user can grade vs other assignments.
+                            $authorizedAssignments = $visibleAssignments->filter(function($assignment) use ($currentUser) {
+                                return $assignment->isAuthorizedToGrade($currentUser);
+                            });
+
+                            $otherAssignments = $visibleAssignments->filter(function($assignment) use ($currentUser) {
+                                return ! $assignment->isAuthorizedToGrade($currentUser);
+                            });
+                        }
+
+                        if (! $canViewPeerAssignments && ! $isCoreProfessor) {
                             $otherAssignments = collect();
                             $visibleAssignments = $authorizedAssignments;
                         }
@@ -1165,9 +1178,15 @@
                                     <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
                                         <div class="flex justify-between items-start mb-2">
                                             <h4 class="text-sm font-semibold text-gray-900">{{ $assignment->title }}</h4>
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
-                                                {{ __('professor.view_only') ?? 'View Only' }}
-                                            </span>
+                                            @if($isCoreProfessor)
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                                                    {{ __('professor.manage_course') ?? 'Manage' }}
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                                    {{ __('professor.view_only') ?? 'View Only' }}
+                                                </span>
+                                            @endif
                                         </div>
                                         
                                         @if($assignment->responsible_teacher)
@@ -1200,6 +1219,38 @@
                                                     <span class="text-green-600">{{ $assignment->submissions->where('grade', '!=', null)->count() }} {{ __('professor.graded') ?? 'Graded' }}</span>
                                                     <span class="text-yellow-600">{{ $assignment->submissions->where('grade', null)->count() }} {{ __('professor.pending') ?? 'Pending' }}</span>
                                                 </div>
+                                            </div>
+                                        @endif
+
+                                        @if($isCoreProfessor)
+                                            <div class="mt-3 pt-3 border-t border-gray-200 flex items-center justify-end gap-2">
+                                                <button wire:click="showAssignmentFiles({{ $assignment->id }})"
+                                                        class="text-green-600 hover:text-green-900 p-1.5 rounded-md hover:bg-green-50 transition-colors duration-150 cursor-pointer"
+                                                        title="{{ __('professor.manage_files') ?? 'Manage Files' }}">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a2 2 0 11-2.828-2.828l6.586-6.586A6 6 0 0121.172 7z"></path>
+                                                    </svg>
+                                                </button>
+                                                <button wire:click="showEditAssignment({{ $assignment->id }})"
+                                                        class="text-blue-600 hover:text-blue-900 p-1.5 rounded-md hover:bg-blue-50 transition-colors duration-150 cursor-pointer"
+                                                        title="{{ __('professor.edit_assignment') ?? 'Edit Assignment' }}">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                    </svg>
+                                                </button>
+                                                <button wire:click="deleteAssignment({{ $assignment->id }})"
+                                                        onclick="return confirm('{{ __('professor.delete_assignment_confirm') ?? 'Are you sure you want to delete this assignment? This action cannot be undone.' }}')"
+                                                        class="text-red-600 hover:text-red-900 p-1.5 rounded-md hover:bg-red-50 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                                        @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id) disabled @endif
+                                                        title="{{ __('professor.delete_assignment') ?? 'Delete Assignment' }}">
+                                                    @if($isDeletingAssignment && $deletingAssignmentId === $assignment->id)
+                                                        <x-loading-spinner size="sm" color="red" />
+                                                    @else
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                    @endif
+                                                </button>
                                             </div>
                                         @endif
                                     </div>

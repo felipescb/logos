@@ -80,3 +80,42 @@ test('core professor can manage any module in the course', function () {
         ->assertSet('lessonModuleId', $module->id)
         ->assertSet('showLessonModal', true);
 });
+
+test('core professor sees own and other assignments separated', function () {
+    $coreProfessor = User::factory()->professor()->create();
+    $otherProfessor = User::factory()->professor()->create();
+
+    $course = Course::create([
+        'name' => 'Separated Assignments Course',
+        'description' => 'Course description',
+        'structure' => 'modular',
+        'core_professor_id' => $coreProfessor->id,
+    ]);
+
+    $course->users()->attach($coreProfessor->id, ['role' => 'professor']);
+    $course->users()->attach($otherProfessor->id, ['role' => 'professor']);
+
+    \App\Models\Assignment::create([
+        'course_id' => $course->id,
+        'title' => 'Core assignment',
+        'description' => 'Owned by core professor',
+        'max_grade' => 10,
+        'responsible_teacher_id' => $coreProfessor->id,
+    ]);
+
+    \App\Models\Assignment::create([
+        'course_id' => $course->id,
+        'title' => 'Peer assignment',
+        'description' => 'Owned by another professor',
+        'max_grade' => 10,
+        'responsible_teacher_id' => $otherProfessor->id,
+    ]);
+
+    $this->actingAs($coreProfessor);
+
+    $this->get(route('professor.course.management', $course).'?tab=assignments')
+        ->assertOk()
+        ->assertSee('Core assignment')
+        ->assertSee('Peer assignment')
+        ->assertSee('Outras Tarefas (1)');
+});
