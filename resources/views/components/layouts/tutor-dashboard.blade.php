@@ -37,6 +37,8 @@
             </div>
         </header>
 
+        @include('partials.impersonation-banner')
+
         <main id="main-content" class="relative min-h-screen bg-[#373737] transition-all duration-300 md:bg-[#373435]">
             <div class="relative z-10">
                 {{ $slot }}

@@ -58,6 +58,10 @@
         ['label' => __('admin.submitted_assignments'), 'value' => $submittedTasks->count()],
         ['label' => __('admin.completed_lessons'), 'value' => $user->lessonProgress()->where('is_completed', true)->count()],
     ];
+    $currentAdmin = auth()->user();
+    $canImpersonateTarget = $currentAdmin?->canImpersonateUsers()
+        && ! session()->has('impersonator_id')
+        && $currentAdmin->id !== $user->id;
     $canDeleteUser = auth()->id() !== $user->id;
 
     if ($user->isStudent()) {
@@ -304,6 +308,15 @@
                                     </svg>
                                     {{ __('admin.view_similar_users') }}
                                 </a>
+
+                                @if($canImpersonateTarget)
+                                    <form method="POST" action="{{ route('admin.user.impersonate', $user) }}">
+                                        @csrf
+                                        <flux:button type="submit" variant="filled" class="w-full justify-center">
+                                            {{ __('admin.impersonation_start_button') }}
+                                        </flux:button>
+                                    </form>
+                                @endif
                             </div>
                         </section>
 

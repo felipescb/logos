@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\FileAttachmentController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PublicCourseApprovedController;
@@ -93,6 +94,9 @@ Route::middleware([SetLocale::class])->group(function () {
         ->name('attachments.download');
 
     Route::middleware(['auth'])->group(function () {
+        Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])
+            ->name('impersonation.stop');
+
         Route::redirect('settings', '/settings/profile');
 
         Route::get('settings/profile', function () {
@@ -162,6 +166,9 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/user/{user}/profile/old', function (App\Models\User $user) {
                 return view('admin.user-profile-old', compact('user'));
             })->name('user.profile.old');
+
+            Route::post('/user/{user}/impersonate', [ImpersonationController::class, 'start'])
+                ->name('user.impersonate');
 
             Route::delete('/user/{user}', function (App\Models\User $user) {
                 if ($user->id === auth()->id()) {

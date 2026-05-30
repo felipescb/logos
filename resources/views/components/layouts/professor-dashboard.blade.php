@@ -77,6 +77,8 @@
             </div>
         </header>
 
+        @include('partials.impersonation-banner')
+
         <script>
         (function() {
             const toggle = document.getElementById('professor-navbar-toggle');

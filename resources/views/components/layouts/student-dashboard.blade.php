@@ -77,6 +77,8 @@
             </div>
         </header>
 
+        @include('partials.impersonation-banner')
+
         {{-- Floating Menu (desktop only - hidden on mobile) --}}
         <x-student.floating-menu />
 

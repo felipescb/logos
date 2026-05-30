@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use PowerComponents\LivewirePowerGrid\Button;
 use PowerComponents\LivewirePowerGrid\Column;
 use PowerComponents\LivewirePowerGrid\Facades\Filter;
@@ -137,6 +138,19 @@ final class UserTable extends PowerGridComponent
                 ->class('inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 hover:bg-blue-200 transition mr-2')
                 ->dispatch('showEdit', ['userId' => $row->id]),
 
+            Button::add('impersonate')
+                ->slot(__('admin.impersonation_start_button'))
+                ->class('inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 transition mr-2')
+                ->confirm(__('admin.impersonation_confirm_start'))
+                ->call('impersonate', ['id' => $row->id])
+                ->can(function () use ($row): bool {
+                    $actor = auth()->user();
+
+                    return (bool) ($actor?->canImpersonateUsers())
+                        && ! session()->has('impersonator_id')
+                        && $row->id !== $actor->id;
+                }),
+
             Button::add('delete')
                 ->slot(__('admin.delete'))
                 ->class('inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200 transition')
@@ -144,6 +158,42 @@ final class UserTable extends PowerGridComponent
                 ->call('delete', ['id' => $row->id])
                 ->can(fn () => $row->id !== auth()->id()),
         ];
+    }
+
+    public function impersonate($id)
+    {
+        $targetId = is_array($id) ? ($id['id'] ?? $id[0] ?? null) : $id;
+        $actor = auth()->user();
+
+        if (! $actor || ! $actor->canImpersonateUsers()) {
+            abort(403);
+        }
+
+        if (session()->has('impersonator_id')) {
+            session()->flash('error', __('admin.impersonation_already_active'));
+
+            return;
+        }
+
+        if ((int) $targetId === (int) $actor->id) {
+            session()->flash('error', __('admin.impersonation_cannot_impersonate_self'));
+
+            return;
+        }
+
+        $target = User::find($targetId);
+
+        if (! $target) {
+            session()->flash('error', __('admin.no_data_available'));
+
+            return;
+        }
+
+        session(['impersonator_id' => $actor->id]);
+        Auth::login($target);
+        session()->flash('message', __('admin.impersonation_started', ['name' => $target->name]));
+
+        return redirect()->route('dashboard');
     }
 
     public function delete($id): void
