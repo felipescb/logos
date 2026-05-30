@@ -65,7 +65,7 @@
                                 </svg>
                             </a>
                             
-                            @if($attachment->uploaded_by === auth()->id() || auth()->user()->isAdmin() || auth()->user()->hasRole('professor'))
+                            @if($attachment->uploaded_by === auth()->id() || auth()->user()->isAdmin())
                                 <button 
                                     wire:click="deleteFile({{ $attachment->id }})" 
                                     class="text-red-600 hover:text-red-800 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"

@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Tutor\CourseManagement;
+use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Module;
@@ -58,10 +59,10 @@ test('tutor cannot access non assigned tutor course management page', function (
     $response->assertForbidden();
 });
 
-test('tutor cannot open assignment management actions', function () {
+test('tutor can open assignment management actions', function () {
     $user = User::factory()->student()->create();
     $course = Course::create([
-        'name' => 'Tutor Restrictions Course',
+        'name' => 'Tutor Assignment Actions Course',
         'description' => 'Course description',
     ]);
 
@@ -71,7 +72,7 @@ test('tutor cannot open assignment management actions', function () {
 
     Livewire::test(CourseManagement::class, ['course' => $course])
         ->call('showCreateAssignment')
-        ->assertForbidden();
+        ->assertSet('showAssignmentModal', true);
 });
 
 test('tutor cannot open reports tab', function () {
@@ -141,6 +142,50 @@ test('tutor can manage lessons in any module of an assigned modular course', fun
         ->call('showEditLesson', $lessonInModuleTwo->id)
         ->assertSet('editingLessonId', $lessonInModuleTwo->id)
         ->assertSet('showLessonModal', true);
+});
+
+test('tutor can create assignment scoped to lesson module context', function () {
+    $tutor = User::factory()->student()->create();
+    $professor = User::factory()->professor()->create();
+
+    $course = Course::create([
+        'name' => 'Tutor Assignment Scope Course',
+        'description' => 'Course description',
+        'structure' => 'modular',
+    ]);
+
+    $course->users()->attach($professor->id, ['role' => 'professor']);
+    $course->users()->attach($tutor->id, ['role' => 'tutor']);
+
+    $module = Module::create([
+        'course_id' => $course->id,
+        'title' => 'Scoped Module',
+        'description' => 'Module description',
+        'order' => 1,
+        'primary_professor_id' => $professor->id,
+    ]);
+
+    $lesson = Lesson::create([
+        'course_id' => $course->id,
+        'module_id' => $module->id,
+        'title' => 'Scoped Lesson',
+        'content' => 'Lesson content',
+        'order' => 1,
+    ]);
+
+    $this->actingAs($tutor);
+
+    Livewire::test(CourseManagement::class, ['course' => $course])
+        ->call('showCreateAssignmentForLesson', $lesson->id)
+        ->assertSet('selectedLessonId', $lesson->id)
+        ->set('assignmentTitle', 'Tutor scoped assignment')
+        ->set('assignmentDescription', 'Description')
+        ->set('assignmentMaxGrade', 10)
+        ->call('saveAssignment')
+        ->assertHasNoErrors();
+
+    expect(Assignment::where('course_id', $course->id)->where('title', 'Tutor scoped assignment')->exists())->toBeTrue();
+    expect(Assignment::where('course_id', $course->id)->where('title', 'Tutor scoped assignment')->value('lesson_id'))->toBe($lesson->id);
 });
 
 test('professor dashboard lists courses where user is tutor', function () {

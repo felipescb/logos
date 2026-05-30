@@ -10,7 +10,7 @@ class CourseManagement extends ProfessorCourseManagement
     /**
      * Tabs available for tutors.
      */
-    protected array $allowedTabs = ['overview', 'modules', 'lessons', 'materials', 'announcements'];
+    protected array $allowedTabs = ['overview', 'modules', 'lessons', 'assignments', 'materials', 'announcements'];
 
     public function mount(Course $course)
     {
@@ -28,31 +28,6 @@ class CourseManagement extends ProfessorCourseManagement
         }
 
         parent::setActiveTab($tab);
-    }
-
-    public function showCreateAssignment()
-    {
-        abort(403, 'Tutors cannot manage assignments.');
-    }
-
-    public function showCreateAssignmentForLesson(int $lessonId)
-    {
-        abort(403, 'Tutors cannot manage assignments.');
-    }
-
-    public function showEditAssignment($assignmentId)
-    {
-        abort(403, 'Tutors cannot manage assignments.');
-    }
-
-    public function saveAssignment()
-    {
-        abort(403, 'Tutors cannot manage assignments.');
-    }
-
-    public function deleteAssignment($assignmentId)
-    {
-        abort(403, 'Tutors cannot manage assignments.');
     }
 
     public function showGrading($submissionId)

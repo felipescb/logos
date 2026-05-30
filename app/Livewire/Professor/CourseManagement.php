@@ -342,14 +342,15 @@ class CourseManagement extends Component
     }
 
     /**
-     * Note: This method is kept for backward compatibility but now creates course-wide assignments
+     * Show create assignment modal pre-scoped to a lesson/module context.
      */
     public function showCreateAssignmentForLesson(int $lessonId)
     {
-        // No longer check lesson authorization since we're creating course-wide assignments
+        if (! $this->isAuthorizedForLesson($lessonId)) {
+            abort(403, 'Not allowed to manage assignments for this lesson.');
+        }
         $this->resetAssignmentForm();
-        // Force null to ensure all new assignments are course-wide
-        $this->selectedLessonId = null;
+        $this->selectedLessonId = $lessonId;
         $this->showAssignmentModal = true;
     }
 
@@ -371,9 +372,7 @@ class CourseManagement extends Component
         $this->assignmentDescription = $assignment->description;
         $this->assignmentDueDate = optional($assignment->due_date)->format('Y-m-d');
         $this->assignmentMaxGrade = $assignment->max_grade;
-        // Don't set selectedLessonId - lesson association is hidden from UI
-        // Existing lesson_id will be preserved when saving if it exists
-        $this->selectedLessonId = null;
+        $this->selectedLessonId = $assignment->lesson_id;
         $this->showAssignmentModal = true;
     }
 
@@ -531,25 +530,29 @@ class CourseManagement extends Component
                 if (! $assignment->lesson_id && ! $this->isAuthorizedForCourse()) {
                     abort(403, 'Not allowed to update this assignment.');
                 }
+                $newLessonId = $this->selectedLessonId ?: $assignment->lesson_id;
+                if ($newLessonId && ! $this->isAuthorizedForLesson((int) $newLessonId)) {
+                    abort(403, 'Not allowed to manage this assignment.');
+                }
+
                 $assignment->update([
                     'title' => $this->assignmentTitle,
                     'description' => $this->assignmentDescription,
                     'due_date' => $this->assignmentDueDate,
                     'max_grade' => $this->assignmentMaxGrade,
-                    // Keep existing lesson_id if it exists, otherwise null (course-wide)
-                    // Since UI doesn't allow setting lesson, we preserve existing value
-                    'lesson_id' => $assignment->lesson_id ?? null,
+                    'lesson_id' => $newLessonId,
                     'course_id' => $this->course->id,
                 ]);
                 $this->successMessage = __('professor.assignment_updated') ?? 'Assignment updated successfully!';
             } else {
-                // Create new assignment - always course-wide (lesson_id = null)
-                // Check course authorization
                 if (! $this->isAuthorizedForCourse()) {
                     abort(403, 'Not allowed to create course-wide assignment.');
                 }
+                if ($this->selectedLessonId && ! $this->isAuthorizedForLesson((int) $this->selectedLessonId)) {
+                    abort(403, 'Not allowed to create assignment in this lesson.');
+                }
                 $assignment = Assignment::create([
-                    'lesson_id' => null, // All new assignments are course-wide
+                    'lesson_id' => $this->selectedLessonId ?: null,
                     'course_id' => $this->course->id,
                     'responsible_teacher_id' => auth()->id(),
                     'title' => $this->assignmentTitle,
