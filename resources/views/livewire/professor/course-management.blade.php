@@ -556,7 +556,22 @@
                     @php
                         $user = auth()->user();
                         $canViewPeerContent = $user->isAdmin();
-                        $allLessons = $course->lessons()->with('module')->get();
+                        $allLessons = $course->lessons()
+                            ->with('module')
+                            ->get()
+                            ->sort(function ($lessonA, $lessonB) use ($course) {
+                                if ($course->isModular()) {
+                                    $moduleOrderA = $lessonA->module?->order ?? PHP_INT_MAX;
+                                    $moduleOrderB = $lessonB->module?->order ?? PHP_INT_MAX;
+
+                                    if ($moduleOrderA !== $moduleOrderB) {
+                                        return $moduleOrderA <=> $moduleOrderB;
+                                    }
+                                }
+
+                                return $lessonA->order <=> $lessonB->order;
+                            })
+                            ->values();
                         
                         // Separate lessons into manageable and other lessons
                         $myLessons = collect();
