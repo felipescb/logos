@@ -839,214 +839,125 @@
                     <!-- Modules Grid -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                         @forelse($course->modules->sortBy('order') as $module)
-                            @if($isCourseManagementOld)
-                                <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow overflow-hidden">
-                                    <!-- Module Image Header -->
-                                    @if($module->image_url)
-                                        <div class="h-52 bg-gray-100 overflow-hidden">
-                                            <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="w-full h-full object-cover">
+                            <div class="bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow overflow-hidden">
+                                <!-- Module Image Header -->
+                                @if($module->image_url)
+                                    <div class="h-52 bg-gray-100 overflow-hidden">
+                                        <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="w-full h-full object-cover">
+                                    </div>
+                                @endif
+
+                                <!-- Module Header -->
+                                <div class="p-4 border-b border-gray-100">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <h4 class="font-semibold text-gray-900">{{ $module->title }}</h4>
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                                    #{{ $module->order }}
+                                                </span>
+                                            </div>
+                                            @if($module->primaryProfessor)
+                                                <div class="flex items-center gap-1 mb-2">
+                                                    <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                    </svg>
+                                                    <span class="text-xs text-indigo-600">{{ $module->primaryProfessor->name }}</span>
+                                                </div>
+                                            @endif
+                                            @if($module->description)
+                                                <p class="text-sm text-gray-600 line-clamp-2">{{ $module->description }}</p>
+                                            @endif
+                                        </div>
+                                        @if(in_array($module->id, $accessibleModuleIds, true))
+                                            <div class="flex flex-col gap-1 ml-4">
+                                                <button wire:click="showCreateLessonForModule({{ $module->id }})" class="px-3 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded flex items-center gap-1">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                                    </svg>
+                                                    {{ __('professor.add_lesson') }}
+                                                </button>
+                                                <button wire:click="showModuleMaterials({{ $module->id }})" class="px-3 py-1 text-xs bg-amber-600 hover:bg-amber-700 text-white rounded flex items-center gap-1">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
+                                                    </svg>
+                                                    {{ __('professor.materials') ?? 'Materiais' }}
+                                                    @if($module->materials->count() > 0)
+                                                        <span class="bg-white/20 text-white px-1 rounded text-[10px]">{{ $module->materials->count() }}</span>
+                                                    @endif
+                                                </button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <!-- Lessons Section -->
+                                <div class="p-4">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
+                                        </svg>
+                                        <span class="text-sm font-medium text-gray-700">{{ __('admin.lessons') }} {{ $module->lessons->count() }}</span>
+                                    </div>
+
+                                    @if($module->lessons->count() > 0)
+                                        <div class="space-y-1">
+                                            @foreach($module->lessons->sortBy('order') as $lesson)
+                                                <div class="bg-gray-50 rounded" x-data="{ open: false }">
+                                                    <div class="flex items-center justify-between p-1.5 cursor-pointer" @click="open = !open">
+                                                        <div class="flex-1">
+                                                            <div class="text-xs font-medium text-gray-900 truncate">{{ $lesson->title }}</div>
+                                                        </div>
+                                                        <div class="ml-2">
+                                                            <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                                            </svg>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Dropdown Menu -->
+                                                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform scale-100" x-transition:leave-end="opacity-0 transform scale-95" class="border-t border-gray-200 bg-white rounded-b">
+                                                        <div class="p-2 space-y-1">
+                                                            @if(in_array($module->id, $accessibleModuleIds, true))
+                                                                <button wire:click="showLessonFiles({{ $lesson->id }})" class="w-full flex items-center px-2 py-1.5 text-xs text-green-600 hover:bg-green-50 rounded transition-colors duration-150">
+                                                                    <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                                                    </svg>
+                                                                    {{ __('professor.manage_files') }}
+                                                                </button>
+
+                                                                <button wire:click="showEditLesson({{ $lesson->id }})" class="w-full flex items-center px-2 py-1.5 text-xs text-blue-600 hover:bg-blue-50 rounded transition-colors duration-150">
+                                                                    <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                                    </svg>
+                                                                    {{ __('professor.edit_lesson') }}
+                                                                </button>
+
+                                                                <button wire:click="deleteLesson({{ $lesson->id }})"
+                                                                        onclick="return confirm('{{ __('admin.delete_confirmation_lesson') ?? 'Are you sure you want to delete this lesson?' }}')"
+                                                                        class="w-full flex items-center px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded transition-colors duration-150">
+                                                                    <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                                    </svg>
+                                                                    {{ __('professor.delete_lesson') }}
+                                                                </button>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="text-center py-4 text-gray-500">
+                                            <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
+                                            </svg>
+                                            <p class="text-xs">{{ __('professor.no_lessons_in_module') ?? 'No lessons in this module yet.' }}</p>
                                         </div>
                                     @endif
-
-                                    <!-- Module Header -->
-                                    <div class="p-4 border-b border-gray-100">
-                                        <div class="flex items-start justify-between">
-                                            <div class="flex-1">
-                                                <div class="flex items-center gap-2 mb-2">
-                                                    <h4 class="font-semibold text-gray-900">{{ $module->title }}</h4>
-                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                        #{{ $module->order }}
-                                                    </span>
-                                                </div>
-                                                @if($module->primaryProfessor)
-                                                    <div class="flex items-center gap-1 mb-2">
-                                                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                                        </svg>
-                                                        <span class="text-xs text-indigo-600">{{ $module->primaryProfessor->name }}</span>
-                                                    </div>
-                                                @endif
-                                                @if($module->description)
-                                                    <p class="text-sm text-gray-600 line-clamp-2">{{ $module->description }}</p>
-                                                @endif
-                                            </div>
-                                            @if(in_array($module->id, $accessibleModuleIds, true))
-                                                <div class="flex flex-col gap-1 ml-4">
-                                                    <button wire:click="showCreateLessonForModule({{ $module->id }})" class="px-3 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded flex items-center gap-1">
-                                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                                        </svg>
-                                                        {{ __('professor.add_lesson') }}
-                                                    </button>
-                                                    <button wire:click="showModuleMaterials({{ $module->id }})" class="px-3 py-1 text-xs bg-amber-600 hover:bg-amber-700 text-white rounded flex items-center gap-1">
-                                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
-                                                        </svg>
-                                                        {{ __('professor.materials') ?? 'Materiais' }}
-                                                        @if($module->materials->count() > 0)
-                                                            <span class="bg-white/20 text-white px-1 rounded text-[10px]">{{ $module->materials->count() }}</span>
-                                                        @endif
-                                                    </button>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- Lessons Section -->
-                                    <div class="p-4">
-                                        <div class="flex items-center gap-2 mb-3">
-                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
-                                            </svg>
-                                            <span class="text-sm font-medium text-gray-700">{{ __('admin.lessons') }} {{ $module->lessons->count() }}</span>
-                                        </div>
-
-                                        @if($module->lessons->count() > 0)
-                                            <div class="space-y-1">
-                                                @foreach($module->lessons->sortBy('order') as $lesson)
-                                                    <div class="bg-gray-50 rounded" x-data="{ open: false }">
-                                                        <div class="flex items-center justify-between p-1.5 cursor-pointer" @click="open = !open">
-                                                            <div class="flex-1">
-                                                                <div class="text-xs font-medium text-gray-900 truncate">{{ $lesson->title }}</div>
-                                                            </div>
-                                                            <div class="ml-2">
-                                                                <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                                                </svg>
-                                                            </div>
-                                                        </div>
-
-                                                        <!-- Dropdown Menu -->
-                                                        <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform scale-100" x-transition:leave-end="opacity-0 transform scale-95" class="border-t border-gray-200 bg-white rounded-b">
-                                                            <div class="p-2 space-y-1">
-                                                                @if(in_array($module->id, $accessibleModuleIds, true))
-                                                                    <button wire:click="showLessonFiles({{ $lesson->id }})" class="w-full flex items-center px-2 py-1.5 text-xs text-green-600 hover:bg-green-50 rounded transition-colors duration-150">
-                                                                        <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                                                                        </svg>
-                                                                        {{ __('professor.manage_files') }}
-                                                                    </button>
-
-                                                                    <button wire:click="showEditLesson({{ $lesson->id }})" class="w-full flex items-center px-2 py-1.5 text-xs text-blue-600 hover:bg-blue-50 rounded transition-colors duration-150">
-                                                                        <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                                                        </svg>
-                                                                        {{ __('professor.edit_lesson') }}
-                                                                    </button>
-
-                                                                    <button wire:click="deleteLesson({{ $lesson->id }})"
-                                                                            onclick="return confirm('{{ __('admin.delete_confirmation_lesson') ?? 'Are you sure you want to delete this lesson?' }}')"
-                                                                            class="w-full flex items-center px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded transition-colors duration-150">
-                                                                        <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                                        </svg>
-                                                                        {{ __('professor.delete_lesson') }}
-                                                                    </button>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        @else
-                                            <div class="text-center py-4 text-gray-500">
-                                                <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 5.477 5.754 5 7.5 5s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.832 18.477 19.246 19 17.5 19c-1.746 0-3.332-.477-4.5-1.253"></path>
-                                                </svg>
-                                                <p class="text-xs">{{ __('professor.no_lessons_in_module') ?? 'No lessons in this module yet.' }}</p>
-                                            </div>
-                                        @endif
-                                    </div>
                                 </div>
-                            @else
-                                {{-- New module card layout (matches wireframe screenshot) --}}
-                                <div class="overflow-hidden bg-white shadow-md">
-                                    <div class="relative h-48 bg-[#60a5fa] overflow-hidden">
-                                        @if($module->image_url)
-                                            <img src="{{ $module->image_url }}" alt="{{ $module->title }}" class="h-full w-full object-cover" />
-                                        @else
-                                            <div class="absolute inset-0 flex items-center justify-center">
-                                                <div class="px-6 text-center text-2xl font-bold text-[#0b1b8f]">
-                                                    {{ $module->title }}
-                                                </div>
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    <div class="p-6">
-                                        <div class="text-2xl font-medium text-gray-900">
-                                            {{ __('admin.module') ?? 'Módulo' }} {{ $module->order }} - {{ $module->title }}
-                                        </div>
-
-                                        @if($module->primaryProfessor)
-                                            <div class="mt-2 flex items-center gap-2 text-base text-gray-900">
-                                                <svg class="h-4 w-4 text-gray-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                                </svg>
-                                                <span class="font-medium">{{ $module->primaryProfessor->name }}</span>
-                                            </div>
-                                        @endif
-
-                                        @if($module->description)
-                                            <div class="mt-3 text-sm leading-snug text-gray-700 line-clamp-3">
-                                                {{ $module->description }}
-                                            </div>
-                                        @endif
-
-                                        <div class="mt-4">
-                                            @if(in_array($module->id, $accessibleModuleIds, true))
-                                                <div class="flex flex-wrap items-center gap-2">
-                                                    <button
-                                                        wire:click="showCreateLessonForModule({{ $module->id }})"
-                                                        class="inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 cursor-pointer"
-                                                    >
-                                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                                        </svg>
-                                                        {{ __('professor.add_lesson') }}
-                                                    </button>
-
-                                                    <button
-                                                        wire:click="showModuleMaterials({{ $module->id }})"
-                                                        class="inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-700 cursor-pointer"
-                                                    >
-                                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 008.486 8.486L20.5 13"></path>
-                                                        </svg>
-                                                        {{ __('professor.materials') ?? 'Materiais' }}
-                                                        @if($module->materials->count() > 0)
-                                                            <span class="rounded bg-white/20 px-1 text-[10px]">{{ $module->materials->count() }}</span>
-                                                        @endif
-                                                    </button>
-                                                </div>
-                                            @else
-                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
-                                                    {{ __('professor.read_only') }}
-                                                </span>
-                                            @endif
-                                        </div>
-
-                                        <div class="mt-5 flex items-center gap-2 text-base font-semibold text-gray-900">
-                                            <svg class="h-5 w-5 text-gray-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                                            </svg>
-                                            {{ __('professor.lessons') }}
-                                        </div>
-
-                                        <div class="mt-3 space-y-3">
-                                            @forelse($module->lessons->sortBy('order')->take(2) as $lesson)
-                                                <div class="rounded-lg border border-gray-500 bg-white px-4 py-3 text-sm text-gray-900">
-                                                    {{ $lesson->title }}
-                                                </div>
-                                            @empty
-                                                <div class="text-xs text-gray-500">{{ __('professor.no_lessons_in_module') ?? 'No lessons in this module yet.' }}</div>
-                                            @endforelse
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
+                            </div>
                         @empty
                             <div class="col-span-full text-center py-12">
                                 <div class="text-gray-500">{{ __('professor.no_modules_yet') ?? 'No modules created yet.' }}</div>
