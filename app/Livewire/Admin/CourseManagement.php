@@ -2,21 +2,23 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Lesson;
-use App\Models\Assignment;
 use App\Models\Module;
-use Livewire\Component;
-use Livewire\WithPagination;
-use Livewire\WithFileUploads;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 class CourseManagement extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithFileUploads, WithPagination;
 
     public Course $course;
+
     public string $layout = 'default';
+
     public int $usersPerPage = 15;
 
     public function mount(Course $course)
@@ -28,14 +30,18 @@ class CourseManagement extends Component
         // Initialize settings form fields
         $this->courseName = $this->course->name;
         $this->courseDescription = $this->course->description;
+        $this->courseCoreProfessorId = (string) ($this->course->core_professor_id ?? '');
     }
 
     public $activeTab = 'overview'; // overview, lessons, modules, assignments, users, analytics
 
     // Form properties
     public $showLessonModal = false;
+
     public $showAssignmentModal = false;
+
     public $editingLessonId = null;
+
     public $editingAssignmentId = null;
 
     // Lesson form properties
@@ -54,8 +60,8 @@ class CourseManagement extends Component
     #[Rule('nullable|integer|min:1|max:480')]
     public $lessonDurationMinutes = '';
 
-
     public $lessonOrder = 0;
+
     public $lessonModuleId = '';
 
     // Assignment form properties
@@ -65,36 +71,54 @@ class CourseManagement extends Component
     public $assignmentDescription = '';
 
     public $assignmentDueDate = '';
+
     public $assignmentMaxGrade = 10;
+
     public $selectedLessonId = '';
+
     public $selectedTeacherId = '';
+
     public $showAssignmentFilesModal = false;
+
     public $editingAssignmentForFiles = null;
 
     public $showMaterialsModal = false;
+
     public $materialTargetType = null;
+
     public $materialTargetId = null;
+
     public $materialTargetTitle = '';
 
     protected $listeners = ['users-assigned' => 'refreshCourse'];
 
-
-
     // Module management properties
     public $showModuleModal = false;
+
     public $editingModuleId = null;
+
     public $moduleTitle = '';
+
     public $moduleDescription = '';
+
     public $moduleOrder = 0;
+
     public $moduleProfessorSelect = [];
+
     public $activeModuleId = null;
+
     public $modulePrimaryProfessorId = '';
+
     public $moduleImage;
 
     // Settings form properties
     public $courseName = '';
+
     public $courseDescription = '';
+
     public $courseImage;
+
+    public $courseCoreProfessorId = '';
 
     /**
      * Reset lesson form
@@ -157,6 +181,7 @@ class CourseManagement extends Component
     {
         if (! $this->course->isModular()) {
             $this->showCreateLesson();
+
             return;
         }
         $this->resetLessonForm();
@@ -173,7 +198,7 @@ class CourseManagement extends Component
     {
         $this->resetModuleForm();
         $this->moduleOrder = $this->course->modules()->count() + 1;
-        $this->modulePrimaryProfessorId = (string)($this->course->professors()->value('users.id') ?? '');
+        $this->modulePrimaryProfessorId = (string) ($this->course->professors()->value('users.id') ?? '');
         $this->showModuleModal = true;
     }
 
@@ -204,7 +229,7 @@ class CourseManagement extends Component
         $this->moduleTitle = $module->title;
         $this->moduleDescription = $module->description;
         $this->moduleOrder = $module->order;
-        $this->modulePrimaryProfessorId = (string)($module->primary_professor_id ?? '');
+        $this->modulePrimaryProfessorId = (string) ($module->primary_professor_id ?? '');
         $this->moduleImage = null; // reset file input for edit
         $this->showModuleModal = true;
     }
@@ -250,8 +275,6 @@ class CourseManagement extends Component
         $this->showAssignmentModal = true;
     }
 
-
-
     /**
      * Save lesson (create or update)
      */
@@ -268,7 +291,7 @@ class CourseManagement extends Component
         if ($this->editingLessonId) {
             // Update existing lesson
             $lesson = Lesson::findOrFail($this->editingLessonId);
-            
+
             // Handle image upload
             $imagePath = $lesson->image; // Keep existing image by default
             if ($this->lessonImage) {
@@ -278,7 +301,7 @@ class CourseManagement extends Component
                 }
                 $imagePath = $this->lessonImage->store('lessons', 'public');
             }
-            
+
             $lesson->update([
                 'title' => $this->lessonTitle,
                 'content' => $this->lessonContent,
@@ -294,7 +317,7 @@ class CourseManagement extends Component
             if ($this->lessonImage) {
                 $imagePath = $this->lessonImage->store('lessons', 'public');
             }
-            
+
             $this->course->lessons()->create([
                 'module_id' => $this->course->isModular() ? ($this->lessonModuleId ?: null) : null,
                 'title' => $this->lessonTitle,
@@ -324,8 +347,9 @@ class CourseManagement extends Component
             'moduleImage' => 'nullable|image|max:4096',
         ]);
 
-        if ($this->modulePrimaryProfessorId && !$this->course->professors()->where('users.id', $this->modulePrimaryProfessorId)->exists()) {
+        if ($this->modulePrimaryProfessorId && ! $this->course->professors()->where('users.id', $this->modulePrimaryProfessorId)->exists()) {
             $this->addError('modulePrimaryProfessorId', __('admin.selected_user_not_course_professor') ?? 'Selected user is not a professor in this course.');
+
             return;
         }
 
@@ -369,6 +393,7 @@ class CourseManagement extends Component
         } catch (\Exception $e) {
             \Log::error('Module save failed', ['course_id' => $this->course->id, 'error' => $e->getMessage()]);
             $this->addError('general', __('admin.error_saving_module') ?? 'An error occurred while saving the module. Please try again.');
+
             return;
         }
 
@@ -397,23 +422,25 @@ class CourseManagement extends Component
             ]);
 
             // Normalize empty due_date to null
-            $dueDate = !empty($this->assignmentDueDate) ? $this->assignmentDueDate : null;
+            $dueDate = ! empty($this->assignmentDueDate) ? $this->assignmentDueDate : null;
 
             // Verify the selected teacher is a professor in this course
             // Admin users can assign any teacher, so skip this check for admins
             $user = auth()->user();
-            if (!$this->course->hasAdminAccess($user)) {
+            if (! $this->course->hasAdminAccess($user)) {
                 $isCourseProfessor = $this->course->professors()->where('users.id', $this->selectedTeacherId)->exists();
-                if (!$isCourseProfessor) {
+                if (! $isCourseProfessor) {
                     $this->addError('selectedTeacherId', __('admin.selected_teacher_not_in_course'));
+
                     return;
                 }
             }
 
             // Verify the selected teacher exists and is a professor role
             $teacher = \App\Models\User::find($this->selectedTeacherId);
-            if (!$teacher) {
+            if (! $teacher) {
                 $this->addError('selectedTeacherId', __('admin.selected_teacher_not_found'));
+
                 return;
             }
 
@@ -507,11 +534,11 @@ class CourseManagement extends Component
     {
         $module = Module::where('course_id', $this->course->id)->findOrFail($moduleId);
         $professorId = $this->moduleProfessorSelect[$moduleId] ?? null;
-        if (!$professorId) {
+        if (! $professorId) {
             return;
         }
         $isCourseProfessor = $this->course->professors()->where('users.id', $professorId)->exists();
-        if (!$isCourseProfessor) {
+        if (! $isCourseProfessor) {
             return;
         }
         $module->professors()->syncWithoutDetaching([$professorId => ['role' => 'professor']]);
@@ -616,10 +643,16 @@ class CourseManagement extends Component
             ? 'livewire.admin.course-management-new'
             : 'livewire.admin.course-management';
 
+        $courseProfessorOptions = $this->course
+            ->professors()
+            ->orderBy('name')
+            ->get(['users.id', 'users.name']);
+
         return view($view, [
             'professors' => $professors,
             'students' => $students,
             'tutors' => $tutors,
+            'courseProfessorOptions' => $courseProfessorOptions,
         ]);
     }
 
@@ -632,7 +665,20 @@ class CourseManagement extends Component
             'courseName' => 'required|string|max:255',
             'courseDescription' => 'nullable|string',
             'courseImage' => 'nullable|image|max:2048',
+            'courseCoreProfessorId' => 'nullable|exists:users,id',
         ]);
+
+        if ($this->course->isModular() && $this->courseCoreProfessorId !== '') {
+            $isCourseProfessor = $this->course->professors()
+                ->where('users.id', $this->courseCoreProfessorId)
+                ->exists();
+
+            if (! $isCourseProfessor) {
+                $this->addError('courseCoreProfessorId', __('admin.selected_core_professor_not_in_course'));
+
+                return;
+            }
+        }
 
         $imagePath = $this->course->image; // Keep existing image by default
         if ($this->courseImage) {
@@ -647,20 +693,25 @@ class CourseManagement extends Component
             'name' => $this->courseName,
             'description' => $this->courseDescription,
             'image' => $imagePath,
+            'core_professor_id' => $this->course->isModular() && $this->courseCoreProfessorId !== ''
+                ? (int) $this->courseCoreProfessorId
+                : null,
         ]);
 
         $this->courseImage = null;
         $this->course->refresh();
+        $this->courseCoreProfessorId = (string) ($this->course->core_professor_id ?? '');
         session()->flash('message', __('admin.course_updated_successfully') ?? 'Course updated successfully!');
     }
 
     /**
      * Reorder modules by an ordered list of module IDs
-     * @param array<int> $orderedIds
+     *
+     * @param  array<int>  $orderedIds
      */
     public function reorderModules($orderedIds)
     {
-        if (!$this->course->isModular()) {
+        if (! $this->course->isModular()) {
             return;
         }
         $position = 1;
@@ -676,12 +727,13 @@ class CourseManagement extends Component
 
     /**
      * Reorder lessons within a module
-     * @param int $moduleId
-     * @param array<int> $orderedIds
+     *
+     * @param  int  $moduleId
+     * @param  array<int>  $orderedIds
      */
     public function reorderModuleLessons($moduleId, $orderedIds)
     {
-        if (!$this->course->isModular()) {
+        if (! $this->course->isModular()) {
             return;
         }
         $module = $this->course->modules()->where('id', $moduleId)->firstOrFail();
@@ -698,7 +750,8 @@ class CourseManagement extends Component
 
     /**
      * Reorder lessons for single-structure courses
-     * @param array<int> $orderedIds
+     *
+     * @param  array<int>  $orderedIds
      */
     public function reorderLessons($orderedIds)
     {
@@ -722,15 +775,15 @@ class CourseManagement extends Component
     public function deleteCourse($courseId)
     {
         $course = Course::findOrFail($courseId);
-        
+
         // Delete course image if it exists
         if ($course->image && \Storage::disk('public')->exists($course->image)) {
             \Storage::disk('public')->delete($course->image);
         }
-        
+
         // Delete the course (cascade will handle related data)
         $course->delete();
-        
+
         // Redirect to courses list
         return redirect()->route('admin.courses')->with('message', __('admin.course_deleted_successfully'));
     }
@@ -742,17 +795,17 @@ class CourseManagement extends Component
     {
         $course = $this->course;
         $students = $course->students()->with(['submissions.assignment', 'lessonProgress.lesson'])->get();
-        
-        $filename = 'course_' . $course->id . '_students_' . now()->format('Y-m-d_H-i-s') . '.csv';
-        
+
+        $filename = 'course_'.$course->id.'_students_'.now()->format('Y-m-d_H-i-s').'.csv';
+
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
-        
-        $callback = function() use ($students, $course) {
+
+        $callback = function () use ($students, $course) {
             $file = fopen('php://output', 'w');
-            
+
             // CSV Headers
             fputcsv($file, [
                 __('admin.student_name'),
@@ -763,32 +816,32 @@ class CourseManagement extends Component
                 __('admin.assignments_submitted'),
                 __('admin.total_assignments'),
                 __('admin.average_grade'),
-                __('admin.progress_percentage')
+                __('admin.progress_percentage'),
             ]);
-            
+
             foreach ($students as $student) {
                 $enrollment = $student->pivot;
                 $lessonsCompleted = $student->lessonProgress()
-                    ->whereHas('lesson', function($q) use ($course) { 
-                        $q->where('course_id', $course->id); 
+                    ->whereHas('lesson', function ($q) use ($course) {
+                        $q->where('course_id', $course->id);
                     })
                     ->where('is_completed', true)
                     ->count();
                 $totalLessons = $course->lessons()->count();
                 $assignmentsSubmitted = $student->submissions()
-                    ->whereHas('assignment', function($q) use ($course) { 
-                        $q->where('course_id', $course->id); 
+                    ->whereHas('assignment', function ($q) use ($course) {
+                        $q->where('course_id', $course->id);
                     })
                     ->count();
                 $totalAssignments = $course->assignments()->count();
                 $averageGrade = $student->submissions()
-                    ->whereHas('assignment', function($q) use ($course) { 
-                        $q->where('course_id', $course->id); 
+                    ->whereHas('assignment', function ($q) use ($course) {
+                        $q->where('course_id', $course->id);
                     })
                     ->whereNotNull('grade')
                     ->avg('grade');
                 $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
-                
+
                 fputcsv($file, [
                     $student->name,
                     $student->email,
@@ -798,13 +851,13 @@ class CourseManagement extends Component
                     $assignmentsSubmitted,
                     $totalAssignments,
                     $averageGrade ? number_format($averageGrade, 2) : '',
-                    $progress . '%'
+                    $progress.'%',
                 ]);
             }
-            
+
             fclose($file);
         };
-        
+
         return response()->stream($callback, 200, $headers);
     }
 
@@ -818,9 +871,9 @@ class CourseManagement extends Component
         $students = $course->students()->orderBy('name')->get();
         $assignments = $course->assignments()->orderBy('created_at')->get();
 
-        $filename = 'course_' . $course->id . '_complete_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+        $filename = 'course_'.$course->id.'_complete_'.now()->format('Y-m-d_H-i-s').'.xlsx';
 
-        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
         $spreadsheet->removeSheetByIndex(0); // Remove default sheet
 
         // Create a summary sheet first
@@ -841,8 +894,8 @@ class CourseManagement extends Component
             'font' => ['bold' => true],
             'fill' => [
                 'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                'startColor' => ['rgb' => 'E5E7EB']
-            ]
+                'startColor' => ['rgb' => 'E5E7EB'],
+            ],
         ];
         $summarySheet->getStyle('A1:I1')->applyFromArray($headerStyle);
 
@@ -870,15 +923,15 @@ class CourseManagement extends Component
                 ->avg('grade');
             $progress = $totalLessons > 0 ? round(($lessonsCompleted / $totalLessons) * 100) : 0;
 
-            $summarySheet->setCellValue('A' . $row, $student->name);
-            $summarySheet->setCellValue('B' . $row, $student->email);
-            $summarySheet->setCellValue('C' . $row, $enrollment->created_at->format('Y-m-d'));
-            $summarySheet->setCellValue('D' . $row, $lessonsCompleted);
-            $summarySheet->setCellValue('E' . $row, $totalLessons);
-            $summarySheet->setCellValue('F' . $row, $assignmentsSubmitted);
-            $summarySheet->setCellValue('G' . $row, $totalAssignments);
-            $summarySheet->setCellValue('H' . $row, $averageGrade ? number_format($averageGrade, 1) : '');
-            $summarySheet->setCellValue('I' . $row, $progress . '%');
+            $summarySheet->setCellValue('A'.$row, $student->name);
+            $summarySheet->setCellValue('B'.$row, $student->email);
+            $summarySheet->setCellValue('C'.$row, $enrollment->created_at->format('Y-m-d'));
+            $summarySheet->setCellValue('D'.$row, $lessonsCompleted);
+            $summarySheet->setCellValue('E'.$row, $totalLessons);
+            $summarySheet->setCellValue('F'.$row, $assignmentsSubmitted);
+            $summarySheet->setCellValue('G'.$row, $totalAssignments);
+            $summarySheet->setCellValue('H'.$row, $averageGrade ? number_format($averageGrade, 1) : '');
+            $summarySheet->setCellValue('I'.$row, $progress.'%');
             $row++;
         }
 
@@ -892,7 +945,7 @@ class CourseManagement extends Component
             // Clean sheet name (Excel has a 31 character limit and doesn't allow certain characters)
             $sheetName = mb_substr(preg_replace('/[\\\\\/\?\*\[\]]/', '', $assignment->title), 0, 31);
             if (empty($sheetName)) {
-                $sheetName = 'Assignment_' . $assignment->id;
+                $sheetName = 'Assignment_'.$assignment->id;
             }
 
             $sheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, $sheetName);
@@ -901,16 +954,16 @@ class CourseManagement extends Component
             $currentRow = 1;
 
             // Assignment info rows
-            $sheet->setCellValue('A' . $currentRow, __('admin.assignment') ?? 'Assignment:');
-            $sheet->setCellValue('B' . $currentRow, $assignment->title);
-            $sheet->mergeCells('B' . $currentRow . ':G' . $currentRow);
-            $sheet->getStyle('A' . $currentRow . ':G' . $currentRow)->getFont()->setBold(true);
+            $sheet->setCellValue('A'.$currentRow, __('admin.assignment') ?? 'Assignment:');
+            $sheet->setCellValue('B'.$currentRow, $assignment->title);
+            $sheet->mergeCells('B'.$currentRow.':G'.$currentRow);
+            $sheet->getStyle('A'.$currentRow.':G'.$currentRow)->getFont()->setBold(true);
             $currentRow++;
 
             if ($assignment->description) {
-                $sheet->setCellValue('A' . $currentRow, __('admin.description') ?? __('professor.description') ?? 'Description:');
-                $sheet->setCellValue('B' . $currentRow, $assignment->description);
-                $sheet->mergeCells('B' . $currentRow . ':G' . $currentRow);
+                $sheet->setCellValue('A'.$currentRow, __('admin.description') ?? __('professor.description') ?? 'Description:');
+                $sheet->setCellValue('B'.$currentRow, $assignment->description);
+                $sheet->mergeCells('B'.$currentRow.':G'.$currentRow);
                 $currentRow++;
             }
 
@@ -919,16 +972,16 @@ class CourseManagement extends Component
 
             // Headers
             $headerRow = $currentRow;
-            $sheet->setCellValue('A' . $headerRow, __('admin.student_name') ?? 'Student Name');
-            $sheet->setCellValue('B' . $headerRow, __('admin.email') ?? 'Email');
-            $sheet->setCellValue('C' . $headerRow, __('admin.submitted') ?? 'Submitted');
-            $sheet->setCellValue('D' . $headerRow, __('admin.grade') ?? 'Grade');
-            $sheet->setCellValue('E' . $headerRow, __('admin.max_grade') ?? 'Max Grade');
-            $sheet->setCellValue('F' . $headerRow, __('admin.feedback') ?? 'Feedback');
-            $sheet->setCellValue('G' . $headerRow, __('admin.graded_at') ?? __('professor.graded_at') ?? 'Graded At');
+            $sheet->setCellValue('A'.$headerRow, __('admin.student_name') ?? 'Student Name');
+            $sheet->setCellValue('B'.$headerRow, __('admin.email') ?? 'Email');
+            $sheet->setCellValue('C'.$headerRow, __('admin.submitted') ?? 'Submitted');
+            $sheet->setCellValue('D'.$headerRow, __('admin.grade') ?? 'Grade');
+            $sheet->setCellValue('E'.$headerRow, __('admin.max_grade') ?? 'Max Grade');
+            $sheet->setCellValue('F'.$headerRow, __('admin.feedback') ?? 'Feedback');
+            $sheet->setCellValue('G'.$headerRow, __('admin.graded_at') ?? __('professor.graded_at') ?? 'Graded At');
 
             // Style header row
-            $sheet->getStyle('A' . $headerRow . ':G' . $headerRow)->applyFromArray($headerStyle);
+            $sheet->getStyle('A'.$headerRow.':G'.$headerRow)->applyFromArray($headerStyle);
 
             $row = $currentRow + 1;
 
@@ -938,18 +991,18 @@ class CourseManagement extends Component
                     ->where('assignment_id', $assignment->id)
                     ->first();
 
-                $sheet->setCellValue('A' . $row, $student->name);
-                $sheet->setCellValue('B' . $row, $student->email);
-                $sheet->setCellValue('C' . $row, $submission && $submission->submitted_at 
-                    ? $submission->submitted_at->format('Y-m-d H:i') 
+                $sheet->setCellValue('A'.$row, $student->name);
+                $sheet->setCellValue('B'.$row, $student->email);
+                $sheet->setCellValue('C'.$row, $submission && $submission->submitted_at
+                    ? $submission->submitted_at->format('Y-m-d H:i')
                     : __('admin.not_submitted') ?? __('professor.not_submitted') ?? 'Not Submitted');
-                $sheet->setCellValue('D' . $row, $submission && $submission->grade !== null 
-                    ? number_format($submission->grade, 1) 
+                $sheet->setCellValue('D'.$row, $submission && $submission->grade !== null
+                    ? number_format($submission->grade, 1)
                     : '');
-                $sheet->setCellValue('E' . $row, $assignment->max_grade);
-                $sheet->setCellValue('F' . $row, $submission ? ($submission->feedback ?? '') : '');
-                $sheet->setCellValue('G' . $row, $submission && $submission->graded_at 
-                    ? $submission->graded_at->format('Y-m-d H:i') 
+                $sheet->setCellValue('E'.$row, $assignment->max_grade);
+                $sheet->setCellValue('F'.$row, $submission ? ($submission->feedback ?? '') : '');
+                $sheet->setCellValue('G'.$row, $submission && $submission->graded_at
+                    ? $submission->graded_at->format('Y-m-d H:i')
                     : '');
 
                 $row++;
@@ -962,7 +1015,7 @@ class CourseManagement extends Component
 
             // Set column F (feedback) to wrap text
             if ($row > ($currentRow + 1)) {
-                $sheet->getStyle('F' . ($currentRow + 1) . ':F' . ($row - 1))->getAlignment()->setWrapText(true);
+                $sheet->getStyle('F'.($currentRow + 1).':F'.($row - 1))->getAlignment()->setWrapText(true);
             }
         }
 

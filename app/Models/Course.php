@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -23,6 +24,7 @@ class Course extends Model
         'description',
         'image',
         'structure',
+        'core_professor_id',
         'slug',
     ];
 
@@ -99,6 +101,14 @@ class Course extends Model
         return $this->belongsToMany(User::class, 'course_user')
             ->withPivot('role')
             ->withTimestamps();
+    }
+
+    /**
+     * Get the course-level core professor (coordenador academico).
+     */
+    public function coreProfessor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'core_professor_id');
     }
 
     /**
@@ -196,7 +206,17 @@ class Course extends Model
      */
     public function hasAdminAccess(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() || $this->isCoreProfessor($user);
+    }
+
+    /**
+     * Check if a user is the course-level core professor.
+     */
+    public function isCoreProfessor(User $user): bool
+    {
+        return $this->isModular()
+            && $this->core_professor_id !== null
+            && (int) $this->core_professor_id === (int) $user->id;
     }
 
     /**

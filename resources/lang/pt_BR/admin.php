@@ -204,6 +204,10 @@ return [
     'progress_percentage' => 'Percentual de Progresso',
     'create_your_first_module' => 'Comece criando o primeiro módulo do curso.',
     'save_changes' => 'Salvar Alterações',
+    'core_professor_label' => 'Coordenador Acadêmico',
+    'no_core_professor' => 'Coordenador Acadêmico ainda não selecionado',
+    'core_professor_help' => 'O coordenador acadêmico pode gerenciar e alterar qualquer item do curso.',
+    'selected_core_professor_not_in_course' => 'O professor nuclear selecionado precisa estar vinculado ao curso como professor.',
     'module_created_successfully' => 'Módulo criado com sucesso!',
     'module_updated_successfully' => 'Módulo atualizado com sucesso!',
 

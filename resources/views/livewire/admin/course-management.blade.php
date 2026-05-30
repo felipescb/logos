@@ -236,6 +236,22 @@
                         @endif
                     </div>
 
+                    @if($course->isModular())
+                        <div>
+                            <label for="course_core_professor_id" class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ __('admin.core_professor_label') }}
+                            </label>
+                            <select wire:model="courseCoreProfessorId" id="course_core_professor_id" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900">
+                                <option value="">{{ __('admin.no_core_professor') }}</option>
+                                @foreach($courseProfessorOptions as $professorOption)
+                                    <option value="{{ $professorOption->id }}">{{ $professorOption->name }}</option>
+                                @endforeach
+                            </select>
+                            <p class="mt-2 text-xs text-gray-500">{{ __('admin.core_professor_help') }}</p>
+                            @error('courseCoreProfessorId') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    @endif
+
                     <div class="flex justify-end">
                         <button wire:click="saveCourseSettings" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150">{{ __('admin.save_changes') ?? 'Save Changes' }}</button>
                     </div>

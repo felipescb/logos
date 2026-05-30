@@ -204,6 +204,10 @@ return [
     'progress_percentage' => 'Progress Percentage',
     'create_your_first_module' => 'Start by creating your first course module.',
     'save_changes' => 'Save Changes',
+    'core_professor_label' => 'Core Professor (Academic Coordinator)',
+    'no_core_professor' => 'No core professor selected',
+    'core_professor_help' => 'For modular courses, this professor has admin-like permissions across all modules while remaining a regular professor.',
+    'selected_core_professor_not_in_course' => 'The selected core professor must be assigned as a professor in this course.',
     'module_created_successfully' => 'Module created successfully!',
     'module_updated_successfully' => 'Module updated successfully!',
 
