@@ -68,7 +68,7 @@ return [
         // attachments (see FileUpload::uploadFiles). Avoids S3↔local move issues when
         // FILESYSTEM_DISK is s3 or another remote disk.
         'disk' => 'local',
-        'rules' => null,       // Example: ['file', 'mimes:png,jpg']  | Default: ['required', 'file', 'max:12288'] (12MB)
+        'rules' => ['required', 'file', 'max:25600'], // 25MB — must match FileUpload / AssignmentDetail limits
         'directory' => null,   // Example: 'tmp'                      | Default: 'livewire-tmp'
         'middleware' => null,  // Example: 'throttle:5,1'             | Default: 'throttle:60,1'
         'preview_mimes' => [   // Supported file types for temporary pre-signed file URLs...

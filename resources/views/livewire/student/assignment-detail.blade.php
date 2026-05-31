@@ -60,7 +60,8 @@
                                     </button>
                                 </div>
                                 
-                                <input type="file" wire:model="files" multiple 
+                                <input type="file" wire:model="files" multiple
+                                       accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.xls,.xlsx,.csv"
                                        class="block w-full text-sm text-white/70 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#FFAF35] file:text-white hover:file:bg-[#FFAF35]/90">
                                 
                                 @error('files.*') <span class="text-red-400 text-sm">{{ $message }}</span> @enderror
@@ -195,7 +196,8 @@
                                 </button>
                             </div>
                             
-                            <input type="file" wire:model="files" multiple 
+                            <input type="file" wire:model="files" multiple
+                                   accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.xls,.xlsx,.csv"
                                    class="block w-full text-sm text-white/70 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#FFAF35] file:text-white hover:file:bg-[#FFAF35]/90">
                             
                             @error('files.*') <span class="text-red-400 text-sm">{{ $message }}</span> @enderror

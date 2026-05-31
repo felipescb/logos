@@ -5,8 +5,8 @@ namespace App\Livewire\Student;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Assignment;
 use App\Models\Submission;
-use Livewire\Component;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class AssignmentDetail extends Component
@@ -15,43 +15,47 @@ class AssignmentDetail extends Component
     use WithFileUploads;
 
     public $assignment;
+
     public $submission = null;
+
     public $showSubmissionModal = false;
+
     public $user;
 
     // Submission form properties
     #[Rule('required|string|min:10')]
     public $content = '';
-    
+
     // File upload properties
     public $files = [];
+
     public $showFileUpload = false;
 
     protected $rules = [
-        'files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
+        'files.*' => 'max:25600|mimes:pdf,doc,docx,ppt,pptx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
     ];
 
     protected $messages = [
-        'files.*.max' => 'Each file must be less than 10MB.',
-        'files.*.mimes' => 'Only PDF, Word documents, Excel files, text files, and images are allowed.',
+        'files.*.max' => 'Each file must be less than 25MB.',
+        'files.*.mimes' => 'Only PDF, Word, PowerPoint, Excel, text files, and images are allowed.',
     ];
 
     public function mount(Assignment $assignment)
     {
         $this->assignment = $assignment;
         $this->user = auth()->user();
-        
+
         // Verify user is enrolled in this course
-        if (!$this->assignment->course->isEnrolled($this->user)) {
+        if (! $this->assignment->course->isEnrolled($this->user)) {
             abort(403, 'You do not have access to this assignment.');
         }
 
         // Check if user already has a submission
         $this->submission = Submission::where([
             'user_id' => $this->user->id,
-            'assignment_id' => $this->assignment->id
+            'assignment_id' => $this->assignment->id,
         ])->first();
-        
+
         if ($this->submission) {
             $this->content = $this->submission->content;
         }
@@ -63,18 +67,19 @@ class AssignmentDetail extends Component
         // Validate that either content or files are provided
         $this->validate([
             'content' => 'nullable|string',
-            'files.*' => 'nullable|max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
+            'files.*' => 'nullable|max:25600|mimes:pdf,doc,docx,ppt,pptx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
         ]);
 
         // Check if at least content or files are provided
-        $hasContent = !empty(trim($this->content ?? ''));
-        $hasFiles = !empty($this->files) && count($this->files) > 0;
-        
+        $hasContent = ! empty(trim($this->content ?? ''));
+        $hasFiles = ! empty($this->files) && count($this->files) > 0;
+
         // Also check if there are existing files attached to the submission
         $hasExistingFiles = $this->submission && $this->submission->fileAttachments && $this->submission->fileAttachments->count() > 0;
 
-        if (!$hasContent && !$hasFiles && !$hasExistingFiles) {
+        if (! $hasContent && ! $hasFiles && ! $hasExistingFiles) {
             $this->addError('content', 'Você deve fornecer pelo menos uma resposta em texto ou anexar pelo menos um arquivo.');
+
             return;
         }
 
@@ -101,7 +106,7 @@ class AssignmentDetail extends Component
 
         $this->dispatch('assignment-submitted');
         session()->flash('message', __('student.assignment_submitted_successfully'));
-        
+
         // Reload the page to show updated submission
         return $this->redirect(route('student.assignment.view', $this->assignment->id), navigate: true);
     }
@@ -113,7 +118,7 @@ class AssignmentDetail extends Component
         }
 
         foreach ($this->files as $file) {
-            $filename = \Illuminate\Support\Str::random(40) . '.' . $file->getClientOriginalExtension();
+            $filename = \Illuminate\Support\Str::random(40).'.'.$file->getClientOriginalExtension();
             $filePath = $file->storeAs('attachments/Submission', $filename, 'local');
 
             \App\Models\FileAttachment::create([
@@ -153,7 +158,7 @@ class AssignmentDetail extends Component
 
     public function getAssignmentStatus()
     {
-        if (!$this->submission) {
+        if (! $this->submission) {
             return 'not_started';
         }
 
@@ -169,7 +174,7 @@ class AssignmentDetail extends Component
         if ($this->submission && $this->submission->grade !== null) {
             return false; // Already graded, cannot resubmit
         }
-        
+
         return true;
     }
 

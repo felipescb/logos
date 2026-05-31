@@ -300,23 +300,23 @@ return [
     'not_started' => 'Não Iniciado',
     'min' => 'min',
     'due' => 'Vencimento',
-    
+
     // Lesson View
     'lesson' => 'Aula',
     'course' => 'Curso',
     'duration' => 'Duração',
     'no_duration' => 'Sem duração',
-    
+
     // Assignment View
     'assignment' => 'Tarefa',
-    
+
     // Lesson Detail View
     'mark_complete' => 'Marcar como Concluída',
     'mark_incomplete' => 'Marcar como Incompleta',
     'video_lesson' => 'Aula em Vídeo',
     'previous' => 'Anterior',
     'next' => 'Próxima',
-    
+
     // Assignment Detail View
     'max_grade' => 'Nota Máxima',
     'assignment_files' => 'Arquivos da Tarefa',
@@ -342,30 +342,30 @@ return [
     'attached_files' => 'Arquivos Anexados',
     'grade_feedback' => 'Nota e Comentários',
     'close' => 'Fechar',
-    
+
     // Course View
     'course_details' => 'Detalhes do Curso',
     'discussion' => 'Discussão',
-    
+
     // File Upload
     'attach_files' => 'Anexar Arquivos',
     'optional' => 'Opcional',
     'upload_files' => 'Enviar Arquivos',
     'select_files' => 'Selecionar Arquivos',
-    'file_upload_info' => 'Arquivos permitidos: PDF, Word, Excel, imagens. Máximo 10MB por arquivo.',
+    'file_upload_info' => 'Arquivos permitidos: PDF, Word, PowerPoint, Excel, imagens. Máximo 25MB por arquivo.',
     'selected_files' => 'Arquivos Selecionados',
     'no_description_provided' => 'Nenhuma descrição fornecida para esta tarefa.',
     'search_content' => 'Buscar conteúdo',
     'open' => 'Abrir',
-    
+
     // Professor Information
     'instructor' => 'Instrutor',
     'no_instructor_assigned' => 'Nenhum instrutor atribuído',
-    
+
     // Dashboard Achievements
     'achievement_first_course_name' => 'Primeiro Curso',
     'achievement_first_course_desc' => 'Matriculado no seu primeiro curso',
-    'achievement_course_explorer_name' => 'Explorador de Cursos', 
+    'achievement_course_explorer_name' => 'Explorador de Cursos',
     'achievement_course_explorer_desc' => 'Matriculado em 3+ cursos',
     'achievement_course_master_name' => 'Mestre dos Cursos',
     'achievement_course_master_desc' => 'Matriculado em 5+ cursos',
@@ -379,15 +379,15 @@ return [
     'achievement_high_achiever_desc' => 'Obteve 90%+ em uma tarefa',
     'achievement_excellence_name' => 'Excelência',
     'achievement_excellence_desc' => 'Obteve 90%+ em 5+ tarefas',
-    
+
     // Dashboard Notifications
     'overdue_assignments_message' => 'Você tem tarefas atrasadas que precisam de atenção',
     'view_overdue_assignments' => 'Ver tarefas atrasadas',
     'user_not_authenticated' => 'Usuário não autenticado',
-    
+
     // Assignment Submission Additional
     'manage_attached_files' => 'Gerenciar Arquivos Anexados',
-    
+
     // Module Navigation
     'course_modules' => 'Módulos do Curso',
     'select_module_to_view_lessons' => 'Selecione um módulo para ver suas aulas e começar a aprender.',
@@ -408,7 +408,7 @@ return [
     'module_instructor_description' => 'Este instrutor irá guiá-lo através deste módulo e fornecer suporte durante sua jornada de aprendizado.',
     'contact_instructor' => 'Contatar Instrutor',
     'module_assignments' => 'Exercícios do Módulo',
-    
+
     // Course Assignments Page
     'back_to_course' => 'Voltar ao Curso',
     'select_assignment_to_view_details' => 'Selecione uma tarefa da barra lateral para visualizar detalhes.',
@@ -424,7 +424,7 @@ return [
     'submitted_on' => 'Enviado em',
     'no_due_date' => 'Sem data de vencimento',
     'not_submitted' => 'Não enviado',
-    
+
     // Announcements
     'announcements' => 'Anúncios',
     'recent_announcements' => 'Anúncios Recentes',

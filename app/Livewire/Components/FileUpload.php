@@ -35,9 +35,9 @@ class FileUpload extends Component
 
     public $maxFiles = 5;
 
-    public $maxFileSize = 10240; // 10MB in KB
+    public $maxFileSize = 25600; // 25MB in KB
 
-    public $allowedTypes = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'gif', 'xls', 'xlsx', 'csv'];
+    public $allowedTypes = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'txt', 'jpg', 'jpeg', 'png', 'gif', 'xls', 'xlsx', 'csv'];
 
     public $showUploadModal = false;
 
@@ -52,7 +52,7 @@ class FileUpload extends Component
     public $uploadProgress = 0;
 
     protected $rules = [
-        'files.*' => 'max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
+        'files.*' => 'max:25600|mimes:pdf,doc,docx,ppt,pptx,txt,jpg,jpeg,png,gif,xls,xlsx,csv',
     ];
 
     /** @var array<string, string> */

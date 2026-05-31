@@ -49,7 +49,7 @@ return [
     'no_achievements_yet' => 'No Achievements Yet',
     'start_learning_message' => 'Start learning to earn your first achievement!',
 
-     // My Courses
+    // My Courses
     'my_courses' => 'My Courses',
     'enrolled_courses' => 'Enrolled Courses',
     'course_progress' => 'Course Progress',
@@ -299,23 +299,23 @@ return [
     'not_started' => 'Not Started',
     'min' => 'min',
     'due' => 'Due',
-    
+
     // Lesson View
     'lesson' => 'Lesson',
     'course' => 'Course',
     'duration' => 'Duration',
     'no_duration' => 'No duration',
-    
+
     // Assignment View
     'assignment' => 'Assignment',
-    
+
     // Lesson Detail View
     'mark_complete' => 'Mark Complete',
     'mark_incomplete' => 'Mark Incomplete',
     'video_lesson' => 'Video Lesson',
     'previous' => 'Previous',
     'next' => 'Next',
-    
+
     // Assignment Detail View
     'max_grade' => 'Max Grade',
     'assignment_files' => 'Assignment Files',
@@ -341,30 +341,30 @@ return [
     'attached_files' => 'Attached Files',
     'grade_feedback' => 'Grade & Feedback',
     'close' => 'Close',
-    
+
     // Course View
     'course_details' => 'Course Details',
     'discussion' => 'Discussion',
-    
+
     // File Upload
     'attach_files' => 'Attach Files',
     'optional' => 'Optional',
     'upload_files' => 'Upload Files',
     'select_files' => 'Select Files',
-    'file_upload_info' => 'Allowed files: PDF, Word, Excel, images. Maximum 10MB per file.',
+    'file_upload_info' => 'Allowed files: PDF, Word, PowerPoint, Excel, images. Maximum 25MB per file.',
     'selected_files' => 'Selected Files',
     'no_description_provided' => 'No description provided for this assignment.',
     'search_content' => 'Search content',
     'open' => 'Open',
-    
+
     // Professor Information
     'instructor' => 'Instructor',
     'no_instructor_assigned' => 'No instructor assigned',
-    
+
     // Dashboard Achievements
     'achievement_first_course_name' => 'First Course',
     'achievement_first_course_desc' => 'Enrolled in your first course',
-    'achievement_course_explorer_name' => 'Course Explorer', 
+    'achievement_course_explorer_name' => 'Course Explorer',
     'achievement_course_explorer_desc' => 'Enrolled in 3+ courses',
     'achievement_course_master_name' => 'Course Master',
     'achievement_course_master_desc' => 'Enrolled in 5+ courses',
@@ -378,15 +378,15 @@ return [
     'achievement_high_achiever_desc' => 'Got 90%+ on an assignment',
     'achievement_excellence_name' => 'Excellence',
     'achievement_excellence_desc' => 'Got 90%+ on 5+ assignments',
-    
+
     // Dashboard Notifications
     'overdue_assignments_message' => 'You have overdue assignments that need attention',
     'view_overdue_assignments' => 'View overdue assignments',
     'user_not_authenticated' => 'User not authenticated',
-    
+
     // Assignment Submission Additional
     'manage_attached_files' => 'Manage Attached Files',
-    
+
     // Module Navigation
     'course_modules' => 'Course Modules',
     'select_module_to_view_lessons' => 'Select a module to view its lessons and start learning.',
@@ -407,7 +407,7 @@ return [
     'module_instructor_description' => 'This instructor will guide you through this module and provide support throughout your learning journey.',
     'contact_instructor' => 'Contact Instructor',
     'module_assignments' => 'Module Assignments',
-    
+
     // Course Assignments Page
     'back_to_course' => 'Back to Course',
     'select_assignment_to_view_details' => 'Select an assignment from the sidebar to view details.',
@@ -423,7 +423,7 @@ return [
     'submitted_on' => 'Submitted on',
     'no_due_date' => 'No due date',
     'not_submitted' => 'Not submitted',
-    
+
     // Announcements
     'announcements' => 'Announcements',
     'recent_announcements' => 'Recent Announcements',

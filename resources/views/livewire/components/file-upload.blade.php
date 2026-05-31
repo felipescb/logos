@@ -150,12 +150,12 @@
                                         type="file" 
                                         class="sr-only" 
                                         multiple 
-                                        accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.xls,.xlsx,.csv"
+                                        accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.xls,.xlsx,.csv"
                                         @if($isUploading) disabled @endif
                                     >
                                 </label>
                                 <p class="text-xs text-gray-500 mt-1">
-                                    {{ __('file_upload.supported_formats') ?? 'PDF, Word, Excel, text files, and images up to 10MB each' }}
+                                    {{ __('file_upload.supported_formats') ?? 'PDF, Word, Excel, text files, and images up to 25MB each' }}
                                 </p>
                             </div>
                         </div>
