@@ -26,7 +26,19 @@
                 <p class="text-white/70 mt-1 text-sm md:text-base">{{ $course->description ?: __('admin.no_description_available') }}</p>
             </div>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <a
+                href="{{ route('admin.course.preview', $course) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full bg-[#f8c34f] px-4 py-2 text-sm font-bold uppercase text-[#2a2320] transition-colors hover:bg-[#f5b83d]"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                {{ __('admin.preview_course') }}
+            </a>
             <span class="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-sm font-semibold text-white">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                 {{ $course->students()->count() }} {{ __('admin.students') }}
@@ -344,6 +356,7 @@
                                                             <p class="text-sm text-gray-500 mt-1">{{ Str::limit($lesson->content, 100) }}</p>
                                                         </div>
                                                         <div class="flex space-x-2 ml-4">
+                                                            @include('livewire.admin.partials.lesson-preview-link', ['lesson' => $lesson])
                                                             <button wire:click="showEditLesson({{ $lesson->id }})" class="text-[#f0552a] hover:text-[#d43e20] cursor-pointer">
                                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                             </button>
@@ -373,6 +386,7 @@
                                                 @endif
                                             </div>
                                             <div class="flex space-x-2 ml-4">
+                                                @include('livewire.admin.partials.lesson-preview-link', ['lesson' => $lesson])
                                                 <button wire:click="showEditLesson({{ $lesson->id }})" class="text-[#f0552a] hover:text-[#d43e20] cursor-pointer">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                 </button>
@@ -488,6 +502,7 @@
                                                         <div class="font-medium text-[#2a2320] text-xs">{{ $lesson->title }}</div>
                                                     </div>
                                                     <div class="flex items-center gap-1 ml-2">
+                                                        @include('livewire.admin.partials.lesson-preview-link', ['lesson' => $lesson])
                                                         <button wire:click="showEditLesson({{ $lesson->id }})" class="text-[#f0552a] hover:text-[#d43e20] cursor-pointer" title="{{ __('admin.edit') }}">
                                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                         </button>

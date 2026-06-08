@@ -1,10 +1,15 @@
+@php
+    $courseViewRoute = ($isPreview ?? false) ? 'admin.course.preview' : 'student.course.view';
+    $lessonViewRoute = ($isPreview ?? false) ? 'admin.lesson.preview' : 'student.lesson.view';
+@endphp
+
 <div class="min-h-screen bg-[#373737] md:bg-[#373435]">
     <div class="mx-auto max-w-7xl py-8 px-4 md:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
             {{-- Left Column (5/7 width) - Video Player Area --}}
             <div class="lg:col-span-5 relative">
                 {{-- Back Button --}}
-                <a href="{{ route('student.course.view', $lesson->course) }}" 
+                <a href="{{ route($courseViewRoute, $lesson->course) }}" 
                    class="inline-flex items-center mb-6 text-white/70 hover:text-white transition-colors">
                     <div class="w-10 h-10 bg-[#FD4047] rounded-lg flex items-center justify-center mr-3">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -19,120 +24,37 @@
                     <div class="text-lg text-white/90">{{ $lesson->title }}</div>
                 </div>
 
-                <div class="mb-6">
-                    @if($isCompleted)
-                        <flux:button
-                            type="button"
-                            wire:click="markLessonIncomplete"
-                            variant="ghost"
-                            class="!border !border-white/25 !text-white hover:!bg-white/10"
-                        >
-                            {{ __('student.mark_incomplete') }}
-                        </flux:button>
-                    @else
-                        <flux:button
-                            type="button"
-                            wire:click="markLessonComplete"
-                            variant="primary"
-                            class="!bg-[#FD4047] hover:!bg-[#f42b34] !text-white"
-                        >
-                            {{ __('student.mark_complete') }}
-                        </flux:button>
-                    @endif
-                </div>
-                
+                @if(!($isPreview ?? false))
+                    <div class="mb-6">
+                        @if($isCompleted)
+                            <flux:button
+                                type="button"
+                                wire:click="markLessonIncomplete"
+                                variant="ghost"
+                                class="!border !border-white/25 !text-white hover:!bg-white/10"
+                            >
+                                {{ __('student.mark_incomplete') }}
+                            </flux:button>
+                        @else
+                            <flux:button
+                                type="button"
+                                wire:click="markLessonComplete"
+                                variant="primary"
+                                class="!bg-[#FD4047] hover:!bg-[#f42b34] !text-white"
+                            >
+                                {{ __('student.mark_complete') }}
+                            </flux:button>
+                        @endif
+                    </div>
+                @endif
+
                 {{-- Video Player Area --}}
                 <div class="mb-6">
                     @if($lesson->video_url)
-                        <div class="bg-[#FFAF35] rounded-lg overflow-hidden shadow-xl aspect-video">
-                            <iframe id="lesson-video-iframe" 
-                                    src="" 
-                                    data-original-url="{{ $lesson->video_url }}"
-                                    class="w-full h-full" 
-                                    frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen
-                                    referrerpolicy="strict-origin-when-cross-origin">
-                            </iframe>
-                        </div>
-                        <script>
-                            (function() {
-                                function initializeVideo() {
-                                    const iframe = document.getElementById('lesson-video-iframe');
-                                    if (!iframe) return;
-                                    
-                                    const originalUrl = iframe.getAttribute('data-original-url');
-                                    if (!originalUrl) return;
-                                    
-                                    function extractYouTubeId(url) {
-                                        if (!url) return null;
-                                        url = url.trim();
-                                        const urlWithoutParams = url.split('?')[0].split('#')[0];
-                                        
-                                        const patterns = [
-                                            /(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/i,
-                                            /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
-                                            /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
-                                            /m\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/i,
-                                            /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/i,
-                                            /youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/i,
-                                        ];
-                                        
-                                        const urlsToCheck = [url, urlWithoutParams];
-                                        for (const urlToCheck of urlsToCheck) {
-                                            for (const pattern of patterns) {
-                                                const match = urlToCheck.match(pattern);
-                                                if (match && match[1] && match[1].length === 11) {
-                                                    return match[1];
-                                                }
-                                            }
-                                        }
-                                        return null;
-                                    }
-                                    
-                                    const currentOrigin = window.location.origin;
-                                    const isYouTube = /youtube\.com|youtu\.be/i.test(originalUrl);
-                                    
-                                    if (isYouTube) {
-                                        const videoId = extractYouTubeId(originalUrl);
-                                        if (videoId) {
-                                            const embedUrl = 'https://www.youtube.com/embed/' + videoId + '?origin=' + encodeURIComponent(currentOrigin);
-                                            iframe.src = embedUrl;
-                                            return;
-                                        }
-                                    }
-                                    
-                                    if (/meet\.google\.com/i.test(originalUrl)) {
-                                        iframe.src = originalUrl;
-                                        return;
-                                    }
-                                    
-                                    const backendEmbedUrl = @json($lesson->embed_url ?? null);
-                                    if (backendEmbedUrl) {
-                                        if (backendEmbedUrl.includes('youtube.com/embed/') && !backendEmbedUrl.includes('origin=')) {
-                                            const separator = backendEmbedUrl.includes('?') ? '&' : '?';
-                                            iframe.src = backendEmbedUrl + separator + 'origin=' + encodeURIComponent(currentOrigin);
-                                        } else {
-                                            iframe.src = backendEmbedUrl;
-                                        }
-                                    } else {
-                                        iframe.src = originalUrl;
-                                    }
-                                }
-                                
-                                if (document.readyState === 'loading') {
-                                    document.addEventListener('DOMContentLoaded', initializeVideo);
-                                } else {
-                                    initializeVideo();
-                                }
-                                
-                                if (typeof Livewire !== 'undefined') {
-                                    Livewire.hook('morph.updated', () => {
-                                        setTimeout(initializeVideo, 100);
-                                    });
-                                }
-                            })();
-                        </script>
+                        <x-lesson-video-player
+                            :video-url="$lesson->video_url"
+                            :embed-url="$lesson->embed_url"
+                        />
                     @elseif($lesson->hasImage())
                         <div class="bg-[#FFAF35] rounded-lg overflow-hidden shadow-xl aspect-video flex items-center justify-center">
                             <img src="{{ $lesson->image_url }}" 
@@ -163,7 +85,7 @@
                 @endif
                 
                 {{-- Next Lessons Button --}}
-                <a href="{{ route('student.course.view', $lesson->course) }}" 
+                <a href="{{ route($courseViewRoute, $lesson->course) }}"
                    class="absolute bottom-4 right-4 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#FD4047] to-[#FFAF35] px-8 py-4 text-sm font-bold uppercase tracking-wide text-white shadow-lg hover:shadow-xl transition-all duration-300">
                     PRÓXIMAS AULAS
                 </a>
@@ -189,14 +111,16 @@
                     
                     {{-- Navigation Tabs --}}
                     <div class="flex gap-2 mb-4">
-                        <a href="{{ route('student.course.view', $course) }}?tab=lessons" 
+                        <a href="{{ route($courseViewRoute, $course) }}?tab=lessons"
                            class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#FFAF35] text-white">
                             Aulas
                         </a>
-                        <a href="{{ route('student.course.assignments.list', $course) }}" 
-                           class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white">
-                            Tarefas
-                        </a>
+                        @if(!($isPreview ?? false))
+                            <a href="{{ route('student.course.assignments.list', $course) }}"
+                               class="flex-1 py-2 px-3 text-sm font-semibold rounded-lg transition-all duration-200 bg-[#3a3330] border border-white/10 text-white hover:text-white">
+                                Tarefas
+                            </a>
+                        @endif
                     </div>
                     
                     {{-- Module/Lessons List --}}
@@ -256,7 +180,7 @@
                                     <div class="border-t border-white/20 bg-white/10" x-show="open['m{{ $module->id }}']" x-collapse>
                                         <div class="p-2 space-y-1">
                                             @foreach($module->lessons->sortBy('order') as $courseLesson)
-                                                <a href="{{ route('student.lesson.view', $courseLesson->id) }}" 
+                                                <a href="{{ route($lessonViewRoute, $courseLesson->id) }}" 
                                                    class="flex items-center justify-between p-2 rounded-md hover:bg-white/10 transition-colors duration-150 group {{ $courseLesson->id === $lesson->id ? 'bg-white/20' : '' }}">
                                                     <div class="flex items-center space-x-2 flex-1 min-w-0">
                                                         <div class="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center text-xs font-medium text-white">
@@ -286,7 +210,7 @@
                             {{-- Non-modular: Show Lessons List --}}
                             <div class="space-y-3">
                                 @foreach($course->lessons->sortBy('order') as $courseLesson)
-                                    <a href="{{ route('student.lesson.view', $courseLesson->id) }}" 
+                                    <a href="{{ route($lessonViewRoute, $courseLesson->id) }}" 
                                        class="block bg-[#FFAF35] rounded-lg p-3 hover:opacity-90 transition-opacity {{ $courseLesson->id === $lesson->id ? 'ring-2 ring-white/50' : '' }}">
                                         <div class="flex items-center space-x-3">
                                             <div class="w-8 h-8 bg-[#FD4047] rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">

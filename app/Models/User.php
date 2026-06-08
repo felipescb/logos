@@ -162,7 +162,7 @@ class User extends Authenticatable
      */
     public function canImpersonateUsers(): bool
     {
-        return $this->isAdmin() && strtolower((string) $this->email) === 'de.souza@live.com';
+        return $this->isAdmin();
     }
 
     /**

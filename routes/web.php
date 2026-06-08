@@ -234,6 +234,18 @@ Route::middleware([SetLocale::class])->group(function () {
 
                 return view('admin.course-student-detail', compact('course', 'student'));
             })->name('course.student.detail');
+
+            Route::get('/course/{course:slug}/preview', function (App\Models\Course $course) {
+                abort_unless($course->hasAdminAccess(auth()->user()), 403);
+
+                return view('admin.course-preview', compact('course'));
+            })->name('course.preview');
+
+            Route::get('/lesson/{lesson}/preview', function (App\Models\Lesson $lesson) {
+                abort_unless($lesson->course->hasAdminAccess(auth()->user()), 403);
+
+                return view('admin.lesson-preview', compact('lesson'));
+            })->name('lesson.preview');
         });
 
         // Student routes

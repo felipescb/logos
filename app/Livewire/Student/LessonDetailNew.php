@@ -11,14 +11,17 @@ class LessonDetailNew extends Component
     public $lesson;
     public $user;
     public $isCompleted = false;
+    public bool $isPreview = false;
 
-    public function mount(Lesson $lesson)
+    public function mount(Lesson $lesson, bool $isPreview = false)
     {
+        $this->isPreview = $isPreview;
         $this->lesson = $lesson->load(['course.professors', 'course.modules.lessons', 'course.modules.primaryProfessor']);
         $this->user = auth()->user();
-        
-        // Verify user is enrolled in this course
-        if (!$this->lesson->course->isEnrolled($this->user)) {
+
+        if ($this->isPreview) {
+            abort_unless($this->lesson->course->hasAdminAccess($this->user), 403);
+        } elseif (! $this->lesson->course->isEnrolled($this->user)) {
             abort(403, 'You do not have access to this lesson.');
         }
 
@@ -81,6 +84,7 @@ class LessonDetailNew extends Component
     {
         return view('livewire.student.lesson-detail-new', [
             'course' => $this->lesson->course,
+            'isPreview' => $this->isPreview,
         ]);
     }
 }

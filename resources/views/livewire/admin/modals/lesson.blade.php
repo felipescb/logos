@@ -62,8 +62,20 @@
                     @endif
                     <div>
                         <label for="lesson_video_url" class="block text-sm font-medium text-gray-700 mb-2">{{ __('admin.video_url_optional') }}</label>
-                        <input wire:model="lessonVideoUrl" id="lesson_video_url" type="url" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
+                        <input wire:model.live="lessonVideoUrl" id="lesson_video_url" type="url" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-150 text-gray-900" />
+                        <p class="text-xs text-gray-500 mt-1">{{ __('admin.lesson_video_preview_help') }}</p>
                         @error('lessonVideoUrl') <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span> @enderror
+
+                        @if($lessonVideoUrl)
+                            <div class="mt-4" wire:key="lesson-video-preview-{{ md5($lessonVideoUrl) }}">
+                                <p class="text-sm font-medium text-gray-700 mb-2">{{ __('admin.video_preview') }}</p>
+                                <x-lesson-video-player
+                                    :video-url="$lessonVideoUrl"
+                                    iframe-id="lesson-modal-video-preview"
+                                    class="max-h-64"
+                                />
+                            </div>
+                        @endif
                     </div>
                     
                 </div>

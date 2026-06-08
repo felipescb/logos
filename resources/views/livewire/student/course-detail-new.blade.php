@@ -1,4 +1,6 @@
 @php
+    $lessonViewRoute = ($isPreview ?? false) ? 'admin.lesson.preview' : 'student.lesson.view';
+
     // Shared progress calculations
     $totalModules = $course->isModular() ? $course->modules->count() : 0;
     $completedModules = 0;
@@ -163,7 +165,7 @@
                                 <div class="p-3 space-y-2 max-h-64 overflow-y-auto">
                                     @foreach($module->lessons->sortBy('order') as $lessonIndex => $lesson)
                                         @php $lessonNum = str_pad($lessonIndex + 1, 2, '0', STR_PAD_LEFT); @endphp
-                                        <a href="{{ route('student.lesson.view', $lesson->id) }}" class="flex items-center gap-2 rounded-lg bg-[#FFAF35] px-3 py-2.5 hover:opacity-90 transition-opacity">
+                                        <a href="{{ route($lessonViewRoute, $lesson->id) }}" class="flex items-center gap-2 rounded-lg bg-[#FFAF35] px-3 py-2.5 hover:opacity-90 transition-opacity">
                                             <span class="text-sm font-bold text-gray-900">Aula {{ $lessonNum }} -</span>
                                             <span class="text-sm font-medium text-gray-900 truncate">{{ $lesson->title }}</span>
                                             @if($this->getLessonProgress($lesson->id))
@@ -202,7 +204,7 @@
                             $lessonColor = $moduleColors[$colorIndex];
                             $lessonNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
                         @endphp
-                        <a href="{{ route('student.lesson.view', $lesson->id) }}" class="block">
+                        <a href="{{ route($lessonViewRoute, $lesson->id) }}" class="block">
                             <div class="relative h-20 rounded-lg flex items-center justify-center p-4" style="background-color: {{ $lessonColor['bg'] }};">
                                 <div class="absolute inset-0 opacity-40 rounded-lg" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 8px, {{ $lessonColor['pattern'] }} 8px, {{ $lessonColor['pattern'] }} 16px);"></div>
                                 <h3 class="text-sm font-bold text-white text-center relative z-10 line-clamp-2">{{ $lesson->title }}</h3>
@@ -424,7 +426,7 @@
                                         <div class="p-3 space-y-2 max-h-64 overflow-y-auto">
                                             @foreach($module->lessons->sortBy('order') as $lessonIndex => $lesson)
                                                 @php $lessonNum = str_pad($lessonIndex + 1, 2, '0', STR_PAD_LEFT); @endphp
-                                                <a href="{{ route('student.lesson.view', $lesson->id) }}" class="flex items-center gap-2 rounded-lg bg-[#FFAF35] px-3 py-2.5 hover:opacity-90 transition-opacity">
+                                                <a href="{{ route($lessonViewRoute, $lesson->id) }}" class="flex items-center gap-2 rounded-lg bg-[#FFAF35] px-3 py-2.5 hover:opacity-90 transition-opacity">
                                                     <span class="text-sm font-bold text-gray-900">Aula {{ $lessonNum }} -</span>
                                                     <span class="text-sm font-medium text-gray-900 truncate flex-1 min-w-0">{{ $lesson->title }}</span>
                                                     @if($this->getLessonProgress($lesson->id))
@@ -485,7 +487,7 @@
                                 @endphp
                                 
                                 <div class="flex flex-col">
-                                    <a href="{{ route('student.lesson.view', $lesson->id) }}" 
+                                    <a href="{{ route($lessonViewRoute, $lesson->id) }}" 
                                        class="block relative rounded-lg overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group transform hover:scale-[1.02] mb-3">
                                         @if($hasImage)
                                             <div class="relative w-full h-32 bg-cover bg-center"
@@ -511,7 +513,7 @@
                                     </a>
                                     
                                     <div class="flex justify-center">
-                                        <a href="{{ route('student.lesson.view', $lesson->id) }}"
+                                        <a href="{{ route($lessonViewRoute, $lesson->id) }}"
                                            class="inline-flex items-center justify-center rounded-lg border-2 border-white bg-transparent px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-lg hover:bg-white hover:text-[#2a2320] transition-all duration-300">
                                             AULA {{ $lessonNumber }}
                                         </a>
@@ -636,7 +638,7 @@
                                             <div class="border-t border-white/20 bg-white/10" x-show="open['m{{ $module->id }}']" x-collapse>
                                                 <div class="p-2 space-y-1">
                                                     @foreach($module->lessons->sortBy('order') as $lesson)
-                                                        <a href="{{ route('student.lesson.view', $lesson->id) }}" 
+                                                        <a href="{{ route($lessonViewRoute, $lesson->id) }}" 
                                                            class="flex items-center justify-between p-2 rounded-md hover:bg-white/10 transition-colors duration-150 group">
                                                             <div class="flex items-center space-x-2 flex-1 min-w-0">
                                                                 <div class="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center text-xs font-medium text-white">
@@ -690,7 +692,7 @@
                                     {{-- Non-modular: Show Lessons List --}}
                                     <div class="space-y-3">
                                         @foreach($course->lessons->sortBy('order') as $lesson)
-                                    <a href="{{ route('student.lesson.view', $lesson->id) }}" 
+                                    <a href="{{ route($lessonViewRoute, $lesson->id) }}" 
                                        class="block bg-[#FFAF35] rounded-lg p-3 hover:opacity-90 transition-opacity">
                                         <div class="flex items-center space-x-3">
                                             <div class="w-8 h-8 bg-[#FD4047] rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">

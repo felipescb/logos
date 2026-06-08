@@ -19,14 +19,14 @@ class CourseDetail extends Component
     public $user;
     public $activeTab = 'lessons';
     public $selectedModule = null;
+    public bool $isPreview = false;
 
-
-
-    public function mount($courseId)
+    public function mount($courseId, bool $isPreview = false)
     {
+        $this->isPreview = $isPreview;
         $this->user = auth()->user();
-        
-        if (!$this->user) {
+
+        if (! $this->user) {
             abort(401, 'User not authenticated');
         }
 
@@ -44,8 +44,9 @@ class CourseDetail extends Component
             'materials',
         ])->findOrFail($courseId);
 
-        // Check if user is enrolled in this course
-        if (!$this->user->enrolledCourses()->where('courses.id', $courseId)->exists()) {
+        if ($this->isPreview) {
+            abort_unless($this->course->hasAdminAccess($this->user), 403);
+        } elseif (! $this->user->enrolledCourses()->where('courses.id', $courseId)->exists()) {
             abort(403, 'You are not enrolled in this course');
         }
 
@@ -176,6 +177,7 @@ class CourseDetail extends Component
             'selectedModule' => $this->selectedModule,
             'courseProgress' => $this->getCourseProgress(),
             'assignmentCompletion' => $this->getAssignmentCompletion(),
+            'isPreview' => $this->isPreview,
         ]);
     }
 }
