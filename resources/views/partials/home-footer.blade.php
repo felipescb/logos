@@ -6,7 +6,7 @@
     <div class="mx-auto max-w-7xl px-4 py-12">
         {{-- Mobile: same partner pattern as home hero --}}
         <div class="w-full text-[#2a2320] lg:hidden">
-            <div>
+            <!-- <div>
                 <div class="mb-2 grid grid-cols-2 gap-4 px-1">
                     <h3 class="text-sm font-bold uppercase tracking-wide text-[#2a2320]">Apoio</h3>
                     <h3 class="text-sm font-bold uppercase tracking-wide text-[#2a2320]">Apoio Financeiro</h3>
@@ -48,7 +48,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
+            @include('partials.home-partner-logos-svg', ['partnerLogosSvgId' => 'footer'])
         </div>
 
         {{-- Desktop footer --}}
