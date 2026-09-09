@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Session;
@@ -13,8 +15,11 @@ use Livewire\Volt\Component;
 new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] class extends Component {
     #[Locked]
     public string $token = '';
+
     public string $email = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
 
     /**
@@ -24,7 +29,7 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] 
     {
         $this->token = $token;
 
-        $this->email = request()->string('email');
+        $this->email = User::normalizeEmail((string) request()->string('email'));
     }
 
     /**
@@ -32,39 +37,45 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] 
      */
     public function resetPassword(): void
     {
+        $this->email = User::normalizeEmail($this->email);
+
         $this->validate([
             'token' => ['required'],
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
+        $user = User::findByNormalizedEmail($this->email);
+
         $status = Password::reset(
-            $this->only('email', 'password', 'password_confirmation', 'token'),
+            [
+                'email' => $user?->email ?? $this->email,
+                'password' => $this->password,
+                'password_confirmation' => $this->password_confirmation,
+                'token' => $this->token,
+            ],
             function ($user) {
                 $user->forceFill([
                     'password' => Hash::make($this->password),
                     'remember_token' => Str::random(60),
+                    'email_verified_at' => $user->email_verified_at ?? now(),
                 ])->save();
 
                 event(new PasswordReset($user));
+
+                Auth::login($user);
             }
         );
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
         if ($status != Password::PasswordReset) {
             $this->addError('email', __($status));
 
             return;
         }
 
-        Session::flash('status', __($status));
+        Session::regenerate();
 
-        $this->redirectRoute('login', navigate: true);
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
@@ -75,7 +86,14 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] 
 
         <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-        <form wire:submit="resetPassword" class="flex flex-col gap-5 text-left">
+        <form
+            id="reset-password-form"
+            method="post"
+            action="{{ route('password.reset', ['token' => $token]) }}"
+            wire:submit="resetPassword"
+            x-on:submit.capture="$wire.set('email', $refs.email.value, false); $wire.set('password', $refs.password.value, false); $wire.set('password_confirmation', $refs.passwordConfirmation.value, false)"
+            class="flex flex-col gap-5 text-left"
+        >
             <!-- Email Address -->
             <div class="space-y-2">
                 <label for="email" class="text-sm font-semibold text-[#2a2320]">E-mail*</label>
@@ -83,9 +101,13 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] 
                     id="email"
                     name="email"
                     type="email"
+                    x-ref="email"
                     wire:model="email"
+                    x-on:change="$wire.set('email', $event.target.value, false)"
                     required
-                    autocomplete="email"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
                 >
                 @error('email')
@@ -100,7 +122,9 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] 
                     id="password"
                     name="password"
                     type="password"
+                    x-ref="password"
                     wire:model="password"
+                    x-on:change="$wire.set('password', $event.target.value, false)"
                     required
                     autocomplete="new-password"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
@@ -117,7 +141,9 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Recuperar senha'])] 
                     id="password_confirmation"
                     name="password_confirmation"
                     type="password"
+                    x-ref="passwordConfirmation"
                     wire:model="password_confirmation"
+                    x-on:change="$wire.set('password_confirmation', $event.target.value, false)"
                     required
                     autocomplete="new-password"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"

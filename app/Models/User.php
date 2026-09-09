@@ -81,6 +81,34 @@ class User extends Authenticatable
     }
 
     /**
+     * Normalize an email for lookup and comparison.
+     */
+    public static function normalizeEmail(string $email): string
+    {
+        return Str::lower(trim($email));
+    }
+
+    /**
+     * Find a user by email, ignoring case and surrounding whitespace.
+     */
+    public static function findByNormalizedEmail(string $email, bool $withTrashed = false): ?self
+    {
+        $query = $withTrashed ? static::withTrashed() : static::query();
+
+        return $query
+            ->whereRaw('LOWER(TRIM(email)) = ?', [static::normalizeEmail($email)])
+            ->first();
+    }
+
+    /**
+     * Whether the account is allowed to sign in.
+     */
+    public function isActive(): bool
+    {
+        return ! $this->trashed();
+    }
+
+    /**
      * Get the user's initials
      */
     public function initials(): string

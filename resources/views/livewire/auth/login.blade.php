@@ -1,21 +1,20 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 
 new #[Layout('components.layouts.public-auth', ['title' => 'Login'])] class extends Component {
-    #[Validate('required|string|email')]
     public string $email = '';
 
-    #[Validate('required|string')]
     public string $password = '';
 
     public bool $remember = false;
@@ -25,17 +24,32 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Login'])] class exte
      */
     public function login(): void
     {
-        $this->validate();
+        $this->email = User::normalizeEmail($this->email);
+
+        $this->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ]);
 
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        $user = User::findByNormalizedEmail($this->email, withTrashed: true);
+
+        if (! $user || ! Hash::check($this->password, $user->getAuthPassword())) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
         }
+
+        if (! $user->isActive()) {
+            throw ValidationException::withMessages([
+                'email' => __('auth.inactive'),
+            ]);
+        }
+
+        Auth::login($user, $this->remember);
 
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
@@ -79,17 +93,28 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Login'])] class exte
     <div class="w-full max-w-md rounded-[32px] bg-white px-8 py-8 shadow-sm">
         <x-auth-session-status class="mb-4 text-center text-sm text-[#f0552a]" :status="session('status')" />
 
-        <form wire:submit="login" class="flex flex-col gap-5 text-left">
+        <form
+            id="login-form"
+            method="post"
+            action="{{ route('login') }}"
+            wire:submit="login"
+            x-on:submit.capture="$wire.set('email', $refs.email.value, false); $wire.set('password', $refs.password.value, false)"
+            class="flex flex-col gap-5 text-left"
+        >
             <div class="space-y-2">
                 <label for="email" class="text-sm font-semibold text-[#6b6b6b]">E-mail</label>
                 <input
                     id="email"
                     name="email"
                     type="email"
+                    x-ref="email"
                     wire:model="email"
+                    x-on:change="$wire.set('email', $event.target.value, false)"
                     required
                     autofocus
-                    autocomplete="email"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
                 >
                 @error('email')
@@ -103,7 +128,9 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Login'])] class exte
                     id="password"
                     name="password"
                     type="password"
+                    x-ref="password"
                     wire:model="password"
+                    x-on:change="$wire.set('password', $event.target.value, false)"
                     required
                     autocomplete="current-password"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"

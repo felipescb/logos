@@ -20,6 +20,8 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Criar conta'])] clas
      */
     public function register(): void
     {
+        $this->email = User::normalizeEmail($this->email);
+
         $validated = $this->validate([
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['required', 'string', 'max:120'],
@@ -90,8 +92,11 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Criar conta'])] clas
                     name="email"
                     type="email"
                     wire:model="email"
+                    x-on:change="$wire.set('email', $event.target.value, false)"
                     required
-                    autocomplete="email"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"
                 >
                 @error('email')
@@ -106,6 +111,7 @@ new #[Layout('components.layouts.public-auth', ['title' => 'Criar conta'])] clas
                     name="password"
                     type="password"
                     wire:model="password"
+                    x-on:change="$wire.set('password', $event.target.value, false)"
                     required
                     autocomplete="new-password"
                     class="w-full rounded-2xl border border-[#d6d6d6] px-4 py-3 text-sm text-[#2a2320] outline-none focus:border-[#f6a23a] focus:ring-2 focus:ring-[#f8c34f]/50"

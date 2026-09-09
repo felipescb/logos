@@ -2,6 +2,7 @@
 
 return [
     'failed' => 'These credentials do not match our records.',
+    'inactive' => 'This account is inactive.',
     'password' => 'The provided password is incorrect.',
     'password_label' => 'Password',
     'password_placeholder' => 'Enter your password',

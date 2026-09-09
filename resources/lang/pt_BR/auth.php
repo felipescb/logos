@@ -2,6 +2,7 @@
 
 return [
     'failed' => 'Essas credenciais não correspondem aos nossos registros.',
+    'inactive' => 'Esta conta está inativa.',
     'password' => 'A senha fornecida está incorreta.',
     'password_label' => 'Senha',
     'password_placeholder' => 'Digite sua senha',
