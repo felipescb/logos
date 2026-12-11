@@ -127,29 +127,6 @@
 
         @fluxScripts
         @livewireScripts
-
-        @if(app()->environment('production'))
-        <script>
-            (function() {
-                function loadLivewireFromCDN() {
-                    if (typeof window.Livewire === 'undefined') {
-                        var script = document.createElement('script');
-                        script.src = 'https://unpkg.com/livewire@3.6.4/dist/livewire.min.js';
-                        script.crossOrigin = 'anonymous';
-                        script.onload = function() {
-                            if (window.Livewire && typeof window.Livewire.start === 'function') window.Livewire.start();
-                        };
-                        document.head.appendChild(script);
-                    }
-                }
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLivewireFromCDN, 1000); });
-                } else {
-                    setTimeout(loadLivewireFromCDN, 1000);
-                }
-            })();
-        </script>
-        @endif
         @include('partials.vlibras-widget')
     </body>
 </html>
