@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import 'flatpickr/dist/flatpickr.min.css';
-@import '../../vendor/power-components/livewire-powergrid/dist/tailwind.css';
+@import 'tom-select/dist/css/tom-select.css';
+@import '../../vendor/power-components/livewire-powergrid/resources/css/tailwind4.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

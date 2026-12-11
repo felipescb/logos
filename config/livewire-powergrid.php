@@ -1,9 +1,13 @@
 <?php
 
+use App\PowerGrid\Themes\TailwindApp;
+use PowerComponents\LivewirePowerGrid\Plugins\Export\OpenSpout\v5\ExportToCsv;
+use PowerComponents\LivewirePowerGrid\Plugins\Export\OpenSpout\v5\ExportToXLS;
+
 return [
 
     // Use our app theme overrides
-    'theme' => \App\PowerGrid\Themes\TailwindApp::class,
+    'theme' => TailwindApp::class,
 
     // Keep default TTL
     'cache_ttl' => null,
@@ -38,19 +42,17 @@ return [
     ],
 
     // Display filters outside the table (collapsed by default, toggled by the filter button)
-    'filter' => 'outside',
+    'filter' => 'dropdown',
 
     // Persisting strategy
     'persist_driver' => 'cookies',
 
     // Export driver
     'exportable' => [
-        'default' => 'openspout_v4',
-        'openspout_v4' => [
-            'xlsx' => \PowerComponents\LivewirePowerGrid\Components\Exports\OpenSpout\v4\ExportToXLS::class,
-            'csv' => \PowerComponents\LivewirePowerGrid\Components\Exports\OpenSpout\v4\ExportToCsv::class,
+        'default' => 'openspout_v5',
+        'openspout_v5' => [
+            'xlsx' => ExportToXLS::class,
+            'csv' => ExportToCsv::class,
         ],
     ],
 ];
-
-

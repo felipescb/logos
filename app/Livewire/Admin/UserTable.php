@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Helpers\ErrorReference;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -11,14 +12,11 @@ use PowerComponents\LivewirePowerGrid\Facades\Filter;
 use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
 use PowerComponents\LivewirePowerGrid\PowerGridComponent;
 use PowerComponents\LivewirePowerGrid\PowerGridFields;
-use PowerComponents\LivewirePowerGrid\Traits\WithExport;
 
 final class UserTable extends PowerGridComponent
 {
-    use WithExport;
-    
     public string $tableName = 'UserTable';
-    
+
     // Store the role filter to maintain it during refreshes
     public ?string $currentRoleFilter = null;
 
@@ -41,20 +39,20 @@ final class UserTable extends PowerGridComponent
     public function datasource(): Builder
     {
         $query = User::query();
-        
+
         // Initialize role filter if not set (first load)
-        if (!$this->currentRoleFilter && request()->has('role')) {
+        if (! $this->currentRoleFilter && request()->has('role')) {
             $this->currentRoleFilter = request()->get('role');
         }
-        
+
         // Apply role filter if we have one stored
         if ($this->currentRoleFilter) {
             $query->where('role', $this->currentRoleFilter);
         }
-        
+
         // Soft deletes are handled automatically by the SoftDeletes trait
         // This will exclude soft-deleted users by default
-        
+
         return $query;
     }
 
@@ -88,7 +86,7 @@ final class UserTable extends PowerGridComponent
             ->add('email')
             ->add('role')
             ->add('role_label', function (User $user) {
-                return __('admin.roles.' . $user->role);
+                return __('admin.roles.'.$user->role);
             })
             ->add('created_at');
     }
@@ -200,29 +198,30 @@ final class UserTable extends PowerGridComponent
     {
         // Ensure $id is properly handled (PowerGrid might pass it as array)
         $userId = is_array($id) ? ($id['id'] ?? $id[0] ?? null) : $id;
-        
-        \Log::info('PowerGrid delete method called with ID: ' . $userId);
-        
+
+        \Log::info('PowerGrid delete method called with ID: '.$userId);
+
         try {
             $user = User::findOrFail($userId);
-            \Log::info('User found: ' . $user->name . ' (ID: ' . $user->id . ')');
-            
+            \Log::info('User found: '.$user->name.' (ID: '.$user->id.')');
+
             if ($user->id === auth()->id()) {
                 \Log::warning('Admin attempted to delete their own account via PowerGrid');
                 session()->flash('error', 'You cannot delete your own account.');
                 $this->dispatch('pg:eventRefresh-UserTable');
+
                 return;
             }
 
             $user->delete(); // This will now perform a soft delete
-            \Log::info('User soft deleted successfully via PowerGrid: ' . $user->name);
+            \Log::info('User soft deleted successfully via PowerGrid: '.$user->name);
             session()->flash('message', 'User deleted successfully!');
-            
+
             // Refresh the table while maintaining the role filter
             $this->dispatch('pg:eventRefresh-UserTable');
-            
+
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
+            $ref = ErrorReference::log('User deletion failed', $e, ['user_id' => $userId]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         }
     }
@@ -234,24 +233,23 @@ final class UserTable extends PowerGridComponent
     {
         // Ensure $id is properly handled (PowerGrid might pass it as array)
         $userId = is_array($id) ? ($id['id'] ?? $id[0] ?? null) : $id;
-        
-        \Log::info('PowerGrid restore method called with ID: ' . $userId);
-        
+
+        \Log::info('PowerGrid restore method called with ID: '.$userId);
+
         try {
             $user = User::withTrashed()->findOrFail($userId);
-            \Log::info('Soft-deleted user found: ' . $user->name . ' (ID: ' . $user->id . ')');
-            
+            \Log::info('Soft-deleted user found: '.$user->name.' (ID: '.$user->id.')');
+
             $user->restore();
-            \Log::info('User restored successfully via PowerGrid: ' . $user->name);
+            \Log::info('User restored successfully via PowerGrid: '.$user->name);
             session()->flash('message', 'User restored successfully!');
-            
+
             // Refresh the table while maintaining the role filter
             $this->dispatch('pg:eventRefresh-UserTable');
-            
+
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('User restoration failed', $e, ['user_id' => $userId]);
+            $ref = ErrorReference::log('User restoration failed', $e, ['user_id' => $userId]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         }
     }
-
 }

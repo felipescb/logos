@@ -8,11 +8,11 @@ Rede Logos is a Learning Management System (LMS) for a Brazilian university prog
 
 | Layer       | Technology                                         |
 | ----------- | -------------------------------------------------- |
-| Backend     | PHP 8.2+, Laravel 12                               |
-| Realtime UI | Livewire 3, Livewire Volt (single-file components) |
+| Backend     | PHP 8.3+, Laravel 12                               |
+| Realtime UI | Livewire 4, Livewire Volt (single-file components) |
 | Components  | Flux UI 2.x (`<flux:*>` Blade components)          |
 | Styling     | Tailwind CSS 4 (via `@theme` in app.css)           |
-| Data Tables | Livewire PowerGrid 6.x                             |
+| Data Tables | Livewire PowerGrid 7.x                             |
 | JS          | Alpine.js 3 (provided by Flux)                     |
 | Build       | Vite 7                                             |
 | Database    | MySQL (prod), SQLite (dev/test)                    |
