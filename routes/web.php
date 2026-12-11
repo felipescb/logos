@@ -8,7 +8,6 @@ use App\Http\Controllers\ManualController;
 use App\Http\Controllers\PublicCourseApprovedController;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Actions\Logout;
-use App\Livewire\Admin\UserTablePage;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Lesson;
@@ -109,29 +108,22 @@ Route::middleware([SetLocale::class])->group(function () {
         Route::get('settings/profile', function () {
             return view('settings.profile-new');
         })->name('settings.profile');
-        Volt::route('settings/profile/old', 'settings.profile')->name('settings.profile.old');
 
         Route::get('settings/password', function () {
             return view('settings.password-new');
         })->name('settings.password');
-        Volt::route('settings/password/old', 'settings.password-old')->name('settings.password.old');
 
         Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 
         Route::get('settings/notifications', function () {
             return view('settings.notifications-new');
         })->name('settings.notifications');
-        Volt::route('settings/notifications/old', 'settings.notifications-old')->name('settings.notifications.old');
 
         // Admin routes
         Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/dashboard', function () {
                 return view('admin.dashboard-new');
             })->name('dashboard');
-
-            Route::get('/dashboard/old', function () {
-                return view('admin.dashboard');
-            })->name('dashboard.old');
 
             Route::get('/system-overview', function () {
                 return view('admin.system-overview');
@@ -141,38 +133,21 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('admin.teachers-grading-history-new');
             })->name('teachers-grading-history');
 
-            Route::get('/teachers-grading-history/old', function () {
-                return view('admin.teachers-grading-history');
-            })->name('teachers-grading-history.old');
-
             Route::get('/student-activity-history', function () {
                 return view('admin.student-activity-history-new');
             })->name('student-activity-history');
-
-            Route::get('/student-activity-history/old', function () {
-                return view('admin.student-activity-history');
-            })->name('student-activity-history.old');
 
             Route::get('/notification-log', function () {
                 return view('admin.notification-log-new');
             })->name('notification-log');
 
-            Route::get('/notification-log/old', function () {
-                return view('admin.notification-log');
-            })->name('notification-log.old');
-
             Route::get('/users', function () {
                 return view('admin.users-new');
             })->name('users');
 
-            Route::get('/users/old', UserTablePage::class)->name('users.old');
             Route::get('/user/{user}/profile', function (User $user) {
                 return view('admin.user-profile', compact('user'));
             })->name('user.profile');
-
-            Route::get('/user/{user}/profile/old', function (User $user) {
-                return view('admin.user-profile-old', compact('user'));
-            })->name('user.profile.old');
 
             Route::post('/user/{user}/impersonate', [ImpersonationController::class, 'start'])
                 ->name('user.impersonate');
@@ -221,17 +196,9 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('admin.courses-new');
             })->name('courses');
 
-            Route::get('/courses/old', function () {
-                return view('admin.courses');
-            })->name('courses.old');
-
             Route::get('/course/{course:slug}', function (Course $course) {
                 return view('admin.course-management-new', compact('course'));
             })->name('course.management');
-
-            Route::get('/course/{course:slug}/old', function (Course $course) {
-                return view('admin.course-management', compact('course'));
-            })->name('course.management.old');
 
             Route::get('/course/{course:slug}/student/{student}', function (Course $course, User $student) {
                 abort_unless(
@@ -262,20 +229,10 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.dashboard-new');
             })->name('dashboard');
 
-            // Old dashboard design (preserved at /dashboard/old)
-            Route::get('/dashboard/old', function () {
-                return view('student.dashboard');
-            })->name('dashboard.old');
-
             // New course view (default)
             Route::get('/course/{course:slug}', function (Course $course) {
                 return view('student.course-new', ['course' => $course]);
             })->name('course.view');
-
-            // Old course view (preserved at /course/{course}/old)
-            Route::get('/course/{course:slug}/old', function (Course $course) {
-                return view('student.course', ['courseId' => $course->id]);
-            })->name('course.view.old');
 
             Route::get('/course/{course:slug}/exercises', function (Course $course) {
                 return view('student.course-assignments', compact('course'));
@@ -291,28 +248,15 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('student.assignment', compact('assignment'));
             })->name('assignment.view');
 
-            // Old assignment view (preserved at /assignment/{assignment}/old)
-            Route::get('/assignment/{assignment}/old', function (Assignment $assignment) {
-                return view('student.assignment', compact('assignment'));
-            })->name('assignment.view.old');
-
             // New lesson view (default)
             Route::get('/lesson/{lesson}', function (Lesson $lesson) {
                 return view('student.lesson-new', compact('lesson'));
             })->name('lesson.view');
 
-            // Old lesson view (preserved at /lesson/{lesson}/old)
-            Route::get('/lesson/{lesson}/old', function (Lesson $lesson) {
-                return view('student.lesson', compact('lesson'));
-            })->name('lesson.view.old');
         });
 
         // Professor routes (professor-only)
         Route::middleware(['auth', 'professor'])->prefix('professor')->name('professor.')->group(function () {
-            Route::get('/dashboard/old', function () {
-                return view('professor.dashboard-old');
-            })->name('dashboard.old');
-
             Route::get('/dashboard', function () {
                 return view('professor.dashboard');
             })->name('dashboard');
@@ -321,32 +265,15 @@ Route::middleware([SetLocale::class])->group(function () {
                 return view('professor.submissions-to-correct');
             })->name('submissions-to-correct');
 
-            Route::get('/submissions-to-correct/old', function () {
-                return view('professor.submissions-to-correct-old');
-            })->name('submissions-to-correct.old');
-
             Route::get('/submission-history', function () {
                 return view('professor.submission-history');
             })->name('submission-history');
-
-            Route::get('/submission-history/old', function () {
-                return view('professor.submission-history-old');
-            })->name('submission-history.old');
 
             Route::get('/course/{course:slug}', function (Course $course) {
                 return view('professor.course-management-new', compact('course'));
             })->name('course.management');
 
-            // Legacy course management (preserved at /old)
-            Route::get('/course/{course:slug}/old', function (Course $course) {
-                return view('professor.course-management', compact('course'));
-            })->name('course.management.old');
-
             // Course-specific student tracking list
-            Route::get('/course/{course:slug}/students/old', function (Course $course) {
-                return view('professor.course-students-old', compact('course'));
-            })->name('course.students.old');
-
             Route::get('/course/{course:slug}/students', function (Course $course) {
                 return view('professor.course-students', compact('course'));
             })->name('course.students');
@@ -387,18 +314,5 @@ Route::middleware([SetLocale::class])->group(function () {
             return view('professor.student-detail', compact('course', 'student'));
         })->name('professor.course.student.detail');
 
-        // Legacy student detail (preserved at /old)
-        Route::middleware(['auth'])->get('/professor/course/{course:slug}/student/{student}/old', function (Course $course, User $student) {
-            $user = auth()->user();
-            if (! $user->isAdmin() && ! $user->isProfessor()) {
-                abort(403);
-            }
-
-            if (! $course->students()->where('users.id', $student->id)->exists()) {
-                abort(404);
-            }
-
-            return view('professor.student-detail-old', compact('course', 'student'));
-        })->name('professor.course.student.detail.old');
     });
 });

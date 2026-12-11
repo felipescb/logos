@@ -7,13 +7,6 @@ use Livewire\Component;
 
 class SubmissionsToCorrect extends Component
 {
-    public string $variant = 'new';
-
-    public function mount(string $variant = 'new'): void
-    {
-        $this->variant = $variant === 'old' ? 'old' : 'new';
-    }
-
     /**
      * Get all submissions to correct grouped by course (only assignments the professor is authorized to grade).
      */
@@ -22,9 +15,7 @@ class SubmissionsToCorrect extends Component
         $user = auth()->user();
         $submissionsToCorrectByCourse = $this->getSubmissionsToCorrectByCourse($user);
 
-        $view = $this->variant === 'old'
-            ? 'livewire.professor.submissions-to-correct-old'
-            : 'livewire.professor.submissions-to-correct';
+        $view = 'livewire.professor.submissions-to-correct';
 
         return view($view, [
             'submissionsToCorrectByCourse' => $submissionsToCorrectByCourse,

@@ -167,9 +167,7 @@ class CourseStudents extends Component
      */
     public function render()
     {
-        $view = request()->routeIs('professor.course.students.old')
-            ? 'livewire.professor.course-students-old'
-            : 'livewire.professor.course-students';
+        $view = 'livewire.professor.course-students';
 
         $courseStats = [
             'students' => $this->course->students()->count(),

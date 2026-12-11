@@ -1,11 +1,10 @@
 <div class="space-y-6">
     @php
-        $isCourseManagementOld = request()->routeIs('professor.course.management.old');
         $isTutorView = request()->routeIs('tutor.*');
         $dashboardRoute = $isTutorView ? 'tutor.dashboard' : 'professor.dashboard';
         $showStudentTracking = ! $isTutorView;
-        $tabActiveClass = $isCourseManagementOld ? 'border-blue-500 text-blue-600' : 'border-[#f8c34f] text-white';
-        $tabInactiveClass = $isCourseManagementOld ? 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' : 'border-transparent text-white/70 hover:text-white hover:border-white/20';
+        $tabActiveClass = 'border-[#f8c34f] text-white';
+        $tabInactiveClass = 'border-transparent text-white/70 hover:text-white hover:border-white/20';
     @endphp
     @push('head')
         <link rel="canonical" href="{{ route('student.course.view', $course) }}" />
@@ -20,31 +19,7 @@
         @endif
         <meta property="og:locale" content="{{ app()->getLocale() }}" />
     @endpush
-    @if($isCourseManagementOld)
-        <x-page-header
-            variant="compact"
-            :title="$course->name"
-            :subtitle="$course->description ?: __('professor.no_description')"
-            :image="$course->image_url"
-            :image-alt="$course->name"
-            :stats="[
-                __('professor.students') . ': ' . $stats['students_count'],
-                __('professor.lessons') . ': ' . $stats['lessons_count'],
-                __('professor.assignments') . ': ' . $stats['assignments_count'],
-                $stats['total_duration'] > 0 ? __('professor.duration') . ': ' . $stats['formatted_total_duration'] : null
-            ]"
-        >
-            <x-slot name="actions">
-                <a href="{{ route($dashboardRoute) }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                    </svg>
-                    {{ __('professor.back_to_courses') }}
-                </a>
-            </x-slot>
-        </x-page-header>
-    @else
-        <div class="flex flex-col gap-4 pt-2">
+            <div class="flex flex-col gap-4 pt-2">
             <div class="flex items-start gap-4">
                 <a href="{{ route($dashboardRoute) }}" wire:navigate
                    class="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f8c34f] text-[#2a2320] shadow transition hover:bg-[#f0b82e]"
@@ -99,7 +74,7 @@
                 @endif
             </div>
         </div>
-    @endif
+    
 
     <!-- Success Message -->
     @if($successMessage)
@@ -125,45 +100,7 @@
         </div>
     @endif
 
-    @if($isCourseManagementOld)
-        <!-- Management Actions -->
-        <div class="flex space-x-4">
-        @if(!$course->isModular() || !empty($accessibleModuleIds))
-        <x-loading-button 
-            wire:click="showCreateLesson"
-            :loading="$isSavingLesson"
-            loading-text="{{ __('professor.creating') }}..."
-            variant="success"
-        >
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-            </svg>
-            {{ __('professor.add_lesson') }}
-        </x-loading-button>
-        @endif
-        
-        @if(! $isTutorView)
-            <x-loading-button 
-                wire:click="showCreateAssignment"
-                :loading="$isSavingAssignment"
-                loading-text="{{ __('professor.creating') }}..."
-                variant="primary"
-            >
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                {{ __('professor.add_assignment') }}
-            </x-loading-button>
-            
-            <a href="{{ route('professor.course.students', $course) }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center transition-colors duration-150">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                </svg>
-                {{ __('professor.track_students') }}
-            </a>
-        @endif
-        </div>
-    @endif
+    
 
     <!-- Success Message -->
     @if(session()->has('message'))
@@ -182,8 +119,8 @@
     @endif
 
     <!-- Navigation Tabs -->
-    <div class="{{ $isCourseManagementOld ? 'bg-white rounded-lg shadow' : 'bg-transparent shadow-none' }}">
-        <div class="{{ $isCourseManagementOld ? 'border-b border-gray-200' : 'border-b border-white/20' }}">
+    <div class="{{ 'bg-transparent shadow-none' }}">
+        <div class="{{ 'border-b border-white/20' }}">
             <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
                 <button wire:click="setActiveTab('overview')"
                         class="py-4 px-1 border-b-2 font-medium text-sm cursor-pointer {{ $activeTab === 'overview' ? $tabActiveClass : $tabInactiveClass }}">
@@ -307,147 +244,7 @@
                     $gradingTrendDelta = $recentGradedCount - $previousGradedCount;
                 @endphp
                 <!-- Overview Tab -->
-                @if($isCourseManagementOld)
-                <div class="space-y-6">
-                    <!-- Course Progress Overview -->
-                    @if($stats['students_count'] > 0)
-                        <div class="bg-gray-50 rounded-lg p-6">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.student_progress_overview') }}</h3>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div class="text-center">
-                                    <div class="text-2xl font-bold text-blue-600">{{ $stats['students_count'] }}</div>
-                                    <div class="text-sm text-gray-600">{{ __('professor.total_students') }}</div>
-                                </div>
-                                <div class="text-center">
-                                    <div class="text-2xl font-bold text-green-600">{{ $stats['lessons_count'] }}</div>
-                                    <div class="text-sm text-gray-600">{{ __('professor.total_lessons') }}</div>
-                                </div>
-                                <div class="text-center">
-                                    <div class="text-2xl font-bold text-purple-600">{{ $stats['assignments_count'] }}</div>
-                                    <div class="text-sm text-gray-600">{{ __('professor.total_assignments') }}</div>
-                                </div>
-                            </div>
-                            
-                            @php
-                                $overviewLessons = $course->isModular()
-                                    ? $course->lessons->whereIn('module_id', $accessibleModuleIds ?? [])
-                                    : $course->lessons;
-                            @endphp
-                            @if(($overviewLessons->count() ?? 0) > 0)
-                                <div class="mt-6">
-                                    <h4 class="text-md font-medium text-gray-900 mb-3">{{ __('professor.lesson_completion_rates') }}</h4>
-                                    <div class="space-y-3">
-                                        @foreach($overviewLessons as $lesson)
-                                            <div class="flex items-center justify-between">
-                                                <div class="flex-1">
-                                                    <div class="text-sm font-medium text-gray-900">{{ $lesson->title }}</div>
-                                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                                        <div class="bg-green-600 h-2 rounded-full" style="width: {{ $lesson->completion_rate }}%"></div>
-                                                    </div>
-                                                </div>
-                                                <div class="ml-4 text-sm text-gray-600">
-                                                    {{ $lesson->completion_rate }}%
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                    @endif
-
-                    <!-- Course Health Snapshot -->
-                    <div class="bg-white border border-gray-200 rounded-lg p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.course_analytics') ?? 'Visão geral do progresso do curso' }}</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                            <div class="rounded-lg bg-blue-50 border border-blue-100 p-4">
-                                <div class="text-xs uppercase tracking-wide text-blue-700 font-semibold">Taxa de envios</div>
-                                <div class="mt-1 text-2xl font-bold text-blue-900">{{ $submissionRate }}%</div>
-                                <div class="mt-1 text-xs text-blue-700">{{ $submittedCount }}/{{ $expectedSubmissions }} envios esperados</div>
-                            </div>
-                            <div class="rounded-lg bg-green-50 border border-green-100 p-4">
-                                <div class="text-xs uppercase tracking-wide text-green-700 font-semibold">Taxa de correção</div>
-                                <div class="mt-1 text-2xl font-bold text-green-900">{{ $gradingRate }}%</div>
-                                <div class="mt-1 text-xs text-green-700">{{ $gradedCount }}/{{ $submittedCount }} envios corrigidos</div>
-                            </div>
-                            <div class="rounded-lg bg-amber-50 border border-amber-100 p-4">
-                                <div class="text-xs uppercase tracking-wide text-amber-700 font-semibold">Pendentes de correção</div>
-                                <div class="mt-1 text-2xl font-bold text-amber-900">{{ $pendingGradingCount }}</div>
-                                <div class="mt-1 text-xs text-amber-700">Submissões aguardando nota</div>
-                            </div>
-                            <div class="rounded-lg bg-purple-50 border border-purple-100 p-4">
-                                <div class="text-xs uppercase tracking-wide text-purple-700 font-semibold">Média geral</div>
-                                <div class="mt-1 text-2xl font-bold text-purple-900">{{ $averageGrade !== null ? number_format($averageGrade, 1) : '--' }}</div>
-                                <div class="mt-1 text-xs text-purple-700">Notas já atribuídas</div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="rounded-lg bg-white border border-gray-200 p-4">
-                                <div class="text-xs uppercase tracking-wide text-gray-600 font-semibold">Envios nos &uacute;ltimos 7 dias</div>
-                                <div class="mt-1 flex items-end gap-3">
-                                    <div class="text-2xl font-bold text-gray-900">{{ $recentSubmissionsCount }}</div>
-                                    <div class="text-sm font-semibold {{ $submissionsTrendDelta >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                        {{ $submissionsTrendDelta >= 0 ? '+' : '' }}{{ $submissionsTrendDelta }}
-                                    </div>
-                                </div>
-                                <div class="mt-1 text-xs text-gray-500">Comparado aos 7 dias anteriores ({{ $previousSubmissionsCount }})</div>
-                            </div>
-
-                            <div class="rounded-lg bg-white border border-gray-200 p-4">
-                                <div class="text-xs uppercase tracking-wide text-gray-600 font-semibold">Corre&ccedil;&otilde;es nos &uacute;ltimos 7 dias</div>
-                                <div class="mt-1 flex items-end gap-3">
-                                    <div class="text-2xl font-bold text-gray-900">{{ $recentGradedCount }}</div>
-                                    <div class="text-sm font-semibold {{ $gradingTrendDelta >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                        {{ $gradingTrendDelta >= 0 ? '+' : '' }}{{ $gradingTrendDelta }}
-                                    </div>
-                                </div>
-                                <div class="mt-1 text-xs text-gray-500">Comparado aos 7 dias anteriores ({{ $previousGradedCount }})</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Professor Information -->
-                    <div class="bg-white border border-gray-200 rounded-lg p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.course_professors') }}</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-4">
-                            @foreach($course->professors as $professor)
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <x-avatar :user="$professor" size="lg" class="shrink-0" />
-                                    <div class="min-w-0">
-                                        <div class="text-sm font-medium text-gray-900 truncate">{{ $professor->name }}</div>
-                                        <div class="text-xs text-gray-500 truncate">{{ $professor->email }}</div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Quick Actions -->
-                    @if(!$course->isModular() || !empty($accessibleModuleIds))
-                    <div class="bg-white border border-gray-200 rounded-lg p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('professor.quick_actions') }}</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <button wire:click="showCreateLesson" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-green-400 hover:bg-green-50 transition-colors duration-150 text-center cursor-pointer">
-                                <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                </svg>
-                                <div class="text-sm font-medium text-gray-900">{{ __('professor.create_new_lesson') }}</div>
-                                <div class="text-xs text-gray-500 mt-1">{{ __('professor.add_content_videos') ?? 'Add content and videos' }}</div>
-                            </button>
-                            <button wire:click="showCreateAssignment" class="p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors duration-150 text-center cursor-pointer">
-                                <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <div class="text-sm font-medium text-gray-900">{{ __('professor.create_new_assignment') }}</div>
-                                <div class="text-xs text-gray-500 mt-1">{{ __('professor.set_tasks_due_dates') ?? 'Set tasks, due dates, and grading criteria' }}</div>
-                            </button>
-                        </div>
-                    </div>
-                    @endif
-                </div>
-                @else
-                <div class="w-full">
+                                <div class="w-full">
                     <!-- Dark overview header (new design) -->
                     <div class="rounded-lg px-2 pt-2">
                         <div class="rounded-lg px-4 pt-8 pb-10">
@@ -548,7 +345,7 @@
                         </div>
                     </div>
                 </div>
-                @endif
+                
 
             @elseif($activeTab === 'lessons')
                 <!-- Lessons Tab -->
@@ -604,10 +401,10 @@
                     @if($myLessons->count() > 0)
                         <div>
                             <div class="mb-4">
-                                <h3 class="text-lg font-semibold {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">
+                                <h3 class="text-lg font-semibold {{ 'text-white' }}">
                                     {{ __('professor.my_lessons') }}
                                 </h3>
-                                <p class="text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">
+                                <p class="text-sm {{ 'text-white/70' }}">
                                     {{ __('professor.my_lessons_description') ?? 'Lessons you can manage and edit.' }}
                                 </p>
                             </div>
@@ -738,16 +535,16 @@
                     @if($canViewPeerContent && $otherLessons->count() > 0)
                         <div>
                             <div class="mb-4">
-                                <h3 class="text-lg font-semibold {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">
+                                <h3 class="text-lg font-semibold {{ 'text-white' }}">
                                     {{ __('professor.other_lessons') }}
                                 </h3>
-                                <p class="text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">
+                                <p class="text-sm {{ 'text-white/70' }}">
                                     {{ __('professor.other_lessons_description') ?? 'Lessons from other teachers in this course. You can view them but cannot edit.' }}
                                 </p>
                             </div>
                             <div class="space-y-6">
                                 @foreach($otherLessons as $lesson)
-                                    <div class="{{ $isCourseManagementOld ? 'bg-gray-50 border border-gray-200 rounded-lg' : 'rounded-xl bg-white' }}">
+                                    <div class="{{ 'rounded-xl bg-white' }}">
                                         <div class="p-6">
                                             <div class="flex flex-wrap items-center gap-3">
                                                 <h3 class="text-base font-semibold text-[#2a2320] sm:text-lg">{{ $lesson->title }}</h3>
@@ -862,8 +659,8 @@
                     <!-- Header with stats and actions -->
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                         <div>
-                            <h3 class="text-lg font-medium {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
-                            <div class="flex items-center gap-4 mt-2 text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">
+                            <h3 class="text-lg font-medium {{ 'text-white' }}">{{ __('admin.course_modules') ?? 'Course Modules' }}</h3>
+                            <div class="flex items-center gap-4 mt-2 text-sm {{ 'text-white/70' }}">
                                 <span>{{ $course->modules->count() }} {{ __('admin.modules') ?? 'Modules' }}</span>
                                 <span>{{ $course->lessons->count() }} {{ __('admin.lessons') }}</span>
                                 <span>{{ $course->assignments->count() }} {{ __('admin.assignments') }}</span>
@@ -1043,7 +840,7 @@
                     @if(($authorizedAssignments->count() ?? 0) > 0)
                         <!-- Authorized Assignments (Full View) -->
                         <div class="mb-8">
-                            <h3 class="text-lg font-semibold mb-4 {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.your_assignments') ?? 'Your Assignments' }} ({{ $authorizedAssignments->count() }})</h3>
+                            <h3 class="text-lg font-semibold mb-4 {{ 'text-white' }}">{{ __('professor.your_assignments') ?? 'Your Assignments' }} ({{ $authorizedAssignments->count() }})</h3>
                             <div class="space-y-6">
                                 @foreach($authorizedAssignments as $assignment)
                             <div id="assignment-{{ $assignment->id }}" class="bg-white border border-gray-200 rounded-lg transition-all duration-300 {{ $selectedAssignment && $selectedAssignment->id === $assignment->id ? 'ring-2 ring-blue-500 shadow-lg' : '' }}">
@@ -1171,8 +968,8 @@
                     @if($canViewPeerAssignments && ($otherAssignments->count() ?? 0) > 0)
                         <!-- Other Assignments (Compact View) -->
                         <div class="mb-8">
-                            <h3 class="text-lg font-semibold mb-4 {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.other_assignments') ?? 'Other Assignments' }} ({{ $otherAssignments->count() }})</h3>
-                            <p class="text-sm mb-4 {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.other_assignments_description') ?? 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.' }}</p>
+                            <h3 class="text-lg font-semibold mb-4 {{ 'text-white' }}">{{ __('professor.other_assignments') ?? 'Other Assignments' }} ({{ $otherAssignments->count() }})</h3>
+                            <p class="text-sm mb-4 {{ 'text-white/70' }}">{{ __('professor.other_assignments_description') ?? 'These are assignments from other teachers in this course. You can view them but cannot grade submissions.' }}</p>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach($otherAssignments as $assignment)
                                     <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
@@ -1273,8 +1070,8 @@
                 <div class="space-y-4">
                     <div class="flex justify-between items-center">
                         <div>
-                            <h3 class="text-lg font-medium {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.course_materials') ?? 'Materiais do Curso' }}</h3>
-                            <p class="mt-1 text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.course_materials_description') ?? 'Ficheiros disponíveis para os alunos do curso.' }}</p>
+                            <h3 class="text-lg font-medium {{ 'text-white' }}">{{ __('professor.course_materials') ?? 'Materiais do Curso' }}</h3>
+                            <p class="mt-1 text-sm {{ 'text-white/70' }}">{{ __('professor.course_materials_description') ?? 'Ficheiros disponíveis para os alunos do curso.' }}</p>
                         </div>
                         <button wire:click="showCourseMaterials" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-md flex items-center">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1333,8 +1130,8 @@
                 <div class="space-y-6">
                     <div class="flex justify-between items-center">
                         <div>
-                            <h3 class="text-lg font-medium {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.course_reports') ?? __('admin.course_reports') ?? 'Course Reports' }}</h3>
-                            <p class="text-sm {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.reports_description') ?? __('admin.reports_description') ?? 'Track student performance and export course data.' }}</p>
+                            <h3 class="text-lg font-medium {{ 'text-white' }}">{{ __('professor.course_reports') ?? __('admin.course_reports') ?? 'Course Reports' }}</h3>
+                            <p class="text-sm {{ 'text-white/70' }}">{{ __('professor.reports_description') ?? __('admin.reports_description') ?? 'Track student performance and export course data.' }}</p>
                         </div>
                         <div class="flex space-x-3">
                             <button 

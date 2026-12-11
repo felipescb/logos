@@ -21,13 +21,11 @@ use App\Livewire\Admin\UserManagement;
 // Notification Events
 use App\Livewire\Professor\CourseManagement;
 use App\Livewire\Professor\Dashboard;
-use App\Livewire\Professor\GradeAssignment;
 use App\Livewire\Professor\StudentTracking;
 use App\Livewire\Professor\SubmissionHistory;
 // Notification Listeners
 use App\Livewire\Professor\SubmissionsToCorrect;
 use App\Livewire\Student\AssignmentSubmission;
-use App\Livewire\Student\Dashboard as StudentDashboard;
 use App\Livewire\Student\NotificationBell;
 use App\Mail\Transport\SendGridTransport;
 use App\Models\LessonProgress;
@@ -90,9 +88,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('professor.submissions-to-correct', SubmissionsToCorrect::class);
         Livewire::component('professor.submission-history', SubmissionHistory::class);
         Livewire::component('professor.course-management', CourseManagement::class);
-        Livewire::component('professor.grade-assignment', GradeAssignment::class);
         Livewire::component('professor.student-tracking', StudentTracking::class);
-        Livewire::component('student.dashboard', StudentDashboard::class);
         Livewire::component('student.assignment-submission', AssignmentSubmission::class);
         Livewire::component('student.notification-bell', NotificationBell::class);
         Livewire::component('admin.user-management', UserManagement::class);

@@ -2,11 +2,11 @@
 
 use App\Models\User;
 
-test('legacy powergrid users table renders', function () {
+test('powergrid users table renders', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
-        ->get('/admin/users/old')
+        ->get('/admin/users')
         ->assertOk()
         ->assertSee('UserTable', false)
         ->assertSee($admin->email);

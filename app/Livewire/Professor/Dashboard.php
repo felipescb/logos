@@ -59,9 +59,7 @@ class Dashboard extends Component
         // Dashboard widgets data (without statistics)
         $widgets = $this->getDashboardWidgets($user);
 
-        $view = request()->routeIs('professor.dashboard.old')
-            ? 'livewire.professor.dashboard-old'
-            : 'livewire.professor.dashboard';
+        $view = 'livewire.professor.dashboard';
 
         return view($view, [
             'user' => $user,

@@ -7,13 +7,6 @@ use Livewire\Component;
 
 class SubmissionHistory extends Component
 {
-    public string $variant = 'new';
-
-    public function mount(string $variant = 'new'): void
-    {
-        $this->variant = $variant === 'old' ? 'old' : 'new';
-    }
-
     /**
      * Graded submissions (history) grouped by course, table indexed by student.
      */
@@ -22,9 +15,7 @@ class SubmissionHistory extends Component
         $user = auth()->user();
         $historyByCourse = $this->getGradedSubmissionsByCourse($user);
 
-        $view = $this->variant === 'old'
-            ? 'livewire.professor.submission-history-old'
-            : 'livewire.professor.submission-history';
+        $view = 'livewire.professor.submission-history';
 
         return view($view, [
             'historyByCourse' => $historyByCourse,

@@ -245,9 +245,7 @@ class StudentDetail extends Component
      */
     public function render()
     {
-        $view = request()->routeIs('professor.course.student.detail.old')
-            ? 'livewire.professor.student-detail'
-            : 'livewire.professor.student-detail-new';
+        $view = 'livewire.professor.student-detail-new';
 
         return view($view, [
             'accessibleModuleIds' => $this->accessibleModuleIds,

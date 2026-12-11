@@ -63,9 +63,7 @@ class CoursesList extends Component
             ->orderBy('name')
             ->paginate(10);
 
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.courses-list-new'
-            : 'livewire.admin.courses-list';
+        $view = 'livewire.admin.courses-list-new';
 
         return view($view, [
             'courses' => $courses,

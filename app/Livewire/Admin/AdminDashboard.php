@@ -152,9 +152,7 @@ class AdminDashboard extends Component
 
     public function render()
     {
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.system-overview'
-            : 'livewire.admin.admin-dashboard';
+        $view = 'livewire.admin.system-overview';
 
         return view($view);
     }

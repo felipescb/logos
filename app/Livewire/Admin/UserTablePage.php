@@ -744,9 +744,7 @@ class UserTablePage extends Component
 
         $courses = $coursesQuery->orderBy('name')->get(['id', 'name']);
 
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.user-table-page-new'
-            : 'livewire.admin.user-table-page';
+        $view = 'livewire.admin.user-table-page-new';
 
         return view($view, [
             'courses' => $courses,

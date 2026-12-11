@@ -14,9 +14,7 @@ class TeachersGradingHistory extends Component
     {
         $historyByCourse = $this->getGradingHistoryByCourse();
 
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.teachers-grading-history-new'
-            : 'livewire.admin.teachers-grading-history';
+        $view = 'livewire.admin.teachers-grading-history-new';
 
         return view($view, [
             'historyByCourse' => $historyByCourse,

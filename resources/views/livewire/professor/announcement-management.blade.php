@@ -1,12 +1,11 @@
 <div class="space-y-6">
     @php
-        $isCourseManagementOld = request()->routeIs('professor.course.management.old');
     @endphp
     <!-- Header -->
     <div class="flex justify-between items-center">
         <div>
-            <h2 class="text-2xl font-bold {{ $isCourseManagementOld ? 'text-gray-900' : 'text-white' }}">{{ __('professor.announcements') }}</h2>
-            <p class="mt-1 {{ $isCourseManagementOld ? 'text-gray-600' : 'text-white/70' }}">{{ __('professor.manage_announcements_for') }} {{ $course->name }}</p>
+            <h2 class="text-2xl font-bold {{ 'text-white' }}">{{ __('professor.announcements') }}</h2>
+            <p class="mt-1 {{ 'text-white/70' }}">{{ __('professor.manage_announcements_for') }} {{ $course->name }}</p>
         </div>
         <button 
             wire:click="openCreateModal" 

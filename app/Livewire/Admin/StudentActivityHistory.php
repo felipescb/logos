@@ -47,9 +47,7 @@ class StudentActivityHistory extends Component
             ? StudentActivity::where('course_id', $this->courseId)->count()
             : StudentActivity::count();
 
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.student-activity-history-new'
-            : 'livewire.admin.student-activity-history';
+        $view = 'livewire.admin.student-activity-history-new';
 
         return view($view, [
             'courses' => $courses,

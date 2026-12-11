@@ -353,9 +353,7 @@ class StudentDashboard extends Component
             $courses = collect()->paginate(12);
         }
 
-        $viewName = request()->routeIs('student.dashboard.old')
-            ? 'livewire.student.dashboard'
-            : 'livewire.student.dashboard-new';
+        $viewName = 'livewire.student.dashboard-new';
 
         return view($viewName, [
             'user' => $this->user ?? auth()->user(),

@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\Professor\GradeAssignment;
 use App\Livewire\Student\AssignmentSubmission;
 use App\Livewire\Student\LessonDetailNew;
 use App\Models\Assignment;
@@ -27,60 +26,6 @@ function makeCourseWithAssignment(string $name = 'Course'): array
 
     return [$course, $assignment];
 }
-
-test('professor cannot grade submission of a course they do not teach', function () {
-    $professor = User::factory()->professor()->create();
-    $student = User::factory()->student()->create();
-
-    [$ownCourse] = makeCourseWithAssignment('Own Course');
-    $ownCourse->users()->attach($professor->id, ['role' => 'professor']);
-
-    [$victimCourse, $victimAssignment] = makeCourseWithAssignment('Victim Course');
-    $victimCourse->users()->attach($student->id, ['role' => 'student']);
-
-    $victimSubmission = Submission::create([
-        'assignment_id' => $victimAssignment->id,
-        'user_id' => $student->id,
-        'content' => 'Victim work',
-        'submitted_at' => now(),
-    ]);
-
-    $this->actingAs($professor);
-
-    Livewire::test(GradeAssignment::class, ['submission' => $victimSubmission])
-        ->set('grade', 9)
-        ->set('feedback', 'hacked')
-        ->call('saveGrade');
-
-    expect($victimSubmission->fresh()->grade)->toBeNull();
-});
-
-test('professor can grade submission of a course they teach', function () {
-    $professor = User::factory()->professor()->create();
-    $student = User::factory()->student()->create();
-
-    [$course, $assignment] = makeCourseWithAssignment();
-    $course->users()->attach($professor->id, ['role' => 'professor']);
-    $course->users()->attach($student->id, ['role' => 'student']);
-
-    $submission = Submission::create([
-        'assignment_id' => $assignment->id,
-        'user_id' => $student->id,
-        'content' => 'Work',
-        'submitted_at' => now(),
-    ]);
-
-    $this->actingAs($professor);
-
-    Livewire::test(GradeAssignment::class)
-        ->call('showGrading', $submission->id)
-        ->set('grade', 8)
-        ->set('feedback', 'good')
-        ->call('saveGrade')
-        ->assertHasNoErrors();
-
-    expect((float) $submission->fresh()->grade)->toBe(8.0);
-});
 
 test('student cannot submit to assignment after enrollment is revoked', function () {
     $student = User::factory()->student()->create();

@@ -75,9 +75,7 @@ class NotificationLog extends Component
 
         $notifications = $query->paginate(50);
 
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.notification-log-new'
-            : 'livewire.admin.notification-log';
+        $view = 'livewire.admin.notification-log-new';
 
         return view($view, [
             'notifications' => $notifications,

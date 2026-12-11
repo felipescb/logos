@@ -645,9 +645,7 @@ class CourseManagement extends Component
             ->orderBy('name')
             ->paginate($this->usersPerPage, ['users.*'], 'tutorsPage');
 
-        $view = $this->layout === 'new'
-            ? 'livewire.admin.course-management-new'
-            : 'livewire.admin.course-management';
+        $view = 'livewire.admin.course-management-new';
 
         $courseProfessorOptions = $this->course
             ->professors()
