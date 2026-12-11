@@ -14,8 +14,7 @@ class SendCourseEnrollmentNotifications
      */
     public function __construct(
         public NotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     /**
      * Handle the event.
@@ -45,4 +44,3 @@ class SendCourseEnrollmentNotifications
         }
     }
 }
-

@@ -16,7 +16,5 @@ class SubmissionSubmitted
      */
     public function __construct(
         public Submission $submission
-    ) {
-    }
+    ) {}
 }
-

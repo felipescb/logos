@@ -31,7 +31,7 @@ class BackfillModulePrimaryProfessor extends Command
             ->chunkById(200, function ($modules) use (&$count) {
                 foreach ($modules as $module) {
                     $updated = false;
-                    if (!$module->primary_professor_id) {
+                    if (! $module->primary_professor_id) {
                         $firstProfessor = $module->course?->professors()->first();
                         if ($firstProfessor) {
                             $module->primary_professor_id = $firstProfessor->id;
@@ -39,7 +39,7 @@ class BackfillModulePrimaryProfessor extends Command
                             $updated = true;
                         }
                     }
-                    if ($module->primary_professor_id && !$module->professors()->where('users.id', $module->primary_professor_id)->exists()) {
+                    if ($module->primary_professor_id && ! $module->professors()->where('users.id', $module->primary_professor_id)->exists()) {
                         $module->professors()->attach($module->primary_professor_id, ['role' => 'professor']);
                         $updated = true;
                     }
@@ -50,8 +50,7 @@ class BackfillModulePrimaryProfessor extends Command
             });
 
         $this->info("Backfilled {$count} modules.");
+
         return Command::SUCCESS;
     }
 }
-
-

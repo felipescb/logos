@@ -65,7 +65,7 @@ class BackfillStudentActivities extends Command
                     $count++;
 
                     if ($sub->grade !== null && $sub->graded_at) {
-                        $detail = $sub->assignment->title . ' — ' . $sub->grade . '/' . $sub->assignment->max_grade;
+                        $detail = $sub->assignment->title.' — '.$sub->grade.'/'.$sub->assignment->max_grade;
                         StudentActivity::logSubmissionGraded(
                             $sub->user_id,
                             $sub->assignment->course_id,

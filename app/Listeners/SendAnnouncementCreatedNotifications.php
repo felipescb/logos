@@ -14,8 +14,7 @@ class SendAnnouncementCreatedNotifications
      */
     public function __construct(
         public NotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     /**
      * Handle the event.
@@ -53,4 +52,3 @@ class SendAnnouncementCreatedNotifications
         }
     }
 }
-

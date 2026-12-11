@@ -9,16 +9,18 @@ use Livewire\Component;
 class LessonDetail extends Component
 {
     public $lesson;
+
     public $user;
+
     public $isCompleted = false;
 
     public function mount(Lesson $lesson)
     {
         $this->lesson = $lesson;
         $this->user = auth()->user();
-        
+
         // Verify user is enrolled in this course
-        if (!$this->lesson->course->isEnrolled($this->user)) {
+        if (! $this->lesson->course->isEnrolled($this->user)) {
             abort(403, 'You do not have access to this lesson.');
         }
 
@@ -31,11 +33,11 @@ class LessonDetail extends Component
         $progress = LessonProgress::updateOrCreate(
             [
                 'user_id' => $this->user->id,
-                'lesson_id' => $this->lesson->id
+                'lesson_id' => $this->lesson->id,
             ],
             [
                 'is_completed' => true,
-                'completed_at' => now()
+                'completed_at' => now(),
             ]
         );
 
@@ -47,10 +49,10 @@ class LessonDetail extends Component
     {
         LessonProgress::where([
             'user_id' => $this->user->id,
-            'lesson_id' => $this->lesson->id
+            'lesson_id' => $this->lesson->id,
         ])->update([
             'is_completed' => false,
-            'completed_at' => null
+            'completed_at' => null,
         ]);
 
         $this->isCompleted = false;
@@ -61,7 +63,7 @@ class LessonDetail extends Component
     {
         $progress = LessonProgress::where([
             'user_id' => $this->user->id,
-            'lesson_id' => $this->lesson->id
+            'lesson_id' => $this->lesson->id,
         ])->first();
 
         return $progress ? $progress->is_completed : false;
@@ -70,6 +72,7 @@ class LessonDetail extends Component
     public function getNextLesson()
     {
         $currentOrder = $this->lesson->order;
+
         return $this->lesson->course->lessons
             ->where('order', '>', $currentOrder)
             ->sortBy('order')
@@ -79,6 +82,7 @@ class LessonDetail extends Component
     public function getPreviousLesson()
     {
         $currentOrder = $this->lesson->order;
+
         return $this->lesson->course->lessons
             ->where('order', '<', $currentOrder)
             ->sortByDesc('order')

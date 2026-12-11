@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -42,14 +42,14 @@ return new class extends Migration
                     ->whereColumn('lessons.course_id', 'assignments.course_id');
             })
             ->count();
-        
+
         if ($assignmentsWithoutLessons > 0) {
-            throw new \Exception(
-                "Cannot rollback migration: {$assignmentsWithoutLessons} course-wide assignment(s) exist in courses with no lessons. " .
-                "Please either delete these assignments or create lessons in the courses before rolling back."
+            throw new Exception(
+                "Cannot rollback migration: {$assignmentsWithoutLessons} course-wide assignment(s) exist in courses with no lessons. ".
+                'Please either delete these assignments or create lessons in the courses before rolling back.'
             );
         }
-        
+
         // Update any null lesson_id values to prevent constraint violation
         // Set them to the first lesson of their course
         DB::statement('

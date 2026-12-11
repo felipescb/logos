@@ -53,7 +53,7 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
             ->line(__('notifications.grade_received', [
                 'grade' => $this->submission->grade,
                 'max_grade' => $assignment->max_grade,
-                'percentage' => $this->submission->grade_percentage . '%',
+                'percentage' => $this->submission->grade_percentage.'%',
             ]));
 
         if ($this->submission->feedback) {
@@ -83,9 +83,8 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
             'grade' => $this->submission->grade,
             'max_grade' => $this->submission->assignment->max_grade,
             'grade_percentage' => $this->submission->grade_percentage,
-            'has_feedback' => !empty($this->submission->feedback),
+            'has_feedback' => ! empty($this->submission->feedback),
             'graded_at' => $this->submission->graded_at?->toIso8601String(),
         ];
     }
 }
-

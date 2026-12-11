@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->timestamp('last_accessed_at')->nullable();
             $table->timestamps();
-            
+
             // Ensure unique progress per user per lesson
             $table->unique(['user_id', 'lesson_id']);
         });

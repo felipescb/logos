@@ -17,8 +17,9 @@ class DiagnoseAttachment extends Command
         $id = $this->argument('id');
         $attachment = FileAttachment::find($id);
 
-        if (!$attachment) {
+        if (! $attachment) {
             $this->error("FileAttachment with ID {$id} not found in database.");
+
             return 1;
         }
 
@@ -47,7 +48,7 @@ class DiagnoseAttachment extends Command
             }
         } else {
             $this->error('✗ File NOT found on local or public disk.');
-            $this->line('  Expected path: storage/app/private/' . $attachment->file_path);
+            $this->line('  Expected path: storage/app/private/'.$attachment->file_path);
             $this->line('');
             $this->warn('Common causes:');
             $this->line('  - File was uploaded on a different server (e.g. local vs production)');
@@ -56,7 +57,7 @@ class DiagnoseAttachment extends Command
         }
 
         $attachable = $attachment->attachable;
-        if (!$attachable) {
+        if (! $attachable) {
             $this->warn('Attachable record (assignment/submission) not found - orphaned attachment.');
         }
 

@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamp('submitted_at')->nullable();
             $table->timestamp('graded_at')->nullable();
             $table->timestamps();
-            
+
             // Ensure a student can only submit once per assignment
             $table->unique(['assignment_id', 'user_id']);
         });

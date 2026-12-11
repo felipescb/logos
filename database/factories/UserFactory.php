@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -36,7 +37,7 @@ class UserFactory extends Factory
 
     public function configure(): static
     {
-        return $this->afterCreating(function (\App\Models\User $user) {
+        return $this->afterCreating(function (User $user) {
             if ($user->role === null) {
                 $user->role = 'student';
                 $user->save();
@@ -56,7 +57,7 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->afterCreating(function (\App\Models\User $user) {
+        return $this->afterCreating(function (User $user) {
             $user->role = 'admin';
             $user->save();
         });
@@ -64,7 +65,7 @@ class UserFactory extends Factory
 
     public function professor(): static
     {
-        return $this->afterCreating(function (\App\Models\User $user) {
+        return $this->afterCreating(function (User $user) {
             $user->role = 'professor';
             $user->save();
         });
@@ -72,7 +73,7 @@ class UserFactory extends Factory
 
     public function student(): static
     {
-        return $this->afterCreating(function (\App\Models\User $user) {
+        return $this->afterCreating(function (User $user) {
             $user->role = 'student';
             $user->save();
         });

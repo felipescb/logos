@@ -71,7 +71,7 @@ class Assignment extends Model
     {
         // 1. If assignment has a specific responsible teacher, return that
         if ($this->responsible_teacher_id) {
-            return \App\Models\User::find($this->responsible_teacher_id);
+            return User::find($this->responsible_teacher_id);
         }
 
         // 2. If lesson-based assignment and modular course, get module's primary professor

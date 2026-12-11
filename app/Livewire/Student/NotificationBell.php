@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Student;
 
-use Livewire\Component;
 use App\Models\Course;
+use Livewire\Component;
 
 class NotificationBell extends Component
 {
@@ -16,7 +16,7 @@ class NotificationBell extends Component
     public function openNotification(string $notificationId)
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             abort(403);
         }
 
@@ -31,11 +31,11 @@ class NotificationBell extends Component
 
     private function notificationUrl(array $data): ?string
     {
-        if (!empty($data['assignment_id'])) {
+        if (! empty($data['assignment_id'])) {
             return route('student.assignment.view', $data['assignment_id']);
         }
 
-        if (!empty($data['course_id'])) {
+        if (! empty($data['course_id'])) {
             $course = Course::find($data['course_id']);
             if ($course) {
                 return route('student.course.view', $course);
@@ -48,7 +48,7 @@ class NotificationBell extends Component
     public function render()
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             abort(403);
         }
 

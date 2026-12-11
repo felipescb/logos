@@ -10,7 +10,7 @@ class LessonProgressObserver
     public function updated(LessonProgress $progress): void
     {
         $progress->loadMissing('lesson');
-        if (!$progress->lesson) {
+        if (! $progress->lesson) {
             return;
         }
         $courseId = $progress->lesson->course_id;

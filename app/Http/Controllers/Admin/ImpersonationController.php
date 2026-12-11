@@ -56,4 +56,3 @@ class ImpersonationController extends Controller
         return redirect()->route('admin.dashboard')->with('message', __('admin.impersonation_stopped'));
     }
 }
-

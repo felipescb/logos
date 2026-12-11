@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use App\Livewire\Settings\AvatarUpload;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AvatarTest extends TestCase
 {
@@ -13,10 +14,10 @@ class AvatarTest extends TestCase
     public function test_user_can_have_avatar()
     {
         $user = User::factory()->create();
-        
+
         $this->assertFalse($user->hasAvatar());
         $this->assertStringContainsString('default-avatar.svg', $user->avatar_url);
-        
+
         // Test initials display
         $avatarDisplay = $user->avatar_display;
         $this->assertEquals('initials', $avatarDisplay['type']);
@@ -27,7 +28,7 @@ class AvatarTest extends TestCase
     public function test_avatar_component_renders_correctly()
     {
         $user = User::factory()->create();
-        
+
         $response = $this->blade('<x-avatar :user="$user" size="md" />', ['user' => $user]);
 
         $response->assertSee($user->initials());
@@ -36,7 +37,7 @@ class AvatarTest extends TestCase
 
     public function test_avatar_upload_component_exists()
     {
-        $this->assertTrue(class_exists(\App\Livewire\Settings\AvatarUpload::class));
+        $this->assertTrue(class_exists(AvatarUpload::class));
     }
 
     public function test_avatar_migration_works()
@@ -44,7 +45,7 @@ class AvatarTest extends TestCase
         $user = User::factory()->create();
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
-            'avatar' => null
+            'avatar' => null,
         ]);
     }
 }

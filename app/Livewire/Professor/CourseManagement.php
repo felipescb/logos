@@ -2,15 +2,22 @@
 
 namespace App\Livewire\Professor;
 
+use App\Events\AssignmentCreated;
+use App\Helpers\ErrorReference;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Module;
 use App\Models\Submission;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class CourseManagement extends Component
 {
@@ -489,12 +496,12 @@ class CourseManagement extends Component
             $this->course->refresh();
             $this->dispatch('lesson-saved', message: $this->successMessage);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
-        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+        } catch (AuthorizationException $e) {
             $this->errorMessage = __('professor.not_authorized') ?? 'You are not authorized to perform this action.';
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error saving lesson', $e, ['course_id' => $this->course->id]);
+            $ref = ErrorReference::log('Error saving lesson', $e, ['course_id' => $this->course->id]);
             $this->errorMessage = __('errors.generic_with_ref', ['ref' => $ref]);
             $this->dispatch('lesson-save-error', message: $this->errorMessage);
         } finally {
@@ -562,7 +569,7 @@ class CourseManagement extends Component
                 ]);
 
                 // Fire event for notifications
-                event(new \App\Events\AssignmentCreated($assignment));
+                event(new AssignmentCreated($assignment));
 
                 $this->successMessage = __('professor.assignment_created') ?? 'Assignment created successfully!';
             }
@@ -573,12 +580,12 @@ class CourseManagement extends Component
             $this->course->refresh();
             $this->dispatch('assignment-saved', message: $this->successMessage);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
-        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+        } catch (AuthorizationException $e) {
             $this->errorMessage = __('professor.not_authorized') ?? 'You are not authorized to perform this action.';
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error saving assignment', $e, ['course_id' => $this->course->id]);
+            $ref = ErrorReference::log('Error saving assignment', $e, ['course_id' => $this->course->id]);
             $this->errorMessage = __('errors.generic_with_ref', ['ref' => $ref]);
             $this->dispatch('assignment-save-error', message: $this->errorMessage);
         } finally {
@@ -604,7 +611,7 @@ class CourseManagement extends Component
             session()->flash('message', __('professor.lesson_deleted_successfully'));
             $this->dispatch('lesson-deleted');
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error deleting lesson', $e, ['lesson_id' => $lessonId]);
+            $ref = ErrorReference::log('Error deleting lesson', $e, ['lesson_id' => $lessonId]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isDeletingLesson = false;
@@ -634,7 +641,7 @@ class CourseManagement extends Component
             session()->flash('message', __('professor.assignment_deleted_successfully'));
             $this->dispatch('assignment-deleted');
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error deleting assignment', $e, ['assignment_id' => $assignmentId]);
+            $ref = ErrorReference::log('Error deleting assignment', $e, ['assignment_id' => $assignmentId]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isDeletingAssignment = false;
@@ -873,7 +880,7 @@ class CourseManagement extends Component
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error saving grade', $e, ['submission_id' => $this->selectedSubmission->id ?? null]);
+            $ref = ErrorReference::log('Error saving grade', $e, ['submission_id' => $this->selectedSubmission->id ?? null]);
             $this->gradingErrorMessage = __('errors.generic_with_ref', ['ref' => $ref]);
         } finally {
             $this->isGrading = false;
@@ -989,7 +996,7 @@ class CourseManagement extends Component
             $this->course->refresh();
 
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error applying bulk grades', $e, ['assignment_id' => $this->selectedAssignment->id ?? null]);
+            $ref = ErrorReference::log('Error applying bulk grades', $e, ['assignment_id' => $this->selectedAssignment->id ?? null]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isBulkGrading = false;
@@ -1098,11 +1105,11 @@ class CourseManagement extends Component
 
         $filename = 'course_'.$course->id.'_complete_'.now()->format('Y-m-d_H-i-s').'.xlsx';
 
-        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
+        $spreadsheet = new Spreadsheet;
         $spreadsheet->removeSheetByIndex(0); // Remove default sheet
 
         // Create a summary sheet first
-        $summarySheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, __('professor.summary') ?? 'Summary');
+        $summarySheet = new Worksheet($spreadsheet, __('professor.summary') ?? 'Summary');
         $spreadsheet->addSheet($summarySheet, 0);
         $summarySheet->setCellValue('A1', __('professor.student_name') ?? 'Student Name');
         $summarySheet->setCellValue('B1', __('professor.email') ?? 'Email');
@@ -1118,7 +1125,7 @@ class CourseManagement extends Component
         $headerStyle = [
             'font' => ['bold' => true],
             'fill' => [
-                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'fillType' => Fill::FILL_SOLID,
                 'startColor' => ['rgb' => 'E5E7EB'],
             ],
         ];
@@ -1173,7 +1180,7 @@ class CourseManagement extends Component
                 $sheetName = 'Assignment_'.$assignment->id;
             }
 
-            $sheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, $sheetName);
+            $sheet = new Worksheet($spreadsheet, $sheetName);
             $spreadsheet->addSheet($sheet);
 
             $currentRow = 1;
@@ -1248,7 +1255,7 @@ class CourseManagement extends Component
         $spreadsheet->setActiveSheetIndex(0);
 
         // Create writer and save to temporary file
-        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $writer = new Xlsx($spreadsheet);
         $tempFile = tempnam(sys_get_temp_dir(), 'excel_export_');
         $writer->save($tempFile);
 

@@ -2,11 +2,12 @@
 
 namespace App\Livewire\Student;
 
+use App\Events\SubmissionSubmitted;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Assignment;
 use App\Models\Submission;
-use Livewire\Component;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
 
 class AssignmentSubmission extends Component
 {
@@ -14,8 +15,11 @@ class AssignmentSubmission extends Component
 
     // Component properties
     public $assignment;
+
     public $submission = null;
+
     public $showSubmissionModal = false;
+
     public $showFilesModal = false;
 
     // Submission form properties
@@ -24,7 +28,9 @@ class AssignmentSubmission extends Component
 
     // Loading states
     public $isSubmitting = false;
+
     public $isValidating = false;
+
     public $isLoading = false;
 
     /**
@@ -33,15 +39,15 @@ class AssignmentSubmission extends Component
     public function mount(Assignment $assignment)
     {
         $this->assignment = $assignment;
-        
+
         // Verify user is enrolled in this course
-        if (!$this->assignment->course->isEnrolled(auth()->user())) {
+        if (! $this->assignment->course->isEnrolled(auth()->user())) {
             abort(403, 'You do not have access to this assignment.');
         }
 
         // Check if user already has a submission
         $this->submission = $this->assignment->getSubmissionForStudent(auth()->user());
-        
+
         if ($this->submission) {
             $this->content = $this->submission->content;
         }
@@ -91,7 +97,7 @@ class AssignmentSubmission extends Component
                     'content' => $this->content,
                     'submitted_at' => now(),
                 ]);
-                
+
                 session()->flash('message', 'Assignment updated successfully!');
             } else {
                 // Create new submission
@@ -101,15 +107,15 @@ class AssignmentSubmission extends Component
                     'content' => $this->content,
                     'submitted_at' => now(),
                 ]);
-                
+
                 // Fire event for notifications
-                event(new \App\Events\SubmissionSubmitted($this->submission));
-                
+                event(new SubmissionSubmitted($this->submission));
+
                 session()->flash('message', 'Assignment submitted successfully!');
             }
 
             $this->dispatch('assignment-submitted');
-            
+
         } catch (\Exception $e) {
             session()->flash('error', 'An error occurred while submitting the assignment. Please try again.');
         } finally {
@@ -134,7 +140,7 @@ class AssignmentSubmission extends Component
         if ($this->submission && $this->submission->isGraded()) {
             return false; // Already graded, cannot resubmit
         }
-        
+
         return true;
     }
 
@@ -143,12 +149,12 @@ class AssignmentSubmission extends Component
      */
     public function getGradeDisplay(): string
     {
-        if (!$this->submission || !$this->submission->isGraded()) {
+        if (! $this->submission || ! $this->submission->isGraded()) {
             return 'Not graded yet';
         }
 
-        return $this->submission->grade . '/' . $this->assignment->max_grade . 
-               ' (' . $this->submission->grade_percentage . '%) - ' . 
+        return $this->submission->grade.'/'.$this->assignment->max_grade.
+               ' ('.$this->submission->grade_percentage.'%) - '.
                $this->submission->grade_letter;
     }
 

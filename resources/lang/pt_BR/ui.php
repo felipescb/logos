@@ -42,7 +42,7 @@ return [
         'administration' => 'Administração',
         'teaching' => 'Ensino',
         'learning' => 'Aprendizado',
-        'recent_courses' => 'Cursos recentes'
+        'recent_courses' => 'Cursos recentes',
     ],
     'messages' => [
         'created_successfully' => 'Criado com sucesso',
@@ -53,6 +53,6 @@ return [
         'changes_saved' => 'Alterações salvas',
         'no_changes' => 'Nenhuma alteração foi feita',
         'no_results' => 'Nenhum resultado encontrado',
-        'paste_csv_with_headers_or_lines' => 'Cole CSV com cabeçalhos ou linhas: nome,email[,papel][,senha]'
-    ]
+        'paste_csv_with_headers_or_lines' => 'Cole CSV com cabeçalhos ou linhas: nome,email[,papel][,senha]',
+    ],
 ];

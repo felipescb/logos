@@ -13,7 +13,7 @@ class AdminCoursesPanel extends Component
     {
         $courses = Course::query()
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%');
             })
             ->orderBy('name')
             ->get();

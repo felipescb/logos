@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->enum('role', ['professor', 'student']);
             $table->timestamps();
-            
+
             // Ensure a user can only have one role per course
             $table->unique(['course_id', 'user_id']);
         });

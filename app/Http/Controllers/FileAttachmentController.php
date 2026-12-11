@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\FileAttachment;
+use App\Models\Lesson;
+use App\Models\Module;
+use App\Models\Submission;
 use Illuminate\Support\Facades\Storage;
 
 class FileAttachmentController extends Controller
@@ -36,10 +41,10 @@ class FileAttachmentController extends Controller
             $asciiFilename = 'file';
         }
 
-        $disposition = 'inline; filename="' . addcslashes($asciiFilename, '"\\') . '"';
+        $disposition = 'inline; filename="'.addcslashes($asciiFilename, '"\\').'"';
         if ($filename !== $asciiFilename) {
             $utf8Filename = rawurlencode($filename);
-            $disposition .= '; filename*=UTF-8\'\'' . $utf8Filename;
+            $disposition .= '; filename*=UTF-8\'\''.$utf8Filename;
         }
 
         return response()->file($filePath, [
@@ -60,30 +65,30 @@ class FileAttachmentController extends Controller
             return false;
         }
 
-        if ($attachable instanceof \App\Models\Assignment) {
+        if ($attachable instanceof Assignment) {
             return $this->isAuthorizedForAssignment($user, $attachable);
         }
 
-        if ($attachable instanceof \App\Models\Submission) {
+        if ($attachable instanceof Submission) {
             return $this->isAuthorizedForSubmission($user, $attachable);
         }
 
-        if ($attachable instanceof \App\Models\Course) {
+        if ($attachable instanceof Course) {
             return $this->isAuthorizedForCourse($user, $attachable);
         }
 
-        if ($attachable instanceof \App\Models\Module) {
+        if ($attachable instanceof Module) {
             return $this->isAuthorizedForModule($user, $attachable);
         }
 
-        if ($attachable instanceof \App\Models\Lesson) {
+        if ($attachable instanceof Lesson) {
             return $this->isAuthorizedForLesson($user, $attachable);
         }
 
         return false;
     }
 
-    protected function isAuthorizedForAssignment($user, \App\Models\Assignment $assignment): bool
+    protected function isAuthorizedForAssignment($user, Assignment $assignment): bool
     {
         $course = $assignment->course;
 
@@ -102,7 +107,7 @@ class FileAttachmentController extends Controller
         return false;
     }
 
-    protected function isAuthorizedForSubmission($user, \App\Models\Submission $submission): bool
+    protected function isAuthorizedForSubmission($user, Submission $submission): bool
     {
         $course = $submission->assignment->course ?? null;
 
@@ -121,12 +126,12 @@ class FileAttachmentController extends Controller
         return false;
     }
 
-    protected function isAuthorizedForCourse($user, \App\Models\Course $course): bool
+    protected function isAuthorizedForCourse($user, Course $course): bool
     {
         return $course->hasAccess($user);
     }
 
-    protected function isAuthorizedForModule($user, \App\Models\Module $module): bool
+    protected function isAuthorizedForModule($user, Module $module): bool
     {
         $course = $module->course;
 
@@ -137,7 +142,7 @@ class FileAttachmentController extends Controller
         return $course->hasAccess($user);
     }
 
-    protected function isAuthorizedForLesson($user, \App\Models\Lesson $lesson): bool
+    protected function isAuthorizedForLesson($user, Lesson $lesson): bool
     {
         // For modular courses, lesson->course_id may be null; resolve via module
         $course = $lesson->course ?? $lesson->module?->course ?? null;
@@ -149,4 +154,3 @@ class FileAttachmentController extends Controller
         return $course->hasAccess($user);
     }
 }
-

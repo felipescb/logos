@@ -82,13 +82,13 @@ class LessonProgress extends Model
      */
     public function getProgressPercentageAttribute()
     {
-        if (!$this->lesson->duration_minutes || $this->lesson->duration_minutes == 0) {
+        if (! $this->lesson->duration_minutes || $this->lesson->duration_minutes == 0) {
             return $this->is_completed ? 100 : 0;
         }
 
         $totalSeconds = $this->lesson->duration_minutes * 60;
         $percentage = min(100, ($this->watch_time_seconds / $totalSeconds) * 100);
-        
+
         return round($percentage, 1);
     }
 
@@ -97,6 +97,6 @@ class LessonProgress extends Model
      */
     public function isInProgress()
     {
-        return $this->started_at && !$this->is_completed;
+        return $this->started_at && ! $this->is_completed;
     }
 }

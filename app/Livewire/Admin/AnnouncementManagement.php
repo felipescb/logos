@@ -2,11 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Events\AnnouncementCreated;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Announcement;
 use App\Models\Course;
-use Livewire\Component;
 use Livewire\Attributes\Rule;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AnnouncementManagement extends Component
@@ -15,8 +16,11 @@ class AnnouncementManagement extends Component
     use WithPagination;
 
     public Course $course;
+
     public $showCreateModal = false;
+
     public $showEditModal = false;
+
     public $editingAnnouncement = null;
 
     // Form properties
@@ -93,7 +97,7 @@ class AnnouncementManagement extends Component
         ]);
 
         // Fire event for notifications
-        event(new \App\Events\AnnouncementCreated($announcement));
+        event(new AnnouncementCreated($announcement));
 
         $this->closeModals();
         session()->flash('message', __('admin.announcement_created_successfully'));
@@ -139,7 +143,7 @@ class AnnouncementManagement extends Component
     {
         abort_unless($announcement->course_id === $this->course->id, 403);
 
-        $announcement->update(['is_active' => !$announcement->is_active]);
+        $announcement->update(['is_active' => ! $announcement->is_active]);
         session()->flash('message', __('admin.announcement_status_updated'));
     }
 

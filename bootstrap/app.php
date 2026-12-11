@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\ProfessorMiddleware;
+use App\Http\Middleware\StudentMiddleware;
+use App\Http\Middleware\TutorMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,10 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'student' => \App\Http\Middleware\StudentMiddleware::class,
-            'professor' => \App\Http\Middleware\ProfessorMiddleware::class,
-            'tutor' => \App\Http\Middleware\TutorMiddleware::class,
+            'admin' => AdminMiddleware::class,
+            'student' => StudentMiddleware::class,
+            'professor' => ProfessorMiddleware::class,
+            'tutor' => TutorMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

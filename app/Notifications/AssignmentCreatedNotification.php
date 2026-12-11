@@ -37,8 +37,8 @@ class AssignmentCreatedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $course = $this->assignment->course;
-        $dueDate = $this->assignment->due_date 
-            ? $this->assignment->due_date->format('d/m/Y') 
+        $dueDate = $this->assignment->due_date
+            ? $this->assignment->due_date->format('d/m/Y')
             : __('notifications.no_due_date');
 
         return (new MailMessage)
@@ -79,4 +79,3 @@ class AssignmentCreatedNotification extends Notification implements ShouldQueue
         ];
     }
 }
-

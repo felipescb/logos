@@ -16,7 +16,5 @@ class SubmissionGraded
      */
     public function __construct(
         public Submission $submission
-    ) {
-    }
+    ) {}
 }
-

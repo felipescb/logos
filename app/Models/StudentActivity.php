@@ -56,7 +56,7 @@ class StudentActivity extends Model
             ->where('type', 'lesson_viewed')
             ->where('detail', $lessonTitle)
             ->exists();
-        if (!$exists) {
+        if (! $exists) {
             static::create([
                 'user_id' => $userId,
                 'course_id' => $courseId,

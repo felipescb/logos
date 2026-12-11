@@ -2,7 +2,12 @@
 
 namespace App\Livewire\Components;
 
+use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\FileAttachment;
+use App\Models\Lesson;
+use App\Models\Module;
+use App\Models\Submission;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -92,7 +97,7 @@ class FileUpload extends Component
         }
 
         // Submissions: the submitting student or any professor teaching the course may manage files
-        if ($attachable instanceof \App\Models\Submission) {
+        if ($attachable instanceof Submission) {
             $isOwner = $attachable->user_id === $user->id;
             $isTeacher = $course->canManageContent($user);
             abort_unless($isOwner || $isTeacher, 403);
@@ -105,25 +110,25 @@ class FileUpload extends Component
         abort_unless($course->canManageContent($user), 403);
     }
 
-    protected function resolveCourse($attachable): ?\App\Models\Course
+    protected function resolveCourse($attachable): ?Course
     {
-        if ($attachable instanceof \App\Models\Course) {
+        if ($attachable instanceof Course) {
             return $attachable;
         }
 
-        if ($attachable instanceof \App\Models\Module) {
+        if ($attachable instanceof Module) {
             return $attachable->course;
         }
 
-        if ($attachable instanceof \App\Models\Assignment) {
+        if ($attachable instanceof Assignment) {
             return $attachable->course;
         }
 
-        if ($attachable instanceof \App\Models\Submission) {
+        if ($attachable instanceof Submission) {
             return $attachable->assignment->course ?? null;
         }
 
-        if ($attachable instanceof \App\Models\Lesson) {
+        if ($attachable instanceof Lesson) {
             return $attachable->course ?? null;
         }
 

@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
-use Livewire\WithPagination;
 use App\Models\Course;
 use App\Models\StudentActivity;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class StudentActivityHistory extends Component
 {

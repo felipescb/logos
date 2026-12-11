@@ -85,4 +85,3 @@ class AnnouncementCreatedNotification extends Notification implements ShouldQueu
         ];
     }
 }
-

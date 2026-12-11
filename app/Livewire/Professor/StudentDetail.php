@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Professor;
 
+use App\Helpers\ErrorReference;
 use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
@@ -224,7 +225,7 @@ class StudentDetail extends Component
             session()->flash('message', __('professor.grade_saved_successfully'));
             $this->closeGradingModal();
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Error saving grade', $e, ['submission_id' => $this->selectedSubmission->id ?? null]);
+            $ref = ErrorReference::log('Error saving grade', $e, ['submission_id' => $this->selectedSubmission->id ?? null]);
             session()->flash('error', __('errors.generic_with_ref', ['ref' => $ref]));
         } finally {
             $this->isGrading = false;

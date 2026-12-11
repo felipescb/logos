@@ -22,7 +22,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
-            
+
             $table->index(['course_id', 'is_active', 'expires_at']);
         });
     }

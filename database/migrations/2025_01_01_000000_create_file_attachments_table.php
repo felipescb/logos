@@ -23,11 +23,11 @@ return new class extends Migration
             $table->unsignedBigInteger('uploaded_by'); // User who uploaded the file
             $table->string('description')->nullable(); // Optional description
             $table->timestamps();
-            
+
             // Indexes
             $table->index(['attachable_type', 'attachable_id']);
             $table->index('uploaded_by');
-            
+
             // Foreign key constraints
             $table->foreign('uploaded_by')->references('id')->on('users')->onDelete('cascade');
         });

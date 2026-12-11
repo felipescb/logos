@@ -37,7 +37,7 @@ class CourseEnrollmentNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $roleLabel = $this->role === 'student' 
+        $roleLabel = $this->role === 'student'
             ? __('notifications.enrolled_as_student')
             : __('notifications.assigned_as_professor');
 
@@ -74,4 +74,3 @@ class CourseEnrollmentNotification extends Notification implements ShouldQueue
         ];
     }
 }
-

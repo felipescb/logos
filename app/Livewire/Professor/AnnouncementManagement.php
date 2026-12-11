@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Professor;
 
+use App\Events\AnnouncementCreated;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Announcement;
 use App\Models\Course;
@@ -97,7 +98,7 @@ class AnnouncementManagement extends Component
         ]);
 
         // Fire event for notifications
-        event(new \App\Events\AnnouncementCreated($announcement));
+        event(new AnnouncementCreated($announcement));
 
         $this->closeModals();
         session()->flash('message', __('professor.announcement_created_successfully'));

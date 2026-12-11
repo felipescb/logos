@@ -1,9 +1,8 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 return new class extends Migration
 {
@@ -16,13 +15,17 @@ return new class extends Migration
         $courses = DB::table('courses')->select('id', 'name', 'slug')->get();
         $used = [];
         foreach ($courses as $c) {
-            if (!empty($c->slug)) { $used[$c->slug] = true; continue; }
+            if (! empty($c->slug)) {
+                $used[$c->slug] = true;
+
+                continue;
+            }
             $base = $c->name ? Str::slug($c->name) : 'curso';
-            $slug = $base ?: ('curso-' . $c->id);
+            $slug = $base ?: ('curso-'.$c->id);
             $try = $slug;
             $i = 2;
             while (isset($used[$try]) || DB::table('courses')->where('slug', $try)->exists()) {
-                $try = $slug . '-' . $i;
+                $try = $slug.'-'.$i;
                 $i++;
             }
             $used[$try] = true;

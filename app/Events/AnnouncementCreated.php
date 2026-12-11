@@ -16,7 +16,5 @@ class AnnouncementCreated
      */
     public function __construct(
         public Announcement $announcement
-    ) {
-    }
+    ) {}
 }
-

@@ -11,7 +11,7 @@ class ErrorReference
      */
     public static function log(string $context, \Throwable $e, array $extra = []): string
     {
-        $ref = strtoupper(dechex(time())) . '-' . strtoupper(bin2hex(random_bytes(3)));
+        $ref = strtoupper(dechex(time())).'-'.strtoupper(bin2hex(random_bytes(3)));
 
         \Log::error("[{$ref}] {$context}", array_merge([
             'error' => $e->getMessage(),

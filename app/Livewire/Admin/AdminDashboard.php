@@ -2,17 +2,20 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\User;
+use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
+use App\Models\User;
 use Livewire\Component;
-use Carbon\Carbon;
 
 class AdminDashboard extends Component
 {
     public string $layout = 'default';
+
     public $systemStats = [];
+
     public $recentActivity = [];
+
     public $userStats = [];
 
     public function mount()
@@ -41,7 +44,6 @@ class AdminDashboard extends Component
         ];
     }
 
-
     public function loadUserStats()
     {
         $this->userStats = [
@@ -50,7 +52,6 @@ class AdminDashboard extends Component
             'active_users' => $this->getActiveUsers(),
         ];
     }
-
 
     public function getRecentEnrollments()
     {
@@ -83,53 +84,50 @@ class AdminDashboard extends Component
     public function getSystemAlerts()
     {
         $alerts = [];
-        
+
         // Check for overdue assignments
-        $overdueAssignments = \App\Models\Assignment::where('due_date', '<', now())
+        $overdueAssignments = Assignment::where('due_date', '<', now())
             ->whereDoesntHave('submissions')
             ->count();
-        
+
         if ($overdueAssignments > 0) {
             $alerts[] = [
                 'type' => 'warning',
                 'message' => __('admin.assignments_overdue', ['count' => $overdueAssignments]),
-                'icon' => '⚠️'
+                'icon' => '⚠️',
             ];
         }
-        
+
         // Check for courses without professors
         $coursesWithoutProfessors = Course::whereDoesntHave('professors')->count();
         if ($coursesWithoutProfessors > 0) {
             $alerts[] = [
                 'type' => 'error',
                 'message' => __('admin.courses_no_professors', ['count' => $coursesWithoutProfessors]),
-                'icon' => '🚨'
+                'icon' => '🚨',
             ];
         }
-        
+
         // Check for inactive users
         $inactiveUsers = User::where('last_login_at', '<', now()->subDays(30))->count();
         if ($inactiveUsers > 0) {
             $alerts[] = [
                 'type' => 'info',
                 'message' => __('admin.users_inactive', ['count' => $inactiveUsers]),
-                'icon' => 'ℹ️'
+                'icon' => 'ℹ️',
             ];
         }
-        
+
         return $alerts;
     }
-
-
-
 
     public function getUserGrowth()
     {
         $lastMonth = User::where('created_at', '>=', now()->subMonth())->count();
         $previousMonth = User::whereBetween('created_at', [now()->subMonths(2), now()->subMonth()])->count();
-        
+
         $growthRate = $previousMonth > 0 ? round((($lastMonth - $previousMonth) / $previousMonth) * 100, 1) : 0;
-        
+
         return [
             'new_users_this_month' => $lastMonth,
             'growth_rate' => $growthRate,

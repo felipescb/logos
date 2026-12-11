@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\User;
-use App\Models\Course;
-use App\Models\Lesson;
 use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\CourseUser;
+use App\Models\Lesson;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class LmsSeeder extends Seeder
 {

@@ -14,20 +14,22 @@ class ConvertCourseToModular extends Command
 
     public function handle(): int
     {
-        $courseId = (int)$this->argument('course_id');
+        $courseId = (int) $this->argument('course_id');
         $course = Course::with(['professors', 'lessons'])->find($courseId);
-        if (!$course) {
+        if (! $course) {
             $this->error('Course not found');
+
             return Command::FAILURE;
         }
 
         if ($course->structure === 'modular') {
             $this->info('Course is already modular.');
+
             return Command::SUCCESS;
         }
 
         $primaryId = $this->option('assign');
-        if (!$primaryId) {
+        if (! $primaryId) {
             $primaryId = $course->professors()->value('users.id');
         }
 
@@ -54,8 +56,7 @@ class ConvertCourseToModular extends Command
         }
 
         $this->info('Course converted to modular with a default module and lessons assigned.');
+
         return Command::SUCCESS;
     }
 }
-
-

@@ -3,7 +3,6 @@
 namespace App\Listeners;
 
 use App\Events\AssignmentCreated;
-use App\Models\NotificationPreference;
 use App\Notifications\AssignmentCreatedNotification;
 use App\Services\NotificationService;
 use Illuminate\Support\Facades\Log;
@@ -15,8 +14,7 @@ class SendAssignmentCreatedNotifications
      */
     public function __construct(
         public NotificationService $notificationService
-    ) {
-    }
+    ) {}
 
     /**
      * Handle the event.
@@ -49,4 +47,3 @@ class SendAssignmentCreatedNotifications
         }
     }
 }
-

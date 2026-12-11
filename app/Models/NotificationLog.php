@@ -52,6 +52,7 @@ class NotificationLog extends Model
         if (str_contains($type, 'CourseEnrollment')) {
             return 'Course enrollment';
         }
+
         return class_basename($type);
     }
 }

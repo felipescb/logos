@@ -2,27 +2,28 @@
 
 namespace App\Livewire\Student;
 
-use App\Models\Course;
-use App\Models\Submission;
-use App\Models\LessonProgress;
 use App\Models\Assignment;
+use App\Models\Course;
+use App\Models\LessonProgress;
+use App\Models\Submission;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 class StudentDashboard extends Component
 {
     use WithPagination;
 
     public $search = '';
+
     public $user;
+
     public $activeTab = 'overview';
 
     public function mount()
     {
         $this->user = auth()->user();
 
-        if (!$this->user) {
+        if (! $this->user) {
             abort(401, __('student.user_not_authenticated'));
         }
     }
@@ -39,7 +40,7 @@ class StudentDashboard extends Component
     {
         try {
             // Safety check for user
-            if (!$this->user || !$this->user->id) {
+            if (! $this->user || ! $this->user->id) {
                 return [
                     'total_courses' => 0,
                     'completed_courses' => 0,
@@ -48,12 +49,12 @@ class StudentDashboard extends Component
                     'completed_lessons' => 0,
                     'total_assignments' => 0,
                     'completed_assignments' => 0,
-                    'average_grade' => 0
+                    'average_grade' => 0,
                 ];
             }
-            
+
             $enrolledCourses = $this->user->enrolledCourses()->with(['lessons', 'assignments'])->get();
-            
+
             if ($enrolledCourses->isEmpty()) {
                 return [
                     'total_courses' => 0,
@@ -63,7 +64,7 @@ class StudentDashboard extends Component
                     'completed_lessons' => 0,
                     'total_assignments' => 0,
                     'completed_assignments' => 0,
-                    'average_grade' => 0
+                    'average_grade' => 0,
                 ];
             }
 
@@ -77,7 +78,7 @@ class StudentDashboard extends Component
             foreach ($enrolledCourses as $course) {
                 $totalLessons += $course->lessons->count();
                 $totalAssignments += $course->assignments->count();
-                
+
                 // Count completed lessons
                 $completedLessons += LessonProgress::where('user_id', $this->user->id)
                     ->whereHas('lesson', function ($query) use ($course) {
@@ -85,7 +86,7 @@ class StudentDashboard extends Component
                     })
                     ->where('is_completed', true)
                     ->count();
-                
+
                 // Count completed assignments (include course-wide assignments)
                 $completedAssignments += Submission::where('user_id', $this->user->id)
                     ->whereHas('assignment', function ($query) use ($course) {
@@ -97,7 +98,7 @@ class StudentDashboard extends Component
                             });
                     })
                     ->count();
-                
+
                 // Calculate grades (include course-wide assignments)
                 $submissions = Submission::where('user_id', $this->user->id)
                     ->whereHas('assignment', function ($query) use ($course) {
@@ -110,7 +111,7 @@ class StudentDashboard extends Component
                     })
                     ->whereNotNull('grade')
                     ->get();
-                
+
                 foreach ($submissions as $submission) {
                     if ($submission->grade !== null) {
                         $totalGrade += ($submission->grade / $submission->assignment->max_grade) * 100;
@@ -132,7 +133,7 @@ class StudentDashboard extends Component
                 'completed_lessons' => $completedLessons,
                 'total_assignments' => $totalAssignments,
                 'completed_assignments' => $completedAssignments,
-                'average_grade' => $averageGrade
+                'average_grade' => $averageGrade,
             ];
         } catch (\Exception $e) {
             return [
@@ -143,7 +144,7 @@ class StudentDashboard extends Component
                 'completed_lessons' => 0,
                 'total_assignments' => 0,
                 'completed_assignments' => 0,
-                'average_grade' => 0
+                'average_grade' => 0,
             ];
         }
     }
@@ -154,8 +155,8 @@ class StudentDashboard extends Component
     public function getUpcomingAssignments()
     {
         return Assignment::whereHas('lesson.course', function ($query) {
-                $query->whereIn('id', $this->user->enrolledCourses()->pluck('courses.id'));
-            })
+            $query->whereIn('id', $this->user->enrolledCourses()->pluck('courses.id'));
+        })
             ->where('due_date', '>', now())
             ->where('due_date', '<=', now()->addDays(7))
             ->with(['lesson.course'])
@@ -182,8 +183,8 @@ class StudentDashboard extends Component
     public function getOverdueAssignments()
     {
         return Assignment::whereHas('lesson.course', function ($query) {
-                $query->whereIn('id', $this->user->enrolledCourses()->pluck('courses.id'));
-            })
+            $query->whereIn('id', $this->user->enrolledCourses()->pluck('courses.id'));
+        })
             ->where('due_date', '<', now())
             ->whereDoesntHave('submissions', function ($query) {
                 $query->where('user_id', $this->user->id);
@@ -194,24 +195,23 @@ class StudentDashboard extends Component
             ->get();
     }
 
-
     /**
      * Get recommended next actions
      */
     public function getRecommendedActions()
     {
         $recommendations = [];
-        
+
         // Check for overdue assignments
         if ($this->getOverdueAssignments()->count() > 0) {
             $recommendations[] = [
                 'type' => 'urgent',
                 'message' => __('student.overdue_assignments_message'),
                 'action' => __('student.view_overdue_assignments'),
-                'icon' => '⚠️'
+                'icon' => '⚠️',
             ];
         }
-        
+
         // Check for upcoming deadlines
         $upcoming = $this->getUpcomingAssignments();
         if ($upcoming->count() > 0) {
@@ -219,25 +219,26 @@ class StudentDashboard extends Component
                 'type' => 'info',
                 'message' => 'You have assignments due soon',
                 'action' => 'Review upcoming deadlines',
-                'icon' => '📅'
+                'icon' => '📅',
             ];
         }
-        
+
         // Check for low progress courses
         $lowProgressCourses = $this->user->enrolledCourses()->get()->filter(function ($course) {
             $progress = $this->getCourseProgress($course->id);
+
             return $progress < 30;
         });
-        
+
         if ($lowProgressCourses->count() > 0) {
             $recommendations[] = [
                 'type' => 'suggestion',
                 'message' => 'Some courses have low progress',
                 'action' => 'Continue learning',
-                'icon' => '📚'
+                'icon' => '📚',
             ];
         }
-        
+
         return $recommendations;
     }
 
@@ -247,13 +248,17 @@ class StudentDashboard extends Component
     public function getCourseProgress($courseId)
     {
         $course = Course::with(['lessons', 'assignments'])->find($courseId);
-        if (!$course) return 0;
+        if (! $course) {
+            return 0;
+        }
 
         $totalLessons = $course->lessons->count();
         $totalAssignments = $course->assignments->count();
         $totalItems = $totalLessons + $totalAssignments;
 
-        if ($totalItems === 0) return 100;
+        if ($totalItems === 0) {
+            return 100;
+        }
 
         $completedLessons = LessonProgress::where('user_id', $this->user->id)
             ->whereHas('lesson', function ($query) use ($course) {
@@ -284,10 +289,14 @@ class StudentDashboard extends Component
     public function getAssignmentCompletion($courseId)
     {
         $course = Course::with(['assignments'])->find($courseId);
-        if (!$course) return 0;
+        if (! $course) {
+            return 0;
+        }
 
         $totalAssignments = $course->assignments->count();
-        if ($totalAssignments === 0) return 100;
+        if ($totalAssignments === 0) {
+            return 100;
+        }
 
         $completedAssignments = Submission::where('user_id', $this->user->id)
             ->whereHas('assignment', function ($query) use ($course) {
@@ -332,23 +341,22 @@ class StudentDashboard extends Component
         try {
             $courses = $this->user->enrolledCourses()
                 ->when($this->search, function ($query) {
-                    $query->where('name', 'like', '%' . $this->search . '%')
-                          ->orWhere('description', 'like', '%' . $this->search . '%');
+                    $query->where('name', 'like', '%'.$this->search.'%')
+                        ->orWhere('description', 'like', '%'.$this->search.'%');
                 })
                 ->withCount(['lessons', 'assignments'])
                 ->with('professors')
                 ->orderBy('name')
                 ->paginate(12);
-                
+
         } catch (\Exception $e) {
             $courses = collect()->paginate(12);
         }
 
-
-        $viewName = request()->routeIs('student.dashboard.old') 
-            ? 'livewire.student.dashboard' 
+        $viewName = request()->routeIs('student.dashboard.old')
+            ? 'livewire.student.dashboard'
             : 'livewire.student.dashboard-new';
-        
+
         return view($viewName, [
             'user' => $this->user ?? auth()->user(),
             'courses' => $courses,

@@ -66,7 +66,7 @@ class Submission extends Model
      */
     public function isGraded(): bool
     {
-        return !is_null($this->grade);
+        return ! is_null($this->grade);
     }
 
     /**
@@ -74,10 +74,10 @@ class Submission extends Model
      */
     public function getGradePercentageAttribute(): ?float
     {
-        if (!$this->grade || !$this->assignment->max_grade) {
+        if (! $this->grade || ! $this->assignment->max_grade) {
             return null;
         }
-        
+
         return round(($this->grade / $this->assignment->max_grade) * 100, 2);
     }
 
@@ -86,14 +86,23 @@ class Submission extends Model
      */
     public function getGradeLetterAttribute(): ?string
     {
-        if (!$this->grade_percentage) {
+        if (! $this->grade_percentage) {
             return null;
         }
-        
-        if ($this->grade_percentage >= 90) return 'A';
-        if ($this->grade_percentage >= 80) return 'B';
-        if ($this->grade_percentage >= 70) return 'C';
-        if ($this->grade_percentage >= 60) return 'D';
+
+        if ($this->grade_percentage >= 90) {
+            return 'A';
+        }
+        if ($this->grade_percentage >= 80) {
+            return 'B';
+        }
+        if ($this->grade_percentage >= 70) {
+            return 'C';
+        }
+        if ($this->grade_percentage >= 60) {
+            return 'D';
+        }
+
         return 'F';
     }
 

@@ -14,9 +14,9 @@ trait ThrottlesActions
      * if the limit is exceeded. The key is scoped to the authenticated user
      * and the calling method name by default.
      *
-     * @param  int    $maxAttempts  Maximum attempts allowed within the decay window
-     * @param  int    $decaySeconds Seconds before the counter resets
-     * @param  string|null $key     Custom rate-limit key (auto-generated if null)
+     * @param  int  $maxAttempts  Maximum attempts allowed within the decay window
+     * @param  int  $decaySeconds  Seconds before the counter resets
+     * @param  string|null  $key  Custom rate-limit key (auto-generated if null)
      */
     protected function throttle(int $maxAttempts = 5, int $decaySeconds = 60, ?string $key = null): void
     {
@@ -37,6 +37,6 @@ trait ThrottlesActions
     {
         $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3)[2]['function'] ?? 'unknown';
 
-        return 'livewire-action:' . auth()->id() . ':' . static::class . ':' . $caller;
+        return 'livewire-action:'.auth()->id().':'.static::class.':'.$caller;
     }
 }

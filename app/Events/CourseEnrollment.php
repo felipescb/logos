@@ -19,7 +19,5 @@ class CourseEnrollment
         public Course $course,
         public User $user,
         public string $role
-    ) {
-    }
+    ) {}
 }
-

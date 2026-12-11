@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Helpers\ErrorReference;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Course;
 use App\Models\User;
@@ -9,6 +10,7 @@ use App\Notifications\UserCredentialsNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class UserTablePage extends Component
@@ -226,10 +228,10 @@ class UserTablePage extends Component
             $this->resetForm();
             $this->dispatch('pg:eventRefresh-UserTable');
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('User creation failed', $e);
+            $ref = ErrorReference::log('User creation failed', $e);
             $this->pageError = __('errors.generic_with_ref', ['ref' => $ref]);
             $this->pageMessage = null;
         } finally {
@@ -274,10 +276,10 @@ class UserTablePage extends Component
             $this->resetEditForm();
             $this->dispatch('pg:eventRefresh-UserTable');
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
+            $ref = ErrorReference::log('User update failed', $e, ['user_id' => $this->editingUserId]);
             $this->pageError = __('errors.generic_with_ref', ['ref' => $ref]);
             $this->pageMessage = null;
         } finally {
@@ -706,7 +708,7 @@ class UserTablePage extends Component
             $this->bulkColumnMapManuallyAdjusted = false;
             $this->dispatch('pg:eventRefresh-UserTable');
         } catch (\Exception $e) {
-            $ref = \App\Helpers\ErrorReference::log('Bulk user creation failed', $e);
+            $ref = ErrorReference::log('Bulk user creation failed', $e);
             $this->pageError = __('errors.generic_with_ref', ['ref' => $ref]);
             $this->pageMessage = null;
         } finally {

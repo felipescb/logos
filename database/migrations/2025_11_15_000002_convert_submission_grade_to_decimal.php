@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
@@ -16,7 +16,7 @@ return new class extends Migration
         DB::table('submissions')
             ->whereNotNull('grade')
             ->update([
-                'grade_decimal' => DB::raw('grade')
+                'grade_decimal' => DB::raw('grade'),
             ]);
 
         Schema::table('submissions', function (Blueprint $table) {
@@ -37,7 +37,7 @@ return new class extends Migration
         DB::table('submissions')
             ->whereNotNull('grade')
             ->update([
-                'grade_int' => DB::raw('grade')
+                'grade_int' => DB::raw('grade'),
             ]);
 
         Schema::table('submissions', function (Blueprint $table) {
@@ -49,4 +49,3 @@ return new class extends Migration
         });
     }
 };
-

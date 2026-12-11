@@ -30,12 +30,14 @@ class MigrateAttachmentsToPrivateDisk extends Command
 
             if (Storage::disk('local')->exists($path)) {
                 $alreadyPrivate++;
+
                 continue;
             }
 
             if (! Storage::disk('public')->exists($path)) {
                 $this->warn("  Missing on both disks: #{$attachment->id} — {$path}");
                 $missing++;
+
                 continue;
             }
 
@@ -54,7 +56,7 @@ class MigrateAttachmentsToPrivateDisk extends Command
         $this->newLine();
         $this->info("Total attachments: {$attachments->count()}");
         $this->info("Already on private disk: {$alreadyPrivate}");
-        $this->info(($dryRun ? 'Would move' : 'Moved') . ": {$moved}");
+        $this->info(($dryRun ? 'Would move' : 'Moved').": {$moved}");
 
         if ($missing > 0) {
             $this->warn("Missing on both disks: {$missing}");

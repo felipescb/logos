@@ -9,8 +9,11 @@ use Livewire\Component;
 class LessonDetailNew extends Component
 {
     public $lesson;
+
     public $user;
+
     public $isCompleted = false;
+
     public bool $isPreview = false;
 
     public function mount(Lesson $lesson, bool $isPreview = false)
@@ -34,11 +37,11 @@ class LessonDetailNew extends Component
         LessonProgress::updateOrCreate(
             [
                 'user_id' => $this->user->id,
-                'lesson_id' => $this->lesson->id
+                'lesson_id' => $this->lesson->id,
             ],
             [
                 'is_completed' => true,
-                'completed_at' => now()
+                'completed_at' => now(),
             ]
         );
 
@@ -50,10 +53,10 @@ class LessonDetailNew extends Component
     {
         LessonProgress::where([
             'user_id' => $this->user->id,
-            'lesson_id' => $this->lesson->id
+            'lesson_id' => $this->lesson->id,
         ])->update([
             'is_completed' => false,
-            'completed_at' => null
+            'completed_at' => null,
         ]);
 
         $this->isCompleted = false;
@@ -64,7 +67,7 @@ class LessonDetailNew extends Component
     {
         $progress = LessonProgress::where([
             'user_id' => $this->user->id,
-            'lesson_id' => $this->lesson->id
+            'lesson_id' => $this->lesson->id,
         ])->first();
 
         return $progress ? $progress->is_completed : false;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -29,10 +30,10 @@ class ManualController extends Controller
         return $this->render($slug);
     }
 
-    protected function render(string $slug): \Illuminate\Contracts\View\View
+    protected function render(string $slug): View
     {
         $page = $this->pages[$slug];
-        $manualPath = base_path('docs/' . $page['file'] . '.md');
+        $manualPath = base_path('docs/'.$page['file'].'.md');
 
         $content = file_exists($manualPath)
             ? $this->addHeadingIds(Str::markdown(File::get($manualPath)))
@@ -59,8 +60,9 @@ class ManualController extends Controller
                 $text = trim(strip_tags($matches[3]));
                 $id = Str::slug($text);
                 if ($id && ! str_contains($attrs, 'id=')) {
-                    $attrs = ' id="' . $id . '"' . $attrs;
+                    $attrs = ' id="'.$id.'"'.$attrs;
                 }
+
                 return "<h{$level}{$attrs}>{$matches[3]}</h{$level}>";
             },
             $html

@@ -3,7 +3,6 @@
 namespace App\Livewire\Student;
 
 use App\Models\Course;
-use App\Models\Assignment;
 use App\Models\Submission;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,24 +12,26 @@ class CourseAssignments extends Component
     use WithPagination;
 
     public Course $course;
+
     public $user;
+
     public $selectedAssignment = null;
 
     public function mount(Course $course)
     {
         $this->user = auth()->user();
-        
-        if (!$this->user) {
+
+        if (! $this->user) {
             abort(401, 'User not authenticated');
         }
 
         $this->course = $course->load([
             'assignments.lesson',
-            'professors'
+            'professors',
         ]);
 
         // Check if user is enrolled in this course
-        if (!$this->user->enrolledCourses()->where('courses.id', $course->id)->exists()) {
+        if (! $this->user->enrolledCourses()->where('courses.id', $course->id)->exists()) {
             abort(403, 'You are not enrolled in this course');
         }
     }
@@ -44,10 +45,10 @@ class CourseAssignments extends Component
     {
         $submission = Submission::where([
             'user_id' => $this->user->id,
-            'assignment_id' => $assignmentId
+            'assignment_id' => $assignmentId,
         ])->first();
 
-        if (!$submission) {
+        if (! $submission) {
             return 'not_started';
         }
 
@@ -62,7 +63,7 @@ class CourseAssignments extends Component
     {
         $submission = Submission::where([
             'user_id' => $this->user->id,
-            'assignment_id' => $assignmentId
+            'assignment_id' => $assignmentId,
         ])->first();
 
         return $submission ? $submission->grade : null;
@@ -71,6 +72,7 @@ class CourseAssignments extends Component
     public function getAssignmentMaxGrade($assignmentId)
     {
         $assignment = $this->course->assignments->find($assignmentId);
+
         return $assignment ? $assignment->max_grade : null;
     }
 
@@ -78,7 +80,7 @@ class CourseAssignments extends Component
     {
         $submission = Submission::where([
             'user_id' => $this->user->id,
-            'assignment_id' => $assignmentId
+            'assignment_id' => $assignmentId,
         ])->first();
 
         return $submission ? $submission->created_at : null;

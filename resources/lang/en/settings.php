@@ -4,7 +4,7 @@ return [
     // Main Settings
     'settings' => 'Settings',
     'manage_profile_account_settings' => 'Manage your profile and account settings',
-    
+
     // Navigation
     'profile' => 'Profile',
     'profile_information' => 'Profile Information',
@@ -25,7 +25,7 @@ return [
     'remove' => 'Remove',
     'password' => 'Password',
     'appearance' => 'Appearance',
-    
+
     // Profile Settings
     'update_name_email_address' => 'Update your name and email address',
     'name' => 'Name',
@@ -40,7 +40,7 @@ return [
     'change_password_description' => 'Update your password to keep your account secure.',
     'danger_zone' => 'Danger Zone',
     'danger_zone_description' => 'Irreversible and destructive actions.',
-    
+
     // Password Settings
     'update_password' => 'Update password',
     'ensure_account_secure' => 'Ensure your account is using a long, random password to stay secure',
@@ -48,13 +48,13 @@ return [
     'new_password' => 'New password',
     'confirm_password' => 'Confirm Password',
     'password_updated' => 'Password updated.',
-    
+
     // Appearance Settings
     'update_appearance_settings' => 'Update the appearance settings for your account',
     'light' => 'Light',
     'dark' => 'Dark',
     'system' => 'System',
-    
+
     // Delete Account
     'delete_account' => 'Delete account',
     'delete_account_description' => 'Delete your account and all of its resources',
@@ -63,7 +63,7 @@ return [
     'delete_account_confirmation' => 'Are you sure you want to delete your account? Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
     'password_required_delete' => 'Password is required to delete your account.',
     'delete_account_final' => 'Delete Account',
-    
+
     // Notification Preferences
     'notifications' => 'Notifications',
     'notifications_description' => 'Manage how and when you receive notifications',
@@ -83,7 +83,7 @@ return [
     'disable_channel' => 'Disable :channel notifications',
     'channel_enabled' => 'Enabled',
     'channel_disabled' => 'Disabled',
-    
+
     // Notification Type Descriptions
     'notification_type_assignment_created_description' => 'Get notified when new assignments are created',
     'notification_type_submission_submitted_description' => 'Get notified when students submit assignments',

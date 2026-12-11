@@ -73,13 +73,14 @@ class Lesson extends Model
             if ($nextModule) {
                 return $nextModule->lessons()->orderBy('order')->first();
             }
+
             return null;
         }
 
         return $this->course->lessons()
-                           ->where('order', '>', $this->order)
-                           ->orderBy('order')
-                           ->first();
+            ->where('order', '>', $this->order)
+            ->orderBy('order')
+            ->first();
     }
 
     /**
@@ -104,13 +105,14 @@ class Lesson extends Model
             if ($prevModule) {
                 return $prevModule->lessons()->orderBy('order', 'desc')->first();
             }
+
             return null;
         }
 
         return $this->course->lessons()
-                           ->where('order', '<', $this->order)
-                           ->orderBy('order', 'desc')
-                           ->first();
+            ->where('order', '<', $this->order)
+            ->orderBy('order', 'desc')
+            ->first();
     }
 
     /**
@@ -135,9 +137,12 @@ class Lesson extends Model
     public function getCompletionRateAttribute()
     {
         $totalStudents = $this->course->students()->count();
-        if ($totalStudents === 0) return 0;
+        if ($totalStudents === 0) {
+            return 0;
+        }
 
         $completedStudents = $this->progress()->where('is_completed', true)->count();
+
         return round(($completedStudents / $totalStudents) * 100, 1);
     }
 
@@ -146,12 +151,12 @@ class Lesson extends Model
      */
     public function getVideoIdAttribute()
     {
-        if (!$this->video_url) {
+        if (! $this->video_url) {
             return null;
         }
 
         $url = trim($this->video_url);
-        
+
         // Handle various YouTube URL formats
         $patterns = [
             // Standard watch URLs: youtube.com/watch?v=VIDEO_ID
@@ -182,7 +187,7 @@ class Lesson extends Model
      */
     public function getEmbedUrlAttribute()
     {
-        if (!$this->video_url) {
+        if (! $this->video_url) {
             return null;
         }
 
@@ -213,7 +218,7 @@ class Lesson extends Model
      */
     public function hasVideo()
     {
-        return !empty($this->video_url);
+        return ! empty($this->video_url);
     }
 
     /**
@@ -221,7 +226,7 @@ class Lesson extends Model
      */
     public function getFormattedDurationAttribute()
     {
-        if (!$this->duration_minutes) {
+        if (! $this->duration_minutes) {
             return null;
         }
 
@@ -242,11 +247,11 @@ class Lesson extends Model
      */
     public function getImageUrlAttribute()
     {
-        if (!$this->image) {
+        if (! $this->image) {
             return asset('images/lesson-placeholder.svg');
         }
 
-        return asset('storage/' . $this->image);
+        return asset('storage/'.$this->image);
     }
 
     /**
@@ -254,7 +259,7 @@ class Lesson extends Model
      */
     public function hasImage()
     {
-        return !empty($this->image);
+        return ! empty($this->image);
     }
 
     /**
@@ -262,7 +267,7 @@ class Lesson extends Model
      */
     public function getVideoThumbnailUrlAttribute()
     {
-        if (!$this->hasVideo()) {
+        if (! $this->hasVideo()) {
             return null;
         }
 

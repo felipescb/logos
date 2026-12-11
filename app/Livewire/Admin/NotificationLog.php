@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\NotificationLog as NotificationLogModel;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\NotificationLog as NotificationLogModel;
 
 class NotificationLog extends Component
 {
@@ -59,7 +59,7 @@ class NotificationLog extends Component
         // Only apply filters when explicitly set (otherwise show last 50)
         $type = trim((string) $this->typeFilter);
         if ($type !== '') {
-            $query->where('type', 'like', '%' . $type . '%');
+            $query->where('type', 'like', '%'.$type.'%');
         }
 
         $date = trim((string) $this->dateFilter);

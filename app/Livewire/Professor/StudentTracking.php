@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class StudentTracking extends Component
 {
@@ -90,7 +91,7 @@ class StudentTracking extends Component
             $this->selectedStudent = null;
             $this->showStudentDetail = false;
             $this->resetPage();
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        } catch (HttpException $e) {
             throw $e;
         } catch (\Exception $e) {
             session()->flash('error', 'Course not found or access denied.');
@@ -134,7 +135,7 @@ class StudentTracking extends Component
             ])->findOrFail($studentId);
 
             $this->showStudentDetail = true;
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        } catch (HttpException $e) {
             throw $e;
         } catch (\Exception $e) {
             session()->flash('error', 'Student not found or access denied.');

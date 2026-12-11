@@ -2,40 +2,45 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Mail;
-use Livewire\Livewire;
-use App\Livewire\Professor\Dashboard;
-use App\Livewire\Professor\SubmissionsToCorrect;
-use App\Livewire\Professor\SubmissionHistory;
-use App\Livewire\Professor\CourseManagement;
-use App\Livewire\Professor\GradeAssignment;
-use App\Livewire\Student\Dashboard as StudentDashboard;
-use App\Livewire\Student\AssignmentSubmission;
-use App\Livewire\Admin\UserManagement;
-use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\URL;
-use App\Mail\Transport\SendGridTransport;
-
-// Notification Events
-use App\Events\AssignmentCreated;
-use App\Events\SubmissionSubmitted;
-use App\Events\SubmissionGraded;
 use App\Events\AnnouncementCreated;
+use App\Events\AssignmentCreated;
 use App\Events\CourseEnrollment;
-
-// Notification Listeners
-use App\Listeners\SendAssignmentCreatedNotifications;
-use App\Listeners\SendSubmissionSubmittedNotifications;
-use App\Listeners\SendSubmissionGradedNotifications;
+use App\Events\SubmissionGraded;
+use App\Events\SubmissionSubmitted;
 use App\Listeners\SendAnnouncementCreatedNotifications;
+use App\Listeners\SendAssignmentCreatedNotifications;
 use App\Listeners\SendCourseEnrollmentNotifications;
+use App\Listeners\SendSubmissionGradedNotifications;
+use App\Listeners\SendSubmissionSubmittedNotifications;
+use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
+use App\Livewire\Admin\CoursesList;
+use App\Livewire\Admin\NotificationLog;
+use App\Livewire\Admin\StudentActivityHistory;
+use App\Livewire\Admin\TeachersGradingHistory;
+use App\Livewire\Admin\UserManagement;
+// Notification Events
+use App\Livewire\Professor\CourseManagement;
+use App\Livewire\Professor\Dashboard;
+use App\Livewire\Professor\GradeAssignment;
+use App\Livewire\Professor\StudentTracking;
+use App\Livewire\Professor\SubmissionHistory;
+// Notification Listeners
+use App\Livewire\Professor\SubmissionsToCorrect;
+use App\Livewire\Student\AssignmentSubmission;
+use App\Livewire\Student\Dashboard as StudentDashboard;
+use App\Livewire\Student\NotificationBell;
+use App\Mail\Transport\SendGridTransport;
 use App\Models\LessonProgress;
 use App\Models\Submission;
 use App\Observers\LessonProgressObserver;
 use App\Observers\SubmissionObserver;
+use App\Services\NotificationService;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -45,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Register notification service as singleton
-        $this->app->singleton(\App\Services\NotificationService::class);
+        $this->app->singleton(NotificationService::class);
     }
 
     /**
@@ -69,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
                 ->locale(app()->getLocale())
                 ->translatedFormat($format);
         });
-        
+
         Mail::extend('sendgrid', function (array $config = []) {
             $apiKey = $config['api_key'] ?? env('SENDGRID_KEY');
 
@@ -86,16 +91,16 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('professor.submission-history', SubmissionHistory::class);
         Livewire::component('professor.course-management', CourseManagement::class);
         Livewire::component('professor.grade-assignment', GradeAssignment::class);
-        Livewire::component('professor.student-tracking', \App\Livewire\Professor\StudentTracking::class);
+        Livewire::component('professor.student-tracking', StudentTracking::class);
         Livewire::component('student.dashboard', StudentDashboard::class);
         Livewire::component('student.assignment-submission', AssignmentSubmission::class);
-        Livewire::component('student.notification-bell', \App\Livewire\Student\NotificationBell::class);
+        Livewire::component('student.notification-bell', NotificationBell::class);
         Livewire::component('admin.user-management', UserManagement::class);
-        Livewire::component('admin.teachers-grading-history', \App\Livewire\Admin\TeachersGradingHistory::class);
-        Livewire::component('admin.student-activity-history', \App\Livewire\Admin\StudentActivityHistory::class);
-        Livewire::component('admin.notification-log', \App\Livewire\Admin\NotificationLog::class);
+        Livewire::component('admin.teachers-grading-history', TeachersGradingHistory::class);
+        Livewire::component('admin.student-activity-history', StudentActivityHistory::class);
+        Livewire::component('admin.notification-log', NotificationLog::class);
         Livewire::component('admin.course-management', AdminCourseManagement::class);
-        Livewire::component('admin.courses-list', \App\Livewire\Admin\CoursesList::class);
+        Livewire::component('admin.courses-list', CoursesList::class);
 
         // Register event listeners for notifications
         Event::listen(AssignmentCreated::class, SendAssignmentCreatedNotifications::class);

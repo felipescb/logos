@@ -6,10 +6,16 @@ use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Module;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class CourseManagement extends Component
 {
@@ -437,7 +443,7 @@ class CourseManagement extends Component
             }
 
             // Verify the selected teacher exists and is a professor role
-            $teacher = \App\Models\User::find($this->selectedTeacherId);
+            $teacher = User::find($this->selectedTeacherId);
             if (! $teacher) {
                 $this->addError('selectedTeacherId', __('admin.selected_teacher_not_found'));
 
@@ -476,7 +482,7 @@ class CourseManagement extends Component
             $this->resetAssignmentForm();
             $this->course->refresh();
             session()->flash('message', $this->editingAssignmentId ? __('admin.assignment_updated_successfully') : __('admin.assignment_created_successfully'));
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             // Re-throw validation exceptions so they display properly
             throw $e;
         } catch (\Exception $e) {
@@ -873,11 +879,11 @@ class CourseManagement extends Component
 
         $filename = 'course_'.$course->id.'_complete_'.now()->format('Y-m-d_H-i-s').'.xlsx';
 
-        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet;
+        $spreadsheet = new Spreadsheet;
         $spreadsheet->removeSheetByIndex(0); // Remove default sheet
 
         // Create a summary sheet first
-        $summarySheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, __('admin.summary') ?? __('professor.summary') ?? 'Summary');
+        $summarySheet = new Worksheet($spreadsheet, __('admin.summary') ?? __('professor.summary') ?? 'Summary');
         $spreadsheet->addSheet($summarySheet, 0);
         $summarySheet->setCellValue('A1', __('admin.student_name') ?? 'Student Name');
         $summarySheet->setCellValue('B1', __('admin.email') ?? 'Email');
@@ -893,7 +899,7 @@ class CourseManagement extends Component
         $headerStyle = [
             'font' => ['bold' => true],
             'fill' => [
-                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'fillType' => Fill::FILL_SOLID,
                 'startColor' => ['rgb' => 'E5E7EB'],
             ],
         ];
@@ -948,7 +954,7 @@ class CourseManagement extends Component
                 $sheetName = 'Assignment_'.$assignment->id;
             }
 
-            $sheet = new \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet($spreadsheet, $sheetName);
+            $sheet = new Worksheet($spreadsheet, $sheetName);
             $spreadsheet->addSheet($sheet);
 
             $currentRow = 1;
@@ -1023,7 +1029,7 @@ class CourseManagement extends Component
         $spreadsheet->setActiveSheetIndex(0);
 
         // Create writer and save to temporary file
-        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $writer = new Xlsx($spreadsheet);
         $tempFile = tempnam(sys_get_temp_dir(), 'excel_export_');
         $writer->save($tempFile);
 

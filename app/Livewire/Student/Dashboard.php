@@ -11,6 +11,7 @@ class Dashboard extends Component
     use WithPagination;
 
     public $search = '';
+
     public $selectedCourse = null;
 
     /**
@@ -40,7 +41,7 @@ class Dashboard extends Component
     public function render()
     {
         $user = auth()->user();
-        
+
         if ($this->selectedCourse) {
             return view('livewire.student.dashboard', [
                 'user' => $user,
@@ -51,8 +52,8 @@ class Dashboard extends Component
         // Get enrolled courses
         $courses = $user->enrolledCourses()
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                      ->orWhere('description', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%');
             })
             ->withCount(['lessons', 'assignments'])
             ->orderBy('name')

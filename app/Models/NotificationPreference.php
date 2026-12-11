@@ -66,4 +66,3 @@ class NotificationPreference extends Model
         return $query->where('enabled', true);
     }
 }
-

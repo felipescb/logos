@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Events\CourseEnrollment;
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Course;
 use App\Models\User;
@@ -193,9 +194,9 @@ class CourseUserAssignment extends Component
             $newStudentIds = array_map('intval', $this->selectedStudents);
             $enrolledIds = array_diff($newStudentIds, $previousStudentIds);
             foreach ($enrolledIds as $studentId) {
-                $student = \App\Models\User::find($studentId);
+                $student = User::find($studentId);
                 if ($student) {
-                    event(new \App\Events\CourseEnrollment($this->course, $student, 'student'));
+                    event(new CourseEnrollment($this->course, $student, 'student'));
                 }
             }
 

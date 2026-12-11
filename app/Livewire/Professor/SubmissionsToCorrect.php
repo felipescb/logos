@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Professor;
 
-use Livewire\Component;
 use App\Models\Assignment;
+use Livewire\Component;
 
 class SubmissionsToCorrect extends Component
 {
@@ -69,6 +69,7 @@ class SubmissionsToCorrect extends Component
                 fn ($row) => $row['student']->name,
                 fn ($row) => $row['assignment']->title,
             ])->values();
+
             return [
                 'course' => $course,
                 'rows' => $rows,

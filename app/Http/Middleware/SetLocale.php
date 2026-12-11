@@ -2,12 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\Response;
-use Carbon\Carbon;
 
 class SetLocale
 {
@@ -22,7 +22,7 @@ class SetLocale
         if (str_starts_with($request->path(), 'livewire/')) {
             return $next($request);
         }
-        
+
         if (Session::has('locale')) {
             App::setLocale(Session::get('locale'));
         } elseif (auth()->check() && auth()->user()->locale) {
@@ -46,22 +46,22 @@ class SetLocale
     {
         $locales = ['pt_BR', 'en'];
         $preferredLocales = explode(',', $header);
-        
+
         foreach ($preferredLocales as $locale) {
             $locale = trim(explode(';', $locale)[0]);
             $locale = str_replace('-', '_', $locale);
-            
+
             if (in_array($locale, $locales)) {
                 return $locale;
             }
-            
+
             // Check for language only (e.g., 'pt' from 'pt-BR')
             $language = explode('_', $locale)[0];
             if ($language === 'pt') {
                 return 'pt_BR';
             }
         }
-        
+
         return null;
     }
 }

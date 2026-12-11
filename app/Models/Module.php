@@ -48,12 +48,13 @@ class Module extends Model
      */
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image) {
+        if (! $this->image) {
             return null;
         }
         // Add timestamp to prevent browser caching
-        $url = asset('storage/' . $this->image);
-        return $url . '?t=' . $this->updated_at->timestamp;
+        $url = asset('storage/'.$this->image);
+
+        return $url.'?t='.$this->updated_at->timestamp;
     }
 
     /**
@@ -86,7 +87,7 @@ class Module extends Model
     {
         static::created(function (Module $module) {
             // Ensure a module has a primary professor and at least one professor in pivot
-            if (!$module->primary_professor_id) {
+            if (! $module->primary_professor_id) {
                 $firstProfessor = $module->course?->professors()->first();
                 if ($firstProfessor) {
                     $module->primary_professor_id = $firstProfessor->id;
@@ -94,7 +95,7 @@ class Module extends Model
                 }
             }
 
-            if (!$module->professors()->exists()) {
+            if (! $module->professors()->exists()) {
                 $profId = $module->primary_professor_id ?? $module->course?->professors()->value('users.id');
                 if ($profId) {
                     $module->professors()->attach($profId, ['role' => 'professor']);
@@ -103,5 +104,3 @@ class Module extends Model
         });
     }
 }
-
-

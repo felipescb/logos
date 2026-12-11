@@ -79,4 +79,3 @@ class SubmissionSubmittedNotification extends Notification implements ShouldQueu
         ];
     }
 }
-

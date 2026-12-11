@@ -26,11 +26,11 @@ class SendGridTransport extends AbstractTransport
     {
         $email = $message->getOriginalMessage();
 
-        if (!$email instanceof Email) {
+        if (! $email instanceof Email) {
             throw new \LogicException('SendGridTransport requires an instance of '.Email::class);
         }
 
-        $sendGridMessage = new SendGridMessage();
+        $sendGridMessage = new SendGridMessage;
 
         $from = $email->getFrom();
         if (empty($from)) {
@@ -53,7 +53,7 @@ class SendGridTransport extends AbstractTransport
         }
 
         $replyTo = $email->getReplyTo();
-        if (!empty($replyTo)) {
+        if (! empty($replyTo)) {
             $firstReplyTo = $replyTo[0];
             $sendGridMessage->setReplyTo($firstReplyTo->getAddress(), $firstReplyTo->getName() ?: null);
         }
@@ -71,12 +71,12 @@ class SendGridTransport extends AbstractTransport
             $sendGridMessage->addContent('text/html', $htmlBody);
         }
 
-        if (!$textBody && !$htmlBody) {
+        if (! $textBody && ! $htmlBody) {
             $sendGridMessage->addContent('text/plain', '');
         }
 
         foreach ($email->getAttachments() as $attachment) {
-            if (!$attachment instanceof DataPart) {
+            if (! $attachment instanceof DataPart) {
                 continue;
             }
 
@@ -154,5 +154,3 @@ class SendGridTransport extends AbstractTransport
         return 'sendgrid';
     }
 }
-
-

@@ -4,7 +4,10 @@ namespace App\Livewire\Student;
 
 use App\Livewire\Concerns\ThrottlesActions;
 use App\Models\Assignment;
+use App\Models\FileAttachment;
 use App\Models\Submission;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -118,10 +121,10 @@ class AssignmentDetail extends Component
         }
 
         foreach ($this->files as $file) {
-            $filename = \Illuminate\Support\Str::random(40).'.'.$file->getClientOriginalExtension();
+            $filename = Str::random(40).'.'.$file->getClientOriginalExtension();
             $filePath = $file->storeAs('attachments/Submission', $filename, 'local');
 
-            \App\Models\FileAttachment::create([
+            FileAttachment::create([
                 'filename' => $filename,
                 'original_filename' => $file->getClientOriginalName(),
                 'file_path' => $filePath,
@@ -139,9 +142,9 @@ class AssignmentDetail extends Component
 
     public function removeFile($attachmentId)
     {
-        $attachment = \App\Models\FileAttachment::find($attachmentId);
+        $attachment = FileAttachment::find($attachmentId);
         if ($attachment && $attachment->uploaded_by === $this->user->id) {
-            \Illuminate\Support\Facades\Storage::disk('local')->delete($attachment->file_path);
+            Storage::disk('local')->delete($attachment->file_path);
             $attachment->delete();
         }
     }

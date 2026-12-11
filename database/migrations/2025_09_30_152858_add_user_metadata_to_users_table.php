@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('birth_date')->nullable()->after('cpf');
             $table->string('rg_number')->nullable()->after('birth_date');
             $table->string('phone')->nullable()->after('rg_number');
-            
+
             // Address Information
             $table->string('cep', 9)->nullable()->after('phone');
             $table->string('state')->nullable()->after('cep');
@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('street_number')->nullable()->after('street');
             $table->string('complement')->nullable()->after('street_number');
             $table->string('identity_territory')->nullable()->after('complement');
-            
+
             // University Information
             $table->string('university')->nullable()->after('identity_territory');
             $table->string('course')->nullable()->after('university');
@@ -42,9 +42,9 @@ return new class extends Migration
                 'pos_graduacao_completo',
                 'mestrado_completo',
                 'doutorado_completo',
-                'mba'
+                'mba',
             ])->nullable()->after('university_function');
-            
+
             // Socioeconomic Information
             $table->enum('gender', [
                 'mulher_cisgenero',
@@ -52,17 +52,17 @@ return new class extends Migration
                 'mulher_transgenero',
                 'homem_transgenero',
                 'pessoa_nao_binaria',
-                'nao_informar'
+                'nao_informar',
             ])->nullable()->after('education_level');
-            
+
             $table->enum('race_ethnicity', [
                 'branca',
                 'preta',
                 'parda',
                 'indigena',
-                'amarela'
+                'amarela',
             ])->nullable()->after('gender');
-            
+
             $table->boolean('has_disability')->nullable()->after('race_ethnicity');
             $table->enum('disability_type', [
                 'auditiva',
@@ -70,7 +70,7 @@ return new class extends Migration
                 'intelectual',
                 'multipla',
                 'visual',
-                'outro'
+                'outro',
             ])->nullable()->after('has_disability');
             $table->string('other_disability_type')->nullable()->after('disability_type');
         });
@@ -86,7 +86,7 @@ return new class extends Migration
                 'full_name', 'social_name', 'cpf', 'birth_date', 'rg_number', 'phone',
                 'cep', 'state', 'city', 'neighborhood', 'street', 'street_number', 'complement', 'identity_territory',
                 'university', 'course', 'university_function', 'education_level',
-                'gender', 'race_ethnicity', 'has_disability', 'disability_type', 'other_disability_type'
+                'gender', 'race_ethnicity', 'has_disability', 'disability_type', 'other_disability_type',
             ]);
         });
     }

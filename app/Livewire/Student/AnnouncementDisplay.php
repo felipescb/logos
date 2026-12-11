@@ -9,6 +9,7 @@ use Livewire\Component;
 class AnnouncementDisplay extends Component
 {
     public ?Course $course = null;
+
     public $limit = 5;
 
     public function mount(?Course $course = null, $limit = 5)
@@ -20,7 +21,7 @@ class AnnouncementDisplay extends Component
     public function render()
     {
         $user = auth()->user();
-        
+
         if ($this->course && $this->course->id) {
             // Show announcements for a specific course
             $announcements = $this->course->announcements()
@@ -33,7 +34,7 @@ class AnnouncementDisplay extends Component
         } else {
             // Show announcements for all courses the student is enrolled in
             $enrolledCourseIds = $user->enrolledCourses()->pluck('courses.id');
-            
+
             $announcements = Announcement::active()
                 ->whereIn('course_id', $enrolledCourseIds)
                 ->with(['course', 'user'])

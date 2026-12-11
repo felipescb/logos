@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         // Check if the column already exists
-        if (!Schema::hasColumn('assignments', 'course_id')) {
+        if (! Schema::hasColumn('assignments', 'course_id')) {
             // First add the column without foreign key constraint
             Schema::table('assignments', function (Blueprint $table) {
                 $table->foreignId('course_id')->after('lesson_id')->nullable();
@@ -34,18 +34,18 @@ return new class extends Migration
         }
 
         // Now make the column not nullable if it was just added
-        if (!Schema::hasColumn('assignments', 'course_id')) {
+        if (! Schema::hasColumn('assignments', 'course_id')) {
             Schema::table('assignments', function (Blueprint $table) {
                 $table->foreignId('course_id')->nullable(false)->change();
             });
         }
-        
+
         // Try to add foreign key constraint (ignore if it already exists)
         try {
             Schema::table('assignments', function (Blueprint $table) {
                 $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
             });
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Foreign key constraint might already exist, continue
         }
     }

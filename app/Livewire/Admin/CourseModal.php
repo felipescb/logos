@@ -3,16 +3,20 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Course;
+use App\Models\Module;
+use App\Models\User;
+use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\Attributes\Rule;
 
 class CourseModal extends Component
 {
     use WithFileUploads;
 
     public $showModal = false;
+
     public $modalType = 'create'; // 'create' or 'edit'
+
     public $editingCourseId = null;
 
     // Form properties
@@ -30,6 +34,7 @@ class CourseModal extends Component
 
     // Optional professor assignment on creation
     public $professorIds = [];
+
     public $autoCreateFirstModule = false;
 
     // Edit form properties
@@ -50,7 +55,7 @@ class CourseModal extends Component
     protected $listeners = [
         'showCreateModal' => 'showCreate',
         'showEditModal' => 'showEdit',
-        'closeModal' => 'closeModal'
+        'closeModal' => 'closeModal',
     ];
 
     /**
@@ -137,13 +142,13 @@ class CourseModal extends Component
             'structure' => $this->structure ?? 'single',
         ]);
 
-        if ($this->structure === 'modular' && !empty($this->professorIds)) {
+        if ($this->structure === 'modular' && ! empty($this->professorIds)) {
             $syncData = collect($this->professorIds)->mapWithKeys(fn ($id) => [$id => ['role' => 'professor']])->toArray();
             $course->professors()->syncWithoutDetaching($syncData);
         }
 
         if ($this->structure === 'modular' && $this->autoCreateFirstModule) {
-            \App\Models\Module::create([
+            Module::create([
                 'course_id' => $course->id,
                 'title' => __('admin.first_module_default_title') ?? 'Module 1',
                 'description' => null,
@@ -153,9 +158,9 @@ class CourseModal extends Component
 
         $this->showModal = false;
         $this->resetForm();
-        
+
         session()->flash('message', __('admin.create_course_success') ?? 'Course created successfully!');
-        
+
         // Emit event to refresh parent component
         $this->dispatch('courseCreated');
     }
@@ -173,9 +178,9 @@ class CourseModal extends Component
         ]);
 
         $course = Course::findOrFail($this->editingCourseId);
-        
+
         $imagePath = $course->image; // Keep existing image by default
-        
+
         if ($this->editImage) {
             if ($course->image && \Storage::disk('public')->exists($course->image)) {
                 \Storage::disk('public')->delete($course->image);
@@ -194,9 +199,9 @@ class CourseModal extends Component
 
         $this->showModal = false;
         $this->resetEditForm();
-        
+
         session()->flash('message', 'Course updated successfully!');
-        
+
         // Emit event to refresh parent component
         $this->dispatch('courseUpdated');
     }
@@ -214,7 +219,8 @@ class CourseModal extends Component
 
     public function render()
     {
-        $professors = \App\Models\User::where('role', 'professor')->orderBy('name')->get(['id','name','email']);
+        $professors = User::where('role', 'professor')->orderBy('name')->get(['id', 'name', 'email']);
+
         return view('livewire.admin.course-modal', [
             'professors' => $professors,
         ]);

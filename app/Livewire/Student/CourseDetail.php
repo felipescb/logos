@@ -3,22 +3,23 @@
 namespace App\Livewire\Student;
 
 use App\Models\Course;
-use App\Models\Lesson;
-use App\Models\Assignment;
 use App\Models\LessonProgress;
 use App\Models\Submission;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 class CourseDetail extends Component
 {
     use WithPagination;
 
     public $course;
+
     public $user;
+
     public $activeTab = 'lessons';
+
     public $selectedModule = null;
+
     public bool $isPreview = false;
 
     public function mount($courseId, bool $isPreview = false)
@@ -77,17 +78,11 @@ class CourseDetail extends Component
         $this->activeTab = 'lessons';
     }
 
-
-
-
-
-
-
     public function getLessonProgress($lessonId)
     {
         $progress = LessonProgress::where([
             'user_id' => $this->user->id,
-            'lesson_id' => $lessonId
+            'lesson_id' => $lessonId,
         ])->first();
 
         return $progress ? $progress->is_completed : false;
@@ -97,10 +92,10 @@ class CourseDetail extends Component
     {
         $submission = Submission::where([
             'user_id' => $this->user->id,
-            'assignment_id' => $assignmentId
+            'assignment_id' => $assignmentId,
         ])->first();
 
-        if (!$submission) {
+        if (! $submission) {
             return 'not_started';
         }
 
@@ -117,7 +112,9 @@ class CourseDetail extends Component
         $totalAssignments = $this->course->assignments->count();
         $totalItems = $totalLessons + $totalAssignments;
 
-        if ($totalItems === 0) return 100;
+        if ($totalItems === 0) {
+            return 100;
+        }
 
         $completedLessons = LessonProgress::where('user_id', $this->user->id)
             ->whereHas('lesson', function ($query) {
@@ -145,7 +142,9 @@ class CourseDetail extends Component
     public function getAssignmentCompletion()
     {
         $totalAssignments = $this->course->assignments->count();
-        if ($totalAssignments === 0) return 100;
+        if ($totalAssignments === 0) {
+            return 100;
+        }
 
         $completedAssignments = Submission::where('user_id', $this->user->id)
             ->whereHas('assignment', function ($query) {
@@ -161,15 +160,13 @@ class CourseDetail extends Component
         return round(($completedAssignments / $totalAssignments) * 100, 1);
     }
 
-
-
     public function render()
     {
         // Check if we should use the old course view
-        $viewName = request()->routeIs('student.course.view.old') 
-            ? 'livewire.student.course-detail' 
+        $viewName = request()->routeIs('student.course.view.old')
+            ? 'livewire.student.course-detail'
             : 'livewire.student.course-detail-new';
-        
+
         return view($viewName, [
             'course' => $this->course,
             'user' => $this->user,

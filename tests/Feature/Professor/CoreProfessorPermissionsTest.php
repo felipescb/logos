@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\CourseManagement as AdminCourseManagement;
 use App\Livewire\Professor\CourseManagement as ProfessorCourseManagement;
+use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Module;
 use App\Models\User;
@@ -95,7 +96,7 @@ test('core professor sees own and other assignments separated', function () {
     $course->users()->attach($coreProfessor->id, ['role' => 'professor']);
     $course->users()->attach($otherProfessor->id, ['role' => 'professor']);
 
-    \App\Models\Assignment::create([
+    Assignment::create([
         'course_id' => $course->id,
         'title' => 'Core assignment',
         'description' => 'Owned by core professor',
@@ -103,7 +104,7 @@ test('core professor sees own and other assignments separated', function () {
         'responsible_teacher_id' => $coreProfessor->id,
     ]);
 
-    \App\Models\Assignment::create([
+    Assignment::create([
         'course_id' => $course->id,
         'title' => 'Peer assignment',
         'description' => 'Owned by another professor',

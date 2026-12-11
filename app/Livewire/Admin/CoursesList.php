@@ -11,11 +11,12 @@ class CoursesList extends Component
     use WithPagination;
 
     public string $layout = 'default';
+
     public $search = '';
 
     protected $listeners = [
         'courseCreated' => '$refresh',
-        'courseUpdated' => '$refresh'
+        'courseUpdated' => '$refresh',
     ];
 
     /**
@@ -40,14 +41,14 @@ class CoursesList extends Component
     public function deleteCourse($courseId)
     {
         $course = Course::findOrFail($courseId);
-        
+
         // Delete associated image if it exists
         if ($course->image && \Storage::disk('public')->exists($course->image)) {
             \Storage::disk('public')->delete($course->image);
         }
-        
+
         $course->delete();
-        
+
         session()->flash('message', 'Course deleted successfully!');
     }
 
@@ -55,8 +56,8 @@ class CoursesList extends Component
     {
         $courses = Course::query()
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                      ->orWhere('description', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%');
             })
             ->withCount(['professors', 'students', 'lessons'])
             ->orderBy('name')

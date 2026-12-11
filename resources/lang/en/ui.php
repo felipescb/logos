@@ -42,7 +42,7 @@ return [
         'administration' => 'Administration',
         'teaching' => 'Teaching',
         'learning' => 'Learning',
-        'recent_courses' => 'Recent courses'
+        'recent_courses' => 'Recent courses',
     ],
     'messages' => [
         'created_successfully' => 'Created successfully',
@@ -52,6 +52,6 @@ return [
         'confirm_delete' => 'Are you sure you want to delete this item?',
         'changes_saved' => 'Changes saved',
         'no_changes' => 'No changes were made',
-        'paste_csv_with_headers_or_lines' => 'Paste CSV with headers or lines: name,email[,role][,password]'
-    ]
+        'paste_csv_with_headers_or_lines' => 'Paste CSV with headers or lines: name,email[,role][,password]',
+    ],
 ];

@@ -79,7 +79,7 @@ class FileAttachment extends Model
             $bytes /= 1024;
         }
 
-        return round($bytes, 2) . ' ' . $units[$i];
+        return round($bytes, 2).' '.$units[$i];
     }
 
     /**
@@ -107,7 +107,7 @@ class FileAttachment extends Model
             'application/vnd.ms-excel',
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'text/csv',
-            'application/csv'
+            'application/csv',
         ]);
     }
 
@@ -119,15 +119,15 @@ class FileAttachment extends Model
         if ($this->isImage()) {
             return 'image';
         }
-        
+
         if ($this->isPdf()) {
             return 'document-text';
         }
-        
+
         if ($this->isExcel()) {
             return 'table-cells';
         }
-        
+
         return 'document';
     }
 

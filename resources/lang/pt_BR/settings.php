@@ -4,7 +4,7 @@ return [
     // Main Settings
     'settings' => 'Configurações',
     'manage_profile_account_settings' => 'Gerencie seu perfil e configurações da conta',
-    
+
     // Navigation
     'profile' => 'Perfil',
     'profile_information' => 'Informações do Perfil',
@@ -25,7 +25,7 @@ return [
     'remove' => 'Remover',
     'password' => 'Senha',
     'appearance' => 'Aparência',
-    
+
     // Profile Settings
     'update_name_email_address' => 'Atualize seu nome e endereço de e-mail',
     'name' => 'Nome',
@@ -40,7 +40,7 @@ return [
     'change_password_description' => 'Atualize sua senha para manter sua conta segura.',
     'danger_zone' => 'Zona de Perigo',
     'danger_zone_description' => 'Ações irreversíveis e destrutivas.',
-    
+
     // Password Settings
     'update_password' => 'Atualizar senha',
     'ensure_account_secure' => 'Certifique-se de que sua conta está usando uma senha longa e aleatória para se manter segura',
@@ -48,13 +48,13 @@ return [
     'new_password' => 'Nova senha',
     'confirm_password' => 'Confirmar Senha',
     'password_updated' => 'Senha atualizada.',
-    
+
     // Appearance Settings
     'update_appearance_settings' => 'Atualize as configurações de aparência para sua conta',
     'light' => 'Claro',
     'dark' => 'Escuro',
     'system' => 'Sistema',
-    
+
     // Delete Account
     'delete_account' => 'Excluir conta',
     'delete_account_description' => 'Exclua sua conta e todos os seus recursos',
@@ -63,7 +63,7 @@ return [
     'delete_account_confirmation' => 'Tem certeza de que deseja excluir sua conta? Depois que sua conta for excluída, todos os seus recursos e dados serão permanentemente excluídos. Digite sua senha para confirmar que deseja excluir permanentemente sua conta.',
     'password_required_delete' => 'A senha é necessária para excluir sua conta.',
     'delete_account_final' => 'Excluir Conta',
-    
+
     // Notification Preferences
     'notifications' => 'Notificações',
     'notifications_description' => 'Gerencie como e quando você recebe notificações',
@@ -83,7 +83,7 @@ return [
     'disable_channel' => 'Desativar notificações por :channel',
     'channel_enabled' => 'Ativado',
     'channel_disabled' => 'Desativado',
-    
+
     // Notification Type Descriptions
     'notification_type_assignment_created_description' => 'Seja notificado quando novas atividades forem criadas',
     'notification_type_submission_submitted_description' => 'Seja notificado quando alunos enviarem atividades',
