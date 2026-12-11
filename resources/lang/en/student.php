@@ -386,6 +386,7 @@ return [
 
     // Assignment Submission Additional
     'manage_attached_files' => 'Manage Attached Files',
+    'attach_files_after_submit' => 'After submitting, you can attach files to your submission.',
 
     // Module Navigation
     'course_modules' => 'Course Modules',

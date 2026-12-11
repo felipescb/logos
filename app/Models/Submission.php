@@ -54,14 +54,6 @@ class Submission extends Model
     }
 
     /**
-     * Get the course through the assignment
-     */
-    public function course()
-    {
-        return $this->assignment->course;
-    }
-
-    /**
      * Check if the submission has been graded
      */
     public function isGraded(): bool

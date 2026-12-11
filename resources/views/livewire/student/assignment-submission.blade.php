@@ -150,15 +150,7 @@
                     </x-loading-button>
                 </div>
                 
-                <!-- File Upload Section -->
-                <div class="mt-4 pt-4 border-t border-gray-200">
-                    <h6 class="font-medium text-gray-900 mb-2">Attach Files (Optional)</h6>
-                    <p class="text-sm text-gray-600 mb-3">You can attach PDF files, images, or other documents to support your answer.</p>
-                    <livewire:components.file-upload 
-                        :attachable-type="'App\Models\Submission'" 
-                        :attachable-id="$submission ? $submission->id : 0" 
-                        :uploaded-by="auth()->id()" />
-                </div>
+                <p class="text-sm text-gray-500">{{ __('student.attach_files_after_submit') ?? 'After submitting, you can attach files to your submission.' }}</p>
             </div>
         </div>
     @endif

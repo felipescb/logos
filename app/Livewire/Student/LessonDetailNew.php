@@ -34,6 +34,8 @@ class LessonDetailNew extends Component
 
     public function markLessonComplete()
     {
+        abort_unless($this->lesson->course->isEnrolled($this->user), 403);
+
         LessonProgress::updateOrCreate(
             [
                 'user_id' => $this->user->id,
@@ -51,6 +53,8 @@ class LessonDetailNew extends Component
 
     public function markLessonIncomplete()
     {
+        abort_unless($this->lesson->course->isEnrolled($this->user), 403);
+
         LessonProgress::where([
             'user_id' => $this->user->id,
             'lesson_id' => $this->lesson->id,

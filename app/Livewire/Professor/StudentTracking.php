@@ -72,7 +72,7 @@ class StudentTracking extends Component
             $course = Course::with(['students', 'lessons', 'assignments'])->findOrFail($courseId);
 
             abort_unless(
-                $course->isTeaching(auth()->user()) || auth()->user()->isAdmin(),
+                $course->isTeaching(auth()->user()) || $course->hasAdminAccess(auth()->user()),
                 403
             );
 

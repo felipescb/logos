@@ -127,6 +127,7 @@ return [
     'administrators' => 'Administrators',
     'professors' => 'Professors',
     'students' => 'Students',
+    'student_detail' => 'Student Details',
     'tutors' => 'Tutors',
 
     // Personal Information Fields

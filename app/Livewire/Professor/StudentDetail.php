@@ -37,7 +37,7 @@ class StudentDetail extends Component
     public function mount(Course $course, User $student)
     {
         abort_unless(
-            $course->isTeaching(auth()->user()) || auth()->user()->isAdmin(),
+            $course->isTeaching(auth()->user()) || $course->hasAdminAccess(auth()->user()),
             403
         );
 

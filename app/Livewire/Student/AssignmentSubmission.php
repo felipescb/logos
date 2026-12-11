@@ -88,6 +88,10 @@ class AssignmentSubmission extends Component
         $this->isSubmitting = true;
         $this->isValidating = true;
 
+        if (! $this->assignment->course->isEnrolled(auth()->user())) {
+            abort(403, 'You do not have access to this assignment.');
+        }
+
         try {
             $this->validate();
 

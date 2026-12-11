@@ -84,6 +84,11 @@ class AnnouncementManagement extends Component
     public function createAnnouncement()
     {
         $this->throttle(10, 60);
+
+        if (! $this->course->canManageContent(auth()->user())) {
+            abort(403, 'You are not authorized to create announcements in this course.');
+        }
+
         $this->validate();
 
         $announcement = Announcement::create([

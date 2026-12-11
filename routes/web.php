@@ -379,6 +379,11 @@ Route::middleware([SetLocale::class])->group(function () {
                 abort(404);
             }
 
+            abort_unless(
+                $course->isTeaching($user) || $course->hasAdminAccess($user),
+                403
+            );
+
             return view('professor.student-detail', compact('course', 'student'));
         })->name('professor.course.student.detail');
 
